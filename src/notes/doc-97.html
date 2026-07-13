@@ -1,0 +1,427 @@
+<div class="lightbox" id="doc-97" role="dialog" aria-modal="true" aria-label="You Can&#x27;t Prompt the Room: The Last Skill AI Won&#x27;t Replace">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #9333ea">I · 小型／專用模型與 Agent</span>
+                <h3>
+                    You Can't Prompt the Room: The Last Skill AI Won't Replace
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        你無法用 Prompt 讀懂人心：AI 無法取代的最後技能
+                    </small>
+                </h3>
+                <p class="lb-sc">Balázs Horváth, VisualLabs</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講指出，一旦 AI 能夠代勞大部分的程式碼撰寫，開發軟體的關鍵核心將轉移到「搞清楚要構建什麼（What to build）」，而不是「如何構建（How to build）」。
+                </p>
+                <p><strong>核心觀點</strong></p>
+                <p>
+                    講者 Balázs Horváth 表示，撰寫程式碼、生成設計規格和撰寫測試已經可以越來越多地交給 AI 處理。因此，軟體開發的瓶頸已轉移到人類這一端：召集正確的人進入會議室、釐清真實的需求，以及判斷哪些事情值得做 —— 這些才是目前最困難且最具價值的環節。
+                </p>
+                <p>
+                    他分享了一個內部黑客松（Hackathon）的故事：在產出的 21 個 AI Agent 創意中，最終有 17 個被放棄了 —— 這並非因為技術行不通，而是因為它們缺乏數據存取權限、沒有明確的業務負責人，或者根本沒有實際的商業價值。最後只有 4 個專案成功上線並產生影響力。這證明了「有能力構建出來」並不等於「值得構建」。
+                </p>
+                <p>
+                    Balázs 強調，AI 傾向於給出「最常見的答案」。如果你只是用它來加速現有的流程，你可能只會得到一匹「跑得更快的馬」，而不是「一輛汽車」。要實現真正的質變，人類必須「讀懂人心與現場氣氛（Read the room）」、理解脈絡並重新定義問題。
+                </p>
+                <p><strong>關鍵工具與方法</strong></p>
+                <p>
+                    他主張，未來的核心競爭力是「分析工具包（Analysis Toolkit）」，而非單純的編程技能，其中包含：
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>使用者故事對照（User Story Mapping）</strong>：將流程分解為骨幹步驟（以客戶支援流程為例：聯繫、分流、解決、結案）。在每個步驟下放置使用者故事，首先掌握全局圖景，然後決定最小可行性產品（MVP）應首先解決哪些故事，哪些則放入待辦清單（Backlog）。</p>
+                    </li>
+                    <li>
+                        <p><strong>撰寫具備標準結構的使用者故事</strong>（人物誌 Persona / What / Why）。例如：「身為一名支援主管，我希望能夠按緊急程度對案件進行排序，以便不會遺漏升級事件。」AI 對這種格式非常熟悉，可以直接利用它來生成規格書、測試和程式碼實作。</p>
+                    </li>
+                    <li>
+                        <p>每個使用者故事都應附帶<strong>驗收條件（Acceptance Criteria）</strong>，以便輕鬆推導出測試案例。這些內容應以 Markdown 檔案妥善儲存在程式碼儲存庫中，如此一來 AI 就能獲得充足的 Context 來查找資料，輸出的品質將會大幅提升。</p>
+                    </li>
+                </ul>
+                <p><strong>判斷某件事是否值得做的 4 個問題</strong></p>
+                <p>
+                    Balázs 提出了一個包含 4 個問題的框架，用以釐清專案的價值：
+                </p>
+                <ol>
+                    <li>
+                        <p>這究竟是誰的問題？能否具體落實到某個特定的人物誌（Persona）？</p>
+                    </li>
+                    <li>
+                        <p>對他們而言，「成功」長什麼樣子？什麼樣的狀況代表這個工具真的幫到了他們？</p>
+                    </li>
+                    <li>
+                        <p>什麼原因會讓他們拒絕使用它？例如：缺乏平台支援、糟糕的使用者體驗、資料安全隱憂等。</p>
+                    </li>
+                    <li>
+                        <p>這將改變什麼「決策」？我們是否真的幫助他們做出了更好的選擇？</p>
+                    </li>
+                </ol>
+                <p>
+                    將這些答案整理清楚並作為 Context 提供給 AI，其效果將遠比只丟下一句「幫我做一個客戶支援 Agent」要好得多。
+                </p>
+                <p><strong>從價值 → 架構 → 設計 (VAD 模型)</strong></p>
+                <p>他提出了一種名為 VAD 的思考模式：</p>
+                <ol>
+                    <li>
+                        <p><strong>價值 (Value)</strong>：首先搞清楚價值是什麼，以及它是如何被創造的。</p>
+                    </li>
+                    <li>
+                        <p><strong>架構 (Architecture)</strong>：接著檢視現有流程如何運作，以及底層的系統架構長什麼樣。</p>
+                    </li>
+                    <li>
+                        <p><strong>設計 (Design)</strong>：最後才設計具體的功能與介面。</p>
+                    </li>
+                </ol>
+                <p>
+                    當每個人都能使用相同的 AI 工具時，真正拉開差距的是誰更理解業務與價值，而不是誰寫程式碼的速度更快。
+                </p>
+                <p><strong>「構建了錯誤的東西」有哪些警訊</strong></p>
+                <p>他列出了幾個「構建了錯誤東西」的警訊：</p>
+                <ul>
+                    <li>
+                        <p>頻繁且快速地發布新功能，但幾乎沒有人使用。</p>
+                    </li>
+                    <li>
+                        <p>使用者只「點進去嘗試」一次就再也不用。因此，不要只看頁面停留時間，而要看特定行為的「重複頻率（Repeat Frequency）」 。</p>
+                    </li>
+                    <li>
+                        <p>Demo 看起來很棒，但無法或從未真正部署到生產環境。</p>
+                    </li>
+                    <li>
+                        <p>PRD 從未在真實用戶身上進行過測試，也未曾用以收集回饋。</p>
+                    </li>
+                </ul>
+                <p>
+                    這些都是將心力優化在「產出量（Output Volume）」而非「商業價值」的典型錯誤。
+                </p>
+                <p><strong>最聰明的人才應該被放在哪裡</strong></p>
+                <p>
+                    過去，我們把最聰明的人才分配去寫程式碼；現在，我們應該將他們推向第一線，去面對客戶和業務問題，花更多時間「決定要做什麼」。撰寫程式碼本身已變得相對便宜且快速，而決策的成本反而上升了。
+                </p>
+                <p>
+                    他並非主張每個人都要轉型為產品經理或顧問，而是強調必須將擁有實際動手經驗（Hands-on Experience）的人引入決策過程中，以此提升「要做什麼」的決策品質。
+                </p>
+                <p><strong>可以立即著手改善的事項</strong></p>
+                <p>最後，Balázs 提供了幾個可以馬上付諸實行的小調整：</p>
+                <ul>
+                    <li>
+                        <p>檢視目前追蹤的指標。停用像是「本季發布了多少功能」這類指標，改用「被使用超過兩次以上的功能數量」來代替。</p>
+                    </li>
+                    <li>
+                        <p>將真正理解該領域的人拉到更接近客戶與決策的角色，而不是把他們關在後台寫後端代碼。</p>
+                    </li>
+                    <li>
+                        <p>在開發前務必進行對照與規劃：繪製使用者故事對照圖（User Story Maps）、商業模式畫布（Business Model Canvases）等 —— 在寫下第一行程式碼之前，先清晰描繪出「價值在哪裡」。</p>
+                    </li>
+                </ul>
+                <p>
+                    整場演講的核心訊息是：撰寫程式碼將日益成為一種大宗普及化的資源（Commodity Resource），而 AI 真正無法取代的，是讀懂人心、問對問題並畫出正確業務圖景的能力 —— 這些思考與溝通技巧，才能讓團隊「構建對的東西，而不僅僅是構建下一個功能」。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>軟體開發的瓶頸移轉：從「技術實作」到「商業對齊」</strong>：當 AI Agent 可以自動生成代碼、寫測試並產出 PR 時，「如何建構（How to build）」的難度降至歷史新低。相對地，軟體開發的真正瓶頸已回歸人機協作的起點 ——「決定該做什麼（What to build）」。黑客松中高達 80% 的 AI Agent 專案胎死腹中，並非技術失敗，而是因為缺乏商業場景與明確價值。</li>
+                    <li><strong>VAD 模型（Value-Architecture-Design）：價值先行的設計思維</strong>：Horváth 提出「價值 → 架構 → 設計」的遞進路徑。企業必須先釐清價值的創造邏輯，再對齊系統與業務流程架構，最後才著手進行功能與介面的設計。這能防範盲目引入 AI 工具卻只是做出「跑得更快的馬」而非「汽車」的窘境。</li>
+                    <li><strong>將分析工具包（Analysis Toolkit）作為 AI 的 Context 基石</strong>：AI 最擅長處理結構化、標準化的輸入。透過「使用者故事對照（User Story Mapping）」與「人物誌」，並將「驗收條件（Acceptance Criteria）」轉為 Markdown 檔案與代碼庫一同版本控制，能提供 AI Agent 最精確的上下文，使其產出質量大幅躍升。</li>
+                    <li><strong>指標的重塑：從「輸出量」轉向「使用頻率」</strong>：傳統軟體團隊常用「每季交付了多少 Features」作為績效指標（Output-oriented）。在 AI 時代，交付成本極低，輸出量不再具備指標價值。團隊應轉向衡量「有多少 Features 被使用超過兩次以上」（Outcome-oriented），以此來過濾無效開發。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣傳統製造與服務業在 AI 落地時的溝通斷層</strong>：許多台灣傳統產業在推動 AI 轉型時，IT 團隊往往與業務現場脫節。當代碼撰寫大宗商品化後，我們該如何培養更多具備「讀懂業務現場（Read the room）」並能翻譯成 LLM Context 的「AI 轉型橋接人才」？</li>
+                    <li><strong>在 AI 快速交付的威脅下，軟體工程師如何自我定位</strong>：如果寫代碼成為低成本大眾資源，後端或前端工程師是否應該主動往前線靠攏，參與客戶訪談與 User Story 規劃？這對台灣傳統上重視技術細節（如語法、底層優化）的工程教育會帶來什麼衝擊？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "第一階段: 價值評估 (Value) - 商業對齊"
+                            A["明確定義 Persona (誰的痛點?)"] --> B["設定 Success Metrics (成功指標)"]
+                            B --> C["辨識 Roadblocks (使用者為何拒用?)"]
+                            C --> D["評估 Decision Impact (改變何種決策?)"]
+                        end
+
+                        subgraph "第二階段: 流程架構 (Architecture) - 脈絡結構化"
+                            D --> E["繪製使用者故事對照 (User Story Mapping)"]
+                            E --> F["撰寫 Markdown 格式 User Story (Persona / What / Why)"]
+                            F --> G["制定驗收條件 (Acceptance Criteria) 並存入儲存庫"]
+                        end
+
+                        subgraph "第三階段: 設計與執行 (Design & Code) - AI 協作開發"
+                            G -->|作為高質量 Context 注入| H["AI 輔助生成設計規格與測試案例"]
+                            H --> I["AI Agent 自主編碼與實作 (Commodity Resource)"]
+                            I --> J["Validator 執行端到端自動驗收"]
+                            J --> K["部署上線與持續追蹤 (使用率 > 2次)"]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An implementation blueprint visual contrasting the human-driven business alignment phase with the AI-driven code generation phase (VAD methodology). The left half illustrates human collaboration: mapping user stories, analyzing personas, and defining value. The right half shows automated AI agents receiving markdown context, generating code, writing tests, and deploying. Clear arrows map the pipeline from human "value" to AI "execution". Neon purple and blue contrast theme.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video argues that once AI can write most of your
+                            code for you, what really matters shifts to "figuring
+                            out what to build," not "how to build it."
+                        </p>
+                        <p>Key takeaways</p>
+                        <p>
+                            Speaker Balázs Horváth says that writing code,
+                            generating specs, and writing tests can increasingly be
+                            handed off to AI, so the bottleneck in software
+                            development has shifted toward the human side: getting
+                            the right people into the room, clarifying the real
+                            requirements, and judging what's worth doing are now the
+                            hardest and most valuable parts.
+                        </p>
+                        <p>
+                            He shares an internal hackathon story: out of 21 AI
+                            agent ideas, 17 were ultimately abandoned — not because
+                            the technology didn't work, but because they lacked data
+                            access, a clear business owner, or any real business
+                            value. Only 4 actually shipped and made an impact. This
+                            shows that "being able to build it" doesn't mean "it's
+                            worth building."
+                        </p>
+                        <p>
+                            Balázs emphasizes that AI tends to produce "the most
+                            common answer." If you just use it to make an existing
+                            process a bit faster, you'll likely end up with "a
+                            faster horse" rather than "a car." Achieving a real
+                            qualitative shift requires humans to "read the room,"
+                            understand context, and redefine the problem.
+                        </p>
+                        <p>Key tools and methods</p>
+                        <p>
+                            He argues that the most important thing going forward is
+                            an "analysis toolkit," not pure coding skill, including:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    User Story Mapping: break a process down into
+                                    its backbone steps — for example, a customer
+                                    support flow: contacting, triaging, resolving,
+                                    closing. Place user stories under each step,
+                                    first capturing the high-level picture, then
+                                    deciding which stories the MVP should tackle
+                                    first and which go into the backlog.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Write user stories with a standard structure
+                                    (persona / what / why), for example: "As a
+                                    support lead, I want to sort cases by urgency,
+                                    so escalations don't get missed." AI is very
+                                    familiar with this format, and it can be used to
+                                    feed AI to generate specs, tests, and
+                                    implementation.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Each user story should come with acceptance
+                                    criteria, making it easy to derive test cases,
+                                    and this content should be properly stored in
+                                    markdown files in the repo, so AI has context to
+                                    look things up — the output quality improves
+                                    substantially.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>4 questions to judge whether something is worth doing</p>
+                        <p>
+                            Balázs proposes a 4-question framework to help clarify
+                            value:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Whose problem is this, exactly? Can it be pinned
+                                    down to a specific persona?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    What does "success" look like for them? What
+                                    situation indicates it actually helped them?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    What would make them refuse to use it? For
+                                    example, lack of platform support, a poor
+                                    experience, data security concerns, and so on.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    What decision will this "change"? Are we
+                                    actually helping them make a better choice?
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Organize the answers clearly and give them to AI as
+                            context — the results will be far better than just
+                            throwing out "build me a customer support agent."
+                        </p>
+                        <p>From Value → Architecture → Design (VAD)</p>
+                        <p>He proposes a way of thinking called VAD:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Value: first figure out what the value is and
+                                    how it's created.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Architecture: then look at how the existing
+                                    process works and what the underlying system
+                                    architecture looks like.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Design: only at the end do you design the
+                                    concrete features and interface.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Everyone has access to the same set of AI tools; what
+                            really separates people is who understands the business
+                            and the value better, not who codes faster.
+                        </p>
+                        <p>What it means to be "building the wrong thing"</p>
+                        <p>
+                            He also lists a few warning signs of "building the wrong
+                            thing":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Features ship a lot, and fast, but almost nobody
+                                    uses them.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Users only "poke at it" once and don't keep
+                                    using it; so don't just look at time-on-page —
+                                    look at the "repeat frequency" of specific
+                                    behaviors.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The demo looks great, but it can't be, or never
+                                    actually gets, deployed to real production.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The PRD was never actually tested with real
+                                    users or used to collect feedback.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            These are all classic mistakes of optimizing for "output
+                            volume" rather than "value."
+                        </p>
+                        <p>Where should the smartest people be placed</p>
+                        <p>
+                            In the past, we put our smartest people on writing code;
+                            now we should move them to the front line, facing
+                            customers and business problems, spending more time on
+                            "deciding what to do." Writing code itself has become
+                            relatively cheap and fast, while the cost of
+                            decision-making has gone up instead.
+                        </p>
+                        <p>
+                            He's not saying everyone needs to become a product
+                            manager or a consultant — rather, people with real
+                            hands-on experience need to be brought into the
+                            decision-making process, so the quality of "what to do"
+                            decisions goes up.
+                        </p>
+                        <p>Things you can start doing right away</p>
+                        <p>
+                            Finally, Balázs offers a few adjustments you can make
+                            immediately:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Check the metrics you're currently tracking. Cut
+                                    ones like "number of features shipped this
+                                    quarter" and replace them with "number of
+                                    features used more than twice."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Pull people who truly understand the domain into
+                                    roles closer to customers and decision-making,
+                                    rather than keeping them locked away writing
+                                    backend code.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Always do mapping before development: user story
+                                    maps, business model canvases, and so on —
+                                    clearly map out "where the value is" before
+                                    writing a single line of code.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The core message of the whole talk is: writing code will
+                            increasingly become a "commodity resource," and what AI
+                            truly cannot replace is the ability to read people, ask
+                            the right questions, and draw the right map — the
+                            thinking and communication skills that let a team "build
+                            the right thing, instead of just building the next
+                            thing."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=6bmM45jkMDY" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

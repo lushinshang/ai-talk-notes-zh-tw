@@ -1,0 +1,898 @@
+<div class="lightbox" id="doc-57" role="dialog" aria-modal="true" aria-label="Making Neural Networks Smaller: Quantization and Pruning">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    Making Neural Networks Smaller: Quantization and Pruning
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        讓神經網路更輕量：量化與剪枝技術深度解析
+                    </small>
+                </h3>
+                <p class="lb-sc">PrismML</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講探討了如何透過量化（Quantization）與相關技術使大型神經網路變得更小、更快且更省電，同時盡可能降低效能損失。以下是關鍵要點的摘要。
+                </p>
+                <p><strong>為什麼要對模型進行量化？</strong></p>
+                <p>
+                    講者首先說明了動機：訓練是一次性付費，但推論（Inference）則是針對每個 Token、每個使用者以及每場對話持續收費。
+                    <br />
+                    在 2023 年至 2025 年間，訓練成本雖然高昂，但增長相對穩定；而從 2024 年到 2025 年，推論成本已經達到數十億美元的規模，且仍在快速上升。量化能直接降低推論成本。
+                </p>
+                <p>除了成本之外，還有另外兩個關鍵壓力：</p>
+                <ol>
+                    <li>
+                        <p><strong>記憶體壓力與部署足跡</strong></p>
+                        <p>▫ 極大型模型（如 Kimi K2）在 16-bit 精度下根本無法塞入單張 GPU，必須切分（Sharding）部署在多張顯示卡上。</p>
+                        <p>▫ 將權重（Weights）量化至 1-bit，就可能將其放入單張 H200 中，這極大地簡化了推論架構。</p>
+                        <p>▫ 對於 7B 等級的模型，在 1-bit 量化後甚至能塞入手機中。</p>
+                        <p>▫ Prism/Bonsai 的範例：一個 1.7B 的模型在 1-bit 量化後，大小僅約 240MB——極其輕量。</p>
+                    </li>
+                    <li>
+                        <p><strong>能源與頻寬瓶頸</strong></p>
+                        <p>▫ 例如，使用 Int4（4-bit 整數）矩陣乘法代替 FP16 矩陣乘法，可以將能源消耗降低約一個數量級。</p>
+                        <p>▫ GPU 的計算能力每年增長約 60%，但記憶體頻寬（Memory Bandwidth）僅增長約 20%。如果量化能減少需要傳輸的 Bit 數，這實際上就是「用更少的頻寬擠出更多的計算」——讓人們提早體驗下一代硬體的效能。</p>
+                    </li>
+                </ol>
+                <p><strong>不要只量化權重：KV 快取（KV Cache）也會成為瓶頸</strong></p>
+                <p>
+                    講者特別警告：在長序列長度（Long Sequence Lengths）下，KV 快取的記憶體足跡將超過權重本身。
+                </p>
+                <ul>
+                    <li><p>KV 快取的大小隨著序列長度呈線性增長。</p></li>
+                    <li><p>一旦上下文達到 64K，KV 快取的記憶體使用量就已經大於模型權重。</p></li>
+                    <li>
+                        <p>如果權重透過量化進一步縮小，KV 與權重的比例將變得更加極端——KV 快取甚至在 16K 或 32K 時就會超過權重。</p>
+                        <p>所以當優化部署時，不能只關注權重——還必須考慮壓縮 KV 快取，或使用替代架構，如 SSM/Mamba 等級模型或混合架構。儘管這些架構在效能上尚未完全超越標準注意力機制（Attention），但已被大量最新模型採用。</p>
+                    </li>
+                </ul>
+                <p><strong>什麼是量化？從最接近值捨入法（Round-to-nearest）說起</strong></p>
+                <p>
+                    他用直觀的圖示解釋了基礎量化：
+                </p>
+                <ul>
+                    <li><p>假設神經網路某層的權重分佈大致呈高斯分佈（Gaussian Distribution，鐘形曲線）。</p></li>
+                    <li><p>建立一個「網格」：例如 4-bit 代表 16 個離散值。</p></li>
+                    <li><p>每個連續的權重值都被「捨入」到最近的網格點。</p></li>
+                    <li><p>結果：原本的連續分佈變成了僅有少數離散值的直方圖（Histogram）。</p></li>
+                </ul>
+                <p>不同精度下的直觀效果：</p>
+                <ul>
+                    <li><p>1-bit：只有 +1 和 -1（或某個常數的正負值）——幾乎無法描述曲線的形狀。</p></li>
+                    <li><p>三值化（Ternary，三個值）：加入了 0，提供了稀疏性（Sparsity）訊號，可表示「捨棄此連接」。</p></li>
+                    <li><p>2-bit：訊號稍多，但仍與連續曲線相去甚遠。</p></li>
+                    <li><p>4-bit：開始接近鐘形曲線——簡單的最接近值捨入通常勉強可行。</p></li>
+                    <li><p>8-bit：最接近值捨入幾乎沒有問題，對效能幾乎無影響。</p></li>
+                </ul>
+                <p><strong>最大的敵人之一：離群值（Outliers）</strong></p>
+                <p>
+                    如果所有權重都落在某個小區間內，量化會非常簡單；但一旦出現少數極端值（離群值 Outliers），整個動態範圍就會被拉大，導致一般數值被「擠」到同一個桶子裡——甚至縮小至 0。
+                </p>
+                <p>範例：</p>
+                <ul>
+                    <li><p>一個向量中大部分數值都接近 0，但有一個離群值為 0.95。</p></li>
+                    <li><p>如果單一量化範圍必須覆蓋整個向量，為了適應 0.95，許多接近 0 的小數值都會被量化為 0。</p></li>
+                    <li><p>在剪枝（Pruning）理論中，這些離群值通常被認為是最重要的權重，因此若對它們進行糟糕的量化，將嚴重損害模型效能。</p></li>
+                </ul>
+                <p><strong>對抗離群值：每群組（每通道）量化</strong></p>
+                <p>
+                    一個簡單的解決方案：不要對整個矩陣使用同一組量化參數，而是分組（Groups）量化。
+                </p>
+                <ul>
+                    <li><p>例如，對於一個 16×16 的矩陣，將每一行拆分為 4 個群組（每組 4 個數字）。</p></li>
+                    <li><p>每個群組自行決定其量化範圍與縮放比例（Scale）。</p></li>
+                    <li><p>如果離群值僅存在於某個群組中，它就只會影響該小群組——不會拖累整行或整層。</p></li>
+                </ul>
+                <p>代價：</p>
+                <ul>
+                    <li><p>必須為每個群組儲存一個縮放比例（可能是 FP16 或更低精度），這增加了一些額外的 Bit 數。</p></li>
+                    <li><p>講者以 Bonzai 模型為例：群組大小為 128，每個群組儲存一個額外的 FP16 縮放比例，相當於每個權重增加了約 0.125 bit，因此「1-bit」權重在實務上實際約為 1.125 bit。</p></li>
+                    <li><p>如果縮放比例本身也以較低精度（如 4-bit）儲存，則開銷可進一步降低。</p></li>
+                </ul>
+                <p>
+                    總體而言，這是一個「用稍微多一點的後設資料（Metadata）換取更好量化結果」的案例。
+                </p>
+                <p><strong>旋轉（Rotations）：分散離群值的能量</strong></p>
+                <p>
+                    另一類技術是各種「旋轉」轉換，最經典的是哈達瑪轉換（Hadamard Transform）。
+                </p>
+                <p>直觀概念：</p>
+                <ul>
+                    <li><p>如果一個向量的某個維度特別大，而其餘維度很小，將其左乘一個哈達瑪矩陣會將該極端值的能量分散到所有維度上，使每個維度僅微幅增加。</p></li>
+                    <li><p>如此一來，原本單一的離群值就不再那麼極端，變得更容易用較少的 Bit 來表達。</p></li>
+                </ul>
+                <p>在不破壞網路功能的前提下，實務上是如何做到的：</p>
+                <ul>
+                    <li><p>直接對權重進行哈達瑪轉換會扭曲網路功能。</p></li>
+                    <li><p>常見做法：分別將權重與活化值（Activations）乘以哈達瑪矩陣（即在線性層前後加入相同的正交轉換），然後分別進行量化。</p></li>
+                    <li><p>由於哈達瑪是正交矩陣，在兩側應用它及其逆轉換可使網路在功能上保持等價，但中間的部分此時存在於更容易量化的哈達瑪空間中。</p></li>
+                    <li><p>核心思想：將數據移至更適合量化的座標系中，並在該空間中進行處理。</p></li>
+                </ul>
+                <p><strong>混合精度與 SVD-Quant：轉移難點與拆分優化</strong></p>
+                <p>
+                    接著，講者討論了「混合精度（Mixed Precision）」：
+                    <br />
+                    在實務上，當有人宣稱「4-bit 模型」時，通常並非每一層的每個權重都是 4-bit。例如：
+                </p>
+                <ul>
+                    <li><p>NVIDIA 的 NVFP4 實際上更接近 4.5-5 bit。</p></li>
+                    <li><p>許多系統將關鍵部分（如輸出頭 LM head）保持在 8-bit 或 16-bit，僅降低其他部分的精度。</p></li>
+                </ul>
+                <p><strong>SVD-Quant 的核心思想</strong></p>
+                <p>
+                    SVD-Quant 試圖將權重與活化值同時量化至 Int4，這非常困難。其方法大致分解為以下步驟：
+                </p>
+                <ol>
+                    <li><p>首先分析活化值，發現其中存在離群值——直接量化會造成嚴重損害。</p></li>
+                    <li><p>先進行每群組量化，但效果仍不夠好。</p></li>
+                    <li>
+                        <p>接著引入「平滑（Smoothing）」：</p>
+                        <p>▫ 將活化值乘以一個對角矩陣 D，將原始 X 轉化為 X̂，從而「壓平」X 的分佈，使其更適合量化。</p>
+                        <p>▫ 相應地，權重會乘以 D 的逆矩陣，這使得權重變得更難量化——難點已從活化值轉移到了權重上。</p>
+                    </li>
+                    <li>
+                        <p>然後使用 SVD + LoRA 來處理此時更難量化的權重：</p>
+                        <p>▫ 對轉換後的權重進行 SVD，找出主導方向（對應離群值）。</p>
+                        <p>▫ 利用這些方向建立一個 LoRA 分支（低秩路徑 L1、L2），並將此「難以量化的部分」作為高精度旁路通道儲存。</p>
+                        <p>▫ 此時主幹權重 Ŵ 即可量化為低 Bit，因為最棘手的方向已被拆分出去。</p>
+                    </li>
+                </ol>
+                <p>最終結果：</p>
+                <ul>
+                    <li><p>活化值：在平滑後的空間中變得容易量化。</p></li>
+                    <li><p>權重：主幹部分可量化為 Int4；困難的部分則透過高精度 LoRA 分支進行補償。</p></li>
+                    <li><p>LoRA 分支僅增加極少量的記憶體與推論計算開銷，卻換來了顯著的模型整體壓縮。</p></li>
+                </ul>
+                <p>
+                    講者用「牛排圖」做了直觀演示：
+                </p>
+                <ul>
+                    <li><p>原始影像是基準牛排。</p></li>
+                    <li><p>僅對權重或僅對活化值進行量化的方法，牛排「看起來仍像牛排，但已失真」。</p></li>
+                    <li><p>採用天真的全 Int4 量化，影像會嚴重扭曲。</p></li>
+                    <li><p>使用 SVD-Quant，以 Int4 權重與活化值重建的影像與原始影像幾乎完全相同。</p></li>
+                </ul>
+                <p>
+                    這個例子也突顯出，權重與活化值在處理離群值與量化時，形成了一種「對偶性（Duality）」——難度可以在兩者之間轉移與平衡。
+                </p>
+                <p><strong>Bonzai 模型：真正的「統一位元寬度（Uniform Bit-width）」1-bit / 三值化模型</strong></p>
+                <p>
+                    許多所謂的 2-bit 或 4-bit 模型實際上是混合精度。Prism 的目標是讓每一層與每個權重都具有相同的位元寬度——不留逃生口。
+                </p>
+                <ul>
+                    <li>他們實作並發布了兩條路線：</li>
+                </ul>
+                <p>▫ 全 1-bit 權重模型</p>
+                <p>▫ 全三值化權重模型（-1, 0, 1）</p>
+                <ul>
+                    <li><p>所有算子核心（Kernels）均已開源，可在標準後端（llama.cpp、MLX、vLLM 等）上運行，並在真實硬體上進行了測量。</p></li>
+                    <li><p>因為每群組的縮放比例，實際有效位元寬度約為每個權重 1.125 bit。</p></li>
+                </ul>
+                <p><strong>效能與記憶體結果</strong></p>
+                <p>
+                    在涵蓋 IFEVAL、GSM8K、HumanEval、BFCL、MUSER、MMLU Redux 等六項基準測試的平均表現中：
+                </p>
+                <ul>
+                    <li><p>與全精度 Qwen 3 模型相比，記憶體需求降低了約一個數量級。</p></li>
+                    <li><p>它仍保留了原始效能的 90-95%。</p></li>
+                </ul>
+                <p>在「模型大小 vs 平均分數」的柏拉圖圖表（Pareto Chart）上：</p>
+                <ul>
+                    <li><p>Qwen 與 Mistral 代表的模型家族形成了一條前沿（Frontier）。</p></li>
+                    <li><p>Bonzai 模型在圖表上顯著向「左」移動，這意味著它以小得多的模型體積達到了相當的效能——展示了「壓縮智能（Compressed Intelligence）」的潛力。</p></li>
+                </ul>
+                <p><strong>速度與能源消耗</strong></p>
+                <p>
+                    實測的推論速度與能耗也展現出明顯優勢：
+                </p>
+                <ul>
+                    <li>在 RTX 4090 上，針對相同模型：</li>
+                </ul>
+                <p>▫ 傳統高位元版本：約 59 tokens/s</p>
+                <p>▫ 1-bit Bonzai：約 368 tokens/s（提升約 6 倍）</p>
+                <ul>
+                    <li><p>類似的速度提升趨勢也出現在 Apple M4 Mac 上。</p></li>
+                    <li><p>在 iPhone 上，原始精度或 8-bit 版本根本無法塞入——只能使用 4-bit；而 1-bit 搭配良好的實作，在手機上的 tokens/s 可以逼近桌上型 GPU。</p></li>
+                    <li><p>在能源方面：無論是在 4090、M4 還是 iPhone 上，1-bit 版本的功耗（瓦特數）都顯著降低。</p></li>
+                </ul>
+                <p><strong>總結</strong></p>
+                <ul>
+                    <li><p>量化的主要目標是降低推論成本、記憶體與能耗，使大模型能在更多地方（雲端、邊緣、手機）實際部署。</p></li>
+                    <li><p>簡單的「最接近值捨入」低位元量化在 4-bit 以下會面臨嚴峻挑戰，特別是離群值。</p></li>
+                    <li><p>每群組量化、旋轉（哈達瑪）、混合精度、平滑與 SVD+LoRA 等技術，構成了目前對抗離群值、縮小「量化差距」的主要工具箱。</p></li>
+                    <li><p>權重與活化值在這些方法中具有對偶關係，允許將難度從一側轉移到另一側並分別處理。</p></li>
+                    <li><p>Prism 的 Bonzai 模型證明，在真實硬體上，只要經過精心設計與實作，像 1-bit/三值化這樣的極限量化，已經能在多個基準測試中逼近全精度模型的效能，同時帶來巨大的記憶體節省、顯著的速度提升與更低的能耗。</p></li>
+                </ul>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>推論成本（Inference Cost）的軟硬體權衡</strong>：在台灣企業導入 LLM 應用的現狀中，「訓練成本」是一次性的，但「推論算力」是持續消耗的負擔。演講指明，隨著模型規模與 Context 增長，記憶體頻寬（Memory Bandwidth）已成為 GPU 的最大瓶頸（每年僅增長 20%）。量化技術（如 4-bit 甚至 1-bit/Ternary）是「以計算換頻寬」，直接突破硬體物理極限。</li>
+                    <li><strong>KV Cache 的「靜默威脅」</strong>：大多數開發者只關注模型權重（Weights）的大小，但當 Agent 執行長文本任務時（如分析台灣特有的長篇財報或合約），KV Cache 在 64K 長度時的記憶體佔用就會超越 Weights。因此，單純量化權重是不夠的，必須同時對 KV Cache 進行量化或考慮 SSM/Mamba 等非 Transformer 新架構。</li>
+                    <li><strong>對抗離群值（Outliers）的「數學魔術」</strong>：量化的最大敵人是少數極端重要的 activation/weight 值。演講中提到的 Hadamard 旋轉（分散能量）、SVD-Quant 與 LoRA 旁路（以高精度 LoRA 通道補償 Int4 的精度損失），是非常優雅的學術轉工業落地實務，對台灣自行研發/微調（Fine-tune）專用 LLM 的團隊具有極高的參考價值。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>Edge 端模型評估</strong>：面對在 edge 端（如台灣的 IoT 設備、車載系統、工業電腦）部署 AI 的需求，PrismML 的 Bonzai 模型（1-bit / 240MB 級別）提供了一條新路徑。我們應如何評估 1-bit 模型在台語、客語等在地化語言與文化的理解力衰減程度？</li>
+                    <li><strong>晶片級硬體加速</strong>：在實務上，若使用 SVD-Quant 等進階混合精度技術，雖然模型變小了，但對特定硬體核心（Kernel）的依賴性很高。台灣的硬體廠商（如聯發科、華碩等）在設計裝置端（On-device）晶片時，該如何對這類新量化格式提供硬體級加速？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "OutlierProblem[1. 離群值 (Outliers) 量化瓶頸]"
+                                Weights["模型權重 (Gaussian 分佈)"]
+                                Outliers["⚠️ 離群極端值 (Outliers)"]
+                                Outliers -->|拉大動態範圍| Normal["正常數值被擠壓 / 歸零"]
+                            end
+
+                            subgraph Solutions["2. 對抗離群值的核心技術"]
+                                direction TB
+                                Group["每群組量化 (Per-group Scale)"] -->|群組隔離| GroupResult["限制離群值影響範圍 (額外約 0.125 bit)"]
+                                
+                                Hadamard["哈達瑪旋轉 (Hadamard Rotation)"] -->|正交轉換| RotResult["分散極端能量至所有維度"]
+                                
+                                SVDQuant["SVD-Quant (對偶平滑 & 拆分)"] -->|對角矩陣 D 平滑| Act["壓平活化值 (Activations) -> Int4"]
+                                SVDQuant -->|逆矩陣 D^-1 + SVD| WeightLoRA["權重拆分為 Int4 主幹 + 高精度 LoRA 旁路"]
+                            end
+
+                            subgraph "HardwareDeployment[3. 極致量化部署實踐 (Bonzai 1-bit)]"
+                                Ternary["三值化權重 (-1, 0, 1)"] -->|無逃生口統一寬度| OSKernels["開源核心 (MLX / vLLM / llama.cpp)"]
+                                OSKernels -->|GPU / Mac M4 / iPhone| Speedup["🚀 RTX 4090 速度提升 6 倍 (368 t/s)"]
+                            end
+
+                            Weights & Outliers --> Solutions
+                            GroupResult & RotResult & Act & WeightLoRA --> HardwareDeployment
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A highly professional machine learning architectural diagram. It contrasts the "Outlier Quantization Bottleneck" (showing a Gaussian curve with outlier distortion) with three state-of-the-art solutions: Per-group Quantization, Hadamard Rotation (energy spreading), and SVD-Quant (splitting activations and weights using LoRA). The diagram wraps up with edge deployment results on hardware. Color scheme: dark blue background, hot pink highlights for outliers, and soft teal for successful paths.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk explains how quantization and related
+                            techniques can make large neural networks smaller,
+                            faster, and more power-efficient, while losing as little
+                            performance as possible. Below is a summary of the key
+                            points.
+                        </p>
+                        <p>Why quantize a model?</p>
+                        <p>
+                            The speaker first explains the motivation: you pay for
+                            training once, but you pay for inference on every token,
+                            every user, every conversation.<br />
+                            Between 2023 and 2025, training cost, while high, grew
+                            relatively steadily; from 2024 to 2025, inference cost
+                            has already reached the multi-billion-dollar range, and
+                            it's still rising fast. Quantization directly lowers
+                            inference cost.
+                        </p>
+                        <p>Beyond cost, there are two other key pressures:</p>
+                        <ol>
+                            <li>Memory pressure and deployment footprint</li>
+                        </ol>
+                        <p>
+                            ▫ A truly massive model (like Kimi K2) simply doesn't
+                            fit on a single GPU at 16-bit precision — it needs to be
+                            sharded across multiple cards.
+                        </p>
+                        <p>
+                            ▫ Quantize the weights down to 1-bit, and it can
+                            potentially fit on a single H200, greatly simplifying
+                            the inference architecture.
+                        </p>
+                        <p>
+                            ▫ For a 7B-class model, after 1-bit quantization it can
+                            even fit on a phone.
+                        </p>
+                        <p>
+                            ▫ Prism/Bonsai's example: a 1.7B model, after 1-bit
+                            quantization, comes out to about 240MB — extremely
+                            small.
+                        </p>
+                        <ol start="2">
+                            <li>Energy and bandwidth bottlenecks</li>
+                        </ol>
+                        <p>
+                            ▫ For example, using Int4 (4-bit integer) matrix
+                            multiplication instead of FP16 matrix multiplication can
+                            cut energy consumption by roughly an order of magnitude.
+                        </p>
+                        <p>
+                            ▫ GPU compute capability grows roughly 60% a year, but
+                            memory bandwidth grows only about 20%. If quantization
+                            can reduce the number of bits that need to be moved,
+                            that's effectively "squeezing more compute out of less
+                            bandwidth" — getting a taste of next-generation hardware
+                            early.
+                        </p>
+                        <p>
+                            Don't just quantize the weights: the KV cache becomes a
+                            bottleneck too
+                        </p>
+                        <p>
+                            The speaker specifically warns: at long sequence
+                            lengths, the KV cache's memory footprint will exceed
+                            that of the weights.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    KV cache size grows linearly with sequence
+                                    length.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once context reaches 64K, the KV cache's memory
+                                    usage is already bigger than the model weights.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If the weights are then shrunk further via
+                                    quantization, the KV ratio gets even more
+                                    extreme — the KV cache can exceed the weights
+                                    even at 16K or 32K.<br />
+                                    So when optimizing deployment, you can't only
+                                    worry about weights — you also need to consider
+                                    compressing the KV cache or using alternative
+                                    architectures, such as SSM/Mamba-style models or
+                                    hybrid architectures. Although these don't yet
+                                    fully surpass standard attention in performance,
+                                    they've already been adopted by a large number
+                                    of the newest models.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>What is quantization? Starting with round-to-nearest</p>
+                        <p>
+                            He uses an intuitive picture to explain basic
+                            quantization:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Suppose a neural network layer's weights are
+                                    distributed roughly like a Gaussian (a bell
+                                    curve).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Build a "grid": for example, 4-bit represents 16
+                                    discrete values.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Every continuous weight value gets "rounded" to
+                                    the nearest grid point.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The result: what was a continuous distribution
+                                    becomes a histogram with only a handful of
+                                    discrete values.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>The intuitive effect at different precisions:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    1-bit: only +1 and −1 (or ± some constant) — it
+                                    describes almost none of the shape.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    ternary (three values): adds a 0, providing a
+                                    sparsity signal that can express "drop this
+                                    connection."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    2-bit: a bit more signal, but still far from the
+                                    continuous curve.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    4-bit: starts to approximate the bell curve —
+                                    simple round-to-nearest is usually just about
+                                    workable.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    8-bit: round-to-nearest has barely any issues,
+                                    with little impact on performance.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>One of the biggest enemies: outliers</p>
+                        <p>
+                            If all the weights sit within some small range,
+                            quantization is easy; but once a few extreme values
+                            (outliers) appear, the whole dynamic range gets
+                            stretched, and ordinary values get "squeezed" into the
+                            same bucket — or even collapse to 0.
+                        </p>
+                        <p>Example:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A vector where most values sit near 0, with one
+                                    outlier at 0.95.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If a single quantization range has to cover the
+                                    whole vector, then to accommodate that 0.95,
+                                    many small values near 0 get quantized down to
+                                    0.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    These outliers are often considered the most
+                                    important weights in pruning theory, so
+                                    quantizing them poorly can badly hurt
+                                    performance.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Fighting outliers: per-group (per-channel) quantization
+                        </p>
+                        <p>
+                            A simple solution: instead of using one set of
+                            quantization parameters for the whole matrix, quantize
+                            in groups.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    For example, for a 16×16 matrix, split each row
+                                    into 4 groups (4 numbers per group).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Each group determines its own quantization range
+                                    and scale.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If an outlier only exists within one group, it
+                                    only affects that small group — it won't drag
+                                    down the whole row or layer.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>The cost:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    You need to store one scale per group (possibly
+                                    FP16 or lower precision), adding a small amount
+                                    of "extra bits."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The speaker gives the Bonzai model as an
+                                    example: with a group size of 128, storing one
+                                    extra FP16 scale per group works out to about
+                                    0.125 extra bits per weight, so the "1-bit"
+                                    weights actually come to about 1.125 bits in
+                                    practice.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If the scale itself is also stored at lower
+                                    precision (e.g., 4-bit), the overhead can be
+                                    reduced further.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Overall, this is a case of trading a bit more metadata
+                            for better quantization results.
+                        </p>
+                        <p>
+                            Rotations: spreading out outlier energy
+                        </p>
+                        <p>
+                            Another line of technique is various "rotation"
+                            transforms, the most classic being the Hadamard
+                            transform.
+                        </p>
+                        <p>The intuition:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    If one dimension of a vector is especially large
+                                    and the rest are small, multiplying it on the
+                                    left by a Hadamard matrix spreads the large
+                                    value's energy across all dimensions, so each
+                                    dimension only grows slightly.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    That way, the original single outlier is no
+                                    longer so extreme, and becomes easier to express
+                                    with fewer bits.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            How this is done in practice without breaking the
+                            network:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Applying the Hadamard transform directly to the
+                                    weights would distort the network's function.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The common approach: multiply both weights and
+                                    activations by the Hadamard matrix separately
+                                    (i.e., add the same orthogonal transform before
+                                    and after a linear layer), then quantize each
+                                    separately.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Because Hadamard is an orthogonal matrix,
+                                    applying it and then its inverse on either side
+                                    leaves the network functionally equivalent, but
+                                    the piece in between now lives in a Hadamard
+                                    space that's more amenable to quantization.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The core idea: move the data into a coordinate
+                                    system that's more quantization-friendly, and do
+                                    your work there.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Mixed precision and SVD-Quant: shifting the hard part
+                            and splitting it apart
+                        </p>
+                        <p>
+                            Next, the speaker discusses "mixed precision":<br />
+                            In practice, when someone claims a "4-bit model," it
+                            usually isn't the case that every weight in every layer
+                            is really 4-bit. For example:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    NVIDIA's NVFP4 is actually closer to 4.5–5 bits.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Many systems keep critical parts like the output
+                                    head (LM head) at 8-bit or 16-bit, and only
+                                    lower the precision elsewhere.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>SVD-Quant's core idea</p>
+                        <p>
+                            SVD-Quant attempts to quantize both weights and
+                            activations to Int4, which is very hard. Its approach
+                            breaks down into roughly these steps:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    First analyze the activations and discover there
+                                    are outliers in them — quantizing directly would
+                                    cause heavy damage.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Do group-based quantization first (per-group, as
+                                    described above), but it's still not good
+                                    enough.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Then introduce "smoothing":</p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Multiply the activations by a diagonal matrix D,
+                            turning the original X into X̂, so that X's distribution
+                            gets "flattened," making it more quantization-friendly.
+                        </p>
+                        <p>
+                            ▫ Correspondingly, the weights are multiplied by D's
+                            inverse, which makes the weights harder to quantize —
+                            the problem has been shifted from the activations to the
+                            weights.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                Then use SVD + LoRA to handle the
+                                now-harder-to-quantize weights:
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Run SVD on the transformed weights to find the
+                            dominant directions (corresponding to the outliers).
+                        </p>
+                        <p>
+                            ▫ Use those directions to build a LoRA branch (the
+                            low-rank path L1, L2), and store this "hard-to-quantize
+                            part" as a high-precision side channel.
+                        </p>
+                        <p>
+                            ▫ The backbone weights Ŵ can then be quantized to low
+                            bits, since the hardest directions have already been
+                            split off.
+                        </p>
+                        <p>The final result:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Activations: become easy to quantize in the
+                                    smoothed space.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Weights: the backbone part can be quantized to
+                                    Int4; the difficult part is compensated for via
+                                    the high-precision LoRA branch.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The LoRA branch only adds a small amount of
+                                    memory and a little inference compute overhead,
+                                    in exchange for substantial overall model
+                                    compression.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The speaker gives an intuitive demonstration using a
+                            "steak picture":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>The original image is the baseline steak.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    With methods that quantize only weights or only
+                                    activations, the steak "still looks like a steak
+                                    but is distorted."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    With naive full-Int4 quantization, the image is
+                                    badly distorted.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    With SVD-Quant, the reconstructed image with
+                                    Int4 weights and activations looks almost
+                                    identical to the original.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This example also highlights that weights and
+                            activations, when it comes to handling outliers and
+                            quantization, form something like a "duality" —
+                            difficulty can be shifted and balanced between the two.
+                        </p>
+                        <p>
+                            The Bonzai model: a truly "uniform bit-width" 1-bit /
+                            ternary model
+                        </p>
+                        <p>
+                            Many so-called 2-bit or 4-bit models are actually mixed
+                            precision. What Prism wants to do is make every layer
+                            and every weight the same bit width — no escape hatch.
+                        </p>
+                        <ul>
+                            <li>They implemented and released two paths:</li>
+                        </ul>
+                        <p>▫ A fully 1-bit weight model</p>
+                        <p>▫ A fully ternary weight model (−1, 0, 1)</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    All kernels are open source, running on standard
+                                    backends (llama.cpp, MLX, vLLM, etc.), and
+                                    measured on real hardware.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Because of the per-group scale, the actual
+                                    effective bit width is about 1.125 bits/weight.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Performance and memory results</p>
+                        <p>
+                            Averaged across a set of six benchmarks (such as IFEVAL,
+                            GSM8K, HumanEval, BFCL, MUSER, MMLU Redux):
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Compared to the full-precision Qwen 3 model,
+                                    memory requirements drop by roughly an order of
+                                    magnitude.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    It still retains about 90–95% of the original
+                                    performance.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>On the "model size vs. average score" Pareto chart:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Model families represented by Qwen and Mistral
+                                    form a frontier.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The Bonzai model shifts noticeably to the "left"
+                                    on this chart, meaning it reaches comparable
+                                    performance at a much smaller model size —
+                                    demonstrating the potential of "compressed
+                                    intelligence."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Speed and energy consumption</p>
+                        <p>
+                            Measured inference speed and energy consumption also
+                            show clear advantages:
+                        </p>
+                        <ul>
+                            <li>On an RTX 4090, for the same model:</li>
+                        </ul>
+                        <p>
+                            ▫ The traditional, higher-bit version: about 59 tokens/s
+                        </p>
+                        <p>▫ 1-bit Bonzai: about 368 tokens/s (roughly 6x)</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A similar speedup trend shows up on an Apple M4
+                                    Mac as well.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On an iPhone, the original precision or the
+                                    8-bit version won't fit — you can only use
+                                    4-bit; while 1-bit, with a good implementation,
+                                    can hit tokens/s on a phone that approach a
+                                    desktop GPU's.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On energy: across the 4090, M4, and iPhone
+                                    alike, the 1-bit version's wattage draw is
+                                    markedly lower.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Summary</p>
+                        <p>Putting the whole talk together:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The main goal of quantization is to reduce
+                                    inference cost, memory, and energy consumption,
+                                    so large models can be practically deployed in
+                                    more places (cloud, edge, phone).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Plain "round to nearest" low-bit quantization
+                                    runs into serious challenges below 4-bit,
+                                    outliers especially.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Techniques like per-group quantization, rotation
+                                    (Hadamard), mixed precision, smoothing, and
+                                    SVD+LoRA make up the current main toolbox for
+                                    fighting outliers and narrowing the
+                                    "quantization gap."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Weights and activations have a dual relationship
+                                    across these methods, letting you shift
+                                    difficulty from one side to the other and handle
+                                    it separately.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Prism's Bonzai model demonstrates that, on real
+                                    hardware, extreme quantization like
+                                    1-bit/ternary — with careful design and
+                                    implementation — can already come close to
+                                    full-precision model performance across multiple
+                                    benchmarks, while delivering huge savings in
+                                    memory, big speed gains, and lower energy use.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/2qeEal55TEw?si=Qf7-0V3yklWUsJKf" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

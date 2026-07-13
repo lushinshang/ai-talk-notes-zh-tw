@@ -1,0 +1,369 @@
+<div class="lightbox" id="doc-1" role="dialog" aria-modal="true" aria-label="5 Lessons from the Classroom for Evaluating Agents">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    5 Lessons from the Classroom for Evaluating Agents
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        來自教室的 5 堂課：如何有效評估 AI Agent
+                    </small>
+                </h3>
+                <p class="lb-sc">Andrew Zigler, Dev Interrupted</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講探討如何將課堂教學與學生評估的思維，引進至 AI Agent（代理）的設計與評估中。
+                </p>
+                <p>
+                    講者 Andrew Zigler 首先分享了兩次失敗的黑客松經驗。第一次是一個基於感測器的遊戲應用程式：他和隊友各自使用不同的 Agent 和工具（前端、後端）進行高速開發，但最後卻無法順利整合——Demo 時只能展示前端，後端完全沒接上。第二次是一個資料科學 Agent 的黑客松：面對結構化與非結構化文件的龐雜混合，他試圖用規則和筆記來「暴力控制」LLM，結果只得到平庸的成果和混亂的程式庫（Repo）。事後他問 Cursor「為什麼我輸了？」，Cursor 回覆他：他一直在「與 LLM 對抗」而非「教導它」——這讓他意識到自己只是不斷堆疊規則，卻從未真正向模型示範與教導什麼才是好的答案。
+                </p>
+                <p>
+                    接著，他將自己的教學經驗融入其中。第一個類比是課堂行事曆/學生的聯絡簿：寫下每日學習目標與作業，是預測長期學習成效最早且最強的指標之一。這對 Agent 來說也是一樣的——僅依靠短期記憶或對話紀錄是不夠的。我們需要的是一個持久、可共享且結構化的「議程/計畫（Agenda/Plan）」，讓人類與多個 Agent 保持上下文同步，而不是每個人都往各自的方向逆衝。
+                </p>
+                <p>
+                    這引出了核心的工具概念：Steve Yegge 的 Gastown 及其核心原語（Primitive）「Beads（珠子）」。Beads 本質上是一堆 JSON 節點——每個節點包含 ID、標題、描述、筆記等——它們可以連結成一個圖（Graph，包含依賴關係、Epic、子任務），類似於「結構化的 Jira 票券」。最大的不同在於，對 Agent 而言，寫入 Bead 只是一個輕量級的工具呼叫（Push/Pull）——不需要在修改檔案前先讀取整個檔案，從而避免了 Markdown 筆記每次都要讀取完整檔案、甚至污染 Context（上下文）的摩擦。因此，Beads 成為了他所說的「議程」：一個人類與 Agent 都能閱讀並執行的任務圖。
+                </p>
+                <p>
+                    他分享了他後來的黑客松工作流：在 The Atlantic 的競賽中，他沒有直接開始寫程式碼，而是花了幾個小時對著電腦說話（使用 Whisper 進行語音輸入），詳細描述他想打造的產品——將 The Atlantic 的文章轉化為虛擬教室系統，教師可以從文章中組裝課程，而學生可以閱讀、劃重點、撰寫綜合多個來源的論文，並被引導進行正確的引用。他首先將所有內容——競賽規則、評審偏好、他自己的教學專業知識以及他的產品願景——整理成參考資料，然後與 Agent 合作將其分解為大量微小且互相關聯的 Bead 任務。一旦「開始上課」且 Bead 圖建立完成，他就啟動 Claude Code 讓 Agent 根據這些 Beads 自動進行實作，而他自己則去吃午餐並協助其他隊伍。當他回來時，大部分功能在第一次嘗試時就已經就緒，他只需要處理一些 UI 細節和 Demo 資料。最終，他在黑客松中獲得第一名，而他自己幾乎沒有手寫任何程式碼。
+                </p>
+                <p>
+                    這個工作流讓他意識到，只要在前期清楚教導什麼是好的結果，並將其分解為結構化任務，Agent 就能在中後期高度自主地運作。這與他在教室裡所做的完全相同：教師從「逆向設計（Backward Design）」開始——首先定義學生在學期末應該了解什麼，以及期末考長什麼樣子——然後才設計教學活動。用工程術語來說，這就是 TDD（測試驅動開發）思維。
+                </p>
+                <p>
+                    接著他更進一步探討：如何系統化地評估 Agent 的效能。傳統上，許多人喜歡建立一個雷達圖（Spider Chart），針對五個維度評分 0-5（如實用性、真實性、語氣等），但他引用了 Hammel 的觀點，指出這類儀表板對於優化幾乎沒有用處，因為 4.7 分與 4.9 分之間的差異既模糊又難以追溯。更好的方法是將大問題分解為許多微小的二元（Pass/Fail，通過/失敗）檢查點，一旦累積了足夠的數據，就可以向上游追溯，找出到底是哪裡出了問題。
+                </p>
+                <p>
+                    接著他轉向教育中的「評分量規（Rubric）」隱喻：就像數學考試一樣，你不能只檢查最終答案是否正確，還必須看學生是否「展現了完整的運算步驟」。一個好的學生既能得到正確答案，又能寫出清晰的步驟，這本質上是一組二元 Pass/Fail 條件的集合。這同樣適用於 Agent：你不能只看輸出，還需要看中間的決策鏈。在這裡，Beads 的功能就像要求 Agent「展現其工作步驟」：每個 Bead 都記錄了當時正在處理的任務、其依賴關係、其推理過程和筆記。隨後在評測與錯誤分析中，你可以直接看到思考在哪個階段出錯，或者從哪個錯誤的資料來源抓取了關鍵前提，而不是只看到最終的一行答案。
+                </p>
+                <p>
+                    他也展示了如何將 Beads 連接到 Asana：他的 Agent 自稱為「Fish（魚）」，每個 Bead 都可以同步到一個微型的 Asana 任務中，因此不僅是他，他的同事也能直接透過 Asana 指派工作給 Agent。反之，Agent 也可以利用 Beads「向人類求助」——例如，有一次某個 Agent 注意到另一個 Agent 有牛仔帽頭像，而它自己沒有，於是它開了一個「人類任務 Bead」要求他幫忙畫一頂帽子。這個例子展示了 Beads 如何作為雙向協調介面，在此介面中「人類只是另一種工具」。
+                </p>
+                <p>
+                    在持續的實踐中，他讓 Agent 繼續使用這種結構化工作流，並讓 Agent 反過來「研究它們自己」。例如，他將 The Atlantic 黑客松的所有 Beads 作為資料集，要求同一組 Agent 重新閱讀該專案是如何準備、分解並成功實作的。這些 Agent 最終為他寫了一篇白皮書《Mise en place for agentic coding》（Agent 程式碼開發的準備就緒），從刻意準備的角度分析了 Agentic 開發流程。這篇論文最終被一個關於 Vibe Coding 的學術研討會接受，並發表在 arXiv 上；他是官方名列的作者，但大部分實際內容是由 Agent 產生的。對他來說，這表明只要資料（Beads）足夠結構化，Agent 不僅能寫程式碼，還能參與關於它們自身如何運作的研究與方法論建構。
+                </p>
+                <p>
+                    最後，他將所有這些歸納為幾項借鑑自教室的原則，用於評估和改進 Agent 系統：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            將專案視為教室，並從「逆向設計」開始：在開始構建之前，清楚定義成功是什麼模樣，以及期末評測/考試長什麼樣子。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            就像學生每天在家庭聯絡簿上寫字一樣，給人類和 Agent 一個共享的「議程（Agenda）」——這裡指的是像 Beads 這樣的結構化圖，而不是分散的 Markdown 筆記。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            透過示範來教學，而非堆疊規則——提供豐富的正反面範例和技能庫，讓 Agent 真正看到「好」的標準。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            建立「展現步驟」的評分量規：不要只看答案是否正確，要觀察它沿途進行了哪些工具呼叫、查找了哪些資料，以及建立了哪些 Beads，以便評測指向具體、可改進的步驟，而非抽象的分數。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            為評測層提供「反向壓力（Back Pressure）」：將失敗任務的信號和隨堂測驗式的隨機抽查結果，一路回饋到 Prompt、技能、工具設計和系統架構中，將整個 Agent 系統轉化為「自我修正的環境」，而非被動的日誌記錄觀察系統。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    總結來說，這場演講以教師的視角提醒工程師：最好的評測系統不是一疊考卷，而是一個能讓學生（Agent）持續學習、反思和自我修正的「學習環境」——而像 Beads 這樣的結構化原語，正是讓這種環境在 Agent 系統中具體化的一種方式。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>逆向設計（Backward Design）與 TDD 的融合</strong>：講者強調在 Agent 開發初期，必須先定義評測（Eval）與成功標準。台灣企業在導入 Generative AI 時，常犯的錯誤是先寫 Prompt 與串接 API，等到效果不佳時才試圖調整。透過「逆向設計」，在開發前定義好 Pass/Fail 的檢查點，才能確保 Agent 的疊代有方向可循。</li>
+                    <li><strong>Beads 任務圖做為人機協作的新媒介</strong>：相較於非結構化的對話紀錄（Chat History）或複雜的 Markdown 檔案，Gastown 的 Beads（JSON 節點組成的任務圖）提供了一種輕量級、結構化且具備依賴關係的溝通界面。這讓 Agent 呼叫工具更為高效（無須讀取完整 Context），也讓人類能以專案管理（如 Asana）的方式直接干預與協調 Agent。</li>
+                    <li><strong>拒絕對話框評分，擁抱細粒度的二元評測</strong>：傳統的雷達圖評分（如 1-5 分）在實際生產環境（Production）中很難作為優化的依據。講者倡導的 Rubric（評分量規）思維，是將複雜的任務拆解成多個「Pass/Fail」的微小步驟。這種「展現運算步驟（Show Your Work）」的設計，讓工程師能在評測失敗時，精確定位是哪一個工具呼叫或哪一步推理出錯。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>在台灣企業的敏捷開發流程中，如何引入 Beads 這類「結構化任務圖」來管理 Agent？</strong> 團隊是否準備好讓 Agent 參與專案管理系統（如 Jira 或 Asana）並進行雙向的任務指派？</li>
+                    <li><strong>當 Agent 產生的程式碼或研究報告（如論文 arXiv）逐漸增加時，企業該如何制定「知識驗收量規（Rubric）」</strong>，以防範模型幻覺並確保知識資產的真實性與合規性？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            A["Classroom Concept (教室教學概念)"] --> B["Agent Design Equivalent (Agent 設計對應)"]
+                            
+                            subgraph Classroom ["課堂教學"]
+                                A1["Backward Design<br>(逆向設計/先定義期末考)"]
+                                A2["Homework Planner<br>(聯絡簿/每日目標)"]
+                                A3["Show Your Work<br>(展現步驟/評估推理過程)"]
+                                A4["Teaching by Demonstration<br>(範例示範/好壞對照)"]
+                                A5["Back Pressure Feedback<br>(隨堂糾錯與教學回饋)"]
+                            end
+                            
+                            subgraph Agent ["Agent 系統"]
+                                B1["TDD 思維<br>(開發前先寫評測)"]
+                                B2["Shared Agenda (Beads)<br>(結構化任務圖)"]
+                                B3["Step Rubric<br>(工具呼叫與決策鏈追蹤)"]
+                                B4["Few-shot & Skill Library<br>(示範好結果而非僅堆疊規則)"]
+                                B5["Self-Correcting Loop<br>(評測回饋至 Prompt 與架構)"]
+                            end
+                            
+                            A1 --> B1
+                            A2 --> B2
+                            A3 --> B3
+                            A4 --> B4
+                            A5 --> B5
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A professional diagram depicting the translation of classroom teaching strategies into AI Agent design and evaluation principles. The diagram has a clean, professional aesthetic, comparing five concepts: Backward Design to TDD, Homework Planner to Shared Agenda (Beads), Show Your Work to Step Rubric, Demonstration to Few-shot, and Back Pressure to Self-Correcting Loop.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk is about carrying the mindset of classroom
+                            teaching and student assessment over into designing and
+                            evaluating AI agents.
+                        </p>
+                        <p>
+                            Speaker Andrew Zigler opens by sharing two failed
+                            hackathon experiences. The first was a sensor-based game
+                            app: he and his teammates each used different agents and
+                            tools (frontend, backend) to build at high speed, but in
+                            the end nothing integrated cleanly — the demo could only
+                            show the frontend, with the backend never wired up. The
+                            second was a data-science agent hackathon: faced with a
+                            sprawling mix of structured and unstructured documents,
+                            he tried to "brute-force control" the LLM with rules and
+                            notes, and ended up with a mediocre result and a messy
+                            repo. Afterward, he asked Cursor "why did I lose?" and
+                            it told him he'd been "fighting the LLM" instead of
+                            "teaching it" — which made him realize he'd just kept
+                            piling on rules without ever really demonstrating and
+                            teaching the model what a good answer looked like.
+                        </p>
+                        <p>
+                            He then brings his teaching experience into it. The
+                            first analogy is the classroom calendar / the student's
+                            homework planner: writing down daily learning goals and
+                            assignments is one of the earliest and strongest
+                            predictors of long-term learning outcomes. The same
+                            holds for agents — relying solely on short-term memory
+                            or chat logs isn't enough. What's needed is a durable,
+                            shareable, structured "agenda/plan" that lets humans and
+                            multiple agents stay aligned on context, instead of
+                            everyone charging off in their own direction.
+                        </p>
+                        <p>
+                            This leads to the key tooling concept: Steve Yegge's
+                            Gastown and its core primitive, "beads." Beads are
+                            essentially a pile of JSON nodes — each with an id,
+                            title, description, notes, and so on — that can be
+                            linked together into a graph (dependencies, epics,
+                            subtasks), somewhat like "structured Jira tickets." The
+                            biggest difference is that for an agent, writing a bead
+                            is just a lightweight tool call (push/pull) — there's no
+                            need to read an entire file first to decide how to
+                            change it, which avoids the friction of markdown notes,
+                            where you have to read the whole file every time and
+                            risk polluting context. Beads thus become what he calls
+                            the "agenda": a task graph that's readable and
+                            actionable by both humans and agents.
+                        </p>
+                        <p>
+                            He walked through his own later hackathon workflow: at
+                            The Atlantic's competition, instead of diving straight
+                            into code, he spent several hours talking to his
+                            computer (using Whisper for voice input) to describe in
+                            detail the product he wanted to build — turning Atlantic
+                            articles into a virtual-classroom system where teachers
+                            could assemble courses from articles, and students could
+                            read, highlight, write essays that synthesize multiple
+                            sources, and be pushed toward correct citation. He first
+                            organized everything — the competition rules, the
+                            judges' preferences, his own teaching expertise, and his
+                            product vision — into reference material, then worked
+                            with the agent to break all of it down into a large
+                            number of small, interlinked bead tasks. Once "class was
+                            in session" and the bead graph was built, he kicked off
+                            Claude Code to let the agents implement automatically
+                            from those beads, while he went to lunch and helped
+                            other teams. When he came back, most of the
+                            functionality was already in place on the first pass,
+                            and he only had to handle some UI details and demo data.
+                            In the end he took first place at the hackathon, having
+                            hand-written barely any code.
+                        </p>
+                        <p>
+                            This workflow made him realize that as long as you
+                            clearly teach, up front, what a good outcome looks like
+                            and break it into structured tasks, agents can operate
+                            highly autonomously through the middle and later stages.
+                            It's really the same as what he does in the classroom:
+                            teachers start with "backward design" — first defining
+                            what students should know by the end of the term and
+                            what the final exam looks like — and only then design
+                            the teaching activities. In engineering terms, that's
+                            TDD thinking.
+                        </p>
+                        <p>
+                            He then pushes a step further: how to systematically
+                            evaluate agent performance. Traditionally, a lot of
+                            people like to build a spider chart with five dimensions
+                            each scored 0–5 (helpfulness, truthfulness, tone, and so
+                            on), but he cites Hammel's view that such dashboards are
+                            of little use for optimization, because the difference
+                            between a 4.7 and a 4.9 is both vague and hard to trace.
+                            A better approach is to break the big problem down into
+                            many small binary pass/fail checkpoints, and once you've
+                            accumulated enough of them, trace back upstream to find
+                            where things are actually going wrong.
+                        </p>
+                        <p>
+                            He then turns to the education metaphor of a "rubric":
+                            like a math exam, you can't just check whether the final
+                            answer is correct — you also need to see whether the
+                            student "showed their complete work." A good student
+                            both gets the right answer and shows clear steps, which
+                            is really a bundle of multiple pass/fail conditions. The
+                            same applies to agents: you shouldn't just look at the
+                            output, you need to look at the chain of decisions in
+                            between. Here, beads function like requiring the agent
+                            to "show its work": each bead records the task it was
+                            working on at that point, its dependencies, its
+                            reasoning, and its notes. Later, during eval and error
+                            analysis, you can see directly which stage the thinking
+                            went wrong at, or which key premise pulled from the
+                            wrong data source, instead of only seeing the final
+                            one-line answer.
+                        </p>
+                        <p>
+                            He also showed how he connects beads to Asana: his
+                            agents call themselves "fish," and each bead can be
+                            synced into a small Asana task, so that not just him but
+                            his colleagues too can assign work to agents directly
+                            through Asana. Conversely, agents can also use beads to
+                            "call on humans for help" — for instance, one time an
+                            agent noticed that another agent had a cowboy-hat avatar
+                            while it didn't, so it opened a "human task bead" asking
+                            him to help draw it a hat. This example shows how beads
+                            can also serve as a two-way coordination interface in
+                            which "a human is just another kind of tool."
+                        </p>
+                        <p>
+                            In ongoing practice, he has agents keep using this
+                            structured workflow, and then has the agents turn around
+                            and "study themselves." For example, he took all the
+                            beads from the Atlantic hackathon as a dataset and asked
+                            the same group of agents to re-read how that project had
+                            been prepared, broken down, and successfully
+                            implemented. The agents ended up writing him a
+                            whitepaper, "Mise en place for agentic coding,"
+                            analyzing the agentic development process through the
+                            lens of deliberate preparation. The paper was eventually
+                            accepted by an academic workshop on vibe coding and
+                            posted to arXiv; he is the official listed author, but
+                            most of the actual content was produced by the agents.
+                            To him, this shows that as long as the data (beads) is
+                            sufficiently structured, agents can not only write code
+                            but also take part in research and methodology-building
+                            about how they themselves work.
+                        </p>
+                        <p>
+                            Finally, he distills all of this into a handful of
+                            principles borrowed from the classroom for evaluating
+                            and improving agent systems:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Treat the project like a classroom and start
+                                    with "backward design": clearly define what
+                                    success looks like and what the final eval/exam
+                                    looks like before you start building.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Like a student writing in their homework planner
+                                    every day, give humans and agents a shared
+                                    "agenda" — here, a structured graph like beads,
+                                    rather than scattered markdown notes.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Teach through demonstration rather than piling
+                                    up rules — provide plenty of positive and
+                                    negative examples and a library of skills, so
+                                    the agent can actually see what "good" looks
+                                    like.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Build a "show your work" rubric: don't just look
+                                    at whether the answer is right — look at which
+                                    tool calls it made along the way, what data it
+                                    looked up, and which beads it created, so that
+                                    eval points to concrete, improvable steps rather
+                                    than an abstract score.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Give the eval layer "back pressure": feed signal
+                                    from failed tasks and pop-quiz-style random
+                                    checks all the way back into prompts, skills,
+                                    tool design, and system architecture, turning
+                                    the whole agent system into a "self-correcting
+                                    environment" rather than a passive log-recording
+                                    observation system.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Overall, this talk uses a teacher's perspective to
+                            remind engineers: the best eval system isn't a stack of
+                            exam papers, but a "learning environment" that lets
+                            students (agents) keep learning, reflecting, and
+                            correcting themselves — and structured primitives like
+                            beads are one way of making that environment concrete
+                            inside agentic systems.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/mkuwepBWKsU?si=UBsBmdiS587lHYcH" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

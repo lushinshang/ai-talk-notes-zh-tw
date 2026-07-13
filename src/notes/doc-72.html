@@ -1,0 +1,858 @@
+<div class="lightbox" id="doc-72" role="dialog" aria-modal="true" aria-label="Should agents be durable?">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    Should agents be durable?
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        Agent 是否需要具備容錯韌性？
+                    </small>
+                </h3>
+                <p class="lb-sc">Joey Baker, Render</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    在這場影片中，Joey Baker 在 AI Council 工作坊中解釋道，要將 AI Agent（代理）真正投入生產環境 (Production)，關鍵在於容錯韌性 (Durability) 與彈性基礎設施 (Elastic infrastructure)——而非只是一個在 Demo 時看起來很酷的架構。
+                </p>
+                <p>影片的核心要點：</p>
+                <p>
+                    Joey 首先對比了「華麗的 Agent Demo」與「在測試環境中不斷崩潰、永遠無法投入生產環境的系統」。他指出，雖然 LLM 現在非常擅長生成程式碼，但實際上一再發生的問題都源於底層基礎設施的設計——而 Agent 的本質使得傳統基礎設施非常脆弱：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            Agent 的運行時間、所需的運算資源、所使用的模型與溫度 (Temperature)，以及調用外部 API/資料庫時的行為，都是高度不可預測的。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            模型提供商本身的可用性 (Uptime) 也是不穩定的；在一個包含 20 個步驟的工作流中，即使每一步失敗的機率很小，整個運行最終仍有接近五分之一的機率會在某個地方中斷。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            如果每次失敗都意味著你只能「從頭開始」，那不論是時間還是金錢的成本都極為高昂。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    大多數現代基礎設施的設計都基於「相同輸入會產生相同輸出」的世界（傳統的請求/回應與交易式系統）。在 Agent 的非確定性世界中，這個「契約」被打破了，因此基礎設施自然無法跟上。
+                </p>
+                <p>
+                    為什麼傳統方法行不通：固定容量與過度配置
+                </p>
+                <p>
+                    通常的應對方式是「配置更多機器」：你維持一個較大的 Worker Pool，並保留閒置運算資源，以免在負載高峰時崩潰。但這會產生驚人的帳單，財務部門便會要求你降低成本；一旦你縮減規模，最終又會導致配置不足，結果就是：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            任務運行了 30-40 分鐘，然後突然因為記憶體問題或其他資源限制而 OOM（記憶體耗盡）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            使用者只會看到錯誤，體驗隨之瓦解。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    Joey's conclusion: a "fixed" infrastructure model doesn't suit this new kind of long-running, non-transactional workload, because "how much capacity you need" is itself a constantly moving target.
+                    Joey 的結論是：「固定」的基礎設施模型不適合這種新型的長運行、非交易型的工作負載，因為「你需要多少容量」本身就是一個不斷變動的目標。
+                </p>
+                <p>
+                    他提出的「正確抽象」：容錯韌性、彈性擴展、可觀測性
+                </p>
+                <p>Joey 認為 Agent 的基礎設施必須具備：</p>
+                <ol>
+                    <li>
+                        <p>
+                            彈性運算 (Elastic compute)：只為實際使用的容量付費，並能即時、透明地自動擴展/縮減。無需預先啟用或預先配置 Worker 數量；無論是 1 個任務還是 10,000 個任務，系統都應自動支撐。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            任務級容錯韌性 (Task-level durability)：容錯韌性需要落實到每個獨立的任務級別。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    ▫ 如果運行 45 分鐘的 Agent 在第 30 分鐘崩潰，整個運行不應該被捨棄。
+                </p>
+                <p>
+                    ▫ 系統應該要能夠「記住你已經到達哪一步」，並在失敗點附近恢復，而不是從頭開始。
+                </p>
+                <ol start="3">
+                    <li>完整可觀測性 (Full observability / Full visibility)：</li>
+                </ol>
+                <p>
+                    ▫ 你必須能看清每一步發生了什麼、耗時多久以及在哪裡出錯。
+                </p>
+                <p>
+                    ▫ 這對當前正在進行調試 (Debugging) 的人類工程師至關重要，而在未來「Agent 調試 Agent」的場景中也同樣關鍵。
+                </p>
+                <p>
+                    Render Workflows：將這些抽象概念轉化為產品
+                </p>
+                <p>
+                    接著他介紹了 Render 正在打造的產品：Render Workflows，一個專為長運行任務和 Agent 工作負載設計的「容錯韌性層（Durability Layer）」。
+                </p>
+                <p>
+                    其設計哲學是：你只需照常編寫函數邏輯，然後使用少量的裝飾器 (Decorator) 將其宣告為工作流的一部分——其餘的工作，包括佇列 (Queue)、Worker Pool、重試策略和彈性擴展，全部由 Render 處理。
+                </p>
+                <p>在 Python/TypeScript 中的大致用法：</p>
+                <ul>
+                    <li>
+                        <p>安裝 SDK 並初始化用戶端。</p>
+                    </li>
+                    <li>
+                        <p>
+                            用裝飾器將特定函數標記為 durable 任務。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            心智模型是「程式碼即基礎設施定義（Code is the infra definition）」——不需要額外的 YAML、Manifest、DAG 檔案或 Sidecar配置。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這種「將基礎設施直接嵌入程式碼」的方法對於使用 LLM 寫程式特別有利，因為 LLM 通常以「單一檔案」作為上下文；當你將行為與基礎設施配置放在同一個檔案中時，LLM 較不容易因為隱藏的外部配置而犯錯。
+                </p>
+                <p>
+                    解決先前提到痛點的具體功能
+                </p>
+                <p>
+                    他列出了 Workflows 目前提供或即將提供的功能，對應到開頭提出的基礎設施問題：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            毫秒級（Sub-second）啟動時間：你不需要為了避免冷啟動 (Cold start) 而過度配置機器。
+                        </p>
+                    </li>
+                    <li>
+                        <p>宣告式重試 (Declarative retries)：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 你可以直接在程式碼中定義最大重試次數、等待時間、指數退避策略 (Exponential backoff)、超時時間等。
+                </p>
+                <p>
+                    ▫ 如果任務在第 8 步失敗，它可以僅從該步驟重試，而不是從頭重新運行整個工作流。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            大規模並行：支援同時運行數萬個並行任務——在心智模型中，「1 個任務」與「10,000 個任務」是完全相同的。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            完整的執行歷史：你可以看到每次運行的詳細步驟與狀態，而不是盲目猜測在哪裡失敗。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            狀態檢查點 (State checkpointing，即將推出)：你將能在任何狀態下手動建立檢查點 (Checkpoint)，之後若失敗，可從該檢查點附近恢復，而無需重新開始。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他還強調，對於開發者而言，Workflows「不需要學習新的框架」，因為：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            並行與並行控制是使用程式語言的原生機制表示（例如 Python 的 `asyncio`），沒有額外的「神秘運行時（Mystery runtime）」；
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            不需要定義 DAG 或 Manifest 檔案——一切都用你已知的程式碼編寫。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    範例應用：追蹤舊金山新開幕餐廳的 Agent
+                </p>
+                <p>Joey 使用一個實際的 Agent Demo 來進行說明：</p>
+                <ul>
+                    <li>
+                        <p>
+                            目標：生成一個列出舊金山新開幕餐廳的網站。
+                        </p>
+                    </li>
+                    <li>
+                        <p>底層管線包含：</p>
+                    </li>
+                </ul>
+                <p>▫ 從多個來源爬取新餐廳資料；</p>
+                <p>
+                    ▫ 將爬取的結果（可能是 0 個，也可能是 100 個）輸入 LLM 進行結構化擷取與整理；
+                </p>
+                <p>▫ 使用 LLM 進行去重 (Deduplicate) 與欄位標準化；</p>
+                <p>
+                    ▫ 再次爬取以獲取每家餐廳的菜單，然後使用 LLM 分析其是否對素食者友善、是否有無麩質選項等。
+                </p>
+                <p>
+                    這個管線包含許多步驟、許多外部依賴，並且有大規模並行化的潛力。傳統方法會需要：
+                </p>
+                <ul>
+                    <li>
+                        <p>工作排程器 (Job scheduler) + Worker Pool；</p>
+                    </li>
+                    <li>
+                        <p>
+                            散落在不同程式與設定檔中的重試邏輯；
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            大量跨檔案、跨服務的依賴關係。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    在 Render Workflows 模型下，他展示的是：只需為每個函數加上工作流裝飾器，整個管線——包括並行化與錯誤恢復——就會由平台自動編排。
+                </p>
+                <p>
+                    深度探討：關於容錯韌性、狀態儲存與可觀測性的問答
+                </p>
+                <p>
+                    在動手實作 Demo 之前，現場觀眾提出了一些技術問題，他也一一作了解答：
+                </p>
+                <ol>
+                    <li>
+                        狀態儲存在哪裡？可以追蹤到多久以前？
+                    </li>
+                </ol>
+                <p>
+                    ▫ Render 會自動儲存每個任務的輸入/輸出，並透過「執行檢視器 (Execution viewer)」在儀表板中顯示整個工作流的每一步。
+                </p>
+                <p>
+                    ▫ 對於付費用戶，這些記錄預設會保留 30 天。
+                </p>
+                <p>
+                    ▫ 如果步驟之間需要傳遞大量資料，他建議將大型物件放入物件儲存服務 (Object storage) 中，並在工作流中僅透過 URL 引用它——這可以避免效能問題，也讓後續的調試更為容易。
+                </p>
+                <ol start="2">
+                    <li>更深層的可觀測性呢？</li>
+                </ol>
+                <p>
+                    ▫ Render 本身已經對所有服務（不限於工作流）提供運算資源使用情況和應用程式日誌的可觀測性。
+                </p>
+                <p>
+                    ▫ 在 Workflows 中，他們額外建立了執行檢視器，可顯示：每個步驟的開始/結束、執行時間和失敗點。
+                </p>
+                <p>
+                    ▫ 未來他們還會進一步整合日誌/追蹤——例如當任務調用 LLM 時，你將能看到耗時多久、消耗了多少 Token 等。
+                </p>
+                <ol start="3">
+                    <li>彈性擴展與 Worker 管理是如何處理的？</li>
+                </ol>
+                <p>
+                    ▫ 對使用者而言是「全自動的」；你只需負責寫一個產生 N 個任務的迴圈，N 可以是 1 或 1,000。
+                </p>
+                <p>
+                    ▫ 底層基礎設施會自動水平擴展——無需提前配置 Worker 數量。
+                </p>
+                <p>
+                    ▫ 他將此與 Serverless Function 進行比較：雖然它們可以自動擴展，但通常有執行時間限制。
+                </p>
+                <p>
+                    ▫ Render 的任務運行時間可以短至 1 秒，長至 24 裝（目前是人為限制——若需要更長可聯繫他們）。
+                </p>
+                <ol start="4">
+                    <li>
+                        基礎設施是「自託管」還是完全由 Render 託管？
+                    </li>
+                </ol>
+                <p>
+                    ▫ 這完全是 Render 託管的服務——使用者不需要自備基礎設施。
+                </p>
+                <p>
+                    ▫ 好處是 Render 可以提供更強的服務水準目標 (SLO) 和效能保證。
+                </p>
+                <ol start="5">
+                    <li>可以選擇 LLM 嗎？</li>
+                </ol>
+                <p>
+                    ▫ Render 對於你使用哪種 LLM 或第三方 API 沒有任何限制：
+                </p>
+                <p>
+                    ▫ 你只需在工作流的任務函數中編寫任何你想要的 HTTP 呼叫或 SDK 呼叫；平台僅負責執行它。
+                </p>
+                <p>實作部分（工作坊環節）</p>
+                <p>
+                    該環節的其餘部分是現場工作坊和動手操作指南，包括：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            讓每個人註冊 Render 帳號，並透過指定連結加入工作區（包含免費額度，所以不會實際收費）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            提供 GitHub 倉庫範本以便直接 Fork/建立新倉庫。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            解釋 Render 的「藍圖 (Blueprint)」：這是一種用於非工作流服務的 YAML 基礎設施定義格式，讓你精細控制在 Render 上建立哪些服務以及如何部署。
+                        </p>
+                    </li>
+                    <li>
+                        <p>示範內容：</p>
+                    </li>
+                </ul>
+                <p>▫ 在藍圖檔案中修改專案名稱；</p>
+                <p>
+                    ▫ 提交並 Push 以觸發藍圖在 Render 上建立對應服務；
+                </p>
+                <p>
+                    ▫ 從儀表板建立新的藍圖實例。
+                </p>
+                <p>
+                    這部分的核心是讓觀眾實際運行一個已經寫好的應用程式，體驗 Workflows 的編排器、執行檢視器等功能，而不是手動從頭構建一切。
+                </p>
+                <p>
+                    總結來說，這部影片的核心論點是：在 Agent 的世界中，輸入與輸出的確定性假設已不復存在——無論是模型還是基礎設施本身都帶有高度的隨機性。因此，你需要一個專為處理「長運行、不可預測、多步驟」工作而設計的容錯韌性基礎設施層。Render Workflows 試圖將這種抽象轉化為 SDK，讓你在程式碼中僅需添加裝飾器，即可獲得自動擴展、任務級容錯韌性以及完整的執行歷史記錄，而無需手動維護佇列、Workers、重試策略和成堆的 YAML 檔案。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>突破傳統 Request-Response 的心智限制</strong>：Joey Baker 指出，傳統基礎設施（如固定容量、負載平衡與事務性資料庫）是為「確定性」的世界設計的。然而，AI Agent 運作具有高度的非確定性（Non-deterministic）與不可預測的運行時長。將其放入傳統基礎設施往往會導致過度配置（帳單驚人）或配置不足（OOM 崩潰）。</li>
+                    <li><strong>任務級容錯韌性（Task-level Durability）是生產環境的敲門磚</strong>：在一個長達數十分鐘甚至數小時的 Agent 工作流中，如果某一步失敗就必須全部重來，這在商業上是不可接受的成本災難。Render Workflows 的核心價值在於，它能夠記住狀態檢查點，在 API 逾期或模型中斷時，能只針對該失敗的步驟進行 retries，極大地提高了系統的健壯性。</li>
+                    <li><strong>「程式碼即基礎設施」對 LLM 協作的隱形紅利</strong>：將基礎設施定義（如重試機制、平行度控制）與業務邏輯緊密融合在程式碼檔案中，不僅降低了開發人員的學習曲線，更重要的是，它非常適合 LLM Coding Assistant（如 Cursor 等）。LLM 在閱讀單一檔案時能夠一併掌握行為與部署邏輯，避免了因修改外部 YAML 或 Dockerfile 出錯的機會。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣企業雲端架構的轉型痛點</strong>：許多台灣大型機構（如金融業或製造業）對於資料的安全規格要求極高，往往採用地端伺服器或受嚴格管制的多雲環境。在此情境下，若要引進類似 Render Workflows 這種高度託管的「容錯韌性層」，企業在合規性與網絡拓撲上會面臨哪些挑戰？</li>
+                    <li><strong>混合架構的狀態管理</strong>：當 Agent 的步驟涉及內部 SQL 資料庫更新與外部 LLM API 調用時，我們該如何規劃其狀態檢查點，以防止在步驟重試時發生「重複寫入資料庫」或「狀態不一致」的副作用？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "Traditional_Infra[傳統基礎設施 (脆弱且易中斷)]"
+                            TaskStart[任務開始] --> Step1[步驟 1] --> Step2[步驟 2]
+                            Step2 -->|API 失敗/OOM| Crash[整體崩潰]
+                            Crash -->|無狀態記憶| Restart[重頭開始: 高成本/時間浪費]
+                        end
+
+                        subgraph "Render_Workflows[Render Workflows (Durable / Elastic)]"
+                            UserCode["原生程式碼 (Python/TS) + Decorator"] --> Orchestrator["Render 編排器 (Orchestrator)"]
+                            Orchestrator -->|自動水平擴展| AutoScale[彈性運算資源 Pool]
+                            AutoScale --> RunningTask[執行中工作流]
+                            RunningTask --> S1[步驟 1: 成功] -->|自動 Checkpoint| DB[(狀態儲存庫)]
+                            RunningTask --> S2[步驟 2: 失敗]
+                            S2 -->|觸發 Retries| S2Retry[僅針對步驟 2 重試]
+                            S2Retry -->|讀取狀態| DB
+                            S2Retry --> S3[步驟 3: 繼續執行]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture comparison between Traditional Infrastructure and Render Workflows for AI Agents. The left side (Traditional) shows a linear sequence where any step failure (like API failure or OOM) causes a total crash and forces restarting from scratch. The right side (Render Workflows) shows how the user code with workflow decorators runs through a Render Orchestrator with Auto-Scaling. It highlights Task-level Durability: when a step fails, the system uses state checkpointing to retry only that failed step instead of starting over.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            In this video, Joey Baker explains in an AI Council
+                            workshop that getting AI agents truly into production
+                            hinges on durability and elastic infrastructure — not
+                            just an architecture that looks good running demos.
+                        </p>
+                        <p>Main takeaways from the video</p>
+                        <p>
+                            Joey opens by contrasting a "flashy agent demo" with "a
+                            system that never makes it to production and keeps
+                            running into disaster in staging." He points out that
+                            LLMs are now quite good at generating code, but the
+                            problems that actually keep recurring come from the
+                            design of the underlying infrastructure — and the very
+                            nature of agents makes traditional infra fragile:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    An agent's run time, the compute it needs, which
+                                    model and temperature it uses, and its behavior
+                                    when calling external APIs/DBs are all highly
+                                    unpredictable.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Model providers' own uptime is also unstable; in
+                                    a 20-step workflow, if each step has even a
+                                    small chance of failing, the whole run ends up
+                                    with close to a "one-in-five" chance of dying
+                                    somewhere along the way.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If every failure means you can only "start over
+                                    from scratch," that's extremely costly in both
+                                    time and money.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Most modern infrastructure was designed for a world
+                            where "the same input produces the same output"
+                            (traditional request/response and transactional
+                            systems). In the non-deterministic world of agents, that
+                            "contract" is broken, so infra naturally can't keep up.
+                        </p>
+                        <p>
+                            Why the traditional approach doesn't work: fixed
+                            capacity and over-provisioning
+                        </p>
+                        <p>
+                            The usual response is to "provision more machines":<br />
+                            you keep a bigger worker pool and reserve idle compute
+                            so things don't blow up during load spikes. But that
+                            produces a shocking bill, and finance starts asking you
+                            to cut costs; once you scale back, you end up
+                            under-provisioned instead, with the result that:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A task runs for 30-40 minutes and then suddenly
+                                    OOMs because of a memory issue or some other
+                                    resource problem.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Users just see an error, and the experience
+                                    falls apart.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Joey's conclusion: a "fixed" infrastructure model
+                            doesn't suit this new kind of long-running,
+                            non-transactional workload, because "how much capacity
+                            you need" is itself a constantly moving target.
+                        </p>
+                        <p>
+                            His proposed "correct abstraction": durable, elastically
+                            scalable, observable
+                        </p>
+                        <p>Joey believes infrastructure for agents must be:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Elastic compute: pay only for the capacity you
+                                    actually use, and scale up/down instantly and
+                                    transparently. No need to pre-warm or
+                                    pre-configure a worker count; whether it's 1
+                                    task or 10,000 tasks, the system should hold up
+                                    automatically.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Task-level durability: durability needs to reach
+                                    down to the level of every individual task.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ If an agent running for 45 minutes crashes at the
+                            30-minute mark, the whole run shouldn't be scrapped.
+                        </p>
+                        <p>
+                            ▫ The system should be able to "remember which step
+                            you'd reached" and recover near the point of failure,
+                            instead of starting over from scratch.
+                        </p>
+                        <ol start="3">
+                            <li>Full observability (full visibility):</li>
+                        </ol>
+                        <p>
+                            ▫ You need to be able to see what happened at each step,
+                            how long it took, and where it went wrong.
+                        </p>
+                        <p>
+                            ▫ This matters for human engineers debugging today, and
+                            it will be just as critical for future "agent debugging
+                            agent" scenarios.
+                        </p>
+                        <p>
+                            Render Workflows: turning these abstractions into a
+                            product
+                        </p>
+                        <p>
+                            He then introduces what Render is building: Render
+                            Workflows, a "durability layer" purpose-built for
+                            long-running tasks and agent workloads.
+                        </p>
+                        <p>
+                            The design philosophy is: you just write your function
+                            logic as you normally would, then use a small amount of
+                            annotation/decorator to make it part of a workflow — the
+                            rest, including queues, worker pools, retry strategy,
+                            and scaling, is handled by Render.
+                        </p>
+                        <p>Roughly how it's used in Python/TypeScript:</p>
+                        <ul>
+                            <li>
+                                <p>Install the SDK and initialize the client.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Mark a given function as a durable task with a
+                                    decorator.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The mental model is that "the code itself is the
+                                    infra definition" — no extra YAML, manifest, DAG
+                                    file, or sidecar configuration needed.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This approach of "embedding infra directly in the code"
+                            is especially advantageous for writing code with an LLM,
+                            since LLMs often work with a "single file" as their
+                            context; when you co-locate behavior and infrastructure
+                            configuration in the same file, the LLM is less likely
+                            to go wrong because of hidden external configuration.
+                        </p>
+                        <p>
+                            Solving the pain points mentioned earlier: concrete
+                            capabilities
+                        </p>
+                        <p>
+                            He lists the capabilities Workflows offers now or will
+                            soon offer, mapped to the infra problems raised at the
+                            start:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Sub-second startup times: you don't need to
+                                    over-provision machines just to avoid cold
+                                    starts.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Declarative retries:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ You can define max retries, wait times, backoff
+                            strategy, timeouts, and so on right in the code.
+                        </p>
+                        <p>
+                            ▫ If a task fails at step 8, it can retry from just that
+                            step instead of rerunning the whole workflow from
+                            scratch.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Large-scale parallelism: supports tens of
+                                    thousands of concurrent tasks at once — "1 task
+                                    and 10,000 tasks" are the same thing in the
+                                    mental model.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Complete execution history: you can see the
+                                    detailed steps and status of every run, instead
+                                    of blindly guessing where it failed.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    State checkpointing (coming soon): you'll be
+                                    able to manually checkpoint at any state, and
+                                    later, on failure, resume near that checkpoint
+                                    instead of starting from scratch.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He also emphasizes that for developers, Workflows
+                            "requires no new framework to learn," because:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Parallelism and concurrency are expressed with
+                                    native language primitives (like Python's
+                                    asyncio), with no extra "mystery runtime";
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    There's no need to define a DAG/manifest —
+                                    everything is written in code you already know.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Example application: an agent that tracks new restaurant
+                            openings in San Francisco
+                        </p>
+                        <p>Joey uses a real agent demo to illustrate this:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Goal: generate a website listing newly opened
+                                    restaurants in San Francisco.
+                                </p>
+                            </li>
+                            <li>
+                                <p>The underlying pipeline includes:</p>
+                            </li>
+                        </ul>
+                        <p>▫ Crawling new restaurant data from multiple sources;</p>
+                        <p>
+                            ▫ Feeding the scraped results (could be 0, could be 100)
+                            to an LLM for structured extraction and cleanup;
+                        </p>
+                        <p>▫ Using an LLM to deduplicate and normalize fields;</p>
+                        <p>
+                            ▫ Crawling again to fetch each restaurant's menu, then
+                            using an LLM to analyze whether it's
+                            vegetarian-friendly, has gluten-free options, and so on.
+                        </p>
+                        <p>
+                            This pipeline has many steps, many external
+                            dependencies, and potential for large-scale
+                            parallelization.<br />
+                            The traditional approach would require:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>a job scheduler + worker pool;</p>
+                            </li>
+                            <li>
+                                <p>
+                                    retry logic scattered across different programs
+                                    and config files;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    a lot of cross-file, cross-service dependencies.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Under the Render Workflows model, what he demonstrates
+                            is: just attach a workflow decorator to each function,
+                            and the whole pipeline — including parallelism and error
+                            recovery — gets automatically orchestrated by the
+                            platform.
+                        </p>
+                        <p>
+                            Deep dive: Q&amp;A on durability, state storage, and
+                            observability
+                        </p>
+                        <p>
+                            Before the hands-on demo, there were a few technical
+                            questions from the audience, which he also addressed:
+                        </p>
+                        <ol>
+                            <li>
+                                Where is state stored? How far back can it be
+                                tracked?
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Render automatically stores the input/output of every
+                            task, and shows every step of the whole workflow in the
+                            dashboard via an "execution viewer."
+                        </p>
+                        <p>
+                            ▫ For paying users, these records are kept for 30 days
+                            by default.
+                        </p>
+                        <p>
+                            ▫ If a lot of data needs to be passed between steps, he
+                            recommends putting large objects in object storage and
+                            only referencing them by URL within the workflow — this
+                            avoids performance problems and makes later debugging
+                            easier.
+                        </p>
+                        <ol start="2">
+                            <li>What about deeper observability?</li>
+                        </ol>
+                        <p>
+                            ▫ Render itself already has observability for compute
+                            usage and application logs across all services, not just
+                            workflows.
+                        </p>
+                        <p>
+                            ▫ Within Workflows, they've additionally built an
+                            execution viewer that shows:
+                        </p>
+                        <p>
+                            ⁃ The start/end, duration, and failure point of each
+                            step.
+                        </p>
+                        <p>
+                            ▫ In the future they'll further add logging/tracing
+                            integration — for example, when a task calls an LLM,
+                            you'll be able to see how long it took, how many tokens
+                            it used, and so on.
+                        </p>
+                        <ol start="3">
+                            <li>How is scaling and worker management handled?</li>
+                        </ol>
+                        <p>
+                            ▫ For the user it's "automatic"; you're only responsible
+                            for writing a loop that produces N tasks, and N can be 1
+                            or 1,000.
+                        </p>
+                        <p>
+                            ▫ The underlying infra scales horizontally automatically
+                            — no need to configure a worker count in advance.
+                        </p>
+                        <p>
+                            ▫ He compares this to serverless functions: while they
+                            can auto-scale, they typically come with an execution
+                            time cap.
+                        </p>
+                        <p>
+                            ▫ Render's tasks can run anywhere from as short as 1
+                            second up to 24 hours (currently an artificial limit —
+                            contact them if you need longer).
+                        </p>
+                        <ol start="4">
+                            <li>
+                                Is the infra "self-managed" or fully managed by
+                                Render?
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ It's entirely a Render-managed service — users don't
+                            need to bring their own infra.
+                        </p>
+                        <p>
+                            ▫ The benefit is that Render can offer stronger
+                            SLO/performance guarantees.
+                        </p>
+                        <ol start="5">
+                            <li>Can you choose the LLM?</li>
+                        </ol>
+                        <p>
+                            ▫ Render places no restriction whatsoever on which LLM
+                            or third-party API you use:
+                        </p>
+                        <p>
+                            ▫ You just write whatever HTTP call or SDK call you want
+                            inside the workflow's task function; the platform is
+                            only responsible for executing it.
+                        </p>
+                        <p>Implementation section (workshop portion)</p>
+                        <p>
+                            The rest of the session is a live workshop and hands-on
+                            walkthrough, including:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Having everyone sign up for a Render account and
+                                    join a workspace via a designated link (there's
+                                    free credit involved, so no one actually gets
+                                    charged).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Providing a GitHub repo template to fork/create
+                                    a new repo directly.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Explaining Render's "Blueprint": a YAML-based
+                                    infra definition format used for non-workflow
+                                    services, letting you finely control which
+                                    services get created on Render and how they're
+                                    deployed.
+                                </p>
+                            </li>
+                            <li>
+                                <p>A demo of:</p>
+                            </li>
+                        </ul>
+                        <p>▫ Changing the project name in the blueprint file;</p>
+                        <p>
+                            ▫ Committing and pushing to trigger the blueprint to
+                            create the corresponding services on Render;
+                        </p>
+                        <p>
+                            ▫ Creating a new blueprint instance from the dashboard.
+                        </p>
+                        <p>
+                            The focus of this part is to let the audience actually
+                            run an app that's already written, experiencing
+                            Workflows' orchestrator, execution viewer, and other
+                            features, rather than building everything from scratch
+                            by hand.
+                        </p>
+                        <p>
+                            In summary, the core argument of this video is:<br />
+                            in the world of agents, the deterministic assumption
+                            behind input and output disappears — both the models and
+                            the infra itself carry a high degree of randomness. So
+                            you need a layer of durable infrastructure purpose-built
+                            for handling "long-running, unpredictable, multi-step"
+                            work. Render Workflows tries to turn this abstraction
+                            into an SDK, so that just by adding annotations in your
+                            code, you get automatic scaling, task-level durability,
+                            and a fully observable execution history, without having
+                            to hand-maintain queues, workers, retries, and a
+                            mountain of YAML.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/v8G8vWbD_bs?si=R028E4zHGNVUuRVp" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

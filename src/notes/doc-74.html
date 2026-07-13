@@ -1,0 +1,280 @@
+<div class="lightbox" id="doc-74" role="dialog" aria-modal="true" aria-label="Systematic LLM Prompt Optimization with DSPy and Databricks">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Systematic LLM Prompt Optimization with DSPy and Databricks
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        系統化提示詞優化：結合 DSPy 與 Databricks 的工程實踐
+                    </small>
+                </h3>
+                <p class="lb-sc">Databricks</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場影片解釋了如何使用 DSPy 與 Databricks 將「調整提示詞」轉化為可訓練、可重複的工程流程，而非手動編輯字串。
+                </p>
+                <p>
+                    影片首先說明了開發動機：建立第一版 LLM 系統非常容易，但一旦需要重複迭代、更換模型、處理資料分佈偏差 (Data-distribution shift) 或應對日趨複雜的管線，大多數團隊最終都會陷入永無止境的手動調整提示詞地獄——往往只能被動解決那些對邊角案例（Edge cases）抱怨最大的人所提出的問題，而無法真正評估整體效能的好壞。傳統的機器學習 (Machine Learning) 會使用「權重 + 損失 (Loss) + 訓練資料」來系統性地更新模型，而 DSPy 希望將相同的概念應用在提示詞上，把提示詞轉化為像權重一樣的「可優化參數」。
+                </p>
+                <p>
+                    接著他介紹了 DSPy 的三個核心概念：簽章 (Signatures，語意契約)、模組 (Modules，可組合模組) 和優化器 (Optimizers)。簽章宣告了輸入/輸出欄位以及描述文字，這些描述會自動轉換為發送給 LLM 的提示詞；模組類似於 PyTorch 的 Module，能讓你在底層鏈接多個 LLM 步驟，並內建如 <code>predict</code>、<code>chain_of_thought</code>、<code>RAG</code> 和 <code>ReAct</code> 等模組；優化器的運作方式則像訓練迴圈（Training loop）——給予它們你的程式、量化指標和訓練資料，它們就會自動尋找更佳的提示詞組合。整個核心哲學是：不要手動編寫長篇的系統提示詞，而是透過結構化程式碼結合數據來「學習」出最合適的提示詞。
+                </p>
+                <p>
+                    在演講中段，他示範了在 Databricks Notebook 中的基本用法：設定 LLM 端點 (Endpoint)、編寫簽章（例如問答 QA 或情緒分類）、使用 <code>predict</code> 或 <code>chain_of_thought</code> 進行推理、定義簡單的 RAG 或 ReAct 模組，並透過 MLflow 追蹤 Traces（執行軌跡）。這裡的重點是，只需幾行程式碼就能描述一個相當複雜的 LLM 管線，而 DSPy 會自動生成發送給模型底層的實際提示詞。
+                </p>
+                <p>
+                    接著他進入主題：系統化的提示詞優化流程。他首先將問題拆解為兩個層次：第一層是「先優化 LLM 裁判 (LLM Judge)」，第二層才是「使用該裁判去優化主程式的提示詞」。在實務中，由於專家（特別是法律或醫療領域）的時間極其昂貴，每次系統變更都找專家重新評分是不切實際的。因此，他們首先會讓領域專家 (SMEs) 標記一小批具代表性的資料（大約 30 到 100 個範例），這個已標記的資料集便成為「黃金標準 (Gold standard)」。接下來，他們使用這些資料來「對齊 (Align)」LLM 裁判，教導裁判模擬專家的評分。此後，優化主程式時只需完全依賴這個 LLM 裁判的評分，而不用每次都打擾專家。
+                </p>
+                <p>
+                    為了對齊裁判，他介紹了 DSPy 優化器 MIPROv2 (Multi-Prompt Instruction Proposal Optimizer v2)。它會同時搜尋兩個空間：系統指令 (System instructions，如何詢問模型) 以及少樣本範例 (Few-shot examples，將訓練集中的哪些範例放入提示詞)。該演算法會先根據程式和數據自動生成一批候選指令，並從訓練資料中對候選的 few-shot 範例進行抽樣，然後透過類似貝氏優化 (Bayesian optimization) 的統計導向搜尋，在「指令 × 範例」的空間中重複實驗，尋找在驗證集上表現最佳的組合。結果通常是裁判的提示詞會變得非常明確（更精確地定義 0/1 的評判標準和評估步驟），並包含具代表性的範例，進而提高裁判對專家標籤的保真度，使評分更穩定。
+                </p>
+                <p>
+                    影片中的完整案例研究是針對企業維護/維修訊息進行「緊急程度分類」任務：輸入是描述設備狀態的訊息，輸出應為低/中/高。最初的基準 (Baseline) 提示詞非常粗糙——僅有「請分類緊急程度」——且在驗證集上的準確度僅約 70%。他們首先在資料上運行此基準模型，並與資料集的內建標籤進行比對以產出「人類評分」；接著使用這些資料建立裁判對齊資料集，並訓練 MIPROv2 來優化裁判提示詞。即使只有少量資料，優化後的裁判準確度仍有顯著提升，特別是在穩定性方面，因為提示詞中現在包含了明確的規則和範例。
+                </p>
+                <p>
+                    接下來他介紹了另一個優化器 GEPA (Genetic Pareto Algorithm，遺傳巴雷托演算法)，用於直接優化「主任務的提示詞」。此演算法維護了一個提示詞的「帕雷托前沿 (Pareto frontier)」集合：該集合中的每個提示詞在某些驗證樣本上都優於其他提示詞，而在其餘樣本上也沒有明顯變差。它會重複執行兩件事：第一，它使用一個「反思 LLM (Reflection LLM)」來分析 Traces 以及來自裁判的思維鏈 (CoT) 回饋，針對錯誤案例生成新的提示詞版本；第二，它進行類似遺傳演算法的雜交 (Crossover)，將現有的優秀提示詞混合成新的組合。每一輪都使用 LLM 裁判作為指標來評估哪些提示詞表現更好，將好的保留在帕雷托前沿，並捨棄表現不佳的。最後，它會從該集合中挑選整體表現最好的一個，作為優化後的主提示詞。
+                </p>
+                <p>
+                    他將此方法應用回緊急程度分類任務：首先使用 MIPROv2 獲得對齊的裁判，接著使用 GEPA（以該裁判為量化指標）來更新主模型的提示詞。經過幾輪迭代後，驗證集的準確度從 70% 飆升到接近 100%。這並非作弊——GEPA 透過資料與裁判的回饋，自動學會了「低/中/高的實際定義」，並將其整理成包含明確規則和對照表的提示詞，詳細說明了每個緊急程度的觸發條件。換句話說，以前需要人類領域專家才能說清楚的分類規則，現在被自動「蒸餾 (Distill)」成了提示詞。如果未來業務標準發生變化，你只需要一小批新的專家標記資料並重新運行優化器即可獲得新提示詞，而不需要工程師手動調整一大堆字串。
+                </p>
+                <p>
+                    在最後的總結中，他提出了幾點實用建議。第一，在沒有專家標籤的情況下，不要盲目進行提示詞優化——先透過 30 到 100 個高質量標記範例建立黃金標準。第二，使用 MIPROv2 或 MemAlign 等方法先對齊 LLM 裁判，與專家反覆驗證並細化評判標準，直到大家都信任裁判。第三，一旦擁有了可靠的裁判，就能使用 GEPA 等演算法（以該裁判為指標）來自動優化主系統's 提示詞——這也適用於複雜、多步驟的 Agent 管線。第四，注意成本與延遲，因為這些優化需要大量的 LLM 調用，你必須在「自動優化」與「手動調整」之間權衡。整體而言，DSPy + Databricks 提供了一個將提示詞視為可學習參數、並將 LLM 應用程式作為可訓練程式來管理與演進的框架。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>提示詞工程的軟體工程化（Software Engineering for Prompts）</strong>：演講深入探討了手動調整提示詞（Prompt Tuning）的不可持續性。DSPy 將提示詞抽象為「可優化參數」，藉由「簽章」定義合約，並透過類似神經網路權重訓練的優化器（如 MIPROv2、GEPA），從本質上將 Prompt Engineering 升級為一種系統化、可重現的編譯與訓練流程。</li>
+                    <li><strong>分層對齊心法：先對齊裁判，再優化程式</strong>：在實務中，專家評審成本極高。Databricks 團隊分享的關鍵設計是「雙層優化（Two-layer Optimization）」。先用 30-100 個領域專家標記的範例訓練/對齊 LLM 裁判；一旦裁判的「保真度」與專家一致，就能將其作為全自動的 Metrics 去跑大規模的遺傳演算法優化（GEPA），完全釋放專家的時間。</li>
+                    <li><strong>規則的自動「反思與蒸餾」</strong>：在「緊急程度分類」案例中，GEPA 跑完後能自動產出具備清晰規則、觸發條件與對照表的高質量提示詞，將準確率從 70% 提升至近 100%。這證明了我們不再需要花費數週跟專家開會確認分類規格，演算法能自動從專家資料中「蒸餾（Distill）」出最佳的規則提示詞。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>小樣本黃金標準（Gold Standard）在台灣企業的挑戰</strong>：在許多特定領域（例如台灣本地稅務、金融保險條款），即使是 30 個高品質標記範例也需要跨部門協調 Domain Experts。PM 該如何設計簡單好用的標記工具，讓專家能在日常工作流中高效率地完成這批對齊所需的黃金資料集？</li>
+                    <li><strong>自動化 Prompt 優化的算力與成本權衡</strong>：DSPy 的優化過程（如 MIPROv2 貝氏搜尋、GEPA 遺傳算法）涉及大量的 LLM 調用。在台灣企業導入時，應如何估算自動化優化所產生的 Token 費用與「人工作業時間」的 ROI？我們是否能使用較小型的本地開源模型（如 Llama 3）作為優化過程中的裁判，最後再部署到商用 API？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "Layer_1_Judge_Alignment[第一層：對齊 LLM 裁判 (Judge Alignment)]"
+                            SME[領域專家 SME] -->|手動標記 30-100 樣本| GoldData[(黃金標準資料集)]
+                            GoldData --> MIPROv2[MIPROv2 優化器]
+                            MIPROv2 -->|搜尋: 系統指令 + few-shot| BaseJudge[基準 LLM 裁判]
+                            BaseJudge -->|評分比對| AlignCheck{與專家一致性?}
+                            AlignCheck -->|低| MIPROv2
+                            AlignCheck -->|高| AlignedJudge[(對齊的 LLM 裁判)]
+                        end
+
+                        subgraph "Layer_2_Main_Program_Optimization[第二層：優化主程式提示詞 (Main Program Optimization)]"
+                            RawPrompt[原始粗糙提示詞] --> MainLLM[主任務模型]
+                            MainLLM -->|推理輸出| AlignedJudge
+                            AlignedJudge -->|CoT 反思回饋 / 評分| GEPA[GEPA 優化器]
+                            GEPA -->|分析錯誤 Traces| Reflection["反思 LLM (Reflection)"]
+                            GEPA -->|優秀提示詞混血| Crossover[基因雜交 Crossover]
+                            Reflection & Crossover -->|生成新 prompt 候選| MainLLM
+                            GEPA -->|收斂| BestPrompt[帕雷托前沿最佳提示詞]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical flowchart illustrating the two-stage systematic prompt optimization pipeline using DSPy. Stage 1 (Judge Alignment) shows Subject Matter Experts (SMEs) creating a Gold Standard dataset used by the MIPROv2 optimizer to align a baseline LLM Judge until it reaches high agreement. Stage 2 (Main Program Optimization) shows the aligned LLM Judge scoring outputs from a Main LLM. The GEPA optimizer uses a reflection LLM and genetic crossover to iterate and refine the prompt, achieving an optimized final prompt on the Pareto frontier.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video explains how to use DSPy and Databricks to
+                            turn "tuning prompts" into a trainable, repeatable
+                            engineering process, instead of manually hand-editing
+                            strings.
+                        </p>
+                        <p>
+                            The video starts by explaining the motivation: building
+                            a first version of an LLM system is easy, but once you
+                            need to iterate repeatedly, swap models, handle
+                            data-distribution shifts, or deal with a pipeline that's
+                            grown more complex, most teams end up endlessly
+                            hand-editing prompts — often led around by whoever
+                            complains loudest about edge cases, with no real sense
+                            of whether overall performance is actually good.
+                            Traditional machine learning systematically updates
+                            models using "weights + loss + training data," and DSPy
+                            wants to apply that same concept to prompts, turning the
+                            prompt into an "optimizable parameter" just like
+                            weights.
+                        </p>
+                        <p>
+                            He then introduces DSPy's three core concepts:
+                            signatures (semantic contracts), modules (composable
+                            modules), and optimizers. A signature declares
+                            input/output fields plus descriptive text, and these
+                            descriptions automatically become the prompt sent to the
+                            LLM; modules are like PyTorch modules, letting you chain
+                            multiple LLM steps together using built-in modules such
+                            as predict, chain_of_thought, RAG, and
+                            ReAct; optimizers work like a training loop — give
+                            them your program, a metric, and training data, and they
+                            automatically search for a better prompt combination.
+                            The whole philosophy is: don't hand-write a long system
+                            prompt — instead, use structured code plus data to
+                            "learn" the right prompt.
+                        </p>
+                        <p>
+                            In the middle section, he demonstrates the basic usage
+                            in a Databricks notebook: setting up an LLM endpoint,
+                            writing signatures (e.g. QA or sentiment
+                            classification), running inference with predict or
+                            chain_of_thought, defining a simple RAG or ReAct
+                            module, and tracking traces through MLflow. The key
+                            point here is that a small snippet of code can describe
+                            a fairly complex LLM pipeline, and DSPy automatically
+                            generates the actual underlying prompt sent to the
+                            model.
+                        </p>
+                        <p>
+                            Then he moves into the main topic: a systematic
+                            prompt-optimization process. He first splits the problem
+                            into two layers: the first layer is "optimize the LLM
+                            judge first," and only the second layer is "use that
+                            judge to optimize the main program's prompt." In
+                            practice, because expert time is expensive (especially
+                            in fields like law or medicine), it's not feasible to
+                            bring in an expert to re-score every time the system
+                            changes. So they first have subject matter experts
+                            (SMEs) label a small, representative batch of data
+                            (roughly 30-100 examples), and this labeled set becomes
+                            the "gold standard." Next, they use this data to "align"
+                            the LLM judge, teaching the judge to mimic the expert's
+                            scoring. After that, optimizing the main program can
+                            rely solely on this judge's scores, without needing to
+                            bother the experts every time.
+                        </p>
+                        <p>
+                            To align the judge, he introduces the DSPy optimizer
+                            MIPROv2 (Multi‑Prompt Instruction Proposal Optimizer
+                            v2). It searches two spaces simultaneously: system
+                            instructions (how to ask the model) and few‑shot
+                            examples (which examples from the training set to put in
+                            the prompt). The algorithm first auto-generates a batch
+                            of candidate instructions based on the program and data,
+                            samples candidate few‑shot examples from the training
+                            data, and then, through a search resembling Bayesian
+                            optimization or a statistically-guided search,
+                            repeatedly experiments within this "instruction ×
+                            examples" space to find the combination that performs
+                            best on the validation set. The result is usually that
+                            the judge's prompt becomes far more explicit (more
+                            precisely defining the criteria for 0/1 and the
+                            evaluation steps) and includes representative examples,
+                            which raises the judge's fidelity to expert labels and
+                            makes its scoring more stable.
+                        </p>
+                        <p>
+                            The complete case study in the video is an "urgency
+                            classification" task for enterprise maintenance/repair
+                            messages: the input is a message describing equipment
+                            conditions, and the output should be low/medium/high.
+                            The original baseline prompt was crude — just "please
+                            classify the urgency" — and scored about 70% accuracy on
+                            the validation set. They first ran this baseline model
+                            over the data and compared it against the dataset's
+                            built-in labels to produce a "human score"; then used
+                            this data to build a judge-alignment dataset and trained
+                            MIPROv2 to optimize the judge prompt. Even with a small
+                            amount of data, the optimized judge's accuracy still
+                            improved noticeably, especially in stability, because
+                            the prompt now contained explicit rules and examples.
+                        </p>
+                        <p>
+                            Next he introduces another optimizer, GEPA (Genetic
+                            Pareto Algorithm), used to directly optimize the "main
+                            task's prompt." This algorithm maintains a "Pareto
+                            frontier" set of prompts: every prompt in the set is
+                            better than the others on some validation samples, and
+                            not noticeably worse on the rest. It repeatedly does two
+                            things: first, it uses a "reflection LLM" to analyze
+                            traces and chain‑of‑thought feedback from the judge,
+                            generating new prompt versions targeted at error cases;
+                            second, it performs a genetic-algorithm-style crossover,
+                            mixing existing good prompts into new combinations. Each
+                            round uses the LLM judge as the metric to score which
+                            prompts are better, keeping the good ones on the Pareto
+                            frontier and discarding the weak ones. Finally, it picks
+                            the single best-performing prompt overall from this set
+                            as the optimized main prompt.
+                        </p>
+                        <p>
+                            He applies this method back to the
+                            urgency-classification task: first use MIPROv2 to get an
+                            aligned judge, then use GEPA, with the judge as the
+                            metric, to update the main model's prompt. After several
+                            rounds, validation-set accuracy jumped from 70% to
+                            nearly 100%. This isn't cheating — GEPA, through the
+                            data and the judge's feedback, automatically learned
+                            "the actual definitions of low/medium/high" and
+                            organized them into a prompt with clear rules and a
+                            table, spelling out the conditions for each urgency
+                            level. In other words, classification rules that used to
+                            require a human domain expert to articulate are now
+                            automatically "distilled" from the data into a prompt.
+                            If business standards change later, you just need a
+                            fresh batch of SME labels and a rerun of the optimizer
+                            to get a new prompt, instead of engineers manually
+                            tweaking a pile of strings.
+                        </p>
+                        <p>
+                            In his closing summary, he offers a few practical
+                            recommendations. First, don't rush into prompt
+                            optimization without SME labels — start by building a
+                            gold standard from 30-100 high-quality labeled examples.
+                            Second, use methods like MIPROv2 or MemAlign to align
+                            the LLM judge first, repeatedly checking and refining
+                            the criteria with experts until everyone trusts the
+                            judge. Third, once you have a reliable judge, you can
+                            use an algorithm like GEPA, with the judge as the
+                            metric, to automatically optimize the main system's
+                            prompt — this also applies to complex, multi-step agent
+                            pipelines. Fourth, watch out for cost and latency, since
+                            these optimizations require a large number of LLM calls,
+                            and you need to weigh "automatic optimization" against
+                            "manual tuning." Overall, DSPy + Databricks offers a
+                            framework that treats the prompt as a learnable
+                            parameter and manages and evolves LLM applications as
+                            trainable programs.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/1EGh_ShqWHc?si=MkclB12uV1tsX8--" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

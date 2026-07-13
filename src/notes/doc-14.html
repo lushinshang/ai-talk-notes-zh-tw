@@ -1,0 +1,357 @@
+<div class="lightbox" id="doc-14" role="dialog" aria-modal="true" aria-label="Agents will need trillions of databases. Let's give it to them!">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    Agents will need trillions of databases. Let's give it to them!
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        迎戰兆級資料庫時代：專為 AI Agent 打造的 SQLite 進化架構
+                    </small>
+                </h3>
+                <p class="lb-sc">Turso</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講指出，AI Agent (代理) 將需要「兆級（Trillion-scale）」規模的資料庫，而 Turso 希望能成為促成這一切的底層基礎設施。
+                </p>
+                <p>
+                    講者首先提出歷史類比：從最初的「單一應用程式 + 單一資料庫」，發展到微服務時代的「數十至數百個服務 + 數十至數百個資料庫」—— 數量雖然增加了，但規模仍算適中。然而，每一個技術轉折點（像是從單一電晶體到擁有數十億電晶體的 CPU、從實體伺服器到雲端與 Kubernetes，再到毫秒級啟動的沙箱環境），在最初看來都顯得荒謬，但事後證明都是歷史的必然。
+                </p>
+                <p>
+                    他相信 AI Agent 正在驅動類似的轉折點。未來不再是少數大型的共享資料庫，而是無數小型資料庫的爆發：因為每個 Agent 都有其獨立的狀態 (State)、記憶 (Memory)、環境設定、對話歷史與上下文索引（Context Index）等。目前許多系統僅用純 Markdown 檔案來支撐，但一旦你在這些檔案上加上查詢 API、本地/雲端同步與安全控制，本質上你就是在重新發明資料庫。他的預測包含：
+                </p>
+                <ul>
+                    <li>Agent 將自動啟動與銷毀大量的應用程式與工作階段（Sessions）。</li>
+                    <li>每一個小型 App、工作階段、Agent 或「Vibe-coded（隨性編碼）」的應用程式，都將綁定一到多個專屬的資料庫。</li>
+                    <li>這將自然而然地導向「兆級」資料庫的時代。</li>
+                </ul>
+                <p>
+                    他指出一個關鍵事實：SQLite 其實已經在世界上實現了約兆級的資料庫部署 —— 在手機裡、在瀏覽器裡、嵌入在各種應用程式中，每一個 <code>.sqlite</code> 檔案都是一個獨立的資料庫。換句話說，「兆級資料庫」並非遙遠的未來，它早已發生，只是因為規模極小且隱形，所以無人察覺。
+                </p>
+                <p>
+                    問題在於，雖然 SQLite 擁有「完美的形態」（單一檔案、即開即用、可嵌入、極其小巧且便宜），但它已無法滿足現代與 Agent 場景的幾項需求：
+                </p>
+                <ul>
+                    <li><strong>完全同步的 API (blocking)</strong>：<code>sqlite3_step</code> 是阻塞式的，這在瀏覽器中或需要跨儲存後端（例如部分本地、部分在 S3 上）時會拖慢體驗。</li>
+                    <li><strong>一次僅允許單一寫入者 (Single Writer)</strong>：併發寫入時會收到 <code>busy</code> 錯誤，這對於 Agent 常見的多執行緒、散彈槍式的寫入工作負載非常不實用。</li>
+                    <li><strong>缺乏現代特性</strong>：如原生向量搜尋（Vector Search）、強型別（Strong Typing），以及當存在大量資料表時的高昂連線啟動成本。</li>
+                </ul>
+                <p>
+                    因此，他們打造了 <strong>Turso</strong>：這是一個使用 Rust 完整重寫的 SQLite，相容 SQLite 檔案格式，但加入了專為 Agent 打造的現代能力。關鍵特點包含：
+                </p>
+                <ul>
+                    <li><strong>完全非同步設計</strong>：可在瀏覽器 (WASM) 中運行，並支援 <code>io_uring</code> 等現代非同步 I/O。</li>
+                    <li><strong>原生 WASM 支援</strong>：使資料庫可以「隨 Agent 旅行」到任何地方，而非只能存在於遠端伺服器上。</li>
+                    <li><strong>多版本併發控制 (MVCC)</strong>：支援多個寫入者，在無衝突的情況下，吞吐量可隨執行緒數量呈線性擴展。</li>
+                    <li><strong>相容 SQLite 檔案格式</strong>：你可以用 Turso 開啟 SQLite 檔案，也可以用 SQLite 開啟 Turso 寫入的檔案。唯一不同的是，在併發寫入期間會有一個額外的狀態檔，在 Commit/Checkpoint 後會自動合併回普通的 SQLite 檔案。</li>
+                    <li><strong>加入現代功能</strong>：例如原生向量搜尋、漸進式維護的物化檢視（Materialized Views）、針對上萬張資料表的啟動時間優化，以及一個實驗性的強型別模式（可修正 SQLite 接受將字串塞入整數欄位等行為）。</li>
+                </ul>
+                <p>
+                    他強調 Turso 是開源的，且對外部貢獻持開放態度（這與 SQLite「開源但不接受外部貢獻」的模式不同），目前已有超過 200 位貢獻者。他們在 GitHub 倉庫中維護了 <code>compat.md</code>，逐項記錄與 SQLite 的相容性狀態。即將發布的 0.6 版本將首次覆蓋所有主要功能（包括 <code>vacuum</code> 與多程序存取）。雖然尚未宣佈 GA (正式生產版)，但它已足夠應對多數 Agent 工作負載（生命週期短、容錯度高的資料），且已有不少人將其用於實際生產或預備環境中。
+                </p>
+                <p>最後，他簡要提及了商業版的 Turso Cloud 服務：</p>
+                <ul>
+                    <li>在雲端為你管理與部署「數百萬甚至數千萬個 SQLite 形態的資料庫」，你可以像連線到 Postgres 一樣透過網路進行查詢。</li>
+                    <li>你也可以將雲端資料庫同步到本地裝置，將雲端作為同步的節點。</li>
+                    <li>目前線上雲端服務底層仍由 SQLite 支持，未來幾個月內將由本地的 Turso 核心接管，帶來併發寫入等能力。</li>
+                </ul>
+                <p>整場演講的核心訊息是：</p>
+                <ol>
+                    <li>AI Agent 正在將資料庫的數量從「個位數、數百個」推升至「數百萬到兆級」的規模。</li>
+                    <li>SQLite「單一檔案、即時可用、極其便宜」的形態已證明這條路徑可行。</li>
+                    <li>但要真正支持 Agent 時代，必須在該形態之上加入現代能力 —— 非同步、高併發、WASM、向量搜尋、型別安全 —— 且不破壞原有的輕量特性，這正是 Turso 正在做的事。</li>
+                </ol>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「One Agent, One Database」的架構新典範</strong>：過去我們習慣將所有使用者資料塞入單一巨大的資料庫（如 PostgreSQL 或 Oracle），並透過複雜的 Row-level Security 進行權限管理。在 Agent 時代，每個 Agent 都有獨立的短期記憶、工具執行軌跡與對話脈絡。直接為每個 Agent 工作階段配置一個專屬的輕量級資料庫（如 SQLite 格式），能從物理上徹底隔離資料隱私，並極大化擴展性。</li>
+                    <li><strong>SQLite 的解構與重生</strong>：SQLite 雖然無處不在，但其同步阻塞（Blocking）與單一寫入限制（Single Writer lock）限制了高併發 Agentic Loop 的效能。Turso 以 Rust 重寫核心，引入 MVCC 支援多點併發寫入，並提供 WASM 原生支援，讓資料庫可以編譯進 Agent 本體，實現「資料與運算同行（Data-Computation Locality）」，大幅消弭網路延遲。</li>
+                    <li><strong>向量檢索的原生嵌入</strong>：Agent 最核心的工具之一是向量檢索（Vector Search / RAG）。傳統 SQLite 需要依賴額外外掛或外部向量資料庫。Turso 原生內建向量索引，讓一個單一的檔案庫既能處理結構化的關聯式資料，又能進行非結構化的語意搜尋，降低了 Edge AI 與終端 Agent 應用的開發門檻。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>「兆級資料庫」的維護與備份挑戰</strong>：當企業內部運行著數百萬個小型的 Agent 專屬資料庫，資料團隊該如何進行統一的生命週期管理（Data Lifecycle Management）？當 Agent 完成任務後，這些資料庫該如何安全銷毀或歸檔備份？</li>
+                    <li><strong>雲地同步的邊緣計算架構</strong>：在台灣許多製造業或金融業場景中，出於資安考量，資料不能完全上雲。Turso 提供的「本地寫入、雲端同步」架構，是否能為台灣企業提供一種兼顧邊緣低延遲與雲端全局備份的折衷方案？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph Limitations["傳統 SQLite 局限"]
+                            A1["阻塞式 API (sqlite3_step)"]
+                            A2["單一寫入鎖 (Single Writer Lock)"]
+                            A3["缺乏原生向量檢索 (No vector index)"]
+                        end
+
+                        subgraph TursoOptimizations["Turso Rust 核心改進"]
+                            B1["非同步 I/O 引擎 (async & io_uring)"]
+                            B2["多版本併發控制 (MVCC - 多點寫入)"]
+                            B3["原生向量索引 (Native Vector Search)"]
+                            B4["WASM 執行環境 (隨 Agent 移動)"]
+                        end
+
+                        subgraph Architecture["One Agent, One DB 部署"]
+                            Agent1["AI Agent 1 (WASM)"] --->|"直接讀寫 (零網絡延遲)"| DB1[("Turso DB 1 (File.sqlite)")]
+                            Agent2["AI Agent 2 (WASM)"] --->|"直接讀寫 (零網絡延遲)"| DB2[("Turso DB 2 (File.sqlite)")]
+                            DB1 & DB2 -->|"雙向同步 (Sync Hub)"| Cloud["Turso Cloud / S3 Central Backup"]
+                        end
+
+                        style Limitations fill:#fef2f2,stroke:#f87171,stroke-width:2px
+                        style TursoOptimizations fill:#ecfdf5,stroke:#34d399,stroke-width:2px
+                        style Architecture fill:#eff6ff,stroke:#60a5fa,stroke-width:2px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture diagram showing the comparison between traditional SQLite limitations and Turso's optimized architecture for AI Agents. On one side, it outlines the limitations of SQLite like blocking API and single-writer lock. On the other side, it highlights Turso's Rust-based MVCC, async, and vector index. The bottom half depicts the "One Agent, One DB" deployment model where multiple light agents (WASM) connect to their respective local Turso SQLite databases, which sync periodically to a central Cloud storage. Modern vector layout, green, red, and blue blocks.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video argues that AI agents are going to need a
+                            "trillion-scale" number of databases, and Turso wants to
+                            be the infrastructure that makes that possible.
+                        </p>
+                        <p>
+                            The speaker opens with a historical analogy: it started
+                            with "one application + one database," then came
+                            microservices, with "tens to hundreds of services + tens
+                            to hundreds of databases" — the count grew, but was
+                            still fairly modest. Yet every technological turning
+                            point (like going from a single transistor to a CPU with
+                            billions of them, from physical servers to the cloud to
+                            Kubernetes, and on to sandboxes that spin up in
+                            milliseconds) seemed absurd in scale at first, only to
+                            prove inevitable in hindsight.
+                        </p>
+                        <p>
+                            He believes AI agents are driving a similar turning
+                            point. Rather than a few big, shared databases, it looks
+                            more like an explosion in the sheer number of small
+                            databases:<br />
+                            every agent has its own state, memory, environment
+                            settings, chat history, context index, and so on. A lot
+                            of this is currently propped up with plain markdown
+                            files, but the moment you bolt a query API, local/cloud
+                            sync, and security controls onto those files, you're
+                            effectively reinventing a database. His predictions:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    agents will automatically spin up and tear down
+                                    huge numbers of apps and sessions;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    every small app / session / agent / "vibe-coded"
+                                    application will be tied to one or more of its
+                                    own databases;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    this naturally leads toward a "trillion-scale"
+                                    number of databases.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He then raises a key fact: SQLite already has roughly a
+                            trillion databases out in the world — inside phones,
+                            inside browsers, embedded in all kinds of applications;
+                            every single ‎⁠.sqlite⁠ file is its own independent
+                            database. In other words, "trillion-scale databases"
+                            isn't some future state — it has already happened, just
+                            at a scale so small and invisible that no one noticed.
+                        </p>
+                        <p>
+                            The problem is that while SQLite has a "perfect shape"
+                            (a single file, ready to go instantly, embeddable, small
+                            and cheap enough), it no longer fits several
+                            requirements of modern and agentic use cases:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A fully synchronous API (‎⁠sqlite3_step⁠ is
+                                    blocking), which drags down the experience in a
+                                    browser or whenever you need to span storage
+                                    backends (e.g. partly local, partly on S3);
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Only one writer is allowed at a time, so
+                                    concurrent writes get a busy error — impractical
+                                    for the multi-threaded, scattergun write
+                                    workloads typical of agents;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Some modern features are missing (like native
+                                    vector search, strong typing, and connection
+                                    start-up cost when there's a huge number of
+                                    tables).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            So they built Turso: a full rewrite of SQLite in Rust,
+                            compatible with the SQLite file format, but with the
+                            modern and agentic capabilities layered on top. Key
+                            points include:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A fully asynchronous design that can run in the
+                                    browser (WASM), and that can work with modern
+                                    async I/O like ‎⁠io_uring⁠;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Native WASM support, so the database can "travel
+                                    with the agent" wherever it goes, instead of
+                                    living on a single remote server;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Multi-version concurrency control (MVCC) to
+                                    support multiple writers, so throughput can
+                                    scale roughly linearly with thread count when
+                                    there's no conflict;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Staying compatible with the SQLite file format:
+                                    you can take a SQLite file and open it with
+                                    Turso, and take a file Turso wrote and open it
+                                    back up with SQLite — the only catch is that
+                                    during concurrent writes there's an extra state
+                                    file, which "folds" back down into an ordinary
+                                    SQLite file once you commit/checkpoint;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Adding modern capabilities on top: things like
+                                    native vector search, materialized views
+                                    (incrementally maintained), start-up time
+                                    optimizations for databases with 10,000+ tables,
+                                    and an experimental strongly-typed mode that can
+                                    correct SQLite behaviors like happily accepting
+                                    a string stuffed into an integer column.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He emphasizes that Turso is open source and open to
+                            outside contribution, unlike SQLite's model of being
+                            "open source but accepting almost no outside
+                            contributions" — it already has more than 200
+                            contributors (including some AI coding tools). In their
+                            GitHub repo they maintain a ‎⁠compat.md⁠ that itemizes
+                            the compatibility status of every SQLite feature; the
+                            upcoming 0.6 release will, for the first time, cover all
+                            the major functionality (including vacuum and
+                            multi-process access) — and while they're not calling it
+                            GA yet, it's already good enough for plenty of agent
+                            workloads (short-lived, risk-tolerant data), and quite a
+                            few people are actually using it in production or
+                            "pre-production" already.
+                        </p>
+                        <p>
+                            Finally, he briefly mentions the commercial Turso Cloud
+                            offering:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    It manages and deploys "millions, even tens of
+                                    millions, of SQLite-shaped databases" for you in
+                                    the cloud, which you can query over the network
+                                    just like connecting to Postgres;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    You can also sync a cloud database down to a
+                                    local device, turning the cloud into a sync
+                                    touchpoint;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Right now the online cloud service is still
+                                    backed by SQLite underneath; the local Turso
+                                    core will take over in the coming months,
+                                    bringing capabilities like concurrent writes.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>The core message of the whole talk is:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    AI agents are pushing the number of databases
+                                    from "single digits, hundreds" up to a scale of
+                                    "millions to trillions";
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    SQLite's "single-file, instantly usable, cheap"
+                                    shape has already proven this path is viable;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    but truly supporting the age of agents means
+                                    adding modern capabilities — async, concurrency,
+                                    WASM, vector search, type safety — on top of
+                                    that shape without breaking it, and that's what
+                                    Turso is trying to do.
+                                </p>
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/0FNoeIvx1K4?si=Txf0jZ8hulcI3wpE" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

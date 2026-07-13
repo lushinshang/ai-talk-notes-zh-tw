@@ -1,0 +1,213 @@
+<div class="lightbox" id="doc-64" role="dialog" aria-modal="true" aria-label="RAG is dead, right??">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #059669">E · Context Engineering &amp; Memory</span>
+                <h3>
+                    RAG is dead, right??
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        RAG 真的死了嗎？重新定義 Agent 時代的檢索與快取架構
+                    </small>
+                </h3>
+                <p class="lb-sc">Kuba Rogut, Turbopuffer</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    此影片主張「RAG 並沒有死——真正死的是大家對 RAG 的狹隘定義」，並透過比較 Cursor 與 Claude Code 的做法，指出未來是「多工具、Agent 驅動的檢索 (multi-tool, agentic retrieval)」時代。
+                </p>
+                <p>
+                    以下是演講的內容精簡摘要：
+                </p>
+                <p>
+                    Kuba 首先提到 Twitter 上「RAG 已經死了」的流行論調，但在同一時期，Google 上對於 RAG 的搜尋量在 2025 年中實際上迎來了新一波飆升——顯示出實際的使用曲線與主流的輿論情緒恰恰相反。
+                </p>
+                <p>
+                    接著他重新定義了什麼是 RAG。許多人認為 RAG 僅僅是「向量搜尋 (vector search) 加上把結果塞入 LLM」，但在 Turbopuffer 的視角中，檢索 (retrieval) 是一個完整的工具箱：向量搜尋、全文檢索 (BM25)、grep、glob、正規表示式 (regex) 以及各種過濾條件——所有這些都可以被 Agent 反覆呼叫，直到尋找到足夠的上下文 (context) 後，再交給 LLM 來生成。在實踐中，所謂的「Agentic 搜尋」通常意味著讓 Agent 自己決定如何去 grep 或搜尋檔案系統、讀取檔案，並在發現資訊不足時繼續尋找，逐步推進任務。
+                </p>
+                <p>
+                    他以 Cursor 作為成功的案例。當你打開程式碼庫或分支時，Cursor 首先進行「索引與嵌入 (index plus embed)」：它將程式碼分塊 (chunk)、生成嵌入向量 (embed)，並儲存在 Turbopuffer 中。同時它使用 Merkle 樹來比對不同工程師之間的程式碼庫是否相似，因此只有被修改的檔案需要重新處理——避免所有人每次都從頭開始計算。這項預付成本在他們的內部評測 (benchmark) 中，換來了整體回答準確度約 12-13% 的提升，在 Composer 模型中提升甚至高達 24%。線上 A/B 測試也顯示，在大型程式碼庫中，程式碼留存率 (code retention) 提升了 2.6%，不滿意請求 (dissatisfied requests) 降低了 2.2%。雖然數字看起來不大，但考慮到語意搜尋並不是在每一次查詢都會觸發，平均到所有請求量中，這個成效依然相當顯著。
+                </p>
+                <p>
+                    相比之下，Claude Code 選擇了「無向量索引」的策略——它在每次會話 (session) 中，反覆使用類似 grep 的方式來讀取檔案、搜尋、再讀取。這並沒有錯，而是一種折衷 (tradeoff)：你避開了龐大的預先索引成本，但代價是每次問相似的問題時，你都必須重新掃描檔案並重複消耗 Token。Kuba 藉由這個對比引入了一個關鍵概念：<strong>嵌入 (embeddings) 可以被視為「快取的運算力 (cached compute)」</strong>——你預先支付運算力與成本來快取對語意的理解，而後續的多個查詢就能共享這個快取。這是否划算，取決於你的查詢量與使用模式。
+                </p>
+                <p>
+                    在後半段，他對比了「簡單 RAG」與「Agentic 檢索 (agentic retrieval)」。早期的做法是「一次向量搜尋 → 把所有結果塞入上下文視窗 (context window)」，這在 2023 年和 2024 年初勉強可行。但現在，更成熟的客戶會讓 Agent 執行多階段、重複的檢索：僅在需要時呼叫語意搜尋或全文檢索，逐步縮小範圍，每一步僅抓取真正需要的內容，然後繼續推進。檢索不再是單次呼叫，而是貫穿整個推理過程的循環動作。
+                </p>
+                <p>
+                    最後，他引用了 Jeff Dean 對於超大上下文視窗 (large context windows) 的觀點：即使模型擁有「一兆個 Token 的上下文」，真正重要的也不是將所有東西都塞進去，而是需要一個分層檢索 (staged retrieval) 流程，能迅速將龐大的語料庫縮小到「最正確的一百萬個 Token」。在 Turbopuffer 的客戶中，人們可能會在語料庫中儲存數兆個 Token，但系統真正的職責是協助你找到「真正該放入上下文中的那幾萬到一百萬個 Token」。
+                </p>
+                <p>
+                    總結來說，這部影片的論點是：RAG 不僅沒有死，還正在演進為 Agent 驅動、多工具混合的檢索系統。真正的爭論點不在於「要不要用 RAG」，而在於「何時該預先支付索引與嵌入的成本，將語意理解作為快取」，以及如何設計良好的 Agent 工作流，使檢索過程分層化、迭代化，並真正發揮效用。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong> embeddings 作為「快取的運算力（Cached Compute）」</strong>：這是一個極具啟發性的觀點。向量嵌入不是單純的數學向量，而是我們對「語意理解」所預先支付並快取下來的運算力。Cursor 選擇在預先索引（Upfront Indexing）上投資，讓後續高頻的 AI 編輯能共用快取，降低 Token 消耗；而 Claude Code 選擇無索引，代價是每次查詢都要用 Grep 重新掃描。這在架構設計上是一個經典的「空間、預付成本 vs 即時計算、運行 Token 成本」的折衷選擇。</li>
+                    <li><strong>從單次檢索到「Agentic 檢索（多工具循環）」的演進</strong>：傳統 RAG 最大的痛點在於「一次向量搜尋就塞爆上下文」，這在雜訊過多時會導致 LLM 迷失（Lost in the Middle）。現代 Agent 檢索則將檢索視為工具箱——向量搜尋用於語意召回、BM25 全文檢索用於精確關鍵字、grep/glob 用於本地路徑尋找。Agent 會根據前一步的推理結果，動態決定下一步用什麼工具檢索，讓檢索成為一個「推理與發掘」的循環。</li>
+                    <li><strong>大 context window 時代的分層檢索（Staged Retrieval）</strong>：即使 Gemini 或 Claude 支援數百萬 Token 的上下文，這並不意味著你可以盲目把整個專案程式碼都塞給它。Jeff Dean 指出，分層檢索的作用在於以極低的代價，在毫秒級內將 Trillion-token 語料庫過濾成最精準的「百萬 Token 內」再送交 LLM。這表明即使上下文視窗變大，高效的向量庫與混合檢索（Hybrid Search）依然是不可或缺的過濾門衛。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣企業的私有資料與 legacy code 的索引策略</strong>：對於許多台灣的系統整合（SI）或金融業者，其程式碼庫可能存在幾十年的 legacy COBOL 或內部專有語言，且版本控制不健全。在這種混亂的 legacy codebases 中，我們該採取 Cursor 的「全量快取嵌入」還是 Claude Code 的「即時 grep 掃描」？哪一種方案的總 Token / 運算成本與回覆精準度綜合表現更佳？</li>
+                    <li><strong>混合檢索（Hybrid Search）在中文語境底下的痛點</strong>：在中文的 IT 開發或客服情境中，專有名詞（如「湖倉」、「血緣」、「Agent」）在全文檢索（BM25）中常因為斷詞不準而漏失，而向量搜尋又容易對精確的錯誤代碼（如 `Error 5003`）產生語意偏差。我們應如何建置適合中文技術語境的 Multi-tool 檢索鏈？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "Cursor 模式 (Embeddings as Cached Compute)"
+                            A1["專案 Codebase / 分支"] -->|Merkle Tree 比對相似度| B1["僅增量 Chunk & Embed"]
+                            B1 -->|寫入向量資料庫| C1["Turbopuffer (快取語意)"]
+                            C1 -->|高頻低 Token 查詢| D1["Cursor AI (Composer)"]
+                        end
+                        
+                        subgraph "Claude Code 模式 (No Index / Live Search)"
+                            A2["專案 Codebase / 分支"] -->|無預先索引| B2["Claude Session"]
+                            B2 -->|反覆執行 grep/glob/regex| C2["每次重新掃描檔案"]
+                            C2 -->|高 Token 消耗| D2["Claude Code Agent"]
+                        end
+                        
+                        subgraph "Agentic 檢索工具箱 (Multi-Tool Agentic Retrieval)"
+                            E["Agent 推理迴圈"] -->|動態調用| F["向量搜尋 (語意召回)"]
+                            E -->|動態調用| G["全文檢索 BM25 (精確詞)"]
+                            E -->|動態調用| H["grep / glob / regex (路徑/字元匹配)"]
+                            F & G & H -->|多階段分層過濾| I["精準上下文 (Tokens)"]
+                            I -->|送交 LLM 產生答案| E
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical layout comparing two code retrieval strategies: Cursor (indexing with Merkle tree to Turbopuffer, reusing cached embeddings) vs Claude Code (no-index, run-time grep queries). It also illustrates the Multi-tool Agentic Retrieval loop using vector search, BM25, and grep to filter context. Futuristic clean schematics with teal, green, and dark grey palette.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video argues that "RAG isn't dead — what's dead is
+                            everyone's narrow definition of RAG," and uses the
+                            contrast between Cursor and Claude Code to show that the
+                            future is "multi-tool, agentic retrieval."
+                        </p>
+                        <p>Here's a condensed summary:</p>
+                        <p>
+                            Kuba starts by mentioning the "RAG is dead" trend on
+                            twitter, but at the same time, Google search volume for
+                            RAG actually saw a fresh surge in mid-2025 — showing
+                            that the actual usage curve is running opposite to the
+                            prevailing sentiment.
+                        </p>
+                        <p>
+                            He then redefines what RAG actually is. Many people
+                            think RAG is just "vector search plus stuffing results
+                            into the LLM," but from Turbopuffer's point of view,
+                            retrieval is an entire toolkit: vector search, full-text
+                            search (BM25), grep, glob, regex, and various filters —
+                            all of which can be called repeatedly by an agent until
+                            enough context is found, which is then handed off to the
+                            LLM for generation. In practice, so-called "agentic
+                            search" often just means letting the agent decide for
+                            itself how to grep or search the file system, read
+                            files, and keep looking if it decides that's not enough,
+                            advancing the task step by step.
+                        </p>
+                        <p>
+                            He uses Cursor as a success story. When you open a
+                            codebase or branch, Cursor first does an "index plus
+                            embed" pass: it chunks the code, embeds it, and stores
+                            it in Turbopuffer, using a Merkle tree to determine
+                            whether codebases across different engineers are
+                            similar, so only changed files need reprocessing —
+                            avoiding everyone recomputing everything from scratch
+                            every time. This upfront cost buys them, on their
+                            internal benchmark, roughly a 12–13% improvement in
+                            overall answer accuracy, rising to as much as 24% for
+                            the composer model; online A/B tests also showed a 2.6%
+                            improvement in code retention on large codebases, and a
+                            2.2% drop in dissatisfied requests. The numbers look
+                            small, but since semantic search isn't triggered on
+                            every single query, averaged across the full volume of
+                            requests it's still quite significant.
+                        </p>
+                        <p>
+                            Claude Code, by contrast, chooses "no vector indexing" —
+                            instead, within each session it repeatedly uses
+                            grep-like methods to read files, search, and read again.
+                            That's not wrong, it's a tradeoff: you avoid paying a
+                            large upfront indexing cost, but the price is that every
+                            time you ask a similar question, you rescan files and
+                            burn tokens again. Kuba uses this contrast to introduce
+                            a key idea: embeddings can be thought of as "cached
+                            compute" — you spend compute and money upfront to cache
+                            the results of semantic understanding, and many
+                            subsequent queries can then share that cache. Whether
+                            it's worth it depends on query volume and usage
+                            patterns.
+                        </p>
+                        <p>
+                            In the second half, he contrasts "simple RAG" with
+                            "agentic retrieval." Early on, the approach was "one
+                            vector search → stuff all the results into the context
+                            window," which was barely adequate in 2023 and early
+                            2024, but now more mature customers let the agent
+                            perform multi-stage, repeated retrieval: calling
+                            semantic search or full-text search only when needed,
+                            narrowing the scope step by step, grabbing only what's
+                            actually needed at each step, and then moving forward.
+                            Retrieval is no longer a single call, but a recurring
+                            action throughout the whole reasoning process.
+                        </p>
+                        <p>
+                            Finally, he cites Jeff Dean's view on large context
+                            windows: even if a model has "a trillion tokens of
+                            context," what really matters isn't ingesting
+                            everything, but having a staged retrieval process that
+                            quickly narrows a massive corpus down to "the right
+                            million tokens." Among Turbopuffer's customers, people
+                            might store trillions of tokens in their corpus, but the
+                            system's real job is to help you find "the small number
+                            of tens of thousands to a million tokens that truly
+                            belong in context."
+                        </p>
+                        <p>
+                            Overall, the video's thesis is: RAG isn't just alive,
+                            it's evolving into an agent-driven, multi-tool hybrid
+                            retrieval system; the real point of contention isn't
+                            "whether to use RAG," but "when to pay the upfront cost
+                            of indexing/embedding to treat semantics as a cache,"
+                            and how to design good agent workflows that make
+                            retrieval staged, iterative, and genuinely useful.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=UM6sFg_jdlE" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

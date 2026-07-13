@@ -1,0 +1,633 @@
+<div class="lightbox" id="doc-62" role="dialog" aria-modal="true" aria-label="Pricing AI Agents">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #9333ea">I · 小型／專用模型與 Agent</span>
+                <h3>
+                    Pricing AI Agents
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        AI Agent 的定價策略與計費工程
+                    </small>
+                </h3>
+                <p class="lb-sc">Orb</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    此影片解釋了在 AI Agent 時代如何對定價與用量計費 (usage-based billing) 進行「工程化設計」，而不是將定價僅僅視為財務部門偶爾重新評估的財務決策。
+                </p>
+                <p>
+                    這段影片在講些什麼？講者來自 Orb，這是一家建置用量計費基礎設施的公司。他們每天與 SaaS 和 AI 產品團隊合作，協助設計完整的「事件 (event) → 計量 (metering) → 計費 (billing)」系統，以支援不斷演進的定價策略。
+                </p>
+                <p>
+                    他們首先說明了宏觀的背景：定價在過去是財務部門每季做一次的決策。現在，在 AI 與用量計費模式下，定價已成為產品與工程團隊每週都需要反覆迭代的決策，且它同時涉及工程、財務、業務、產品等多個部門。如果計費系統不夠靈活，即使是微小的價格變動也會變成一場跨部門的「接力賽」，進而拖慢創新速度。
+                </p>
+                <p>
+                    接著，他們使用四個時間尺度來探討企業如何思考定價：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>剛上線（幾天到幾週）：</strong>定價焦點在於「推動採用率」，通常使用免費層 (free tier)、免費試用 (free trials) 與 freemium。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>幾週尺度：</strong>焦點轉移到 COGS (銷貨成本)，特別是底層基礎模型成本是否合算，以及免費和自助服務使用者是否仍有獲利空間。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>幾個月尺度：</strong>為了「增長」重新定價，在採用率與付費升級之間取得平衡，並確保新功能和工程投資能得到回報。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>幾年尺度：</strong>為「獲利與退出路徑」設計整體的獲利策略——例如是否更偏向企業級 (enterprise) 客戶，以及如何重新打包和調整方案結構。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他們也拆解了定價的四大主要槓桿：
+                </p>
+                <ol>
+                    <li>
+                        <p><strong>價格點 (Price point)：</strong>每單位具體收取多少費用。</p>
+                    </li>
+                    <li>
+                        <p><strong>價值指標 (Value metric)：</strong>你實際為什麽收費？Tokens、點數 (credits)、工作流程 (workflows)、產出結果 (outcomes) 等。</p>
+                    </li>
+                    <li>
+                        <p><strong>計費模式 (Billing model)：</strong>預付制 (prepaid) 與後付制 (postpaid)，以及是否有承諾用量 (committed volume)。</p>
+                    </li>
+                    <li>
+                        <p><strong>合約結構 (Contract structure)：</strong>折扣、調整、續約意願，以及給予業務人員多少靈活性。</p>
+                    </li>
+                </</ol>
+                <p>
+                    <strong>成功定價背後的關鍵概念與案例研究</strong>
+                </p>
+                <p>
+                    透過與眾多 AI/SaaS 公司的訪談，他們整理出四大成功要素：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>信號捕獲：</strong>你如何知道定價是否有效？這包括價格調整前後的社群反應、客戶訪談、營收壓力、競爭對手定價，以及實際的流失率與採用率。他們特別強調：不要只聽客戶抱怨的聲音有多大，而是要觀察是否有實際的流失以及用量是否下滑。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>風險意識：</strong>在「靈活性」與「可預測性」之間取得平衡。財務團隊其實更喜歡帶有承諾用量的用量計費方案，因為這讓預算編列與風險控制變得更容易。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>價值論述 (Value story)：</strong>每次價格變動都應伴隨著清晰的投資報酬率 (ROI) 論述，告訴客戶為什麼這次調整代表了更多價值。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>夥伴關係：</strong>透過定價傳達「共同成長」的理念，而不是「你用得越多，我們就收得越狠，直到讓你覺得這是一種懲罰」。
+                        </p>
+                    </li>
+                </ul>
+                <p>他們分享了三個具體的案例研究：</p>
+                <p>
+                    <strong>案例 1：漲價加上推出新功能——「適度的摩擦是健康的」</strong>
+                </p>
+                <p>
+                    一家同時經營 AI 與 SaaS 的公司，原本擁有強勁的產品驅動成長 (PLG)，希望藉由推出新功能來實現「獲利化 (monetization)」更多價值——換言之，就是實質漲價。
+                </p>
+                <p>
+                    他們首先進行了廣泛的社群聆聽和客戶訪談，確認客戶認為該產品具備高價值後才付諸行動。價格變動雖然引起了討論與抱怨，但深入觀察發現，同一群人也同時在討論與讚美新功能，且使用者整體增長仍在持續，產品依然被視為具備差異化。
+                </p>
+                <p>
+                    結論是：如果完全沒有負面回饋，代表你可能定價太低了。適度的「你們有點貴」或「你們免費給太多了」的討論，實際上代表你處於健康的市場，且定價接近甜蜜點。
+                </p>
+                <p>
+                    <strong>案例 2：Token 定價陷阱——及早為「忠誠度」定價</strong>
+                </p>
+                <p>
+                    第二個是一家擁有大量自助服務使用者的 Agentic AI 公司。起初他們對 Token 進行大量補貼以推動採用，後來發現入門方案完全虧損，不得不提高價格並削減免費額度。
+                </p>
+                <p>
+                    他們預期會流失部分客戶，因此提供了大量免費額度來讓現有客戶「軟著陸 (land softly)」。然而在實踐中，這仍引起許多使用者憤怒並轉向便宜的競爭對手——其用戶採用曲線在一年後仍未完全恢復。
+                </p>
+                <p>
+                    即便如此，他們並不後悔，因為這次調整揭示了真相：被價格趕走的大多是「Token 觀光客 (token tourists)」——他們只在乎誰的 Token 最便宜，把產品當成 LLM 的包裝紙 (wrapper)，隨時可以切換供應商。而留下來的則是理想客戶輪廓 (ICP)——這些人重視產品本身的價值，且願意為加值功能付費。
+                </p>
+                <p>
+                    這引出了一個重要論點：你選擇的價值指標就是在告訴客戶「這是你應該在乎的價值」。單純按 Token 收費能緊貼成本，但不一定能表達產品真實價值；按工作流程/產出結果收費更符合客戶對價值的感知，但難以直接對應成本，需要更精細的成本模型。
+                </p>
+                <p>
+                    <strong>案例 3：單一簡單指標讓你陷入「價格戰」</strong>
+                </p>
+                <p>
+                    第三個是一家 AI 基礎設施公司，他們發現其業務談判總是演變成：「你們比競爭對手便宜多少？」。因為他們使用極為簡單的單一價值指標，客戶只能進行一對一的價格比較。
+                </p>
+                <p>
+                    後來他們轉向「多維度」計費表 (rate card)：包含主要用量指標，並對進階可擴展性、專用容量、支援服務、附加功能等分別收費。
+                </p>
+                <p>
+                    這給了業務人員談播「差異化價值」的語彙，而不是只剩下「誰單價低」。權衡之處是更複雜的方案會帶來更高的認知負擔，因此設計必須匹配客戶對複雜度的耐受度，而非一味追求簡單。
+                </p>
+                <p>
+                    <strong>四項總結建議</strong>
+                </p>
+                <p>在影片後半段，講者將整個演講提煉成四項具體建議：</p>
+                <ol>
+                    <li>
+                        <p><strong>理解客戶能容忍的複雜度：</strong>評估受眾的技術背景與採購決策鏈規模，決定你的計費表 (rate card) 應該有多細緻和靈活。</p>
+                    </li>
+                    <li>
+                        <p><strong>預先定義要監控的「定價信號」：</strong>結合定性（社群、訪談）與定量（流失、採用）指標，判斷某次價格變動是健康的摩擦還是危險的衝突。</p>
+                    </li>
+                    <li>
+                        <p><strong>及早為「忠誠度」定價，而非只顧獲客：</strong>區分真正的重度用戶與 Token 觀光客，並設計價值指標與包裝方案來偏向你希望建立長期關係的 ICP。</p>
+                    </li>
+                    <li>
+                        <p><strong>持續尋求差異化：</strong>不僅在價格點上實驗，也要在「價值論述」上進行嘗試。在調整價格時，盡可能與新產品或新包裝搭配，給客戶一個「有了什麼新東西」的論述，而不僅僅是「變貴了」。</p>
+                    </li>
+                </ol>
+                <p>
+                    <strong>Agent 時代的風險與「治理缺口 (Governance Gap)」</strong>
+                </p>
+                <p>在最後一個主要部分，影片聚焦於：「當主要使用者從人類轉變為 Agent 時，用量計費會面臨哪些新風險？」</p>
+                <p>他們指出 Agent 帶來了三點：</p>
+                <ul>
+                    <li>
+                        <p><strong>指令模糊性 (Instruction ambiguity)：</strong>模糊的提示詞很容易被 Agent 「過度解讀/過度執行」。</p>
+                    </li>
+                    <li>
+                        <p><strong>超大規模 (Massive scale)：</strong>Agent 可以在幾秒鐘內完成人類需要點擊許多次才能完成的事。</p>
+                    </li>
+                    <li>
+                        <p><strong>高執行頻率 (High action frequency)：</strong>單個錯誤的提示詞可能在瞬間燒光整個月的 Token 或其他雲端資源。</p>
+                    </li>
+                </ul>
+                <p>傳統的治理方法各自面臨不同的問題：</p>
+                <ul>
+                    <li>
+                        <p>在使用層限制速率 (rate limiting) 可以保護你自身的基礎設施成本，但無法讓客戶以「美元」為語言來設定預算限制。</p>
+                    </li>
+                    <li>
+                        <p>在付款層進行預算授權 (budget authorization) 可以保護客戶的錢包，但從服務商的角度來看，Agent 已經向模型供應商產生了費用——這筆錢還是得付。</p>
+                    </li>
+                    <li>
+                        <p>可觀測性工具 (observability tools) 僅用於事後調查，無法做到事前或事中控制。</p>
+                    </li>
+                </ul>
+                <p>
+                    他們認為目前存在治理缺口：市場缺乏一種既能精確表達「用量」與「花費」，又能在即時執行控制的共同機制。
+                </p>
+                <p>
+                    <strong>Orb 的解決方案：Agent 錢包 (Agent Wallets)</strong>
+                </p>
+                <p>
+                    Orb 在此提出了他們的新產品概念「Agent 錢包 (Agent Wallets)」：<br />
+                    核心想法是利用他們在計費領域的兩大優勢——高速度事件攝取與精細的定價/成本模型——即時計算「特定 Agent 執行花費了多少錢」，並在超過預設金額前觸發告警或 Webhook，以便自動停止 Agent 或採取其他控制措施。
+                </p>
+                <p>
+                    他們強調這需要在「實體層級」（例如每個 Agent / 每個工作流程）運作，並需要在延遲、精準度與粒度之間取得良好平衡，防止 Agent 支出失控，又避免誤殺正常工作。
+                </p>
+                <p>
+                    最後，他們指出該產品目前處於早期訪問 (early access) 階段，並希望招募設計合作夥伴，共同探索如何將「具體預算加即時限制」作為 Agent 的治理原語 (governance primitive)。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>AI 時代的計費即代碼（Billing as Code）與跨部門協作</strong>：在 AI 與 Agent 時代，定價不再是財務部門每季重新計算的靜態報表，而是需要產品與工程每週迭代的「核心功能」。如果計費基礎設施不具備「API 優先」與高度彈性，任何定價微調都會陷入跨部門的接力賽，成為創新阻藥。</li>
+                    <li><strong>警惕「Token 觀光客」與價值指標（Value Metric）的選擇</strong>：單純以 Token 數量計費看似最安全（能完美覆蓋底層 LLM 的 API 費用），卻容易將自身的 AI 服務降格為 LLM Wrapper，吸引只看價格的「Token 觀光客」。企業應儘早過渡到與「商業產出/工作流程」對齊的價值指標，即使這需要更精細的成本估算模型，但它是建立 ICP 忠誠度的護城河。</li>
+                    <li><strong>Agent 帶來的「預算即時控制」新挑戰</strong>：當系統使用者從人類轉為 Agent，其運作是高頻且大寬頻的，一個 bug 迴圈可能在幾秒內燒掉數千美元。傳統的後付制（Postpaid）或單純的 API Rate Limiting（僅限制 QPS）已無法滿足治理需求。企業需要「即時算帳」的機制（如 Agent Wallets），在美元預算水位見底的瞬間進行事中中斷（Active Interception）。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣企業對用量計費的心理門檻</strong>：台灣企業客戶（尤其是傳統產業與公部門）在採購軟體時，通常偏好「買斷制」或「固定年約」，對於浮動的「用量計費（Usage-based）」常有嚴重的預算編列焦慮。當我們提供 Agent 服務時，應如何設計定價方案，才能兼顧我們自身的成本風險與客戶對預算可預測性的要求？</li>
+                    <li><strong>即時計費（Real-time Metering）的工程架構挑戰</strong>：要實現「Agent 錢包」並在超額前即時阻斷，這對計量系統的延遲（Latency）要求極高。如何在維持高吞吐量 Event Ingestion 的同時，做到低延遲的餘額檢查與實時阻斷，而不會成為 Agent 執行路徑上的效能瓶頸？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["Agent 執行事件 (Tokens/API呼叫)"] -->|高並發事件攝取| B["Orb 即時計量引擎 (Metering)"]
+                        B -->|精細成本模型計算| C["即時餘額/預算扣減"]
+                        C -->|"觸發限額 (Quota Limit)"| D["Agent 錢包 (Agent Wallet)"]
+                        D -->|即時阻斷 / Active Interception| E["終止 Agent 執行"]
+                        
+                        subgraph 傳統治理的缺陷
+                            F["Rate Limiting (限制 QPS)"] -.->|無法以美元限制預算| G["只保護基礎設施"]
+                            H["付款授權 (後付餘額檢查)"] -.->|無法防止已產生的 LLM 費用| I["造成服務商倒貼"]
+                            J["可觀測性工具 (APM/Logs)"] -.->|僅能事後追查| K["無法即時攔截"]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A software architecture diagram illustrating real-time billing and governance for AI agents. The workflow shows high-concurrency event ingestion going into a real-time metering engine, calculating balance deduplication in Agent Wallets, and triggering active interception to stop runaway agents. Uses a sleek dark mode tech stack layout with cyan and violet accents.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video explains how to "engineer" pricing and
+                            usage-based billing in the age of AI agents, rather than
+                            treating pricing as a financial decision that only gets
+                            revisited occasionally.
+                        </p>
+                        <p>What is this video about?</p>
+                        <p>
+                            The speaker is from Orb, a company that builds
+                            usage-based billing infrastructure. They work daily with
+                            SaaS and AI product teams, helping design the full
+                            "event → metering → billing" system that supports
+                            constantly evolving pricing strategies.
+                        </p>
+                        <p>
+                            They first lay out the broader context:<br />
+                            Pricing used to be a decision the finance department
+                            made once a quarter. Now, under AI and usage-based
+                            models, pricing has become a decision that product and
+                            engineering need to iterate on weekly, and it touches
+                            engineering, finance, sales, product, and other
+                            departments all at once. If the billing system isn't
+                            flexible enough, even a small price change turns into a
+                            cross-departmental "relay race" that slows down
+                            innovation.
+                        </p>
+                        <p>
+                            Next, they use four time scales to look at how companies
+                            think about pricing:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    When a product just launches (days/weeks):
+                                    pricing focuses on "driving adoption," commonly
+                                    using free tiers, free trials, and freemium.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On a scale of weeks: the focus shifts to COGS
+                                    (cost of goods sold), especially whether the
+                                    underlying foundation model costs still make
+                                    sense, and whether free and self-serve users
+                                    remain profitable.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On a scale of months: repricing for "growth,"
+                                    balancing adoption against paid upgrades, and
+                                    making sure new features and engineering
+                                    investment get paid for.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On a scale of years: designing an overall
+                                    monetization strategy for "profitability and
+                                    exit path" — for instance, whether to lean more
+                                    enterprise, and how to repackage and restructure
+                                    plans.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            They also break down the four major levers involved in
+                            pricing:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Price point: exactly how much to charge per
+                                    unit.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Value metric: what do you actually charge for?
+                                    Tokens, credits, workflows, outcomes, etc.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Billing model: prepaid vs. postpaid, and whether
+                                    there's a committed volume.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Contract structure: discounts, adjustments,
+                                    renewal incentives, and how much flexibility to
+                                    give sales.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Key concepts and case studies behind successful pricing
+                        </p>
+                        <p>
+                            From interviews with numerous AI/SaaS companies, they
+                            distilled four success factors:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Signal capture: how do you know if the pricing
+                                    is working? This includes community sentiment
+                                    before and after a price change, customer
+                                    interviews, revenue pressure, competitor
+                                    pricing, and actual churn and adoption rates.
+                                    They especially emphasize: don't just look at
+                                    how loud the complaints are — check whether
+                                    there's actual churn and whether usage has
+                                    dropped.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Risk awareness: striking a balance between
+                                    "flexibility" and "predictability." Finance
+                                    teams actually like usage-based plans with
+                                    commitments, since that makes budgeting and risk
+                                    control easier.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Value story: every price change should come with
+                                    a clear ROI story, telling customers why this
+                                    change represents more value.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Partnership: use pricing to convey "growing
+                                    together," rather than "the more you grow, the
+                                    more we keep charging you until it feels like a
+                                    punishment."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>They shared three concrete case studies:</p>
+                        <p>
+                            Case 1: A price increase plus new features — learning
+                            that "moderate friction is healthy"
+                        </p>
+                        <p>
+                            A company doing both AI and SaaS, already with strong
+                            product-led growth, wanted to use the launch of new
+                            features as an opportunity to start genuinely
+                            "monetizing" more value — in other words, a real price
+                            increase.
+                        </p>
+                        <p>
+                            They first did extensive "social listening" and customer
+                            interviews to confirm customers saw the product as
+                            high-value, then went ahead. The price change did
+                            trigger a wave of discussion and complaints, but on
+                            closer inspection, they found the same people were
+                            simultaneously discussing and praising the new features,
+                            and overall user growth continued, with the product
+                            still seen as differentiated.
+                        </p>
+                        <p>
+                            The conclusion:<br />
+                            If there's absolutely no negative feedback, you might be
+                            charging too little. A moderate amount of "you're a bit
+                            expensive" or "you gave away too much for free" chatter
+                            is actually a sign that you're in a healthy market and
+                            your price is near the sweet spot.
+                        </p>
+                        <p>
+                            Case 2: The tokenomics trap — learning to price for
+                            "loyalty" early
+                        </p>
+                        <p>
+                            The second was an agentic AI company with a large
+                            self-serve user base. It initially subsidized tokens
+                            heavily to drive adoption, then later discovered the
+                            entry tier was completely unprofitable, and had to raise
+                            prices and cut back the free allowance.
+                        </p>
+                        <p>
+                            They expected some churn, and used a large amount of
+                            free credits to help existing customers "land softly."
+                            In practice, though, it made many users angry, and they
+                            switched to cheaper competitors — the adoption curve
+                            still hadn't fully recovered even a year later.
+                        </p>
+                        <p>
+                            Even so, they don't regret it, because this adjustment
+                            exposed a truth:<br />
+                            Most of the people driven away by the price change were
+                            "token tourists" — they cared about whoever had the
+                            cheapest tokens, treated the product as just an LLM
+                            wrapper, and could switch providers anytime. The people
+                            who actually stayed were the ICP (ideal customer
+                            profile) — those who valued the product itself and were
+                            willing to pay for value-added features.
+                        </p>
+                        <p>
+                            This leads to an important point: whichever value metric
+                            you choose is effectively telling customers "this is the
+                            value you should care about." Charging purely for tokens
+                            tracks cost closely, but doesn't necessarily express the
+                            product's real value; charging for "workflows/outcomes"
+                            aligns better with how customers perceive value, but is
+                            harder to map directly to cost and needs a more refined
+                            cost model.
+                        </p>
+                        <p>
+                            Case 3: A single simple metric traps you into always
+                            "competing on who's cheaper"
+                        </p>
+                        <p>
+                            The third was an AI infrastructure company that found
+                            its sales negotiations almost always devolved into: "how
+                            much cheaper are you than the competition?" Because they
+                            used only one extremely simple value metric, customers
+                            could only do a one-to-one comparison on that single
+                            number.
+                        </p>
+                        <p>
+                            They eventually shifted to a more "multi-dimensional"
+                            rate card: a primary usage metric, plus separate charges
+                            for premium scalability, dedicated capacity, support,
+                            add-on features, and so on.
+                        </p>
+                        <p>
+                            This gave sales a vocabulary for talking about
+                            "differentiated value," instead of being left with
+                            nothing but "whose unit price is lower." The tradeoff is
+                            a more complex plan with a higher cognitive burden, so
+                            the design needs to match customers' tolerance for
+                            complexity, rather than chasing simplicity for its own
+                            sake.
+                        </p>
+                        <p>Four summary recommendations</p>
+                        <p>
+                            In the second half of the video, the speaker distills
+                            the whole talk into four concrete recommendations:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Understand the complexity your customers can
+                                    tolate: look at how technical your audience is
+                                    and how large the buying team is, to decide how
+                                    granular and flexible your rate card can be.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Predefine the "pricing signals" you'll watch:
+                                    use both qualitative (community, interviews) and
+                                    quantitative (churn, adoption) methods to judge
+                                    whether a given price change is healthy friction
+                                    or dangerous friction.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Price for "loyalty" early, not just for
+                                    acquisition: distinguish genuine power users
+                                    from token tourists, and design your value
+                                    metric and packaging to favor the ICP you want
+                                    to build a long-term relationship with.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Always be differentiating: experiment not just
+                                    with price points but with the "value story"
+                                    too. When changing prices, pair it as much as
+                                    possible with a new product or new packaging,
+                                    giving customers a narrative about "what's new,"
+                                    rather than just "it got more expensive."
+                                </p>
+                            </li>
+                        </ol>
+                        <p>Risk in the agent era and the "Governance Gap"</p>
+                        <p>
+                            In the final major section, the video focuses on: "What
+                            new risks does usage-based billing face when the primary
+                            user shifts from a human to an agent?"
+                        </p>
+                        <p>They point out that agents introduce three things:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Instruction ambiguity: a vague prompt can easily
+                                    be "over-interpreted" by the agent.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Massive scale: an agent can complete in seconds
+                                    what would take a human many clicks to do.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    High action frequency: a single bad prompt can
+                                    burn through an entire month's worth of tokens
+                                    or other cloud resources in an instant.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Traditional governance approaches (rate limiting,
+                            payment authorization, observability tools) each have
+                            their own problems:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Rate limiting at the usage layer protects your
+                                    infrastructure costs, but it can't let customers
+                                    set a budget in the language of "dollars."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Budget authorization at the payment layer
+                                    protects the customer's wallet, but from your
+                                    side, the agent has already incurred charges
+                                    from the model provider — the money still has to
+                                    be paid.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Observability tools are only for after-the-fact
+                                    investigation, not before-or-during control.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            They believe there's currently a governance gap: the
+                            market lacks a shared language and mechanism that's
+                            precise about both "usage" and "spend," while also being
+                            enforceable in real time.
+                        </p>
+                        <p>Orb's solution: Agent Wallets</p>
+                        <p>
+                            Orb proposes its own new product concept here, "agent
+                            wallets":<br />
+                            The core idea is to use their two strengths in billing —
+                            high-speed event ingestion and extremely fine-grained
+                            pricing/cost models — to compute in real time exactly
+                            "how much a given agent run has spent," triggering an
+                            alert or webhook before it exceeds a preset amount, so
+                            you can automatically stop the agent or take other
+                            control actions.
+                        </p>
+                        <p>
+                            They emphasize this needs to operate at the "entity
+                            level" (e.g., per-agent / per-workflow), and requires a
+                            very tight balance between latency, precision, and
+                            granularity, so as to prevent agent spending from
+                            spiraling out of control while also avoiding false kills
+                            on legitimate work.
+                        </p>
+                        <p>
+                            Finally, they note this product is still in early
+                            access, and they're hoping to recruit design partners to
+                            jointly explore how to bring "concrete budgets plus
+                            real-time limits" as a governance primitive for agents.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/HSzRTLSCU94?si=91wAWy7zGdcoVCyj" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

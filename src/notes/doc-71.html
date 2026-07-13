@@ -1,0 +1,1223 @@
+<div class="lightbox" id="doc-71" role="dialog" aria-modal="true" aria-label="Shipping AI That Works: An Evaluation Framework for PMs">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Shipping AI That Works: An Evaluation Framework for PMs
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        讓 AI 專案落地：給產品經理的評測框架
+                    </small>
+                </h3>
+                <p class="lb-sc">Aman Khan, Arize</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講介紹了一個評測框架，旨在「讓 AI 產品真正上線並獲得信任」，特別針對產品經理 (PM) 所設計。
+                </p>
+                <p>整個演講分為以下幾個主要脈絡：</p>
+                <ol>
+                    <li>為什麼 AI 產品需要嚴格的評測 (Eval)</li>
+                </ol>
+                <p>
+                    講者 Aman 是 Arize 的 AI 產品經理 (PM)，擁有自駕車評測、Spotify ML 平台和推薦系統的背景。他指出，雖然生成式 AI (GenAI) 目前非常熱門，但大多數人仍停留在「調整提示詞、憑感覺測試 (vibe-check)、如果看起來還可以就部署上線」的階段。
+                </p>
+                <p>他強調了幾點：</p>
+                <ul>
+                    <li>
+                        <p>
+                            大型模型總是會產生幻覺，就連 OpenAI 和 Anthropic 官方也公開表示其模型並不可靠，需要進行評測 (Evaluation)。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            大型語言模型 (LLM)/Agent 與傳統軟體之間的最大差異：
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 傳統程式是「確定性 (Deterministic)」的，而 LLM/Agent 則是「非確定性 (Non-deterministic)」的——同樣的輸入每次都可能產生不同的結果。
+                </p>
+                <p>
+                    ▫ Agent 可以選擇不同的路徑並進行工具調用 (Tool call)，因此其行為空間 (Behavior space) 要大得多。
+                </p>
+                <p>
+                    ▫ 產品的好壞通常取決於「你自己的數據」和管線 (Pipeline)，而不僅僅是模型本身。
+                </p>
+                <ul>
+                    <li>
+                        因此，評測有點像「新時代的軟體測試」，但你必須接受其結果是機率性的，需要較大的樣本量、量化指標和人工標記 (Human annotation) 來建立信任感。
+                    </li>
+                </ul>
+                <ol start="2">
+                    <li>
+                        什麼是評測（LLM 作為裁判 LLM-as-judge 的基本模式）
+                    </li>
+                </ol>
+                <p>
+                    He uses a simple LLM-as-judge pattern to break down the structure of an eval, which has roughly four parts:
+                    他使用一個簡單的 LLM 作為裁判 (LLM-as-judge) 的模式來拆解評測的結構，大致包含四個部分：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            角色 / 任務描述：告訴裁判模型「你現在需要做出什麼樣的判斷」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            待評估的上下文 / 內容：例如一段文本、對話或 Agent 的輸出。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            目標 / 評估目的：例如判斷是否有毒性 (Toxicity)、是否正確、是否使用了上下文等。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            標籤定義與輸出格式：明確定義什麼是好與壞，並要求其輸出結構化的標籤（例如 "toxic" / "not_toxic"），而不是 1 到 5 之間的分數。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    他特別警告：不要讓 LLM 直接輸出數值分數，因為 LLM 對於數字非常不穩定——應該先讓它輸出文字標籤，然後在你們自己的系統內部將該標籤映射為分數。
+                </p>
+                <p>
+                    同時，他指出評測不單只有 LLM 作為裁判，還包括：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            基於程式碼的評測 (Code-based eval)：用程式碼編寫規則或進行比對。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            人工標記 (Human annotation)<br />
+                            但 LLM-as-judge 是目前最具擴展性的方法。
+                        </p>
+                    </li>
+                </ul>
+                <ol start="3">
+                    <li>
+                        實作案例研究：AI 旅遊規劃 Agent
+                    </li>
+                </ol>
+                <p>
+                    演講中段是一個現場示範，以一個「AI 旅遊規劃師」多 Agent 系統為例，展示從原型設計到評測的完整流程。
+                </p>
+                <p>3.1 建立一個簡單的多 Agent 旅遊規劃師</p>
+                <p>
+                    他使用 LangGraph + Arize 將原本用 CrewAI 建立的範例改造成一個帶有 UI 的旅遊規劃器：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            使用者輸入：目的地（例如東京）、天數、預算、興趣（美食/冒險等）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>底層包含多個 Agent：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 預算 Agent (Budget agent)：處理預算與消費分配。
+                </p>
+                <p>▫ 在地體驗 Agent (Local experiences agent)：尋找當地特色體驗。</p>
+                <p>▫ 研究 Agent (Research agent)：進行一般資訊檢索。</p>
+                <p>
+                    ▫ 行程 Agent (Itinerary agent)：整合上述 Agent 的輸出以生成最終行程。
+                </p>
+                <p>
+                    當使用者按下提交後，會得到一份分為早中晚的 7 天行程，並嘗試控制在 1,000 美元的預算內且符合其興趣。
+                </p>
+                <p>3.2 從「看起來還可以」走向數據驅動的優化</p>
+                <p>
+                    在第一次運行後，他自己也坦承：「這感覺非常像 AI 生成的，篇幅很長且難以閱讀。」如果只是憑感覺開發，可能就止步於「看起來還行」；但他想展示的是：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            將生成行程的 LLM 調用抽離出來，載入到「提示詞遊樂場 (Prompt Playground)」中。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將 UI 的變數（目的地、天數、興趣、預算...）視為提示詞參數，以便在遊樂場中輕鬆重複進行實驗。
+                        </p>
+                    </li>
+                    <li>
+                        <p>在遊樂場中修改提示詞：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 要求它「停止贅述」並「限制在 500 字以內」以縮短輸出篇幅。
+                </p>
+                <p>▫ 要求它「使用超級友善的語氣」。
+                </p>
+                <p>
+                    ▫ 要求它「一律詢問使用者的電子郵件並提供折扣」，測試額外的增長/回饋行為。
+                </p>
+                <ul>
+                    <li>
+                        運行一次可以顯示單個樣本上的改進或異常，但他強調：只看單一範例只是「憑感覺評測 (Vibe eval)」——你不能僅僅相信它，你需要提升到「資料集層級 (Dataset level)」進行比較。
+                    </li>
+                </ul>
+                <p>
+                    3.3 建立資料集：從 Traces 轉化為可重播的測試集
+                </p>
+                <p>他使用 Arize 的追蹤 (Trace) 概念來解釋這一點：</p>
+                <ul>
+                    <li>
+                        <p>
+                            每個使用者請求 → 一個 Trace，其中包含許多底層的 Span（Agent、工具、LLM）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            從這些類似生產環境的 Trace 中，你可以將行程 Span 批量加入資料集中。
+                        </p>
+                    </li>
+                    <li>
+                        <p>資料集本質上就像 Google 試算表：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 每行是一個樣本：輸入（目的地、天數、風格...）加上模型輸出。
+                </p>
+                <p>
+                    ▫ 你可以手動添加人工標記（讚/踩、友善/生硬...）。
+                </p>
+                <p>
+                    他說，目前大多數團隊實際上都在 Excel 或 Google 試算表中進行此類評測，但這很容易卡在無法擴展的手工操作上。將其轉化為正式的資料集是第一步。
+                </p>
+                <p>
+                    3.4 A/B 測試：在同一個資料集上比較提示詞 A 與提示詞 B
+                </p>
+                <p>接下來他展示了「實驗」的概念：</p>
+                <ul>
+                    <li>
+                        使用同一個資料集，定義兩個提示詞版本：
+                    </li>
+                </ul>
+                <p>▫ 提示詞 A：原始版本。</p>
+                <p>
+                    ▫ 提示詞 B：限制字數、友善語氣、並要求詢問信箱與折扣的版本。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            在相同的 10-12 個範例上運行這兩個實驗。
+                        </p>
+                    </li>
+                    <li>
+                        <p>同時記錄：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 延遲 (Latency)：提示詞 B 生成的內容較短，因此平均回應時間也較短。
+                </p>
+                <p>
+                    ▫ 輸出內容：是否真的變得更友善、是否真的提到了折扣。
+                </p>
+                <p>
+                    當觀眾席有人問到「那你們到底在評測什麼？」時，他提到：
+                </p>
+                <ul>
+                    <li>
+                        <p>你可以評估延遲和使用者體驗 (UX) 層級的指標。</p>
+                    </li>
+                    <li>
+                        <p>你也可以評估以下項目：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 是否使用了檢索增強生成 (RAG) 的上下文（防幻覺）。
+                </p>
+                <p>
+                    ▫ 正確性（給定上下文的情況下，答案是否正確）。
+                </p>
+                <p>▫ 語氣與風格。</p>
+                <p>
+                    ▫ 安全性、合規性等。<br />
+                    而所有這些都可以直接使用預定義的評測範本。
+                </p>
+                <ol start="4">
+                    <li>
+                        實作 LLM-as-judge 評測與「信任但驗證」
+                    </li>
+                </ol>
+                <p>
+                    接下來是整場演講核心：如何撰寫一個好的 LLM-as-judge 評測，並確保評測本身是可靠的。
+                </p>
+                <p>4.1 撰寫語氣評測：友善 vs. 生硬</p>
+                <p>他展示了一個簡單的評測：</p>
+                <ul>
+                    <li>
+                        <p>
+                            任務：讀取一段文本（行程輸出）並判斷語氣是「友善 (friendly)」還是「生硬 (robotic)」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>在提示詞中明確規範：</p>
+                    </li>
+                </ul>
+                <p>▫ 定義「友善」：輕快、開朗、溫暖互動...</p>
+                <p>
+                    ▫ 要求輸出只能是 "friendly" 或 "robotic" 之一。
+                </p>
+                <ul>
+                    <li>
+                        這使你能夠自動為資料集中的每個行程添加標籤。
+                    </li>
+                </ul>
+                <p>
+                    同樣地，他也為「這段文字是否提供折扣？」寫了一個評測（discount / no discount）。
+                </p>
+                <p>
+                    4.2 先運行評測，再使用人工標記來「評測你的評測 (Eval of Eval)」
+                </p>
+                <p>
+                    運行評測後，他發現了幾個重要現象：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            在原始提示詞（囉嗦、感覺較生硬）上，LLM 裁判實際上將大部分行程標記為 friendly，這與他自己的主觀印象不符。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在新提示詞（要求信箱+折扣）上，折扣評測檢測到折扣的比例接近 100%，顯示提示詞的修改在「出現折扣」這個具體目標上是有效的。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    但他隨即警告：你不能 100% 相信 LLM 裁判本身，因此你需要進行「評測的評測 (Eval of Eval)」：
+                </p>
+                <ol>
+                    <li>
+                        <p>從資料集中挑選一些樣本。</p>
+                    </li>
+                    <li>
+                        <p>讓人類（PM 或領域專家 SME）為每個樣本標記：</p>
+                    </li>
+                </ol>
+                <p>▫ 這個輸出實際上是友善值還是生硬值？</p>
+                <ol start="3">
+                    <li>
+                        將這些人工標記寫回資料集，讓同一張表同時擁有：
+                    </li>
+                </ol>
+                <p>▫ human_label_friendly</p>
+                <p>▫ llm_label_friendly</p>
+                <p>
+                    接著編寫基於程式碼的評測來比較兩者是否一致：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            如果有大量樣本不一致，這意味著評測提示詞本身設計不良，需要重新編寫。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            當他實際運行時發現：友善度評測與人類標記幾乎沒有達成共識 → 這個評測做得很差，必須修正。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這就是他所說的：「你需要評測你的評測 (Eval of Eval)」。<br />
+                    而這可以持續迭代：運行評測 → 人類抽樣檢查 → 使用程式碼/第二層評測檢查一致性比率 → 修改評測提示詞 → 再次運行。
+                </p>
+                <p>4.3 如何改善評測提示詞</p>
+                <p>
+                    有人問：「那要如何讓評測更精確？」他的方法是：
+                </p>
+                <ul>
+                    <li>回到評測提示詞：</li>
+                </ul>
+                <p>
+                    ▫ 寫得更嚴格（例如讓友善的定義更具體）。
+                </p>
+                <p>
+                    ▫ 加入少樣本範例 (Few-shot examples)：列出幾個友善的例子和幾個生硬的例子，讓裁判模型知道界線在哪裡。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            使用另一個 LLM 作為副駕駛 (Co-pilot) 來協助你「編寫評測提示詞」、「優化評測提示詞」並使其更嚴密。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在同一個資料集上重新運行，重新比較人工標記與 LLM 標記，並持續迭代。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他的標準不是「第一次就寫出完美的評測」——而是建立一個工作流，讓評測能夠透過人工標記加上提示詞迭代而不斷改善。
+                </p>
+                <ol start="5">
+                    <li>
+                        從開發到上線：將評測視為「新一代產品需求文件 (PRD)」
+                    </li>
+                </ol>
+                <p>後半段的問答涵蓋了幾個重要觀念：</p>
+                <p>5.1 評測迭代循環</p>
+                <p>他勾勒出一個循環：</p>
+                <ul>
+                    <li>開發階段：</li>
+                </ul>
+                <p>
+                    ▫ 在小型 CSV/資料集上實驗提示詞與評測。
+                </p>
+                <p>
+                    ▫ 不要追求統計顯著性——只需抓出明顯的錯誤和差異即可。
+                </p>
+                <ul>
+                    <li>上線前：</li>
+                </ul>
+                <p>
+                    ▫ 積累更多具代表性的樣本，讓資料集逐漸涵蓋更多「困難場景」。
+                </p>
+                <p>
+                    ▫ 類似於自駕車的逐步推廣，從「只能走直線」→「可以左轉」→「在有行人的情況下左轉」。
+                </p>
+                <ul>
+                    <li>上線後（生產環境）：</li>
+                </ul>
+                <p>
+                    ▫ 針對實際流量持續運行評測。
+                </p>
+                <p>
+                    ▫ 將有問題或「邊界模糊」的樣本加入黃金資料集 (Golden Dataset)，使它們成為未來迭代的迴歸測試 (Regression test)。
+                </p>
+                <p>
+                    ▫ 在開發與生產環境之間不斷傳遞困難樣本，以豐富測試集。
+                </p>
+                <p>5.2 評測作為 PM 的「驗收條件」</p>
+                <p>
+                    他提出了一個重要的建議：將評測與資料集視為新的 PRD / 驗收條件 (Acceptance criteria)。
+                </p>
+                <p>換句話說，作為一名 AI 產品經理 (PM)：</p>
+                <ul>
+                    <li>
+                        <p>
+                            不要只寫一份寫著「這個 Agent 應該要友善、不應該產生幻覺、應該遵守預算」的傳統 PRD。
+                        </p>
+                    </li>
+                    <li>
+                        <p>還要向工程團隊提交：</p>
+                    </li>
+                </ul>
+                <p>▫ 一個帶有人工標記的資料集。</p>
+                <p>
+                    ▫ 一組評測定義（語氣、正確性、上下文使用率...）。
+                </p>
+                <p>
+                    ▫ 一組目標數值（例如「在此資料集上的幻覺率必須低於 1%」、「語氣友善度必須大於 95%」）。
+                </p>
+                <ul>
+                    <li>
+                        如此一來，在部署上線前，團隊就可以根據評測結果來決定是否可以發佈。
+                    </li>
+                </ul>
+                <p>
+                    對於 PM 而言，評測變成了一種更具體、更可執行的「產品需求」形式。
+                </p>
+                <p>
+                    5.3 團隊與角色動態的轉變：AI PM 變得更懂技術，工程師變得更懂產品
+                </p>
+                <p>
+                    在問答環節中，他們也討論了許多關於角色與組織的問題：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            AI 大幅縮短了從「概念」到「可用原型」的時間——有時你可以在一天內完成新提示詞 → 評測 → 上線的流程。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            PM 擁有越來越多的工具（例如 Cursor 等 AI 程式碼助理），可以直接接觸程式碼、撰寫腳本來生成合成資料 (Synthetic data) 以及調整提示詞。
+                        </p>
+                    </li>
+                    <li>
+                        <p>他鼓勵 PM：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 親自體會編寫評測的痛點，這樣才知道要招聘什麼樣的人以及如何設計面試問題。
+                </p>
+                <p>
+                    ▫ 盡可能理解程式庫 (Codebase)（即使沒有實際寫入 Production 的權限），利用 AI IDE 閱讀、發問並生成實驗用程式碼。
+                </p>
+                <p>
+                    ▫ 使用少量真實或抽樣資料建立自己的高保真原型 (High-fidelity prototype)，做出「工程師一看到就不得不認真對待」的 Demo。
+                </p>
+                <ul>
+                    <li>
+                        同時，他也相信工程師會越來越多地思考「要建造什麼」，而不僅僅是「如何建造」——產品與工程之間的界線將變得模糊，團隊會形成互補的「技能堆疊 (Skill stack)」，而不是死板的職稱分工。
+                    </li>
+                </ul>
+                <ol start="6">
+                    <li>Arize/Phoenix 在此扮演的角色</li>
+                </ol>
+                <p>最後，他簡要介紹了 Arize/Phoenix 本身：</p>
+                <ul>
+                    <li>
+                        <p>
+                            Phoenix 是開源版本；Arize 是商業版本（功能更完整、更具擴展性且更安全）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            兩者皆基於 OpenTelemetry 和 Trace/Span 模型構建，可自動從各種框架（LangGraph、LangChain 等）中擷取：
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ Agent 圖（哪些 Agent/工具與哪些相連）。
+                </p>
+                <p>▫ 每個 Span 的輸入/輸出、延遲等。</p>
+                <ul>
+                    <li>他們提供：</li>
+                </ul>
+                <p>
+                    ▫ Trace 視覺化（Agent 圖、工具調用、會話對話）。
+                </p>
+                <p>
+                    ▫ 提示詞遊樂場 (Prompt Playground，附帶數據綁定的提示詞編輯與 A/B 測試)。
+                </p>
+                <p>
+                    ▫ 資料集管理與人工標記介面。
+                </p>
+                <p>
+                    ▫ LLM-as-judge 評測範本與自訂評測（包括自訂模型端點，例如 BERT 或內部模型）。
+                </p>
+                <p>
+                    ▫ 管線/CI 整合（在 PR 或部署時自動運行評測）。
+                </p>
+                <p>
+                    他的總結觀點是：在 AI 時代，「評測能力」將成為 AI 團隊的護城河之一。如果 PM 能夠掌握評測的設計與工作流，就能真正將「會產出東西的 Demo」轉化為「穩定、可部署上線的產品」。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>從「憑感覺測試（Vibe Check）」走向「量化指標評測（Evals）」</strong>：在生成式 AI (GenAI) 時代，非確定性的輸出使得傳統的軟體測試不再足夠。講者強調團隊必須從單一樣本的調整與感覺測試，過渡到基於「資料集（Dataset）」的統計級別評測，透過 Latency 與 LLM 標籤比對，方能確保產品在 Production 環境的可靠性。</li>
+                    <li><strong>評測的驗證與校準（Eval of Eval）</strong>：LLM 作為裁判（LLM-as-judge）雖然解決了人工標記的擴展性問題，但 LLM 裁判本身也可能誤判（例如將生硬的語氣誤判為友善）。台灣專家在此提醒，導入評測初期，必須透過人工標記（Human Annotation）來進行二次驗證，比對 LLM 裁判與人類專家的標籤一致性，並據此優化評測提示詞或引入 few-shot 範例。</li>
+                    <li><strong>評測資料集即為新時代的產品需求文件（PRD）</strong>：AI 專案的 PM 角色正在改變。傳統的文字功能描述應被「人工標記的 Golden Dataset」與「具體評測指標（如幻覺率低於 1%）」所取代。這種以數據與評測為導向的驗收標準，能有效消弭 PM 與工程團隊之間的溝通鴻溝，讓 AI 產品部署更有底氣。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>如何建立台灣企業的 Golden Dataset？</strong>：在台灣許多垂直領域（如金融、醫療或在地客服）導入 AI Agent 時，通常缺乏現成的標記資料。我們應該如何發揮內部領域專家（SME）的作用，高效率地在專案早期建立起包含各種「困難邊角案例（Corner Cases）」的評測資料集？</li>
+                    <li><strong>繁中語意下的 LLM 裁判設計挑戰</strong>：由於繁體中文（特別是台灣習慣用語）的語意層次與口吻（如親切感、專業度、在地客氣用語）較為細膩，如何設計高精度的 LLM-as-judge 提示詞？當開源的中文評測工具不夠成熟時，團隊該如何利用 few-shot examples 來教導模型辨識在地化的邊界？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        User([使用者輸入]) --> MultiAgent[多 Agent 系統 LangGraph]
+                        MultiAgent --> TraceCollector[Arize Trace 收集器]
+                        TraceCollector -->|Spans 拆解| Dataset[(評測資料集 Dataset)]
+                        Dataset --> Experiment[A/B 測試實驗]
+                        PromptA[提示詞 A] --> Experiment
+                        PromptB[提示詞 B] --> Experiment
+                        Experiment --> Judge["LLM-as-a-Judge 裁判"]
+                        Judge -->|生成標籤| Result[評測結果]
+                        Human[人工標記 Human Annotation] -->|校準| Result
+                        Result -->|一致性比對| EvalCalibration["評測的評測 Eval of Eval"]
+                        EvalCalibration -->|不一致/誤差大| OptimizePrompt[優化評測提示詞 & Few-shot]
+                        OptimizePrompt --> Judge
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture diagram showing the continuous evaluation loop for an AI Agent. The diagram illustrates how user inputs trigger a Multi-Agent system (e.g., LangGraph), which are captured by a trace collector into spans. These spans form the evaluation dataset. Two prompt variants (A and B) undergo A/B testing, evaluated by an LLM-as-a-Judge. The resulting labels are compared with Human Annotations to perform 'Eval of Eval' calibration, feeding back into prompt optimization.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video presents an evaluation framework for
+                            "actually getting AI products live and trusted," aimed
+                            specifically at product managers (PMs).
+                        </p>
+                        <p>The whole talk breaks down into a few main threads:</p>
+                        <ol>
+                            <li>Why AI products need rigorous evaluation (eval)</li>
+                        </ol>
+                        <p>
+                            The speaker, Aman, is an AI PM at Arize, with a
+                            background in self-driving car evaluation, the Spotify
+                            ML platform, and recommendation systems. He starts by
+                            pointing out that while GenAI is hot right now, most
+                            people are still stuck at the stage of "tweak the
+                            prompt, vibe-check it, ship it if it looks okay."
+                        </p>
+                        <p>He stresses a few things:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Large models will always hallucinate, and OpenAI
+                                    and Anthropic themselves have publicly said
+                                    their models are unreliable and need eval.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The biggest difference between LLMs/agents and
+                                    traditional software:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Traditional programs are "deterministic," while
+                            LLMs/agents are "non-deterministic" — the same input can
+                            produce a different result each time.
+                        </p>
+                        <p>
+                            ▫ Agents can take different paths and make tool calls,
+                            so the behavior space is much larger.
+                        </p>
+                        <p>
+                            ▫ Whether a product is good often hinges on "your own
+                            data" and pipeline, not just the model itself.
+                        </p>
+                        <ul>
+                            <li>
+                                So eval is a bit like "software testing for the new
+                                era," except you have to accept that the results are
+                                probabilistic, and you need large sample sizes,
+                                metrics, and human annotation to build confidence.
+                            </li>
+                        </ul>
+                        <ol start="2">
+                            <li>
+                                What an eval is (the basic form of LLM-as-a-judge)
+                            </li>
+                        </ol>
+                        <p>
+                            He uses a simple LLM-as-judge pattern to break down the
+                            structure of an eval, which has roughly four parts:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Role / task description: tell the judge model
+                                    "here's the judgment you need to make right
+                                    now."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Context / content to be evaluated: e.g. a piece
+                                    of text, a conversation, an agent output.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Goal / evaluation objective: e.g. judging
+                                    whether there's toxicity, whether it's correct,
+                                    whether it used the context, etc.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Label definitions and output format: clearly
+                                    define what counts as good vs. bad, and require
+                                    it to output a structured label (e.g.
+                                    "toxic" / "not_toxic")
+                                    rather than a number like 1 to 5.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            He specifically warns: don't have the LLM output a
+                            numeric score directly, because LLMs are very unstable
+                            with numbers — have it output a text label first, and
+                            then map that label to a score inside your own system.
+                        </p>
+                        <p>
+                            At the same time, he notes that eval isn't only
+                            LLM-as-judge — it also includes:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Code-based eval (rules or comparisons written in
+                                    code)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Human annotation<br />
+                                    But LLM-as-judge is the most scalable approach
+                                    available today.
+                                </p>
+                            </li>
+                        </ul>
+                        <ol start="3">
+                            <li>
+                                Implementation case study: an AI trip-planner agent
+                            </li>
+                        </ol>
+                        <p>
+                            The long middle section is a live demo using an "AI
+                            travel trip planner" multi-agent system as the example,
+                            walking through the entire flow from prototype to eval.
+                        </p>
+                        <p>3.1 Building a simple multi-agent trip planner</p>
+                        <p>
+                            He uses LangGraph + Arize to turn an example originally
+                            built in CrewAI into a trip planner with a UI:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    User inputs: destination (e.g. Tokyo), number of
+                                    days, budget, interests (food/adventurous,
+                                    etc.).
+                                </p>
+                            </li>
+                            <li>
+                                <p>Underneath, there are multiple agents:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Budget agent: handles budget and spending allocation.
+                        </p>
+                        <p>▫ Local experiences agent: finds local experiences.</p>
+                        <p>▫ Research agent: does general information lookup.</p>
+                        <p>
+                            ▫ Itinerary agent: combines the outputs of the previous
+                            agents into the final itinerary.
+                        </p>
+                        <p>
+                            When the user hits submit, they get a 7-day itinerary
+                            broken into morning/afternoon/evening, trying to fit
+                            within a $1,000 budget and match their interests.
+                        </p>
+                        <p>3.2 From "seems okay" to data-backed improvement</p>
+                        <p>
+                            After the first run, he admits himself: "this feels very
+                            AI, it's long, and it's hard to read." If this were just
+                            vibe coding, it might stop at "seems fine"; what he
+                            wants to demonstrate instead is:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Pull out the LLM call that generates the
+                                    itinerary and load it into a "prompt
+                                    playground."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Treat the UI's variables (destination, number of
+                                    days, interests, budget…) as prompt parameters,
+                                    so you can rerun experiments easily in the
+                                    playground.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Edit the prompt in the playground:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Ask it to "stop rambling" and "limit to 500 words" to
+                            shorten the output.
+                        </p>
+                        <p>▫ Ask it to "use a super-friendly tone."</p>
+                        <p>
+                            ▫ Ask it to "always request the user's email and offer a
+                            discount," testing an extra growth/feedback behavior.
+                        </p>
+                        <ul>
+                            <li>
+                                Running it once shows improvement or oddities on a
+                                single sample, but he stresses: looking at just one
+                                example is a "vibe eval" — you can't just trust it,
+                                you need to move up to comparing at the "dataset
+                                level."
+                            </li>
+                        </ul>
+                        <p>
+                            3.3 Building a dataset: from traces to a replayable test
+                            set
+                        </p>
+                        <p>He uses Arize's trace concept to explain this:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Every user request → one trace, containing many
+                                    spans underneath (agent, tool, LLM).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    From these production-like traces, you can
+                                    batch-add the itinerary span into a dataset.
+                                </p>
+                            </li>
+                            <li>
+                                <p>A dataset is essentially like a Google Sheet:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Each row is one sample: input (destination, duration,
+                            style…) plus the model output.
+                        </p>
+                        <p>
+                            ▫ You can manually add human labels (thumbs up/down,
+                            friendly/robotic…).
+                        </p>
+                        <p>
+                            He says most teams today are actually doing eval this
+                            way in Excel/Google Sheets, but it easily gets stuck on
+                            manual work that doesn't scale. Turning it into a proper
+                            dataset is the first step.
+                        </p>
+                        <p>
+                            3.4 A/B testing: comparing prompt A vs. prompt B on the
+                            same dataset
+                        </p>
+                        <p>Next he demonstrates the concept of an "experiment":</p>
+                        <ul>
+                            <li>
+                                Take that same dataset and define two prompt
+                                versions:
+                            </li>
+                        </ul>
+                        <p>▫ Prompt A: the original version.</p>
+                        <p>
+                            ▫ Prompt B: the version with "a word-count limit,
+                            friendly tone, and a requirement to ask for email +
+                            discount."
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Run both experiments on the same 10–12 examples.
+                                </p>
+                            </li>
+                            <li>
+                                <p>At the same time, record:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Latency (Prompt B produces shorter output, so average
+                            response time is shorter too)
+                        </p>
+                        <p>
+                            ▫ Output content (whether it really became more
+                            friendly, whether it really mentioned the discount)
+                        </p>
+                        <p>
+                            When someone in the audience asked "so what exactly are
+                            you evaling?", he mentioned:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>You can eval latency/UX-level metrics.</p>
+                            </li>
+                            <li>
+                                <p>You can also eval things like:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Whether it used the RAG context (anti-hallucination)
+                        </p>
+                        <p>
+                            ▫ Correctness (whether the answer is right given the
+                            context)
+                        </p>
+                        <p>▫ Tone/style</p>
+                        <p>
+                            ▫ Safety, compliance, etc.<br />
+                            And all of these can draw on predefined eval templates.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                Implementing an LLM-as-judge eval, and "trust but
+                                verify"
+                            </li>
+                        </ol>
+                        <p>
+                            Next comes the core of the whole talk: how to write a
+                            good LLM-as-judge eval, and make sure it's reliable
+                            itself.
+                        </p>
+                        <p>4.1 Writing a tone eval: friendly vs. robotic</p>
+                        <p>He demonstrates a simple eval:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Task: read a piece of text (the itinerary
+                                    output) and judge whether the tone is "friendly"
+                                    or "robotic."
+                                </p>
+                            </li>
+                            <li>
+                                <p>Be explicit in the prompt:</p>
+                            </li>
+                        </ul>
+                        <p>▫ Define friendly: upbeat, cheerful, warmly engaging…</p>
+                        <p>
+                            ▫ Require the output to be only either
+                            "friendly" or "robotic".
+                        </p>
+                        <ul>
+                            <li>
+                                This lets you automatically add a label to every
+                                itinerary in the dataset.
+                            </li>
+                        </ul>
+                        <p>
+                            Likewise, he also writes an eval for: "does this text
+                            offer a discount?" (discount / no discount).
+                        </p>
+                        <p>
+                            4.2 Run the eval first, then use human annotation to
+                            "eval the eval"
+                        </p>
+                        <p>
+                            After running the eval, he sees a few important things:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    On the original prompt (long-winded, more
+                                    robotic-feeling), the LLM judge actually labels
+                                    most of them as friendly, which doesn't match
+                                    his own subjective impression.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On the new prompt (requiring email + discount),
+                                    the discount eval detects a discount almost 100%
+                                    of the time, showing that the prompt change
+                                    worked for that specific goal of "discount
+                                    present or not."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            But he immediately warns: you can't trust the LLM judge
+                            itself 100%, so you need to do an "eval of the eval":
+                        </p>
+                        <ol>
+                            <li>
+                                <p>Pick a few samples from the dataset.</p>
+                            </li>
+                            <li>
+                                <p>Have a human (PM/SME) label each one:</p>
+                            </li>
+                        </ol>
+                        <p>▫ Is this output actually friendly or robotic?</p>
+                        <ol start="3">
+                            <li>
+                                Write these human labels back into the dataset, so
+                                the same table has both:
+                            </li>
+                        </ol>
+                        <p>▫ human_label_friendly</p>
+                        <p>▫ llm_label_friendly</p>
+                        <p>
+                            Then write a code-based eval to compare whether the two
+                            match:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    If a large number of samples mismatch, that
+                                    means the eval prompt itself is poorly designed
+                                    and needs a rewrite.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    When he actually ran this, he found: the
+                                    friendly eval barely agreed with humans at all →
+                                    this eval is bad and has to be fixed.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This is what he means by: "you need to eval your
+                            eval."<br />
+                            And this can be iterated on continuously: run the eval →
+                            have humans spot-check a sample → use a
+                            code/second-layer eval to check the agreement rate →
+                            revise the eval prompt → run it again.
+                        </p>
+                        <p>4.3 How to make the eval prompt better</p>
+                        <p>
+                            Someone asks, "So how do you actually make the eval more
+                            accurate?" His approach:
+                        </p>
+                        <ul>
+                            <li>Go back to the eval prompt:</li>
+                        </ul>
+                        <p>
+                            ▫ Write it more strictly (e.g. make the definition of
+                            friendly more specific).
+                        </p>
+                        <p>
+                            ▫ Add few-shot examples: list a few friendly examples
+                            and a few robotic examples, so the judge learns where
+                            the boundary is.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Use another LLM as a co-pilot to help you "write
+                                    the eval prompt," "optimize the eval prompt,"
+                                    and tighten it up.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Rerun it on the same dataset, recompare human
+                                    vs. LLM labels, and keep iterating.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            His standard isn't "write the perfect eval on the first
+                            try" — it's building a workflow that lets the eval keep
+                            getting better through human annotation plus prompt
+                            iteration.
+                        </p>
+                        <ol start="5">
+                            <li>
+                                From development to launch: eval as the "new product
+                                requirements document"
+                            </li>
+                        </ol>
+                        <p>The later Q&amp;A covers a few important ideas:</p>
+                        <p>5.1 The eval iteration loop</p>
+                        <p>He sketches out a loop:</p>
+                        <ul>
+                            <li>Development stage:</li>
+                        </ul>
+                        <p>
+                            ▫ Experiment with prompts + evals on a small
+                            CSV/dataset.
+                        </p>
+                        <p>
+                            ▫ Don't chase statistical significance — just catch
+                            obvious bugs and differences.
+                        </p>
+                        <ul>
+                            <li>Before launch:</li>
+                        </ul>
+                        <p>
+                            ▫ Accumulate more representative samples, so the dataset
+                            gradually covers more "hard scenarios."
+                        </p>
+                        <p>
+                            ▫ Similar to how self-driving cars expand step by step,
+                            from "straight lines only" → "can turn left" → "turning
+                            left with a pedestrian present."
+                        </p>
+                        <ul>
+                            <li>After launch (production):</li>
+                        </ul>
+                        <p>
+                            ▫ Keep running evals continuously against real traffic.
+                        </p>
+                        <p>
+                            ▫ Add problematic or "boundary-ambiguous" samples into
+                            the golden dataset, so they become regression tests for
+                            future iterations.
+                        </p>
+                        <p>
+                            ▫ Keep shuttling hard samples back and forth between dev
+                            and prod, enriching the test set.
+                        </p>
+                        <p>5.2 Eval as the PM's "acceptance criteria"</p>
+                        <p>
+                            He makes an important proposal: treat eval + dataset as
+                            the new PRD/acceptance criteria.
+                        </p>
+                        <p>In other words, as an AI PM:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Don't just write a PRD saying "this agent should
+                                    be friendly, shouldn't hallucinate, should
+                                    respect the budget."
+                                </p>
+                            </li>
+                            <li>
+                                <p>Also hand the engineering team:</p>
+                            </li>
+                        </ul>
+                        <p>▫ A dataset with human annotations.</p>
+                        <p>
+                            ▫ A set of eval definitions (tone, correctness,
+                            use-of-context…).
+                        </p>
+                        <p>
+                            ▫ A set of target values (e.g. "hallucination rate on
+                            this dataset must be below 1%," "tone must be friendly
+                            &gt; 95% of the time").
+                        </p>
+                        <ul>
+                            <li>
+                                This way, before launch, the team can decide whether
+                                it's okay to ship based on the eval results.
+                            </li>
+                        </ul>
+                        <p>
+                            For a PM, eval becomes a much more concrete, executable
+                            form of "product requirement."
+                        </p>
+                        <p>
+                            5.3 Shifting team and role dynamics: AI PMs get more
+                            technical, engineers get more product-minded
+                        </p>
+                        <p>
+                            In the Q&amp;A, they also discuss a lot about roles and
+                            organizational questions:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    AI has massively shortened the time from "idea"
+                                    to "usable prototype" — sometimes you can go
+                                    from a new prompt → eval → launch within a
+                                    single day.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    PMs have more and more tools (e.g. AI coding
+                                    assistants like Cursor) to directly touch code,
+                                    write scripts to generate synthetic data, and
+                                    tune prompts.
+                                </p>
+                            </li>
+                            <li>
+                                <p>He encourages PMs to:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Personally feel the pain of writing evals, so they
+                            know what kind of people to hire and what interview
+                            questions to ask.
+                        </p>
+                        <p>
+                            ▫ Try to understand the codebase as much as possible
+                            (even without production write access), using an AI IDE
+                            to read, ask questions, and generate experimental code.
+                        </p>
+                        <p>
+                            ▫ Build their own high-fidelity prototypes using a small
+                            amount of real or sampled data, to produce a demo that
+                            "engineers are forced to take seriously once they see
+                            it."
+                        </p>
+                        <ul>
+                            <li>
+                                At the same time, he also believes engineers will
+                                increasingly think about "what to build," not just
+                                "how to build it" — the line between product and
+                                engineering will blur, turning into a team with a
+                                complementary "skill stack" rather than rigid
+                                job-title divisions.
+                            </li>
+                        </ul>
+                        <ol start="6">
+                            <li>The role Arize/Phoenix plays here</li>
+                        </ol>
+                        <p>Finally, he briefly introduces Arize/Phoenix itself:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Phoenix is the open-source version; Arize is the
+                                    commercial version (more complete, more
+                                    scalable, more secure).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Both are built on OpenTelemetry and a
+                                    traces/spans model, and can automatically
+                                    capture, from various frameworks (LangGraph,
+                                    LangChain, etc.):
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ The agent graph (which agents/tools connect to which)
+                        </p>
+                        <p>▫ Each span's input/output, latency, etc.</p>
+                        <ul>
+                            <li>They provide:</li>
+                        </ul>
+                        <p>
+                            ▫ Trace visualization (agent graph, tool calls, session
+                            conversations).
+                        </p>
+                        <p>
+                            ▫ A prompt playground (prompt editing and A/B testing
+                            with data attached).
+                        </p>
+                        <p>
+                            ▫ Dataset management and a human annotation interface.
+                        </p>
+                        <p>
+                            ▫ LLM-as-judge eval templates and custom evals
+                            (including custom model endpoints, e.g. BERT or in-house
+                            models).
+                        </p>
+                        <p>
+                            ▫ Pipeline/CI integration (automatically running evals
+                            on a PR or deploy).
+                        </p>
+                        <p>
+                            His summary point is: in the AI era, "eval capability"
+                            will become one of the moats for AI teams, and if a PM
+                            can master the design and workflow of eval, they can
+                            truly turn "a demo that produces something" into "a
+                            stable, shippable product."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=2HNSG990Ew8" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

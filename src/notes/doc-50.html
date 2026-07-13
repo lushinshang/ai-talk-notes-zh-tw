@@ -1,0 +1,354 @@
+<div class="lightbox" id="doc-50" role="dialog" aria-modal="true" aria-label="How we made Trail of Bits AI-Native (so far)">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #16a34a">H · BI 與產品資料飛輪</span>
+                <h3>
+                    How we made Trail of Bits AI-Native (so far)
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        我們如何將 Trail of Bits 打造為 AI 原生組織
+                    </small>
+                </h3>
+                <p class="lb-sc">Dan Guido, Trail of Bits</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>這場由 Trail of Bits 在 AI Council 的演講，分享了一家安全顧問公司如何真正轉型為「AI 原生（AI-native）」組織——而不僅僅是發給員工 ChatGPT 帳號。</p>
+                <p>創辦人 Dan Guido 首先解釋了為什麼大多數公司無法用好 AI：這不是技術問題，而是「人」的問題。大多數公司仍停留在「AI 輔助」階段：引進工具、撰寫郵件草稿、這裡省一點時間那裡省一點時間——但公司的業務流程與組織架構從未真正改變。相比之下，「AI 原生」是將 AI 視為長期的正式隊友，從一開始就在組織設計、知識管理與交付流程中，預設 AI 代理（Agents）已經融入其中。</p>
+                <p>他剖析了導致專家抵制 AI 的幾種心理偏差：</p>
+                <ul>
+                    <li><strong>優越感</strong>：覺得自己的直覺與技能無可取代。</li>
+                    <li><strong>身分威脅</strong>：將「資安研究員」視為核心自我認同，因此聽到機器能「代勞」時感到受威脅。</li>
+                    <li><strong>對黑盒子的不信任</strong>：無法理解機器的決策邏輯，因而拒絕信任。</li>
+                    <li><strong>對機器出錯的零容忍</strong>：算法只要犯一次錯，人們就永遠失去對它的信任。</li>
+                </ul>
+                <p><strong>Trail of Bits 的應對做法：</strong></p>
+                <ul>
+                    <li><strong>引入「AI 成熟度矩陣 (AI Maturity Matrix)」</strong>：讓每個人都能看到清晰的等級與晉升階梯，強迫自認已經很強的人承認自己可能仍處於第一級（Level 1）。</li>
+                    <li><strong>將 AI 定位為「放大專業」而非「取代專業」</strong>：邀請資深工程師將自己的技術轉化為「可重複使用的技能（Skills）」。當其他人遇到瓶頸並調用該技能時，會「記住這是你寫的」，這反而強化了專家的威望與地位。</li>
+                    <li><strong>撰寫《AI 使用手冊》</strong>：明確規定哪些工具可以使用、哪些場景禁用以及原因——以此減少模糊地帶。</li>
+                    <li><strong>以內部 Hackathon 代替硬性規定</strong>：給每個人兩到三天的時間深入研究特定的新工具或能力（如自主代理、沙盒化、護欄機制）——強迫動手實作的同時，保留了大家的主動性。</li>
+                </ul>
+                <p>在實作方面，他將 Trail of Bits 的「AI 操作系統（AI Operating System）」分解為幾個核心組件：</p>
+                <ul>
+                    <li><strong>標準化工具棧</strong>：例如全公司統一使用 Claude Code。這是分享配置與建立「驗證可行（Verified-good）」預設值的先決條件——否則每個人各自為政，根本無法產生槓桿效應。</li>
+                    <li><strong>編寫 AI 使用手冊</strong>：明確規定何時絕不能將客戶的程式碼發送到雲端模型、禁用哪些會議錄音工具、何種情境必須使用本地部署 LLM 等。這避免了 Slack 上無休止的「這個能不能用？」爭論，並確保對客戶有統一的標準解答。</li>
+                    <li><strong>將「專門使用 AI」列為專業技能指標</strong>：透過成熟度矩陣管理（從 Level 0 抵制 AI，到最高級別的設計與建構全新 AI 工具），將 AI 能力納入績效考評與職涯晉升通道——避免公司分裂成「AI 擁護者」與「非 AI 擁護者」兩個對立陣營。</li>
+                    <li><strong>將 Hackathon 作為管理手段</strong>：每次活動都鎖定特定的學習目標（例如繞過特定安全防護、學習沙盒與護欄），讓大家在安全區內進行實驗；重點在於「重複練習的次數（Reps）」，而非開發華麗的功能，同時透過配對編程（Pair Programming）來確保品質並促進知識分享。</li>
+                    <li><strong>建立「技能倉庫 (Skills Repositories)」</strong>：將成功的工作流轉化為結構化的技能（包含執行步驟、範例、約束條件與驗證方法），並區分為公開外部版、公司內部版與「官方審核版（Curated/vetted version）」，以便代理直接調用，並提升 Trail of Bits 的外部技術公信力。</li>
+                    <li><strong>安全供應鏈治理</strong>：他們為第三方技能建構了「審核市場（Curated Marketplace）」，並在所有開發機的套件管理器上設定了<strong>「冷卻期 (Cooldown Period)」</strong>：僅允許安裝發布已超過 7 天的套件。這樣能直接避開大多數短命的惡意套件，成本極低卻安全成效顯著。</li>
+                    <li><strong>集中化 AI 配置庫</strong>：建立統一的 Git 儲存庫，匯整所有經過驗證的 AI 配置與範例（如個人 Claude 配置、Agent 模板等）。新員工只需安裝此 Repo，即可快速對齊公司的標準工作流，且隨著經驗累積持續更新。</li>
+                    <li><strong>靈活且安全的沙盒環境</strong>：為了支持自主代理運行，提供多種沙盒選項（如 Devcontainer、macOS 沙盒，或透過 DropKit 在 DigitalOcean 上隔離運行），不綁定單一方案，但確保每個人都擁有易於使用且安全的沙盒。</li>
+                    <li><strong>基於 MCP 的工具治理</strong>：利用 MCP（Model Context Protocol，模型上下文協定）將內部的安全分析工具（如 Slither）封裝成服務，供 Agent 調用，實現統一的權限控制、審計與治理——這與 Stripe 的 Minions 模型（單一 MCP 伺服器管理數百個內部工具）的方向一致。</li>
+                </ul>
+                <p><strong>這一體系帶來的成果</strong>：Trail of Bits 如今在內部與外部技能庫中運行著近百個插件、200 多個技能、數十個專用代理以及大量的參考知識庫，並在各個專案中持續疊代——其技能涵蓋從銷售提案、政府合約報告到工程審計的各個範疇。在部分合適的客戶專案中，他們每週發現 Bug 的平均數量從原先的 15 個飆升至約 200 個——這不是因為「加快了個人的速度」，而是為單一工程師配備了整支由專用 Agent 組成的團隊，並行掃描整個程式碼庫並驗證結果。公司目前約有 20% 的安全漏洞是首先由 AI 發現的。此外，由於銷售團隊在需求定義、工作說明書（SOW）撰寫以及合約談判中全面引入 AI，每人每年能承擔的業績額度（Revenue Quota）從行業標準的 200 萬至 400 萬美元，大幅躍升至 700 萬至 800 萬美元。</p>
+                <p>在演講後半段，他將視野放大到整個資安行業。核心點在於：<strong>AI 已讓「尋找漏洞」變得極其廉價，真正的瓶頸已經轉移到「判定哪些漏洞真正重要，以及哪些需要優先修復」</strong>。他引用了一些數據：Mozilla 曾利用其 AI 工具在單次發布中交付了 271 個安全補丁（其中 180 個為高危級別）；即使經過多年的代碼打磨，curl 的作者在過去一年中依然被挖出了 200-300 個缺陷；Pwn2Own 競賽因收到太多成功的攻擊提交而不得不提前結束。這些不是無意義的雜訊，而是真實、可驗證的 CVE 和漏洞利用鏈（Exploit Chains）。問題不在於「出現了更多債務」，而是 AI 突然照亮了原本就存在的技術債，導致了<strong>「補丁流動性危機 (Patch Liquidity Crisis)」</strong>：企業根本無力消化如此龐大的補丁修復需求。</p>
+                <p>Trail of Bits 如今每週都會從前沿實驗室那裡收到數百個 Bug 報告包，儘管大廠內部已做過篩選，但在實務上他們發現：大約 10% 無法重現、10% 是誤報（False Positives）、20% 早已被上游修復，還有許多漏洞的嚴重程度被他們從危急（Critical）降級為中度（Medium）。為應對此狀況，他們建構了<strong>「機械式審查層 (Mechanical Review Layer)」</strong>：自動對這些 Bug 進行誤報排查（拉取最新程式碼、重放 PoC 概念驗證、檢查上游補丁、去重），平均每個 Bug 的過濾成本約 5 美元，作為第一道「機械式篩選」關卡。然而，真正耗時且需要高價值人類判斷的是：**它在實際部署環境中是否可被利用？它與整體的威脅模型（Threat Model）有何關係？它能否與其他缺陷串聯成一條可行的攻擊路徑？** 現有的模型——即使是最新如 Opus 級別——在這些問題上依然會嚴重高估嚴重性，且無法可靠地評估可利用性（Exploitability）。因此，隨著「發現」與「機械驗證」被自動化，**最稀缺的資源成了「人類安全專家的判斷時間」**。</p>
+                <p>他接著討論了這對專業服務（Professional Services）領域的衝擊。借鑒法律界的觀點，他指出圍繞「計時計費（Billable Hours）」的傳統合夥人模式將逐漸消亡，取而代之的是**「新一代公司 (Neo Firm)」**：一半是執業專家，一半是工程團隊，將「創新與工具開發」視為核心競爭力。這看起來更像是「前沿部署工程師（Forward-deployed Engineer）」模式：由理解客戶業務上下文的人在第一線工作，背後有專用 Agent 與工具的全力支援。隨著開發軟體的組織數量呈爆炸式增長，資安顧問需要深入了解每個高度客製化系統的細節，才能給出有價值的安全評估。我們從資金流向也能看到相同的信號：OpenAI 和 Anthropic 雖有自己的前沿部署工程師，但數量遠遠不夠，因此他們與數十家服務公司結盟——因為要幫助客戶落地與運行這些 AI 能力，依然需要大量的人類投入。光是這一事實，就證明了 AGI（通用人工智慧）尚未到來。</p>
+                <p>在技術路線圖方面，他預測**「私密推理 (Private Inference)」**將成為常態。我們已經看到了像 Meta 建立在 AMD SEV-SNP 機密運算（Confidential Computing）之上的「隱形聊天（Invisible Chat）」，理論上甚至連伺服器營運商也無法看到提示詞或回覆。此類系統宣稱「即使是能接觸到所有硬體的第三方也無法破解」，這在實作上極起困難——Trail of Bits 曾被請去為 WhatsApp 等產品進行上線前的深度審查。結論是：這確實可以做得安全，但需要極其扎實的系統級保護與審計工作。</p>
+                <p>最後，他總結了**「最小可行 AI 原生工作設計路徑」**：標準化工具、編寫清晰的 AI 手冊、建立成熟度矩陣、透過 Hackathon 推動學習、將成果沉澱至技能倉庫、建構安全沙盒與工具治理層，進而邁向私密推理與更進階的部署。關鍵點在於：**這是一套完整的系統**——你不能只是照抄其中一兩個碎片，就期盼能獲得同樣的效果。而未來懸而未決的重大問題包括：一旦 AI 本身開始代表客戶下單，你該如何將服務賣給 AI？在高度 Agent 化的環境中，該如何防禦像提示詞注入（Prompt Injection）這類新型攻擊？以及如何從全公司日常的 AI 使用中持續學習，以「Agent 的速度」每天更新政策與能力。</p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「AI 輔助（AI-assisted）」與「AI 原生（AI-native）」的本質區別</strong>：大多數企業只停留在發放 ChatGPT 帳號的「輔助」階段，業務流程並無改變。而「AI 原生」是將 AI 視為正式 Teammate，徹底重構組織設計（AI 成熟度矩陣）、流程（SOP 程式化為 Skills Repo）與安全治理（MCP 工具封裝與隔離沙盒）。這為台灣企業的 AI 轉型提供了一套完整的 Operation System（操作系統）範本。</li>
+                    <li><strong>AI 引發的「補丁流動性危機（Patch Liquidity Crisis）」</strong>：隨著 LLM 被用於漏洞挖掘，找 Bug 的邊際成本暴跌，導致漏洞數量呈爆炸式增長。然而，現有大模型無法評估「在真實部署環境中是否可被利用（Exploitability）」，且極易高估嚴重性。這造成了「補丁流動性危機」——發現漏洞很便宜，但確認並修復漏洞非常昂貴，最稀缺的資源依然是「人類安全專家的判斷時間」。</li>
+                    <li><strong>「過渡期安全防禦」與 7 天套件冷卻期</strong>：在保護軟體供應鏈安全方面，Trail of Bits 引入了極低成本卻高回報的策略——在所有開發機的套件管理器上設定 7 天冷卻期（不下載發布未滿 7 天的最新 Package）。這能直接避開絕大多數短命的惡意供應鏈攻擊套件，這種「不追求最新，追求穩定安全」的策略非常值得台灣科技業借鑑。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>「專業服務新一代公司（Neo Firm）」對台灣接案公司的啟示</strong>：Dan Guido 指出，以「人月/人天」為主的傳統顧問服務模式將逐漸消亡，取而代之的是一半專家、一半工程團隊，將「自主工具開發」視為核心競爭力的 Neo Firm。這對台灣眾多軟體外包、資安顧問與系統整合（SI）公司，會帶來什麼樣的商業模式衝擊與轉型壓力？</li>
+                    <li><strong>以成熟度矩陣消除專家「抵制心理」</strong>：資深技術專家（如資深架構師、資安研究員）往往因為優越感與身份威脅（Identity Threat）而排斥 AI。Trail of Bits 將 AI 能力納入績效考評，並將資深人員的獨門絕技轉化為團隊共享的 Skills。在注重年資與和諧的台灣企業文化中，該如何引入這套機制，讓專家樂於「交出技術，成就 Agent」？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "OperationalSystem[企業 AI 原生運作體系 (AI-Native OS)]"
+                            Std["1. 標準化工具棧<br>(如全公司統一 Claude Code)"] --> HandBook["2. 編寫 AI 使用手冊<br>(明確合規、雲端禁用場景)"]
+                            HandBook --> Matrix["3. AI 成熟度矩陣<br>(納入考核，消除阻力與優越感)"]
+                            Matrix --> Hackathon["4. 定期 Hackathon<br>(設定具體學習目標，配對編程)"]
+                            Hackathon --> Repos["5. 沉澱技能倉庫 (Skills Repo)<br>(SOP 轉化為 Agent 可用 API)"]
+                            Repos --> Sandbox["6. 安全沙盒與套件冷卻期<br>(DropKit 隔離 / 7天冷卻期防禦供應鏈攻擊)"]
+                            Sandbox --> MCP["7. MCP 工具集成與治理<br>(Slither 等工具封裝，統一權限審計)"]
+                        end
+
+                        subgraph "VulnFlow[資安漏洞審查工作流 (Security Auditing Flow)]"
+                            Bugs["每週收到數百個來自 Frontier Labs 的篩選後 Bug 報告"] --> Mechanical{"第一步: 機械式審查層<br>($5/bug 自動化過濾)"}
+                            
+                            Mechanical --> |"過濾 10%"| Unreproducible["無法重現 (丟棄)"]
+                            Mechanical --> |"過濾 10%"| FalsePositive["誤報 (丟棄)"]
+                            Mechanical --> |"過濾 20%"| Fixed["上游已修復 (丟棄)"]
+                            
+                            Mechanical --> |"剩餘 60%"| HumanExpert{"第二步: 專家核心判斷<br>(人類安全專家分析)"}
+                            HumanExpert --> |"高智力決策"| Exploitability{"真實環境可利用性評估 /<br>串聯攻擊路徑 / 威脅模型審查"}
+                            
+                            Exploitability --> Patches["產出高價值真實 CVE 補丁"]
+                        end
+
+                        MCP -.-> |"提供安全工具 API"| HumanExpert
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A dual-section flow diagram showcasing Trail of Bits' AI-Native Operational System and Vuln Auditing workflow. Left side maps out the 7 organizational pillars (Standardization, Handbook, Maturity Matrix, Hackathons, Skills Repos, Sandbox, MCP Governance). Right side maps the multi-stage vulnerability filter from hundreds of bugs to mechanical filter (dedup, un-reproducible, fixed upstream) and then to high-value human validation. Professional tech schema style.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This Trail of Bits talk at the AI Council is about how a
+                            security consulting firm actually became AI-native — not
+                            just handing employees ChatGPT accounts.
+                        </p>
+                        <p>
+                            Dan Guido opens by explaining why most companies fail to
+                            use AI well: it's not a technology problem, it's a
+                            people problem. Most stay stuck at \"AI-assisted\":
+                            rolling out tools, drafting emails, shaving off a bit of
+                            time here and there — but company processes and
+                            organization never actually change. AI-native, by
+                            contrast, treats AI as a permanent teammate, assuming
+                            from the outset — in org design, knowledge management,
+                            and delivery process — that agents are working inside
+                            it.
+                        </p>
+                        <p>
+                            He breaks down several psychological biases that make
+                            experts resist AI:<br />
+                            a sense of superiority (feeling that their own intuition
+                            and skill can't be replaced), identity threat (treating
+                            \"security researcher\" as a core identity, so hearing
+                            that a machine can \"do it for you\" feels threatening),
+                            distrust of black boxes (not trusting what they can't
+                            understand how the machine decided), and zero tolerance
+                            for machine error (one mistake from an algorithm and
+                            people stop trusting it for good). Trail of Bits'
+                            approach:<br />
+                            Using an \"AI maturity matrix\" so everyone can see clear
+                            levels and a progression ladder, forcing even people who
+                            think they're already strong to admit they might still
+                            be at Level 1;<br />
+                            Positioning AI as \"amplifying expertise\" rather than
+                            \"replacing expertise\" — asking senior engineers to turn
+                            their own techniques into reusable skills, so that when
+                            someone else hits a wall and uses that skill, they'll
+                            \"remember it was you who wrote it,\" which actually
+                            reinforces the expert's standing;<br />
+                            Writing an AI usage handbook that clearly states which
+                            tools can be used, in which situations they can't, and
+                            why — reducing uncertainty;<br />
+                            Running internal hackathons instead of hard mandates,
+                            giving everyone two or three days to dive into a
+                            specific new tool or capability (like autonomous agents,
+                            sandboxing, guardrails) — forcing hands-on practice
+                            while preserving people's own initiative.
+                        </p>
+                        <p>
+                            On the implementation side, he breaks Trail of Bits' \"AI
+                            operating system\" into several key components:<br />
+                            First, standardize the tool stack (e.g., company-wide
+                            standardization on Claude Code), which is the
+                            precondition for sharing configurations and building
+                            \"verified-good\" defaults — otherwise everyone does their
+                            own thing with zero leverage.<br />
+                            Write an AI handbook that clearly spells out: when
+                            client code must never be sent to a cloud model, which
+                            meeting-recording tools are banned, which situations
+                            require a local LLM, etc. — avoiding endless \"is this OK
+                            to use?\" debates on Slack, and ensuring consistent
+                            answers to clients.<br />
+                            Treat \"being good at AI\" as one of the professional
+                            skills, managed through a maturity matrix (from Level 0
+                            resistance to AI, up to the highest level of designing
+                            and building new AI tools), folding AI capability into
+                            performance reviews and career growth paths — so the
+                            company doesn't split into \"AI people\" and \"non-AI
+                            people\" tribes.<br />
+                            Use hackathons as a management mechanism: each one
+                            targets a specific learning goal (e.g., bypassing a
+                            particular security mode, learning sandboxing and
+                            guardrails), with everyone experimenting in a safe zone
+                            (their own open-source repos); the point is 'reps,' not
+                            shipping flashy features, while pair programming ensures
+                            quality and promotes knowledge sharing.<br />
+                            Build \"skills repositories\": turn successful workflows
+                            into structured skills (with steps, examples,
+                            constraints, verification methods), produced in a public
+                            external version, an internal company version, and a
+                            \"curated/vetted\" version, so agents can call them
+                            directly and Trail of Bits gains external
+                            credibility.<br />
+                            For a secure supply chain, they built a \"curated
+                            marketplace\" for third-party skills, and set a \"cooldown
+                            period\" on the package managers across all dev machines:
+                            only packages published at least 7 days ago may be used,
+                            sidestepping most short-lived malicious packages — low
+                            cost, high security payoff.<br />
+                            Beyond that, they built a centralized repo that
+                            consolidates all \"proven-good\" AI configurations and
+                            examples (including personal Claude configs, agent
+                            templates, etc.); new hires just install this repo and
+                            follow it to quickly get onto the company's standard
+                            workflow, and the repo keeps getting updated as
+                            experience accumulates.<br />
+                            To support autonomous agents, they offer several sandbox
+                            options (devcontainer, macOS sandbox, and isolating
+                            agents via DropKit on DigitalOcean), without locking
+                            into a single approach — but making sure \"everyone has
+                            an easy-to-adopt, secure sandbox.\"<br />
+                            Finally, they used MCP (Model Context Protocol) to wrap
+                            internal security tools like Slither into services
+                            agents can call, enabling unified permissions, auditing,
+                            and governance — moving toward something like Stripe's
+                            Minions model of \"one MCP server managing hundreds of
+                            internal tools.\"
+                        </p>
+                        <p>
+                            The result of this whole system: Trail of Bits now runs
+                            nearly a hundred plugins, 200-plus skills, dozens of
+                            specialized agents, and a large body of
+                            reference-knowledge files across its internal and
+                            external skill libraries, iterating across projects —
+                            skills span everything from sales proposals and
+                            government contract reports to engineering audits. On
+                            some suitable client projects, they've gone from finding
+                            an average of 15 bugs a week to around 200 — not by
+                            \"speeding up a person\" but by giving one engineer an
+                            entire team of specialized agents to scan the whole
+                            codebase in parallel and verify results. About 20
+                            percent of the company's vulnerability findings are now
+                            first spotted by AI. In addition, because the sales team
+                            now uses AI for requirements definition, SOWs, and
+                            contract negotiation, the annual revenue quota each
+                            person can carry has jumped from the industry-standard
+                            $2-4M to $7-8M.
+                        </p>
+                        <p>
+                            In the second half, he zooms out to the whole security
+                            industry. The key point: AI has made \"finding
+                            vulnerabilities\" very cheap; the real bottleneck has
+                            become \"judging which vulnerabilities matter and which
+                            need fixing first.\" He cites some numbers: Mozilla used
+                            its own AI tooling to ship 271 security patches in one
+                            release (180 of them high severity); after years of
+                            honing his tools, curl's author was still able to dig up
+                            200-300 defects in the past year alone; Pwn2Own was
+                            flooded with so many successful attack submissions that
+                            it had to close early. These aren't noise — they're
+                            real, verifiable CVEs and exploit chains. The problem
+                            isn't that \"there's more debt\" — it's that AI has
+                            suddenly shone a light on technical debt that already
+                            existed, creating a patch \"liquidity crisis\":
+                            enterprises can't absorb this volume of patching demand.
+                        </p>
+                        <p>
+                            Trail of Bits now receives hundreds of bug packages a
+                            week from frontier labs, and even though these have
+                            already been screened internally by the labs, in
+                            practice they still find: roughly 10 percent can't be
+                            reproduced, 10 percent are false positives, 20 percent
+                            have already been fixed upstream, and quite a few get
+                            downgraded by them from critical to medium. To cope,
+                            they built a \"mechanical review layer\": automatically
+                            running false-positive checks on these bugs (pulling the
+                            latest code, replaying the PoC, checking upstream
+                            patches, deduplicating), at an average cost of about $5
+                            per bug, as a first \"mechanical screening\" gate. But
+                            what really takes time and needs high-value human
+                            judgment is: is it exploitable in the actual deployment
+                            environment? How does it relate to the overall threat
+                            model? Can it be chained with other weaknesses into a
+                            viable attack path? Current large models — even the
+                            newest, like Opus — still seriously overestimate
+                            severity here, and can't reliably assess exploitability.
+                            So as \"discovery\" and \"mechanical verification\" get
+                            automated, the scarcest resource becomes human security
+                            judgment time.
+                        </p>
+                        <p>
+                            He goes on to discuss the impact on professional
+                            services. Drawing on a view from the legal industry, he
+                            argues the traditional partnership model built around
+                            billable human hours will gradually disappear, replaced
+                            by a \"neo firm\" that's half practicing experts, half
+                            engineering team, treating innovation and tool-building
+                            as a core competency. This looks more like the
+                            forward-deployed engineer model: people who understand
+                            the client's business context work on the front line,
+                            backed by dedicated agents and tooling. The number of
+                            organizations writing software has exploded, and
+                            security consultants now need to get up close with every
+                            highly specialized system in order to give a meaningful
+                            security assessment. You can see the same signal in
+                            where capital is flowing: OpenAI and Anthropic do have
+                            their own forward-deployed engineers, but not nearly
+                            enough, so they've formed alliances with dozens of
+                            service firms — because you still need a lot of human
+                            effort to help customers adopt and run these AI
+                            capabilities. That fact alone is evidence that AGI
+                            hasn't arrived yet.
+                        </p>
+                        <p>
+                            On the technology roadmap, he predicts \"private
+                            inference\" will become the norm. We're already seeing
+                            things like Meta's \"invisible chat,\" built with AMD
+                            SEV-SNP confidential computing, where in theory even the
+                            server operator can't see the prompts or responses.
+                            Systems like this claim to be unbreakable \"even by a
+                            party with access to all the hardware,\" which is
+                            extremely hard to implement — Trail of Bits has been
+                            brought in to do deep pre-launch reviews for products
+                            like WhatsApp. The conclusion: this stuff can be made
+                            secure, but it requires very solid system-level
+                            protections and audit work.
+                        </p>
+                        <p>
+                            Finally, he sums up a \"minimum viable AI-native
+                            work-design path\": standardize tooling, write a clear AI
+                            handbook, build a maturity matrix, drive learning
+                            through hackathons, distill outcomes into a skills repo,
+                            build a secure sandbox and tooling governance layer,
+                            then move on to private inference and more advanced
+                            deployment. The key point: this whole thing is a system
+                            — you can't just copy one or two pieces and expect the
+                            same results. And the big open questions include: how do
+                            you sell services to an AI once AI itself becomes the
+                            one placing orders on behalf of customers; how do you
+                            defend against new attacks like prompt injection in a
+                            heavily agentic environment; and how do you keep
+                            learning, continuously, from company-wide daily AI
+                            usage, updating policy and capability every day at
+                            \"agent speed.\"
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/DmSVF0ZfTGo?si=mIm603BQXo6VeIGJ" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

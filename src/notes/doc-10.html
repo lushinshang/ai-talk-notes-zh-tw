@@ -1,0 +1,242 @@
+<div class="lightbox" id="doc-10" role="dialog" aria-modal="true" aria-label="Agentic Evaluations at Scale, For Everybody">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Agentic Evaluations at Scale, For Everybody
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        全民 AI 評測：Kaggle 打造的大規模 Agent 評測基礎設施
+                    </small>
+                </h3>
+                <p class="lb-sc">Nicholas Kang &amp; Michael Aaron, Google DeepMind (Kaggle)</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片介紹了 Kaggle 團隊（Google DeepMind）如何重建「社群級別」的 AI/Agent 評測基礎設施，讓任何人——而不僅漸是少數大型實驗室——都能建立並使用評測標準。
+                </p>
+                <p>
+                    影片開頭指出了當前 AI 評測面臨的三大痛點。第一，評測標準零散且過時迅速：學術論文中不斷出現新的基準測試，但發表後無人維護，排行榜很快就失去參考價值。第二，評測過程缺乏透明度與可重複性：例如，不同實驗室對同一個基準測試使用不同的模型設定（如特定模型的壓縮/精簡參數），導致的分數落差可超過 20%，使得表面上看起來正確的結果依然無法相互比較。第三，極少數人真正參與評測設計：評測設計主要集中在大型企業的 AI 研究員和工程師手中，這意味著許多現實世界中的在地專業知識從未被測試過，因而無法針對這些能力進行定向優化。
+                </p>
+                <p>
+                    他們以一位土耳其廢水處理工程師的故事為例：他憑藉 20 年的現場實務經驗，建立了一個與安全相關的專業領域基準測試。這些資料在網路上無處可尋，也不可能成為大型實驗室的優先課題，但對他的工作和公共安全卻至關重要——這點明了「社群貢獻評測」的重要性。
+                </p>
+                <p>
+                    接著，他們介紹了正在建構的四大核心計畫：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            <strong>Kaggle 黑客松平台</strong>：舉辦有明確護欄的黑客松，引導全球開發者的創意與專業來解決重要的評測問題，同時確保結果保持開源，供他人閱讀、複用和改進。此部分也觸及了幾個難題：提供免費或低成本的模型存取途徑（許多參賽者無法負擔多個 API 費用）、協助託管資料集，以及對創新成果的最終評審，在很大程度上仍需要人類專家進行質性評估。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>標準化 Agent 考試（Standardized Agent Exams）</strong>：使用者只需貼上單一 Prompt 或 API 端點，其 Agent 就能參加一組標準化的任務考試，獲得分數並在排行榜上排名。這個實驗性的 MVP 在上線一週內就收到了超過 500 個 Agent 的提交，顯示出市場對「測試 Agent」的真實需求——特別是在一般開發者與消費者 Agent 之間，因為許多人將 Agent 部署到實際生產環境（處理收件夾、管理電商帳戶等）前，從未對其安全性和可靠性進行妥善測試。此產品的挑戰在於既要易於接入、便宜且快速，又要具備足夠的難度與廣度以提供有價值的信號。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>遊戲競技場（Game Arena）</strong>：圍繞 PvP（玩家對戰）遊戲設計的長期基準測試平台，專門為解決「當所有人得分都接近完美時，傳統基準測試飽和」的問題。模型在狼人殺（考驗欺敵與社交推理）、撲克（考驗隨機性與風險偏好）和西洋棋（考驗策略與規劃）等遊戲中對決，透過 Elo 或類似的 Bradley-Terry 配對模型來評估實力。因為模型是不斷與其他模型對戰，評測永遠不會達到上限。他們分享了一些觀察——例如，新一代模型在撲克中的表現反而變差，因為它們變得更加規避風險，這類遊戲揭示了模型的行為個性。這裡的難點在於運算資源與成本：僅為了獲得具備統計顯著性的結果，他們就運行了數十萬手牌，每手牌又包含數輪 LLM 呼叫，帳單累積非常迅速；此外，模型不斷更新，且部分 API 不會透露其底層運行的具體模型版本，使得「跨時間的比較」變得困難。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>Kaggle 基準測試平台（Kaggle Benchmarks）</strong>：旨在讓任何人在雲端「撰寫、運行與分享」自己的評測。使用者可以定義任務與斷言（Assertion，例如答案是否包含正確文字，或執行結果是否符合規格），也可以使用 LLM 作為裁判進行自動化評分，進而將多個任務組合成一個完整的基準測試。影片展示了使用 XKCD 圖片 SVG 解析/重構的範例，演示了如何並行編寫基於規則的檢查與人工結果審查。這裡的主要挑戰在於激發社群主動投入時間撰寫「高品質」評測——這本質上是繁重的工作——因此他們依賴黑客松以及 Kaggle 的積分/徽章系統來鼓勵人們建立與維護這些評測。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    最後，他們繞回開頭提到的 SWE-bench Pro 與「Agent 測試載具（Harness）」的故事：頂尖模型在原始基準測試上的表現相差無幾，但只要更換不同的執行框架/測試載具，分數落差可達 20 個百分點以上——這表明當今許多被稱為「模型評測」的數據，實際上混合了模型能力、工具實作與 Prompt 微調技巧，讓人很容易忘記自己究竟在測量什麼。他們的期望是透過這些開放平台與社群機制，建立一個更透明、可驗證、多樣化且持續更新的 Agent 評測生態系，讓更多現實世界的領域——而不僅僅是大公司關心的領域——都能得到測試，從而得以被 AI 持續改進。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>擺脫學術塔尖，建立「社群驅動的評測生態」</strong>：當前的 AI 評測指標多由少數科技巨頭或學術機構制定，容易忽略現實世界中各行各業的在地專業知識（如土耳其廢水處理工程師的專業安全指引）。Kaggle 推動的「全民評測」允許領域專家自行建立、維護評測集，確保 AI 的優化方向符合真實生產環境的多樣化需求。</li>
+                    <li><strong>對戰型「遊戲競技場」突破基準測試飽和點</strong>：隨著模型能力迅速提升，傳統靜態的基準測試集極易面臨「分數飽和」（即所有模型都接近 100% 準確度）。Kaggle 透過狼人殺、撲克牌等 PvP 對戰模式，利用動態 Elo 評分來估算實力，這讓評測指標不會封頂，且能更深層地暴露模型的風險偏好與行為個性。</li>
+                    <li><strong>區分「模型能力」與「測試載具影響」</strong>：DeepMind 團隊指出，在 SWE-bench Pro 的測試中，同一個模型若更換不同的執行框架/測試載具（Agent Harness），分數差異可高達 20% 以上。這警告開發者，當前的許多 Eval 數據實際上混雜了 Prompt Engineering、工具實作與模型本身的能力，必須建立標準化的測試載具才能進行客觀比較。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>您在部署企業內部 Agent 時，是否曾為它設計過專屬的「期末考」？</strong> 您會偏好採用基於規則的自動化斷言（Rule-based Assertions），還是採用 LLM 作為裁判（LLM-as-a-judge）？</li>
+                    <li><strong>當新一代模型因為「安全性微調（Safety Alignment）」而變得更加規避風險（如 DeepMind 發現的新模型在撲克遊戲表現更差），您在企業應用中該如何平衡「安全性」與「決策果斷度」？</strong></li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Platform [Kaggle 全民 AI 評測基礎設施 (Kaggle Eval Infra)]"
+                                A["1. Kaggle 黑客松<br>(Kaggle Hackathons)<br>- 社群協作解決評測難題<br>- 開源共享評測資料集"]
+                                B["2. 標準化 Agent 考試<br>(Standardized Exams)<br>- 快速接入 API 端點<br>- 消費級/實用型 Agent 評測"]
+                                C["3. 遊戲競技場 (Game Arena)<br>- PvP 模擬對決 (狼人殺/撲克/西洋棋)<br>- 基於 Elo / Bradley-Terry 動態評級"]
+                                D["4. Kaggle 基準測試平台<br>(Kaggle Benchmarks)<br>- 雲端撰寫與分享 Evals<br>- 規則斷言 + LLM 裁判自動評分"]
+                            end
+                            
+                            Target["解決痛點：資料過時、缺乏透明度、領域集中"]
+                            
+                            A --> Target
+                            B --> Target
+                            C --> Target
+                            D --> Target
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A structured diagram showing Google DeepMind / Kaggle's four AI evaluation initiatives: Kaggle Hackathons, Standardized Agent Exams, Game Arena, and Kaggle Benchmarks, displaying how they collectively resolve the issues of benchmark stagnation, lack of reproducibility, and domain concentration.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is about how the Kaggle team (Google
+                            DeepMind) is rebuilding AI/agent evaluation
+                            infrastructure at the "community level," so that anyone
+                            — not just a handful of big labs — can build and use
+                            evaluation standards.
+                        </p>
+                        <p>
+                            The video opens by laying out three big problems with AI
+                            evaluation today. First, evaluations are scattered and
+                            go stale fast: new benchmarks show up in papers all the
+                            time, but once published, nobody maintains them, and
+                            leaderboards quickly stop meaning anything. Second, the
+                            evaluation process lacks transparency and
+                            reproducibility — for instance, different labs use
+                            different settings for the same benchmark (like a
+                            particular model's compression/compaction), and the
+                            resulting gap can exceed 20%, so results that all look
+                            "correct" on the surface still aren't comparable. Third,
+                            very few people actually design evaluations, and they're
+                            concentrated among AI researchers and engineers at large
+                            companies, which means a lot of real-world, local
+                            expertise never gets tested at all — so there's no way
+                            to "climb the hill" on those capabilities.
+                        </p>
+                        <p>
+                            They use the story of a Turkish wastewater-treatment
+                            engineer as an example: drawing on 20 years of hands-on
+                            field experience, he built a safety-related professional
+                            benchmark. The data doesn't exist anywhere online and
+                            isn't likely to become a priority topic for any big lab,
+                            yet it's critical to his work and to public safety —
+                            which captures the importance of "community-contributed
+                            evals."
+                        </p>
+                        <p>
+                            Next they introduce the four main initiatives they're
+                            building. The first is the Kaggle hackathon platform:
+                            focused, guardrailed hackathons that channel developer
+                            creativity and expertise worldwide toward important eval
+                            problems, while making sure the results stay open source
+                            and can be read, reused, and built on by others. This
+                            section also touches on a few hard problems: providing
+                            free or low-cost model access (many participants can't
+                            afford multiple APIs), helping people host their
+                            datasets, and the fact that judging innovation at the
+                            end still mostly needs human experts doing qualitative
+                            review of the work.
+                        </p>
+                        <p>
+                            Second is "Standardized Agent Exams." A user just pastes
+                            in a single prompt or endpoint, and their own agent can
+                            sit a set of standardized task exams, getting a score
+                            and a leaderboard ranking. This experimental MVP got
+                            500+ agent submissions within a week of launch, showing
+                            there's real demand for "testing agents" — especially
+                            among everyday developers and consumer agents, since a
+                            lot of people ship agents into production (managing
+                            inboxes, e-commerce accounts, etc.) without ever
+                            properly testing safety and reliability. The challenge
+                            for this product is that it needs to be easy to plug
+                            into, cheap, and fast, while also being hard and broad
+                            enough to give a meaningful signal.
+                        </p>
+                        <p>
+                            Third is "Game Arena," a long-running benchmark platform
+                            built around PvP game matches, aimed specifically at the
+                            problem of traditional benchmarks getting saturated once
+                            everyone starts scoring near-perfectly. Models play each
+                            other in games like Werewolf (deception, social
+                            reasoning), Poker (randomness, risk appetite), and Chess
+                            (strategy and planning), with strength estimated via Elo
+                            or a similar Bradley-Terry-style pairing method. Because
+                            it's always playing against other models, the evaluation
+                            never really "caps out." They share some observations —
+                            for example, newer-generation models actually do worse
+                            at poker, because they've become more risk-averse, and
+                            this kind of game reveals a model's behavioral
+                            personality. The difficulty here is compute and cost:
+                            just to get statistically significant results, they ran
+                            hundreds of thousands of poker hands, each with several
+                            rounds of LLM calls per hand, so the bill adds up fast;
+                            on top of that, models keep getting updated and some
+                            APIs won't say which underlying model they're running,
+                            which makes "comparability over time" hard.
+                        </p>
+                        <p>
+                            Fourth is the Kaggle Benchmarks platform, aimed at
+                            letting anyone "write, run, and share" their own evals
+                            in the cloud. Users can define tasks and assertions
+                            (e.g. whether an answer contains the correct text, or
+                            whether an execution result meets spec), and can also
+                            use an LLM-judge for automated scoring, then combine
+                            multiple tasks into one complete benchmark. The video
+                            shows an example using XKCD-image SVG
+                            parsing/reconstruction, demonstrating how to write both
+                            rule-based checks and manual review of outputs side by
+                            side. The main challenge here is getting the community
+                            to want to spend time writing "high-quality" evals —
+                            inherently hard work — so they lean on things like
+                            hackathons and Kaggle's points/badge system to encourage
+                            people to create and maintain them.
+                        </p>
+                        <p>
+                            Finally, they circle back to the SWE-Bench Pro and
+                            "agent harness" story mentioned at the start: frontier
+                            models perform about the same on the raw benchmark, but
+                            swap in a different execution framework/harness and
+                            scores can differ by more than 20 percentage points —
+                            showing that a lot of what gets called "model eval"
+                            today actually mixes together model capability, tooling
+                            implementation, and prompt-wrangling skill, so it's easy
+                            to lose track of what you're actually measuring. Their
+                            hope is that these open platforms and community
+                            mechanisms will build a more transparent, verifiable,
+                            diverse, continuously updated agentic-evaluation
+                            ecosystem, so that far more real-world domains — not
+                            just the ones big companies care about — can get tested,
+                            and can therefore keep being improved by AI.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=Ubwb6NzegyA" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

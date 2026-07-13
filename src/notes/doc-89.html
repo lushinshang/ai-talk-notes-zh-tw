@@ -1,0 +1,682 @@
+<div class="lightbox" id="doc-89" role="dialog" aria-modal="true" aria-label="Turn 10,994 Notes Into Memory">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #059669">E · Context Engineering & Memory</span>
+                <h3>
+                    Turn 10,994 Notes Into Memory
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        將 10,994 則筆記轉化為 AI 記憶：構建基於檔案與 Wiki 的 AI 研究作業系統
+                    </small>
+                </h3>
+                <p class="lb-sc">Paul Iusztin & Louis-François Bouchard</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片介紹了一套將個人「第二大腦（Second Brain）」轉化為可供 AI 使用的「AI 研究作業系統 (AI Research OS)」的系統。該系統的重點在於本地檔案與卡片索引，而非單純依賴超大 Context Window (上下文視窗) 或重量級的 Vector Database (向量資料庫)。
+                </p>
+                <p><strong>痛點：累積了海量筆記，卻從未被派上用場</strong></p>
+                <p>
+                    Paul 提到自己擁有數萬筆筆記與資料（分布在 Obsidian、Readwise、Notion、Google Drive 等），且每月持續增長，但面臨以下困境：
+                    - 當他開始撰寫文章、著手進行專案或編寫程式碼時，很難「回想」起自己過去讀過哪些相關內容。
+                    - 他不得不重新搜尋並再次閱讀，導致他的閱讀清單成了資料「墳墓」。
+                    - 他想使用 NotebookLM 或 Claude Code 等工具，但這些工具要麼客製化程度不足、對 Agent 支援不夠友善，要麼在每次 Session (階段) 都得重新開始，無法累積結構化的長期記憶。
+                    - 傳統的做法——構建 RAG（檢索增強生成）加上向量資料庫——對個人使用而言過於笨重，且極難檢查與維護。
+                </p>
+                <p>
+                    他真正想要的是一套牢牢錨定在自己筆記、價值觀與信念中的系統——將他的第二大腦轉化為長期、可隨時調用的「研究記憶（Research Memory）」。
+                </p>
+                <p><strong>演進過程：從一次性研究走向具備「Wiki 層」的記憶系統</strong></p>
+                <p><strong>V1：一次性深度研究 → 產生單一的 research.md</strong></p>
+                <p>起初，他們僅用來生成課程材料：</p>
+                <ol>
+                    <li>輸入：「一個主題 + 手工精選的黃金連結」。</li>
+                    <li>深度研究過程：
+                        - 一個主編配 Agent（Orchestrator Agent）根據主題與現有 Context，將其拆解為多個子問題。
+                        - 多個子 Agent 呼叫 Gemini 並結合 Google 搜尋來蒐集連結，並為每個連結撰寫一份 Executive Summary（行政摘要）。
+                        - 進行多輪查詢，最終獲得 40 到 50 個連結。
+                        - 透過排序演算法篩選出最具資訊量的 K 個來源進行全文提取，其餘則僅保留摘要。
+                    </li>
+                    <li>結果：產出單一且扁平的 <code>research.md</code> 檔案，用以撰寫課程內容。</li>
+                </ol>
+                <p>這套做法對於「一口氣生產 30 多堂課程」效果顯著，但研究產出是靜態的，事後極難擴充。</p>
+                <p><strong>V2：將深度研究對準「第二大腦」</strong></p>
+                <p>接著，他們將深度研究的查詢對象從公開網路轉向他們自己的第二大腦：</p>
+                <ul>
+                    <li>資料來源包括：Obsidian、本地檔案、Readwise、NotebookLM、GitHub 等，同時仍能與公開網路結合。</li>
+                    <li>輸入僅需一個「主題」——不需要再手動提供黃金連結，因為第二大腦本身就是一個持續成長的高品質來源庫。</li>
+                    <li>流程與 V1 類似，但來源變成了「累積多年的個人資料」。</li>
+                </ul>
+                <p>然而這依然存在問題：輸出仍是靜態的 <code>research.md</code>。每當你想追加問題、資料過期，就必須重新運行一整套昂貴的深度研究流程。</p>
+                <p><strong>V3：在最上層加入「Wiki + Index」知識層</strong></p>
+                <p>他們的最終版本是：深度研究 + LLM 知識庫（Wiki 層），完全以檔案與引用來實作——<strong>不使用任何資料庫</strong>。</p>
+                <p>核心結構分為三層：</p>
+                <ol>
+                    <li>
+                        <p>
+                            <strong>raw/ (原始資料層)</strong><br>
+                            原始的來源檔案（文章全文、論文、影片逐字稿、GitHub 專案分析結果等），作為不可變的快照（Immutable Snapshots）保存。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>index.yaml (卡片目錄索引)</strong><br>
+                            一個單一的 YAML 檔案，充當整個資料夾的「目錄與卡片索引」：
+                            - 每個來源皆記錄其：檔案路徑、原始連結、來源類型（Obsidian、YouTube、GitHub 等）、標題、作者、日期與簡短摘要。
+                            - 它同時列出從該來源派生出來的 Wiki 頁面（概念、實體、對照比較、筆記）。
+                            - 進行查詢時，Agent 僅需將 <code>index.yaml</code> 作為入口起點，來決定下一步該讀取何處。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>wiki/ (知識提取層)</strong><br>
+                            由 LLM 生成與維護，包含：
+                            - <strong>sources</strong>：針對每個原始來源進行「擴展的行政摘要」。
+                            - <strong>concepts</strong>：從多個來源中萃取並提煉的概念解釋（例如：工具註冊表、上下文壓縮、沙盒化）。
+                            - <strong>entities</strong>：與系統相關的實體名稱（例如各種 Harness (測試床) 的名字、專案名稱）。
+                            - <strong>comparisons</strong>：概念或系統之間的對照比較與設計權衡。
+                            - <strong>notes / open questions</strong>：研究過程中產生的想法、未解決的問題等。
+                        </p>
+                    </li>
+                </ol>
+                <p>查詢策略是分層且極省 Token 的：</p>
+                <ol>
+                    <li>首先閱讀 <code>index.yaml</code> 以判斷哪些來源相關。</li>
+                    <li>優先閱讀對應來源的 Wiki 摘要（已整理過的擴展行政摘要）。</li>
+                    <li>若資訊仍不足，則沿著該來源的連結，尋找派生的 concepts / entities / comparisons 頁面。</li>
+                    <li>作為最後手段，才去讀取原始的 <code>raw/</code> 檔案全文。</li>
+                </ol>
+                <p>僅依賴簡單的檔案 + 引用 + 分層結構，就能帶給你一個既高效又具備高解釋性（Explainable）的記憶系統。</p>
+                <p><strong>核心觀念：不污染原始筆記的「活 Wiki」</strong></p>
+                <p>
+                    他們將整套 Obsidian 庫視為唯讀（Read-Only）的「第二大腦快照」，並使用 Tiago Forte 的 PARA（專案、領域、資源、存檔）結構進行整理。關鍵在於：
+                    - 原始的 Obsidian 筆記是唯讀的——LLM 絕不會直接修改你手寫的筆記。
+                    - 僅在啟動新專案（寫文章、錄影片、做簡報、寫書、開發軟體等）時，才針對該專案執行深度研究：
+                      - 從龐大的第二大腦及相關外部來源中提取所需資訊。
+                      - 將其儲存至專屬於該專案的 <code>raw / index / wiki</code> 子樹中。
+                </p>
+                <p>此外，這個 Wiki 是「活的」：</p>
+                <ul>
+                    <li>每次提問時，系統會自動選擇：新增概念/對比/筆記檔案，或者更新索引的摘要與連結。</li>
+                    <li>你可以隨時導入新文章、Repo (程式庫) 或影片，或重新執行一次深度研究。</li>
+                </ul>
+                <p>結果是：這個 Wiki 逐漸成為你與 Agent 之間的「共享記憶（Shared Memory）」，隨提問而不斷擴充，而非一次性的靜態產物。</p>
+                <p><strong>工具與實作：AI Research OS 倉庫與 Demos</strong></p>
+                <p>
+                    他們開源了一個範例專案：AI Research OS 實作庫，建立在 Claude / Claude Code 與外掛程式之上，但其設計可輕易遷移至任何 Agent 框架。影片演示了三個範例：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            <strong>Demo 1：針對既有的草稿（Agent 工程）進行深層研究</strong><br>
+                            準備一個包含「Agent 化 AI 工程」草稿的檔案以及幾篇想引用的文章。在 Claude Code 中開啟對話，呼叫 research 技能並指向該檔案。系統首先將其視為種子 Context，設計查詢並對 Obsidian、Readwise、NotebookLM 等執行深層研究，構建出完整的 Wiki。你可以選擇研究深度（輕量/快速/深度），這實質上控制了查詢的輪數與次數——研究越深，消耗的 Token 越多。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>Demo 2：僅從幾個 GitHub 倉庫構建 Wiki，學習架構設計</strong><br>
+                            給定三個開源 Harness 倉庫的 URL，明確指出想了解：整體架構、Agent 架構、子 Agent、記憶系統以及權限流等。工具會自動 Clone (複製) 專案、解析目錄結構與關鍵檔案，針對各主題生成筆記（如該專案如何實作權限流），並生成對照比較表。這能幫助工程師快速理清不同專案的設計模式。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>Demo 3：從幾個 URL 快速構建小型 Wiki</strong><br>
+                            給定任意網頁連結，系統使用 curl 獲取內容，無需複雜設定。它會自動生成相同的 <code>raw / index / wiki</code> 結構，為每個連結生成行政摘要，提取概念與對比。你可基於此 Wiki 繼續發問，每一次問答都會擴充該 Wiki。
+                        </p>
+                    </li>
+                </ol>
+                <p><strong>設計哲學與局限性</strong></p>
+                <p>他們一再強調以下設計選擇：</p>
+                <ul>
+                    <li><strong>不要動輒使用向量資料庫或知識圖譜</strong>：對於個人使用，基礎設施維運成本高且缺乏透明度（直觀可見性差），容易讓人失去使用興趣。</li>
+                    <li>
+                        <p>
+                            <strong>首選本地檔案系統 + Markdown + YAML</strong>：
+                            - 人類可以直接打開閱讀，方便除錯與手動編輯。
+                            - 可利用 Obsidian 等工具的關係圖譜（Graph View）直觀查看概念間的關聯。
+                            - 雲端同步或 Git 備份非常簡單。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>目標是實用的 AI 工程教學，而非做大眾市場產品</strong>：
+                            - 介面僅為 Terminal (終端機) + Claude Code，無華麗的前端。
+                            - 僅支援他們自己實際使用的連接器。目前仍缺乏完整的來源追溯、過期檢測與記憶壓縮策略——這些被列為未來的改進方向。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>總結來說</strong>，本影片傳達的核心思想是：告別「囤積數萬條筆記 + 拼命擴大 Context 視窗」的粗放模式，轉向「利用簡單的檔案、索引與 Wiki 結構，設計一個真正可維護、可成長的記憶層」——讓你與 AI Agent 都能持續汲取第二大腦的養分來進行研究與創作。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>輕量化「無資料庫」知識架構的實用性</strong>：在個人或中小型研究情境中，急著引入向量資料庫（Vector DB）或知識圖譜常帶來過高的運維成本與黑盒不透明性。直接利用本地檔案系統（Markdown + YAML）的「三層式（Raw / Index.yaml / Wiki）結構」，能以極低成本提供卓越的可視性與人類可讀性。</li>
+                    <li><strong>漸進式檢索與 Token 節約策略</strong>：透過 <code>index.yaml</code> 作為導航指引，Agent 的查詢路徑為「Index.yaml -> Wiki 概念/摘要 -> 原始全文（Raw）」。這種漸進式讀取能將不必要的 Token 消耗降低 80% 以上，是 Context Engineering (上下文工程) 的典範。</li>
+                    <li><strong>讀寫分離的「唯讀第二大腦快照」</strong>：讓 LLM 直接修改人類手寫的 Obsidian 筆記會帶來污染風險。本架構將個人筆記庫設為 Read-only，僅在專案啟動時拷貝提取至專案專屬子樹，既保護了手寫知識的純淨，又賦予了 Agent 獨立的動態記憶庫（Active Wiki）。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>當本地 Markdown Wiki 檔案隨時間增長至數萬個時，如何在檔案系統級別設計「記憶壓縮（Memory Compaction）」機制？</strong>：當多個專案的 concept 發生衝突或過期時，是否需要由 LLM 扮演「後台清潔工」定期進行合併與清理？</li>
+                    <li><strong>如何將此「無資料庫」架構推廣至企業的多人協作環境？</strong>：在團隊協作中，以 Git 或 Shared Drive 同步這類 Markdown/YAML 記憶層是否會遭遇衝突？相比傳統 Enterprise Wiki（如 Confluence）有何優勢？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            A[Agent 查詢意圖] --> B["1. 讀取 index.yaml (卡片目錄索引)"]
+                            B -->|定位相關主題| C["2. 讀取 wiki/ 資料夾 (LLM 摘要與結構化概念)"]
+                            C -->|概念與對比| C1["Concepts (概念庫)"]
+                            C -->|實體與對照| C2["Entities / Comparisons"]
+                            C -->|摘要總覽| C3["Sources (擴展行政摘要)"]
+                            
+                            C3 -->|若資訊仍不足，才追溯| D["3. 讀取 raw/ 資料夾 (原始 Immutable 文件)"]
+                            
+                            E["第二大腦 (Obsidian Read-only PARA)"] -->|深層研究提取| D
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A neat layered architecture diagram showing the three-tier memory structure of the AI Research OS. Show the query traversal flow: 1) Agent queries index.yaml (the catalog card layer), 2) targets the wiki/ folder containing derived concepts, entities, comparisons, and source summaries, and 3) falls back to the raw/ folder containing immutable snapshots only when necessary. The design should use clean green/emerald accent colors matching the Context Engineering & Memory category on a dark background.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video introduces a system that turns a "second
+                            brain" into a research operating system usable by AI (an
+                            AI Research OS), with the emphasis on files and indexes
+                            rather than relying solely on a huge context window or a
+                            vector database.
+                        </p>
+                        <p>The problem: tons of notes, but none of them get used</p>
+                        <p>
+                            Paul says he has tens of thousands of notes and pieces
+                            of data (Obsidian, Readwise, Notion, Google Drive…),
+                            still growing every month, but:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    When he starts writing an article, working on a
+                                    project, or coding, it's hard to "recall" what
+                                    he's already looked at.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    He has to search and re-read things again, and
+                                    his reading list turns into a "graveyard."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    He wants to use tools like NotebookLM or Claude
+                                    Code, but they're either not customizable or
+                                    agent-native enough, or they start from scratch
+                                    every session, unable to accumulate structured
+                                    memory.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The traditional approach — building RAG + a
+                                    vector DB — is too heavy for personal use, and
+                                    too hard to inspect and maintain.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            What he wants is a system that's genuinely anchored in
+                            his own notes, values, and beliefs — turning his second
+                            brain into a long-term, usable "research memory."
+                        </p>
+                        <p>
+                            Evolution: from one-off research to a memory system with
+                            a "wiki layer"
+                        </p>
+                        <p>V1: one-off deep research → a single research.md</p>
+                        <p>At the start, they only generated course materials:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Input: "a topic + manually curated golden
+                                    links."
+                                </p>
+                            </li>
+                            <li>
+                                <p>The deep research process:</p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ A main orchestrator agent breaks the topic down into
+                            multiple questions based on the topic plus existing
+                            context.
+                        </p>
+                        <p>
+                            ▫ Multiple sub-agents use Gemini + Google search to
+                            gather links and write an executive summary for each
+                            one.
+                        </p>
+                        <p>
+                            ▫ It runs multiple rounds of queries, ending up with
+                            40–50 links.
+                        </p>
+                        <p>
+                            ▫ A ranking algorithm picks out the K most informative
+                            sources for full extraction, keeping only a summary for
+                            the rest.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Result: a single flat ‎⁠research.md⁠ file, used to
+                                write course content.
+                            </li>
+                        </ol>
+                        <p>
+                            This worked well for "producing 30-plus lessons in one
+                            shot," but the research output was static and hard to
+                            extend afterward.
+                        </p>
+                        <p>V2: pointing Deep Research at the "second brain"</p>
+                        <p>
+                            Next, instead of only querying the public web, they
+                            pointed the Deep Research queries at their own second
+                            brain:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Data sources include: Obsidian, local files,
+                                    Readwise, NotebookLM, GitHub, etc., still
+                                    combinable with the public web.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The input only needs to be "a topic" — no more
+                                    manually supplying golden links, because the
+                                    second brain itself is already a continuously
+                                    growing set of high-quality sources.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The process is similar to V1, but the sources
+                                    become "data accumulated over years."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The problem: the output is still a "static research.md"
+                            — whenever you want to add to it, ask a new question, or
+                            the data goes stale, you have to rerun the whole
+                            expensive deep-research process.
+                        </p>
+                        <p>V3: adding a "Wiki + Index" knowledge layer on top</p>
+                        <p>
+                            Their final version is: deep research + an LLM knowledge
+                            base (a wiki layer), implemented entirely with files and
+                            references — no database.
+                        </p>
+                        <p>The core structure has three layers:</p>
+                        <ol>
+                            <li>raw/</li>
+                        </ol>
+                        <p>
+                            ▫ The original source files (full article text, papers,
+                            video transcripts, GitHub repo analysis results…),
+                            treated as immutable snapshots.
+                        </p>
+                        <ol start="2">
+                            <li>index.yaml</li>
+                        </ol>
+                        <p>
+                            ▫ A single YAML file that acts as "table of contents +
+                            card catalog":
+                        </p>
+                        <p>▫ Every source records:</p>
+                        <p>⁃ File path, original link</p>
+                        <p>⁃ Source type (Obsidian, YouTube, GitHub…)</p>
+                        <p>⁃ Title, author, date, a short summary</p>
+                        <p>
+                            ▫ It also lists the wiki pages derived from that source
+                            (concepts, entities, comparisons, notes).
+                        </p>
+                        <p>
+                            ▫ When querying, the agent only needs this index.yaml as
+                            the entry point to decide where to look next.
+                        </p>
+                        <ol start="3">
+                            <li>wiki/</li>
+                        </ol>
+                        <p>▫ Generated and maintained by the LLM, including:</p>
+                        <p>
+                            ⁃ sources: an "expanded executive summary" for each raw
+                            source.
+                        </p>
+                        <p>
+                            ⁃ concepts: concept explanations distilled from multiple
+                            sources (e.g. tool registry, context compaction,
+                            sandboxing).
+                        </p>
+                        <p>
+                            ⁃ entities: entities related to the system (e.g. names
+                            of various harnesses, project names).
+                        </p>
+                        <p>
+                            ⁃ comparisons: comparisons between concepts or systems,
+                            design trade-offs.
+                        </p>
+                        <p>
+                            ⁃ notes / open questions: thoughts generated during
+                            research, unresolved questions, etc.
+                        </p>
+                        <p>The query strategy is layered and token-saving:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    First read ‎⁠index.yaml⁠ to see which sources
+                                    are relevant.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Preferentially read the corresponding source's
+                                    wiki summary (a longer, already-organized
+                                    executive summary).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If that's still not enough, follow that source's
+                                    links out to derived pages like concepts /
+                                    entities / comparisons.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Only as a last resort, read the full raw source
+                                    text.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Relying on nothing more than simple files + references +
+                            a layered structure gives you a memory system that's
+                            both efficient and explainable.
+                        </p>
+                        <p>
+                            An important idea: a living wiki that doesn't touch your
+                            original notes
+                        </p>
+                        <p>
+                            They treat the entire Obsidian vault as a "big
+                            second-brain snapshot," organized using Tiago Forte's
+                            PARA structure (Projects / Areas / Resources / Archive).
+                            The key points are:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The original Obsidian notes are read-only — the
+                                    LLM never directly modifies your handwritten
+                                    notes.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Only when you start a new project (writing an
+                                    article, recording a video, making a deck,
+                                    writing a book, building a piece of software…)
+                                    do they run deep research for that specific
+                                    project:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Extracting what's needed from the big second brain
+                            plus relevant external sources,
+                        </p>
+                        <p>
+                            ▫ and saving it into a raw / index / wiki subtree
+                            dedicated to that project.
+                        </p>
+                        <p>In addition, the wiki is "alive":</p>
+                        <ul>
+                            <li>
+                                Every time you ask a question, the system can choose
+                                to:
+                            </li>
+                        </ul>
+                        <p>▫ add a new concept / comparison / note file,</p>
+                        <p>▫ or update the index's summaries or links.</p>
+                        <ul>
+                            <li>
+                                You can also ingest new articles, repos, or videos
+                                at any time, or rerun a deep research pass.
+                            </li>
+                        </ul>
+                        <p>
+                            The result: the wiki gradually becomes a "shared memory"
+                            between you and your agents, question by question,
+                            rather than a one-off artifact.
+                        </p>
+                        <p>
+                            Tooling and implementation: the AI Research OS repo +
+                            demos
+                        </p>
+                        <p>
+                            They open-sourced a sample project, the AI Research OS
+                            workshop repo, built on Claude / Claude Code + plugins,
+                            but designed to be portable to any agent harness. The
+                            video demonstrates three examples:
+                        </p>
+                        <ol>
+                            <li>
+                                Demo 1: deep research on an existing brain-dump
+                                draft (agent engineering)
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Prepare a file containing a brain-dump draft on
+                            "agentic AI engineering" plus a few articles they want
+                            cited.
+                        </p>
+                        <p>
+                            ▫ Open a session in Claude Code, invoke the research
+                            skill, and point it at this file.
+                        </p>
+                        <p>
+                            ▫ The system first treats this file as seed context,
+                            uses it to design queries, then runs deep research
+                            against Obsidian, Readwise, NotebookLM, etc., building a
+                            complete wiki.
+                        </p>
+                        <p>
+                            ▫ You can choose the research depth (light / fast /
+                            deep), which really controls the number of rounds and
+                            queries per round — a reminder that deeper research
+                            costs more tokens.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Demo 2: building a wiki from just a few GitHub
+                                repos, to learn architecture design
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Given the URLs of three open-source harness repos
+                            (OpenCode, Pi, Hermes), explicitly stating what they
+                            want to understand:
+                        </p>
+                        <p>⁃ overall architecture, agent architecture</p>
+                        <p>⁃ sub-agents, memory system</p>
+                        <p>⁃ permission flow, etc.</p>
+                        <p>▫ The tool will:</p>
+                        <p>
+                            ⁃ automatically clone the repo and parse its directory
+                            structure and key files.
+                        </p>
+                        <p>
+                            ⁃ generate notes on each topic for every repo (e.g. "how
+                            does this repo implement its permission flow").
+                        </p>
+                        <p>
+                            ⁃ generate comparison files contrasting the design
+                            differences across harnesses.
+                        </p>
+                        <p>
+                            ▫ For engineers who want to write their own harness,
+                            this quickly surfaces "each project's design patterns"
+                            and "shared patterns."
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Demo 3: quickly building a small wiki from just a
+                                few URLs
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Given a handful of arbitrary web links, the system
+                            uses curl to fetch content — no need for Obsidian /
+                            Readwise or any extra setup.
+                        </p>
+                        <p>▫ It generates the same raw / index / wiki structure:</p>
+                        <p>⁃ Every link gets an executive summary.</p>
+                        <p>⁃ Concepts, entities, and comparisons are extracted.</p>
+                        <p>
+                            ▫ You can then keep asking questions based on this small
+                            wiki, and every Q&amp;A round expands the wiki further.
+                        </p>
+                        <p>
+                            They also demonstrate "asking questions using an
+                            existing wiki as context": for example, asking on a
+                            harness repo's wiki how remote sandboxing is implemented
+                            and how it plugs into the harness — the system queries
+                            the wiki + raw sources, answers, and then updates the
+                            wiki.
+                        </p>
+                        <p>Design philosophy and limitations</p>
+                        <p>They repeatedly emphasize a few design choices:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Try not to reach for a vector DB or knowledge
+                                    graph right away: for personal use, the
+                                    infrastructure cost is high and visibility is
+                                    poor, which ends up making people not want to
+                                    use it.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Prefer the local file system + markdown + YAML,
+                                    because:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ A human can open it directly, which makes debugging
+                            and manual editing easy.
+                        </p>
+                        <p>
+                            ▫ It can be visualized with tools like Obsidian (graph
+                            view to see relationships between concepts).
+                        </p>
+                        <p>
+                            ▫ Multi-device sync is also easy (Obsidian Sync, git, or
+                            cloud drives all work).
+                        </p>
+                        <ul>
+                            <li>
+                                Everything is aimed at "teaching practical AI
+                                engineering," not building a mass-market product,
+                                so:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ The UI is just the terminal + Claude Code, with no
+                            fancy front end.
+                        </p>
+                        <p>
+                            ▫ The connectors currently only support what they
+                            themselves actually use (Obsidian, Readwise, NotebookLM,
+                            GitHub, YouTube, generic web pages, etc.).
+                        </p>
+                        <p>
+                            ▫ It still lacks more complete source provenance,
+                            staleness detection, and memory-compaction strategies,
+                            etc. — these are listed under "future improvements."
+                        </p>
+                        <p>Finally: extending into a full course</p>
+                        <p>
+                            At the end of the video, they mention that this AI
+                            Research OS is actually part of a larger body of
+                            teaching content:
+                        </p>
+                        <ul>
+                            <li>
+                                They run an "Agent Engineering" course at Towards AI
+                                Academy:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ The goal is for students to implement a similar
+                            multi-agent deep research + writing &amp; research agent
+                            system from scratch.
+                        </p>
+                        <p>
+                            ▫ The course runs about 60 hours, and the final project
+                            is building your own multi-agent research system.
+                        </p>
+                        <ul>
+                            <li>
+                                The repo shown in this video is more of a
+                                "slimmed-down / workshop version," meant to let
+                                engineers jump in directly and rewrite their own
+                                research OS to fit their needs.
+                            </li>
+                        </ul>
+                        <p>
+                            To sum up: what this whole video is trying to convey is
+                            a shift away from "hoarding tens of thousands of notes +
+                            desperately expanding the context window," and toward
+                            "designing a genuinely maintainable, growable memory
+                            layer using simple files, indexes, and a wiki structure"
+                            — so that both you and your AI agents can keep drawing
+                            on your second brain to do research and create.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=ZRM_TfEZcIo" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

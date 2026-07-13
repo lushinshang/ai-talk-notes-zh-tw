@@ -1,0 +1,612 @@
+<div class="lightbox" id="doc-88" role="dialog" aria-modal="true" aria-label="Trinity: Training a 400B MoE from Scratch Without Losing Your Mind">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    Trinity: Training a 400B MoE from Scratch Without Losing Your Mind
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        Trinity：如何心平氣和地從頭訓練一個 400B MoE 模型
+                    </small>
+                </h3>
+                <p class="lb-sc">Lucas (CTO), Arcee AI</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片分享了 Arcee AI 如何在面臨高風險與高壓的環境下，成功從頭訓練一個包含 400B (4000億參數) 的 MoE（Mixture of Experts，混合專家）模型——Trinity Large，並成功「挽救」整個專案的驚險歷程。
+                </p>
+                <p><strong>模型與背景說明</strong></p>
+                <p>
+                    Lucas 是 Arcee AI 的 CTO。該公司最初主要承接客製化的後訓練業務，但隨著西方開源大模型的選擇越來越有限，他們決定自行進行預訓練（Pretraining）。該公司共募資了約 5000 萬美元，並在六個月內接連燒掉約 2000 萬美元來訓練一連串的模型。最終目標即是 Trinity Large：一個擁有 400B 參數的稀疏 MoE 模型（每個 Token (代幣) 僅激活 13B 參數），預估在總計約 17 兆個 Token 上進行訓練。
+                </p>
+                <p>
+                    他們首先構建了一個 Dense (稠密) 模型，接著是兩個較小的 MoE 模型（如 26B 總參數 / 3B 激活參數），純粹是為了解決「系統能否順利運轉」的問題，並及早踩雷。真正的硬仗是：在租用 30 天、包含約 2,000 張 B300 GPU 的新叢集上，訓練這個極高稀疏度的 MoE（共 256 個專家，每個 Token 僅激活其中的 4 個專家）。
+                </p>
+                <p><strong>第一起災難：路由失衡 (Routing Imbalance)</strong></p>
+                <p>
+                    在叢集上線的前幾天，他們不斷面臨硬體磨合問題：GPU 故障、資料中心協調失常，甚至 Nvidia 介入要求他們停機整整一天進行韌體更新。當一切好不容易穩定下來，訓練在表面上看起來完美無瑕：Loss (損失值) 正常、梯度範數（Grad Norm）穩定、吞吐量也達到預期。
+                </p>
+                <p>
+                    然而，真正的問題浮現在一個他們專門為 MoE 負載平衡所監控的指標上：<strong>max vio</strong>（他們自己稱之為「Violence，暴力值」）。這個指標量化了 Router (路由器) 分配流量至各個專家的不均勻程度。理想情況下它應該小於 1，3 到 5 仍是可接受範圍；但在訓練進行到大約 100B Token 後，max vio 開始一路上升到 7, 8, 9, 10——這代表嚴重的路由失衡，某些專家處於極度過載狀態，而其他專家則基本上變成了「死專家（Dead Experts）」。
+                </p>
+                <p>
+                    這個問題之所以棘手，在於：
+                    - 首先，Loss 並沒有崩潰，常規的訓練指標看起來都很好。
+                    - 其次，他們已經套用了文獻與先前經驗中所有主流的 MoE 負載均衡技巧，且在較小模型上測試時均無異狀。然而在大規模訓練下，新型態的不穩定性開始顯現。
+                </p>
+                <p>
+                    如果他們在大部分專家都已失效的情況下繼續訓練數兆個 Token，最後能做的就只剩 Pruning (剪枝)——這完全違背了他們當初「打造一個 400B 且讓每個專家都發揮作用的模型」之初衷。但此時僅訓練了 100B Token，他們也絕不甘心直接放棄並重頭來過。
+                </p>
+                <p><strong>「核按鈕」與決策期限</strong></p>
+                <p>
+                    Lucas 預先設定了一個「核按鈕」方案：退回到他們熟悉的稀疏度配置——即將模型從 400B 規模砍到大約 200B，採用風險較低但依然「過得去」的架構，至少能保證在租用期結束時交付一個不錯的產品。然而公司此前已對外宣稱將推出 400B 模型，這讓他得到一個教訓：下次別在訓練前先宣布模型大小。
+                </p>
+                <p>
+                    他計算了如果立即切換到 200B 方案，在 30 天的租用期內需要花費幾天完成訓練。倒推回來，他們最遲必須在第 12 天啟動新的訓練。而當時是第 4 天——也就是說，他們有 8 天的時間可以瘋狂測試消融實驗。如果到第 12 天仍無法解決問題，就必須硬著頭皮改為 200B。 Lucas 將這個截止日期隱瞞下來，沒讓團隊知道，好讓研究人員能專注於除錯，而不必承擔商業與輿論的壓力。
+                </p>
+                <p>
+                    他也強調，作為領導者，他主動承擔了「如果失敗是誰的責任」的全部重擔，不斷向團隊保證：「成功歸功於大家，失敗由我承擔。」此舉旨在防止大家在高壓下私自做出未經討論的重大修改，或因害怕被責怪而不敢嘗試。
+                </p>
+                <p><strong>除錯哲學：縮小搜尋空間</strong></p>
+                <p>
+                    Lucas 強烈強調一種除錯哲學：先花精力排除「不是什麼原因」，主動縮小搜尋空間。大部分訓練時的異常指標其實都只是「症狀」——真正的 Root Cause (根本原因) 可能隱藏在別處——因此不能放任大家同時朝各個方向瞎子摸象。
+                </p>
+                <p>
+                    他舉了一個先前在小模型規模上踩過的坑：當一切看起來非常詭異且無法解釋，且沒有其他指標能對應得上時，有極大的機率是 Tokenizer (分詞器) 出現了問題。當時為了追求速度，他們使用了一個華麗的 Tokenizer（如 superBPE，會將整個句子切塊進行 Tokenization），結果導致訓練全面異常。在做了大量實驗排除資料管線、儲存點等問題後，他們切換回已知穩定的 LLaMA Tokenizer，一切才恢復正常。這次訓練 Trinity，他果斷定下鐵律：別在 Tokenizer 上耍小聰明——在其他地方創新可以，但 Tokenizer 必須保持保守與安全。
+                </p>
+                <p>
+                    在這次路由失衡事件中，他們再次透過大量消融實驗排除原因：調整超參數、測試不同的負載平衡變體。他們將一部分 GPU 劃分出來進行「保守、收集資訊」的實驗（如調高平衡 Loss 係數、微調學習率），而另一部分 GPU 則交給工程師進行「大膽、打破常規」的實驗——不指望立刻成功，但一旦成功收益極高。
+                </p>
+                <p>
+                    為防止有人在半夜私自重啟訓練，他們還預先設計了「決策樹」：如果 A 失敗，嘗試 B；若 B 也失敗，嘗試 C。任何重大的變更都必須經過數位核心負責人的共同簽字認可。
+                </p>
+                <p><strong>真正的技術修復：SMEBU 與六項修改並行</strong></p>
+                <p>
+                    這場危機持續了約六天，大家都在瘋狂重整 Weights & Biases 介面，或在睡醒時發現訓練崩潰或被修改，接著只能重頭來過。最終，他們並非依賴單一的靈丹妙藥，而是同時實施了六項修改來穩定系統：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            <strong>新型負載平衡方法：SMEBU</strong><br />
+                            他們設計了一種基於動量（Momentum）的動態路由平衡方法。其核心概念是：與其以相同的調整幅度去修改每個專家的 Bias (偏差)，不如根據每個專家的失衡程度，引入大小不同的動量進行動態調整。這讓嚴重失衡的專家能獲得較大幅度的調整，而輕微失衡的專家能溫和地調校，從而防止整體路由再次發散。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>退回到較保守的數值格式：大部分層退回 BF16</strong><br />
+                            部分模型層最初使用了更激進的低精度 MXFP8 格式；為了消除潛在的不穩定源，他們將大部分層改回 BF16。這不一定是本次路由失衡的核心主因，但它能降低在後續 5 到 10 兆個 Token 的訓練中出現新型不穩定因素的機率。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>新增 Z-loss (Logit 正規化)</strong><br />
+                            加入新的 Z-loss 項目以穩定 Logit 的分布，協助整體訓練的收斂與穩定。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>Sequence-wise 輔助 Loss (序列級輔助損失)</strong><br />
+                            借鑑 Qwen 的方法，引入序列級的輔助 Loss 來協助 MoE 路由，對不同序列間的負載平衡進行更細粒度的控制。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>架構微調：增加 Dense 層，減少 MoE 層</strong><br />
+                            模型最初設計為 420B；他們微調後增加了幾個 Dense 層並移除部分 MoE 層，定格於 400B。其直覺在於：在訓練早期引入更多 Dense 層能減少動態 MoE 子網路的複雜度，提供更好的初期穩定性——只要地基打得穩，後續的訓練就不容易失控。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>(後期導入) 更先進的資料 Shuffling (洗牌) 與 Masking (遮罩) 策略</strong><br />
+                            在後續的第三階段訓練中，他們套用了更複雜的資料隨機與遮罩方法以提升長期穩定性與效能。這與早期的路由塌陷問題關係不大，但對整體訓練品質至關重要。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    他們對上述每一項修改都單獨進行了消融實驗，確認有正面助益後，冒險決定同時發布這六項修改。幸運的是，結果非常好：當訓練繼續推展至 100B Token 時，max vio 保持完全穩定，不再出現崩潰。
+                </p>
+                <p>
+                    在隨後的 30 天裡，團隊基本上全盯著那條 Violence 指標曲線——任何時候只要有一兩步出現輕微抖動，Slack 頻道就會亮起——但總體而言，它始終保持在合理區間，再未失控。
+                </p>
+                <p><strong>MoE 架構的意外之喜：將「Violence」視為 OOD 訊號</strong></p>
+                <p>
+                    有趣的是，max vio 後來成了意外的驚喜功能：在 MoE 的設定中，專家路由失衡的嚴重程度，本身就能充當「這批數據對模型而言有多少是 Out-Of-Distribution (分布外，OOD)」的 Proxy (代理指標)。
+                </p>
+                <p>
+                    例如，在後期進行後訓練（Post-training）或持續基礎訓練（CBT）時，一旦加入大量的推理資料，max vio 會顯著上升，代表專家們對這類資料感到相對陌生——這讓他們能推論出「預訓練資料中推理類內容可能比重不足」，並據此在第三階段加入更多高品質的推理資料。這是 Dense 模型很難直接觀測到的訊號。
+                </p>
+                <p><strong>三階段訓練與效能表現</strong></p>
+                <p>Trinity Large 的預訓練大致分為三個階段，總計約 17 兆個 Token：</p>
+                <ul>
+                    <li>第一階段：約 10 兆，廣泛的通用網頁文字，為模型建立寬廣的語言與知識地基。</li>
+                    <li>第二階段：約 4 兆，加入難度更高的資料與部分指令（Instruct）資料，但比重不算太高。</li>
+                    <li>第三階段：約 3 兆，高質量且更具難度的資料，進一步強化推理等各項能力。</li>
+                </ul>
+                <p>
+                    訓練過程中，因時間延遲，他們被迫加大 Batch Size (批次大小) 來追趕進度，這本質上等同於間接修改了學習率——但整體的 Loss 曲線依舊保持極度平滑，幾乎沒有出現尖峰，是公共實例中罕見的教科書級穩定曲線。
+                </p>
+                <p>
+                    在效能表現上，與 Llama Maverick 及 GLM 4.5/4.6/4.7 等當代模型在多個基準測試上相比，Trinity Base 模型在類似的「總參數規模」下取得了相當或更優的表現，同時使用的活化參數遠少於對手。其在 Agent 任務與 Function Calling (函式呼叫)（如 BFCL 排行榜）上表現尤為強勁。在程式碼特定指標（如 SweetBench Verified）上仍有提升空間，這與他們預訓練資料中程式碼比例相對較低有關。
+                </p>
+                <p>
+                    在後訓練期間，他們僅有大約一個月的算力可用，必須在「全力打造一個偏向程式碼的模型」與「打造一個各方面均衡、對 Agent 任務極強且同時懂程式碼的模型」之間做出抉擇。鑑於市場上已有很多代碼專用模型，他們選擇了後者，將心力投注於通用的 Agent 能力與實用的 Agent 任務上。
+                </p>
+                <p><strong>成本、託管與產品端的權衡</strong></p>
+                <p>
+                    在託管（Serving）端，由於 Trinity 每個 Token 僅激活 13B 參數，即便總參數達到 400B，其整體推論成本依然極低。他們估計，在 400B 規模下，每百萬輸出 Token 的成本大約是 0.8 美元——遠低於某些 1T 與 700B 等級的開源模型（如 Kimi、GLM，通常在 3 美元/百萬輸出 Token）。這是架構設計與 MoE 稀疏性所帶來的實質經濟優勢。
+                </p>
+                <p>
+                    他也提到，他們曾短暫在 OpenRouter 上免費提供 Trinity 體驗，利用大量用戶產生的真實流量，來估算在固定算力預算下每天能服務多少 Token——這是一種非常務實的產品實驗。
+                </p>
+                <p><strong>心態與領導力：在高壓下「保持心平氣和」</strong></p>
+                <p>
+                    影片最後討論了心態與領導風格：
+                    - 在高壓與高昂成本下，最重要的是專注於團隊「真正能控制的事物」——做更多消融實驗、設計更好的決策流程、發明新的負載平衡方法——而不是被「投資人怎麼看」或「如果失敗媒體會怎麼說」等無法控制的雜音所左右。
+                    - 對於研究人員而言，最可怕的是同時承受太多衝突的壓力與優先順序。Lucas 主動替團隊擋下了所有外部的指責與壓力，好讓研究人員能全心投入於技術除錯。
+                    - 他鼓勵團隊：「選擇那些看起來與你無關、甚至不該嘗試的宏大目標，然後不斷撞牆，直到你真正辦到為止。」也就是不要害怕公開失敗，並把「願意在眾目睽睽下承擔失敗」當作一項在 AI 這種快速更迭、強者林立的領域中值得鍛鍊的肌肉。
+                </p>
+                <p>
+                    總結來說，這部影片不僅僅是關於 400B MoE 的技術細節，更是關於在資源有限、時間緊迫且技術邊界模糊的情況下，如何透過紀律性的除錯流程、合理的風險控制與團隊心理安全感，將一場隨時可能夭折的豪賭一路護送到終點，並在品質與成本上保持高度競爭力。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>MoE 架構的大規模路由崩塌 (Routing Collapse)</strong>：在大規模 MoE 訓練中，傳統的負載平衡演算法（Load-balancing loss）在模型規模放大到 400B 時可能失效，導致嚴重的專家分配不均（死專家現象）。Arcee 開發的 <strong>SMEBU</strong> 基於專家失衡程度給予不同的動量更新幅度，成功穩定了路由。</li>
+                    <li><strong>不盲目追求新穎數據格式 (Data Formats)</strong>：在極高風險的訓練任務中，應排除不確定性。Arcee 選擇將 MXFP8 格式退回穩定的 BF16，並嚴格規定 tokenizer 必須保持保守（沿用 LLaMA 規格），因為在數十兆 token 的長期訓練中，「降低不可預知的幽靈（ghosts）出現」比追求極限效能更重要。</li>
+                    <li><strong>MoE Violence 作為分佈外 (OOD) 偵測指標</strong>：稀疏 MoE 模型的路由失衡程度（max vio）可以作為數據新穎性的 Proxy。當後訓練加入推理數據時 max vio 上升，表明模型對該數據陌生，這為數據配方提供了一個 Dense 模型無法提供的動態回饋機制。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>「成功歸團隊，失敗由我扛」的心理安全感如何在台灣 IT 職場落地？</strong>：在面臨數千萬台幣預算燒毀風險的研發專案中，管理階層如何設計隔離商業壓力的機制，讓底層研究人員敢於嘗試「大膽且高回報」的消融實驗？</li>
+                    <li><strong>如何評估 400B MoE (13B active) 帶來的推論經濟效益？</strong>：對於台灣的企業應用，低至每百萬 token 0.8 美元的推論成本，是否足以說服企業放棄中小型 Dense 模型，轉向託管超大型稀疏 MoE 模型？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Routing_Collapse[路由失衡危機 (Max Vio > 10)]"
+                                A[Token 輸入] --> B[Router 路由分配]
+                                B -->|極度過載| C[專家 A & B]
+                                B -->|幾乎無流量 / 變死專家| D[其他 254 個專家]
+                                D -->|無法有效學習| E[參數浪費/無法發揮 400B 實力]
+                            end
+                            subgraph "SMEBU_Fix[SMEBU 動態調整與混合修復 (6合一策略)]"
+                                F[Token 輸入] --> G[SMEBU 路由分配]
+                                G -->|基於失衡程度的動態動量調節| H["256 個專家 (負載均衡 Max Vio < 3)"]
+                                I["輔助策略 (Z-loss, Sequence-wise Aux Loss, BF16 精度)"] --> G
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A systemic diagram contrasting the MoE Routing Collapse problem with the SMEBU load-balancing solution. On the left, display the Routing Collapse state where tokens are heavily funneled to only a few overloaded experts, leaving the other 250+ experts 'dead' and wasting capacity. On the right, illustrate the SMEBU fix: applying momentum-aware bias adjustments based on imbalance degree, augmented by Z-loss and sequence-wise auxiliary loss, achieving balanced routing across all experts. Design with a dark theme and pink/magenta colors matching the Security & Enterprise Auth category.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video shares how Arcee AI trained a 400B-parameter
+                            MoE model, Trinity Large, from scratch, and how they
+                            "rescued" the whole project to success under high-risk,
+                            high-pressure conditions.
+                        </p>
+                        <p>The model and background</p>
+                        <p>
+                            Lucas is Arcee AI's CTO. They originally did custom
+                            post-training, but as options for Western open-source
+                            large models got worse, they decided to pretrain their
+                            own. The company raised only about $50 million in total,
+                            yet burned roughly $20 million in six months training a
+                            series of models back to back, with the final target
+                            being Trinity Large: a 400B MoE model with only 13B
+                            active parameters per token, trained on a total of about
+                            17 trillion tokens.
+                        </p>
+                        <p>
+                            They first built a dense model, then two smaller MoE
+                            models (e.g. 26B / 3B active), purely to validate "can
+                            this even run" and to hit early landmines. The real big
+                            run was: training this extremely high-sparsity MoE (256
+                            experts, only 4 activated per token) on a new cluster of
+                            about 2,000 B300 GPUs, rented for 30 days.
+                        </p>
+                        <p>The first disaster: routing imbalance</p>
+                        <p>
+                            For the first few days after the cluster came online,
+                            they were dealing with new-hardware issues: GPU
+                            failures, data-center coordination, and Nvidia even
+                            stepping in to ask them to take a full day of downtime
+                            for a firmware update. Once things finally stabilized,
+                            training looked perfect on the surface: good loss,
+                            stable grad norm, throughput hitting target.
+                        </p>
+                        <p>
+                            The real problem showed up in a metric they specifically
+                            track for MoE balance: max vio (which they themselves
+                            call "violence"). It measures how unevenly the router
+                            distributes traffic across experts. Ideally it should
+                            stay below 1, and 3–5 is still acceptable; but after
+                            about 100B tokens, max vio started climbing all the way
+                            to 7, 8, 9, 10 — indicating severe routing imbalance,
+                            with some experts overloaded and others turning into
+                            essentially "dead experts."
+                        </p>
+                        <p>
+                            This problem was especially tricky because:<br />
+                            first, loss hadn't collapsed, and every "normal"
+                            training metric looked fine; second, they had already
+                            applied all the mainstream MoE load-balancing tricks
+                            from the literature and prior experience, and had tested
+                            them without issue on smaller models. Yet at this scale,
+                            a new kind of instability was emerging.
+                        </p>
+                        <p>
+                            If they kept training for several more trillion tokens
+                            only to find that most experts were dead, all they could
+                            do afterward was prune — completely violating their goal
+                            of "a 400B model where every expert is actually useful."
+                            But having only trained 100B tokens so far, they also
+                            weren't willing to just scrap it and restart.
+                        </p>
+                        <p>The "nuclear option" and decision boundary</p>
+                        <p>
+                            He mentally set a "nuclear option" in advance: revert
+                            the model to a sparsity configuration they were familiar
+                            with — i.e., drop 400B / 13B active down to roughly 200B
+                            (active would change too) — using a lower-risk
+                            structure, so that at least they'd finish training
+                            something "decent, if less spectacular." But the company
+                            had already publicly announced 400B beforehand, and he
+                            admits this was a lesson learned: don't pre-announce the
+                            size next time.
+                        </p>
+                        <p>
+                            He calculated how many days it would take to finish
+                            training if they cut to 200B right then, and worked
+                            backward to find that, within the 30-day rental period,
+                            they'd have to launch a new run by day 12 at the latest.
+                            At the time they were only on day 4 — in other words,
+                            they had 8 days to debug and run ablations like crazy,
+                            and if it wasn't solved by day 12, they'd have to bite
+                            the bullet and switch to 200B. He kept this deadline to
+                            himself and didn't tell the team, so the researchers
+                            could focus on debugging without also carrying business
+                            and reputational pressure.
+                        </p>
+                        <p>
+                            He also emphasizes that, as the leader, he deliberately
+                            took full ownership of "whose fault it is if this
+                            fails," repeatedly reassuring the team: "success belongs
+                            to everyone, failure is on me." The goal was to prevent
+                            people from making impulsive, undiscussed big changes
+                            under high pressure, or being too afraid of blame to try
+                            things.
+                        </p>
+                        <p>Debugging philosophy: shrink the search space</p>
+                        <p>
+                            Lucas strongly emphasizes a debugging philosophy: spend
+                            effort first ruling out what it "isn't," aggressively
+                            shrinking the search space. Most anomalous train-time
+                            metrics are really just "symptoms" — the true root cause
+                            may lie elsewhere — so you can't let everyone scatter
+                            off chasing every direction at once.
+                        </p>
+                        <p>
+                            He gave an example of a pitfall they'd hit before at
+                            small-model scale: when everything looks bizarre and
+                            inexplicable, and no other metric lines up with it,
+                            there's an extremely high chance the tokenizer is the
+                            culprit. Back then, for the sake of speed, they'd built
+                            a fancy tokenizer (something like superBPE, the kind
+                            that chunks whole sentences for tokenization), and
+                            training came out weird across the board. After a huge
+                            number of experiments ruled out the data pipeline,
+                            checkpointing, and other issues, they switched to the
+                            "known-stable" LLaMA tokenizer and everything went back
+                            to normal. This time, for Trinity, he flatly established
+                            a rule: don't get greedy with the tokenizer — innovate
+                            elsewhere if you want, but keep the tokenizer
+                            conservative and safe.
+                        </p>
+                        <p>
+                            During this routing-imbalance incident, they again used
+                            a large number of ablations to rule things out: tuning
+                            hyperparameters, testing different load-balancing
+                            variants, splitting off one batch of GPUs for more
+                            "conservative, information-gathering" experiments (e.g.
+                            raising the balancing loss coefficient, adjusting the
+                            learning rate), while another batch of GPUs was handed
+                            to a few engineers to go all-in on "bold,
+                            unconventional" ideas — not expected to work right away,
+                            but with a very high payoff if they did.
+                        </p>
+                        <p>
+                            To prevent anyone from privately restarting the whole
+                            run in the middle of the night, they also designed a
+                            "decision tree" in advance: if A fails, try B; if B also
+                            fails, try C, and so on — with a rule that any major
+                            change required sign-off from several core leads
+                            together.
+                        </p>
+                        <p>The real technical fix: SMEBU and six changes at once</p>
+                        <p>
+                            This crisis lasted about six days, with everyone
+                            constantly refreshing Weights &amp; Biases, waking up to
+                            find the run had crashed or been modified again, then
+                            starting over. In the end, they didn't rely on a single
+                            magic fix — they shipped six changes at the same time to
+                            stabilize the system:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    A new load-balancing method: SMEBU<br />
+                                    They designed a momentum-based way to update
+                                    routing balance (the name itself is fairly
+                                    playful). The core idea: instead of adjusting
+                                    every expert's bias by the same update
+                                    magnitude, introduce magnitude-aware momentum
+                                    based on each expert's degree of imbalance, so
+                                    severely imbalanced experts get larger
+                                    adjustments and mildly imbalanced ones get
+                                    gentler adjustments, preventing overall routing
+                                    from diverging again.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Reverting to a more conservative numeric format:
+                                    most layers switched back to BF16<br />
+                                    Some layers had originally used the more
+                                    aggressive low-precision MXFP8 format; to reduce
+                                    potential future sources of instability, they
+                                    switched most of the model back to full BF16.
+                                    This wasn't necessarily the core cause of this
+                                    particular problem, but it reduces the odds of
+                                    new "ghosts" appearing over the next 5–10
+                                    trillion tokens.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Adding Z-loss (logit regularization)<br />
+                                    A new Z-loss term was added to stabilize the
+                                    logit distribution, helping overall training
+                                    convergence and stability.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Sequence-wise auxiliary loss<br />
+                                    Borrowing from Qwen's approach, they switched to
+                                    a sequence-wise auxiliary loss to assist MoE
+                                    routing, giving finer-grained control over load
+                                    balancing across different sequences.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Architecture adjustment: more dense layers,
+                                    fewer MoE layers<br />
+                                    The model was originally 420B; they added a few
+                                    dense layers and removed a few MoE layers,
+                                    settling at 400B. The intuition: using more
+                                    dense layers early in training reduces the
+                                    dynamically complex MoE subnetwork, giving
+                                    better early-stage stability — once the run
+                                    unfolds on a stable foundation, the rest of it
+                                    is less prone to blowing up.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    (Later on) a more advanced data shuffling and
+                                    masking strategy<br />
+                                    In the subsequent phase-three training, they
+                                    applied more sophisticated shuffle/masking to
+                                    the data to improve long-term stability and
+                                    performance; this was less related to the
+                                    initial routing-collapse issue, but mattered a
+                                    lot for overall run quality.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            They had ablated each of these individually and
+                            confirmed each one helped, then took the risk of
+                            shipping all of them at once. Fortunately, the outcome
+                            was good: as training continued to 100B tokens, max vio
+                            stayed completely stable, with no further blowups.
+                        </p>
+                        <p>
+                            Over the following 30 days, the team basically lived
+                            watching that one vio curve — any time one or two steps
+                            twitched even slightly, Slack would light up — but
+                            overall it stayed within a good range, never spiraling
+                            out of control.
+                        </p>
+                        <p>An MoE-specific bonus: "violence" as an OOD signal</p>
+                        <p>
+                            Interestingly, max vio later turned into an unexpected
+                            bonus feature:<br />
+                            in the MoE setting, the degree of expert-routing
+                            imbalance can itself serve as a proxy for "how
+                            out-of-distribution this batch of data is for the
+                            model."
+                        </p>
+                        <p>
+                            For example, later on, when they added a large amount of
+                            reasoning data during post-training or CBT, they saw vio
+                            rise noticeably, indicating the experts found this kind
+                            of data relatively unfamiliar — which let them infer
+                            that "maybe the pretraining data didn't have enough
+                            reasoning-type content," and that they could add another
+                            round of high-quality reasoning data in phase 3 going
+                            forward. This is a signal that's much harder to observe
+                            directly in a dense model.
+                        </p>
+                        <p>Three-phase training and results</p>
+                        <p>
+                            Trinity Large's pretraining was roughly split into three
+                            phases, totaling about 17 trillion tokens:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Phase 1: about 10 trillion, broad general web
+                                    text, letting the model build a wide base of
+                                    language and knowledge.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Phase 2: about 4 trillion, adding harder data
+                                    and some instruct-type data, though still not
+                                    very heavily weighted.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Phase 3: about 3 trillion, high-quality and more
+                                    difficult data, further strengthening reasoning
+                                    and other capabilities.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Partway through, delays forced them to raise the batch
+                            size to catch up on schedule, which was effectively an
+                            indirect change to the effective learning rate — yet the
+                            overall loss curve remained extremely smooth, an almost
+                            spike-free "textbook curve" that's remarkably stable
+                            among public examples.
+                        </p>
+                        <p>
+                            On model performance, their Trinity base model, compared
+                            against contemporaries like Llama Maverick and GLM
+                            4.5/4.6/4.7 across multiple benchmarks, achieves
+                            comparable or even better results at a similar "total
+                            size" while using far fewer active parameters —
+                            particularly strong on agentic tasks and function
+                            calling (e.g. BFCL-style benchmarks). There's still room
+                            to improve on code-specific metrics like SweetBench
+                            Verified, which is also related to their relatively
+                            smaller share of code pretraining data.
+                        </p>
+                        <p>
+                            During post-training, they had only about a month's
+                            worth of compute available, and had to choose between
+                            "building a model heavily skewed toward code" and
+                            "building a model that's broadly a very strong agent,
+                            while also being good at code." Since there were already
+                            plenty of code-only models on the market, they chose the
+                            latter, focusing effort on general agentic capability
+                            and practical agentic tasks.
+                        </p>
+                        <p>Cost, serving, and product-side trade-offs</p>
+                        <p>
+                            On the serving side, because Trinity only activates 13B
+                            parameters per token, overall inference cost is very low
+                            even though the total parameter count is 400B. They
+                            estimate that, at the 400B size, cost per million output
+                            tokens is about $0.8 — far lower than some 1T- and
+                            700B-class open-source models (e.g. Kimi, GLM, which are
+                            typically around $3 per 1M output tokens). This is a
+                            real economic advantage that comes from the architecture
+                            design and MoE sparsity.
+                        </p>
+                        <p>
+                            He also mentions that they briefly offered it for free
+                            on OpenRouter in the short term, using the resulting
+                            traffic from a large number of users to get a real-world
+                            estimate of how many tokens per day they could serve
+                            within a fixed compute budget — a pragmatic form of
+                            product experimentation.
+                        </p>
+                        <p>
+                            Mindset and leadership: "not losing your mind" under
+                            pressure
+                        </p>
+                        <p>
+                            The final big chunk of the video discusses mindset and
+                            leadership style:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Under high pressure and high cost, the most
+                                    important thing is to focus solely on what the
+                                    team can actually control — more ablations,
+                                    better-designed experimental decision processes,
+                                    inventing new load-balancing methods — rather
+                                    than getting dragged down by uncontrollable
+                                    things like "what investors think" or "what the
+                                    media would say if this fails."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For researchers, the scariest thing is carrying
+                                    too many conflicting pressures and priorities at
+                                    once, so he consciously took on all the various
+                                    external pressures himself, so everyone else
+                                    could stay focused on the technical problems.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    He encourages the team to "pick goals you
+                                    supposedly have no business attempting, and then
+                                    keep smashing into the wall until you actually
+                                    pull it off" — that is, don't be afraid to fail
+                                    in public, and treat "being willing to fail in
+                                    full view of everyone" as a muscle worth
+                                    training, especially in a field like AI that
+                                    moves extremely fast and is full of very strong
+                                    people.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In summary, this video isn't just about the technical
+                            details of a 400B MoE — it's about how, under limited
+                            resources, tight timelines, and unclear technical
+                            boundaries, a disciplined debugging process, sensible
+                            risk boundaries, and team psychological safety can drag
+                            a big bet that could easily have died halfway all the
+                            way to the finish line, and make it competitive on both
+                            quality and cost.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/_GXUlM5DCL4?si=RnOvfnrop14h-uTB" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

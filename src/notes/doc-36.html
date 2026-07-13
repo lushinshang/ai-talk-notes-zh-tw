@@ -1,0 +1,295 @@
+<div class="lightbox" id="doc-36" role="dialog" aria-modal="true" aria-label="Evals 101: Intro to Evals for Engineers">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Evals 101: Intro to Evals for Engineers
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        工程師的評測入門：系統化打造 LLM 與 Agent 的評估迴圈
+                    </small>
+                </h3>
+                <p class="lb-sc">Braintrust</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這部影片向工程師講解「如何為 LLM（大型語言模型）/ Agent（代理）實作評測（Evaluation / Evals）」，以及為什麼應該採用這種方式。
+                </p>
+                <p>
+                    講者首先解釋，當每個人都使用 LLM 來構建 Agent、工作流和自動化知識工作時，不可避免地會出現各種錯誤：錯誤會沿著工作流傳播、回答品質會隨著時間漂移，系統還可能違反隱私或說出人類絕不會說的奇怪話語。由於這些是全新的「失效模式（Failure Modes）」，你不能只依賴直覺或展示（Demos）——你需要系統化的評測流程來衡量與改進。
+                </p>
+                <p>
+                    他將評測描述為一個迴圈：首先從實際使用記錄（Traces，追蹤軌跡）中尋找失敗案例，為這些案例設計評分器（Scorers），修改模型或 Agent 設計，然後使用評測來衡量是否真的有所改善，如此循環往復。這與傳統的軟體測試相似但並不相同：評測不是單元測試（Unit Test）——它不能也不應該覆蓋所有情況；評分也不應該是 100 分——如果每個測試都通過了，要麼你構建了一個完美的 Agent，要麼你的評測存在盲點。他建議將評測分數視為「極其嚴格的教授給出的評分」——目標是暴露差異和顯現問題，而不是追求完美的分數。
+                </p>
+                <p>他介紹了幾種評分方法：</p>
+                <ol>
+                    <li>
+                        <strong>LLM 裁判（LLM as a judge）</strong>：使用另一個模型來判斷輸出是否「好到可以接受」；關鍵是將問題設計為「驗證」，而非「重新求解」。在這裡，他使用了計算理論中的「驗證者（Verifier）對決決策者（Decider）」類比，指出判斷一個答案是否良好，通常比你自己想出答案要容易得多。
+                    </li>
+                    <li>
+                        <strong>基於程式碼的評分器（Code-based Scorers）</strong>：使用程式碼來解析或檢查輸出（例如處理結構化輸出、提取關鍵點），但這不應退化為數百個「此工具是否被呼叫」之類的偽單元測試。
+                    </li>
+                    <li>
+                        <strong>裁判 + 程式碼（Judge + Code）</strong>：先用程式碼整理輸入與輸出，然後交給 LLM 裁判進行高層次的客觀/主觀判斷——這是實務上非常常見的組合。
+                    </li>
+                </ol>
+                <p>
+                    他強調評測是一項團隊活動：不僅需要工程師和產品經理（PM），還需要領域專家（如醫生、律師、財務規劃師等）來標記「這個回答在專業上是否良好」。工程師通常缺乏該領域的實際判斷力，因此專家應該定義什麼是「好答案」，並將這些標記轉化為資料集和評分標準。對於主觀問題，他建議讓多位專家進行冗餘標記——同一個 Trace 可以由幾個人評分，然後你再決定要採用共識、多數決還是其他閾值來做最後決定。
+                </p>
+                <p>
+                    關於「真實標準（Ground Truth）」與主觀性，他表示真正有明確正確答案的情況其實很少；大多數時候你只能問「這個答案是否好到可以接受？」，而不是「這是唯一正確的答案嗎？」。因此在實務上，最好將評分壓縮為二分法（0 或 1，好或壞）以方便在生產環境中使用；在早期探索階段，可以讓模型給出 0-1 之間的連續評分，然後由人類審查這些輸出、進行比較、手動調整閾值，最後確定實際使用的二進制規則。
+                </p>
+                <p>
+                    他還討論了「評測粒度（Eval Granularity）」：你可以對單次工具呼叫、單次對話回合（Turn）、整場對話或整個 Trace 進行評分。在實務上，先從 Trace 中觀察錯誤是在哪個層級發生的，然後在該層級設計對應的評分器——例如：如果只是某個特定工具經常被誤用，就為該工具設定評分器；如果整個對話偏離主題且需要多次來回才找到答案，則構建對話層級的評分器。
+                </p>
+                <p>在問答環節中，有人問到：</p>
+                <ul>
+                    <li>
+                        <strong>如果多位專家的標記不一致怎麼辦？</strong><br>
+                        他回答：Braintrust 允許不同的審查者標記同一筆數據，然後由使用者（你）決定套用什麼閾值或規則（例如，4 票贊成、1 票反對仍視為通過）。
+                    </li>
+                    <li>
+                        <strong>只根據「壞案例」構建評測是否會導致過擬合（Overfitting）？</strong><br>
+                        他的觀點是：只要資料集持續更新——不斷加入新的失敗場景，並在修復舊失敗後將其轉化為「正向範例」——就不會輕易退化為「只適應舊錯誤」。評測資料集應該是動態、持續演進的「黃金資料集（Golden Dataset）」，而非固定不變的測試集。
+                    </li>
+                    <li>
+                        <strong>如何處理評測漂移（Eval Drift，如模型更新、裁判標準改變、資料集漂移）？</strong><br>
+                        他回答：流程中必須保留「人類」層。人類專家定期校準 LLM 裁判的判斷，裁判進而約束底層的任務/Agent，形成多層控制鏈——但終極標準仍是人類的判斷，而非模型本身。
+                    </li>
+                </ul>
+                <p>
+                    在隨後的實作部分，他使用一個「客戶支援 Agent」範例庫來示範如何：首先在程式碼中加入 Braintrust 的 trace 裝飾器（Decorator），將 LLM 呼叫和工具呼叫記錄為 Trace；然後從這些 Trace 中提取出幾個具代表性的失敗模式（例如未遵循品牌語調、未妥善利用提供的 FAQ 上下文，或與真實標準不符），並為每個失敗模式定義評分器；最後將「任務函式 + 資料集 + 評分器」打包成一個評測，可以在本地或平台上重新運行，觀察修改前後的分數差異。
+                </p>
+                <p>
+                    總結來說，這部影片的核心訊息是：LLM/Agent 的開發不能僅依賴展示或直覺——「觀察實際 Trace &rarr; 識別失敗模式 &rarr; 設計評測與評分器 &rarr; 迭代」需要成為固定的工程流程；評測不是傳統的單元測試，而是一項結合了 LLM 裁判、程式碼輔助和人類專家標記的團隊活動，用於在混亂的概率系統中持續衡量並改進品質。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>評測非單元測試，擁抱概率思維</strong>：LLM/Agent 系統是概率型而非決定性的。Eval 不應該像單元測試（Unit Test）那樣追求 100% 通過率。將評測視為「嚴格教授的給分」，其目的是暴露微小的性能漂移，以尋找邊界失效模式。</li>
+                    <li><strong>「LLM as a judge」的計算理論基礎</strong>：利用 LLM 進行評估的底層邏輯在於「驗證（Verification）比求解（Deciding）更容易」。讓較小或成本較低的模型擔任驗證者，檢查輸出是否符合規格，比讓模型生成正確答案更具可行性。評分器設計應善用「Code + Judge」的混合架構。</li>
+                    <li><strong>黃金資料集（Golden Dataset）是活的資產</strong>：好的評測資料集不是靜態的基準線，而是動態演進的。將生產環境中捕獲的「壞案例（Failure Cases）」持續提煉並補充，並在修復後將其變為正向測試標竿，能有效避免 Agent 開發陷入「修補舊 Bug、引入新 Bug」的過擬合循環。</li>
+                    <li><strong>專家共識與治理閾值設定</strong>：金融、法律或醫療等專業領域，工程師無法單獨判斷答案好壞。Eval 必須是一項包含領域專家的協同活動。透過平台機制允許多人冗餘標記，並在程式碼中設計可配置的共識機制（如 majority vote），是確保企業級可靠性的必備設計。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>冷啟動評測流程的挑戰</strong>：在資源有限的台灣新創或企業內部專案中，如何利用生產環境極少量的對話 Trace，冷啟動第一套基於 GPT-4 的二分法（0 或 1）評測流程，而不需要投入龐大的專家 labeling 成本？</li>
+                    <li><strong>防範裁判模型本身的基準漂移</strong>：當背後做為裁判的 LLM API（如 OpenAI / Anthropic）在背後進行版本更新或調整時，我們該如何檢測並維持評測指標（Scorers）的基準校準度（Calibration）？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["Real Production Traces"] -->|Extract Failure Modes| B["Define Failure Scenarios"]
+                        B --> C["Design Scorers"]
+                        
+                        subgraph Scorer Hybrid Architecture
+                            C --> C1["Code-based Scorer (JSON/Regex)"]
+                            C --> C2["LLM as a Judge (Verifier Prompt)"]
+                            C --> C3["Human Expert Labeler"]
+                        end
+                        
+                        C1 --> D["Consensus & Decision Threshold (0 or 1)"]
+                        C2 --> D
+                        C3 --> D
+                        
+                        D -->|Run Eval| E["Evaluate Agent Performance"]
+                        E -->|Score Drift & Insight| F["Update Golden Dataset"]
+                        F -->|Iterate Prompts/Models| A
+                        
+                        style C fill:#f9f,stroke:#333,stroke-width:2px
+                        style D fill:#bbf,stroke:#333,stroke-width:1px
+                        style F fill:#fbf,stroke:#333,stroke-width:1px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A flowchart diagram showing the dynamic LLM evaluation loop. Real production traces flow into failure scenario definitions, feeding a hybrid scoring layer (code-based parser, LLM as a judge, and human labeler). The scores are aggregated via a consensus threshold (0 or 1), driving prompt iterations and updating a 'Golden Dataset'. Modern technology blue and purple palette, professional engineering layout.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video teaches engineers "how to implement evals for
+                            LLMs/agents" and why you should do it this way.
+                        </p>
+                        <p>
+                            The speaker starts by explaining that as everyone now
+                            uses LLMs to build agents, workflows, and automated
+                            knowledge work, there are inevitably various ways things
+                            can go wrong: errors propagate along the workflow,
+                            answer quality drifts over time, and the system might
+                            violate privacy or say strange things no human would
+                            say. Because these are entirely new "failure modes," you
+                            can't rely on intuition or demos alone — you need a
+                            systematic eval process to measure and improve.
+                        </p>
+                        <p>
+                            He describes eval as a loop: first find failure
+                            scenarios from real usage records (traces), design
+                            scorers for those scenarios, change the model or agent
+                            design, then use the eval to measure whether things
+                            actually improved, and repeat. This is similar to
+                            traditional software testing but not the same:<br />
+                            an eval is not a unit test — it can't and shouldn't
+                            cover every case; the score shouldn't be 100 either — if
+                            everything passes, either you've built a perfect agent,
+                            or your eval has blind spots. He suggests thinking of
+                            eval scores like "grading from a very strict professor"
+                            — the goal is to surface differences and expose
+                            problems, not to chase a perfect score.
+                        </p>
+                        <p>
+                            He introduces several scoring approaches:<br />
+                            1) LLM as judge: use another model to judge whether the
+                            output is "good enough to accept"; the key is to design
+                            the problem as verification, not re-solving. Here he
+                            uses the "verifier vs. decider" analogy from theory of
+                            computation, saying that judging whether an answer is
+                            good is usually easier than coming up with the answer
+                            yourself.<br />
+                            2) Code-based scorers: use code to parse or check the
+                            output (e.g., handling structured output, extracting key
+                            points), but this shouldn't devolve into hundreds of
+                            pseudo-unit tests like "was this tool called or not."<br />
+                            3) Judge + code: code first organizes the input/output,
+                            then hands it to an LLM judge for high-level, subjective
+                            judgment — a very common combination in practice.
+                        </p>
+                        <p>
+                            He stresses that eval is a team activity: not just
+                            engineers and PMs, but domain experts (doctors, lawyers,
+                            financial planners, etc.) are needed to label "whether
+                            this answer is professionally good." Engineers often
+                            lack real judgment in that domain, so experts should
+                            define what a "good answer" is, and those labels get
+                            turned into a dataset and scoring criteria. For
+                            subjective questions, he recommends having multiple
+                            experts label redundantly — the same trace can be scored
+                            by several people, and you then decide for yourself
+                            whether to use consensus, majority vote, or some other
+                            threshold to make the final call.
+                        </p>
+                        <p>
+                            On "ground truth" and subjectivity, he says cases with a
+                            genuinely clear correct answer are actually rare; most
+                            of the time you can only ask "is this answer good enough
+                            to accept?" rather than "is this the one right answer?"
+                            So in practice it's best to compress scoring into a
+                            binary (0 or 1, good or bad) for ease of use in
+                            production; in the early exploration stage you can let
+                            the model give a continuous 0–1 score, then have humans
+                            review those outputs, compare them, manually adjust the
+                            threshold, and finally settle on the binary rule you'll
+                            actually use.
+                        </p>
+                        <p>
+                            He also discusses "eval granularity": you can score a
+                            single tool call, a single turn, an entire conversation,
+                            or a whole trace. In practice, first observe from the
+                            trace at what level failures occur, then design the
+                            corresponding scorer at that level — for example:<br />
+                            if it's just that a particular tool is often misused,
+                            set up a scorer for that tool; if the whole conversation
+                            goes off-topic and takes many back-and-forths to find
+                            the answer, build a conversation-level scorer.
+                        </p>
+                        <p>In the Q&amp;A session, someone asks:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    What if multiple experts label inconsistently?
+                                    He answers: Braintrust allows multiple reviewers
+                                    to label the same piece of data, and then the
+                                    user (you) decides what threshold or rule to
+                                    apply (e.g., 4 approvals and 1 rejection still
+                                    counts as passing).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Could building evals only from "bad cases" lead
+                                    to overfitting? His view: as long as the dataset
+                                    keeps getting updated — with new failure
+                                    scenarios continuously added and old failures,
+                                    once fixed, turned into "positive examples" — it
+                                    won't easily end up "only adapted to old
+                                    mistakes." An eval dataset should be a dynamic,
+                                    continuously evolving "golden dataset," not a
+                                    fixed, unchanging test set.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    How do you handle eval drift (model updates,
+                                    shifting judge standards, dataset drift)? His
+                                    answer: the process must retain a "human" layer.
+                                    Human experts periodically calibrate the LLM
+                                    judges' judgments, and the judges in turn
+                                    constrain the underlying tasks/agents, forming a
+                                    multi-layer control chain — but the ultimate
+                                    standard remains human judgment, not the model
+                                    itself.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In the implementation section that follows, he uses a
+                            "customer support agent" example repo to demonstrate how
+                            to:<br />
+                            first add Braintrust's trace decorator into the code,
+                            recording both LLM calls and tool calls as traces;<br />
+                            then extract several representative failure patterns
+                            from those traces (e.g., not following brand tone, not
+                            making good use of the provided FAQ context, or not
+                            matching the ground-truth answer), and define a scorer
+                            for each failure pattern;<br />
+                            finally, package the "task function + dataset + scorers"
+                            into an eval that can be re-run locally or on the
+                            platform, observing the score difference before and
+                            after a change.
+                        </p>
+                        <p>
+                            In summary, the core message of this video is:<br />
+                            LLM/agent development can't rely on demos or intuition
+                            alone — "observe real traces → identify failure patterns
+                            → design evals and scorers → iterate" needs to become a
+                            fixed engineering process;<br />
+                            an eval is not a traditional unit test, but a team
+                            activity combining LLM judges, code assistance, and
+                            human expert labeling, used to continuously measure and
+                            improve quality in a messy, probabilistic system.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/Dn3_H2zcvPI?si=QGvlGCuRypbCRlAg" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

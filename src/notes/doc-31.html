@@ -1,0 +1,323 @@
+<div class="lightbox" id="doc-31" role="dialog" aria-modal="true" aria-label="Data Lake CDC: Are we there yet?">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    Data Lake CDC: Are we there yet?
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        資料湖 CDC 現況分析：我們走到哪裡了？
+                    </small>
+                </h3>
+                <p class="lb-sc">ClickHouse</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這部影片探討了「從資料湖（Data Lake）執行 CDC（Change Data Capture，變更資料擷取）以將增量資料拉入分析型資料庫」的現狀、其必要性，以及目前技術仍未成熟之處。
+                </p>
+                <p>
+                    講者首先提到，過去她主要處理 OLTP（線上交易處理）的 CDC（例如從 Postgres、MySQL 等）；這是她第一次認真研究「從資料湖執行 CDC，將變更的資料增量同步到像 ClickHouse 這樣的分析型資料庫」。起初她和大多數人一樣感到困惑：資料湖不是用來儲存冷資料並進行離線分析的嗎？如果你想要即時或近即時的分析，可以直接連接到源頭資料庫、以高頻率進行批次提取，或者建立串流架構——而且既然當今大多數分析型資料庫（如 ClickHouse、Snowflake、BigQuery）都已經能夠「遠端掃描資料湖」，為什麼還需要「從資料湖向外執行 CDC」？
+                </p>
+                <p>
+                    在訪談客戶後，她發現了幾個典型情境，在這些情境下「資料湖成為唯一合理的 CDC 來源」：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            許多企業採用「湖優先」（Lake-first）架構，所有原始資料都會先進入資料湖，而資料湖作為「單一事實來源」（Source of Truth）以及團隊之間的協定。下游團隊甚至可能沒有權限存取真實的源頭系統，只能從湖中讀取，因此跨系統的資料消費必須透過資料湖作為媒介。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            多雲或跨區域（Multi-cloud/cross-region）架構正變得越來越普遍，而完整的跨雲同步成本過於高昂，因此資料湖成為跨雲的互操作層（Interoperability layer）——你只需要將增量資料從湖中同步到各自的分析系統。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在某些情境下，批次處理不夠快，但重新掃描整個湖的成本又太高——你只需要處理「變更的部份」，減少需要分析的資料量，以支援更即時的查詢或數據驅動的應用程式。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    在這些情境下，當前的客戶大多自行撰寫腳本來「手動實作資料湖 CDC」，這非常繁瑣且脆弱——這也是為什麼她在 ClickHouse 的團隊希望將其轉化為產品化的攝入服務（ClickPipes）。
+                </p>
+                <p>
+                    接著，她將焦點放在兩大主流湖格式：Delta Lake 和 Apache Iceberg。兩者都帶有變更資訊，但其實作方式截然不同。
+                </p>
+                <p>
+                    Delta 的做法是「預先計算變更並將其寫入獨立的目錄」，因此消費者只需讀取此後設資料（Metadata），而無需觸及實際的資料檔案，使變更流更容易被消費。消費者的難處在於追蹤已經讀取了哪個版本，以及在發生錯誤時如何從正確的版本復原，但總體而言相當直觀——因此 ClickHouse 計劃先支援 Delta CDC，因為它只需要處理版本和偏移量（Offset）的管理。
+                </p>
+                <p>
+                    相比之下，Iceberg 將變更資訊嵌入「資料列內部」（Inside the rows）作為後設資料欄位，沒有獨立的變更檔案。這使得儲存成本更低，但消費它需要從檢查點（Checkpoint）向前掃描並遍歷後設資料樹以尋找變更的內容——特別是在 v3 版本之前，一般使用者幾乎不可能靠自己嘗試完成這件事。從 v3 開始，新的原語（Primitives）如序列號（Sequence numbers）為 CDC 提供了一條「勉強可行」的路徑，但它仍然比 Delta 複雜得多。社群正在討論進一步的設計，例如「根清單」（Root manifest）：讓你可以僅比對兩個指標來得知變更了什麼，而不用遍歷整棵樹，從而降低提取的成本。
+                </p>
+                <p>
+                    憑藉她多年在 OLTP CDC 領域的經驗，她接著比較了資料湖 CDC 目前仍缺乏的關鍵拼圖：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            缺乏「跨表的全域排序」（Global ordering across tables）。目前 Delta/Iceberg 中的變更追蹤幾乎完全是資料表等級的；如果一個邏輯交易（Transaction）同時修改了多個資料表，目前無法得知這些變更之間的關聯，也無法在單一時間線上排序並重播它們——這對於需要強一致性或跨表語意的應用程式來說是個重大限制。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            缺乏變更的「持久保留期」（Durable retention）保證。理論上，消費者可以追蹤自己的偏移量，但前提是生產端保留變更後設資料的時間必須夠長。她將此與 MySQL 的 binlog 進行比較：如果 binlog 保留時間太短，一旦消費者停機時間過長，當它重啟時日誌可能已經被修剪，從而迫使重新跑過整個資料庫。目前的資料湖格式也極少針對「變更日誌保留期」提供強大的語意保證，這使得復原和重播變得脆弱。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            缺乏「一致、標準的消費介面」。如今，使用者通常必須自己理解 Delta 和 Iceberg 的細節，編寫自己的讀取器（Readers），並自行處理排程與錯誤復原。她認為這應該被 ClickPipes 或 Debezium 等產品抽象化，無論底層格式是 Delta 還是 Iceberg，都提供相同的 CDC 介面，這樣使用者就不需要理解這些規格差異。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    在她看來，這三個缺口——全域排序、持久保留期和標準介面——都自然應該由「目錄層」（Catalog layer，即管理資料湖中所有物件的層級，如 Hive Metastore/Unity Catalog 或各種目錄服務）來解決。她目前還沒有看到太多關於這點的公開討論，但這是她對未來演進的推論：跨表排序等跨領域語意應該由目錄層提供，而不僅僅是由資料表格式本身提供。
+                </p>
+                <p>
+                    最後，她回答了標題中的問題：「我們到了嗎？」她的結論是：還沒，但已經「過了一半」。Delta 和 Iceberg 中的變更追蹤原語都在持續演進，許多非常聰明的人正在推動這些規格往有利於 CDC 的方向發展。而真正讓其走向「主流」的，會是像 ClickPipes 這樣的消費者層，它封裝了版本管理、錯誤復原和格式細節，讓一般使用者不需要成為大數據工程師就能執行資料湖 CDC。在影片最後，她也提到 ClickHouse 正在建構這些功能，且團隊正在招募人才。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「湖首（Lake-first）」架構下 CDC 流向的反轉</strong>：傳統 CDC 是將異動從 OLTP 系統往資料湖/倉儲推送。然而，在以資料湖為核心事實來源的多雲與跨區域架構中，資料湖已變成整合的樞紐，使得「從資料湖向外 CDC」成為下游近即時分析系統（如 ClickHouse）的剛性需求。</li>
+                    <li><strong>Delta Lake 與 Apache Iceberg 的架構設計權衡</strong>：Delta Lake 採用「預運算變更日誌（Change log）」寫入獨立目錄的作法，對消費端而言讀取開銷小，但需要管理版本控制與偏移量；Apache Iceberg 則採取將變更嵌入資料列（Row-level metadata）的做法，雖然儲存更緊湊，但在 v3 以前，消費端需遍歷複雜的後設資料樹，整合門檻相當高。</li>
+                    <li><strong>資料湖 CDC 邁向 Mature 的三大硬傷</strong>：講者直指目前的瓶頸在於「缺乏跨表全域排序（Global Ordering）」、「缺乏持久性變更日誌保留（Durable Retention）」以及「缺乏一致的消費層 API 介面」。這表明目前大數據湖泊層（Table Formats）尚未完全具備傳統資料庫事務日誌（Transaction Logs）的完備性。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>跨雲互操作與網路成本</strong>：在多雲架構中，以資料湖作為 CDC 來源雖然可以降低對特定雲端資料庫的直接查詢負載，但在高頻率拉取（Pulls）的情況下，如何有效控制跨雲或跨區的資料傳輸（Egress）成本？</li>
+                    <li><strong>一致性補償方案</strong>：既然當前資料湖不具備「跨表全域排序」，若業務場景（例如跨表聯合同步財務交易）需要強一致性，台灣的系統架構師通常會採取哪些折衷方案（如在 ingestion 階段依據 timestamp 進行微批次重排）？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["Source Data"] --> B["Data Lake (S3/ADLS/GCS)"]
+                        B --> C{"Format?"}
+                        C -- Delta Lake --> D["Precomputed changes in separate directory"]
+                        C -- Apache Iceberg --> E["Embedded in data rows as metadata"]
+                        D --> F["Consumer Layer (ClickPipes / Debezium)"]
+                        E --> F
+                        F --> G["Analytical DB (ClickHouse / Snowflake)"]
+                        
+                        style C fill:#f9f,stroke:#333,stroke-width:2px
+                        style D fill:#bbf,stroke:#333,stroke-width:1px
+                        style E fill:#fbf,stroke:#333,stroke-width:1px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An architectural diagram illustrating Data Lake Change Data Capture (CDC). On the left, 'Source Data' flows into 'Data Lake'. Inside the lake, it splits into two tracks: Delta Lake (precomputed changes in a separate folder) and Apache Iceberg (metadata embedded in rows). Both feed into a consumer layer like ClickPipes, which synchronizes the data into ClickHouse. High-tech blue and amber style, clean shapes, professional engineering diagram.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video discusses where things currently stand with
+                            "doing CDC (Change Data Capture) from a data lake to
+                            pull incremental data into an analytical database," why
+                            it's needed, and where it's still not mature enough.
+                        </p>
+                        <p>
+                            The speaker starts by saying that in the past she mostly
+                            worked on OLTP CDC (from Postgres, MySQL, etc.); this is
+                            her first time seriously looking at "doing CDC from a
+                            data lake, incrementally syncing changed data into an
+                            analytical database like ClickHouse." At first she was
+                            confused like most people: isn't a data lake meant for
+                            storing cold data and doing offline analysis? If you
+                            want real-time or near-real-time analytics, you could
+                            connect directly to the source database, pull at high
+                            frequency in batches, or build a streaming architecture
+                            — and given that most analytical databases today
+                            (ClickHouse, Snowflake, BigQuery) can already "remotely
+                            scan the data lake," why would you still need to "do CDC
+                            outward from the data lake"?
+                        </p>
+                        <p>
+                            After interviewing customers, she found several typical
+                            scenarios where "the data lake becomes the only
+                            reasonable source for CDC":
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Many companies adopt a lake-first architecture,
+                                    where all raw data lands in the data lake first,
+                                    and the lake serves as the "source of truth" and
+                                    the contract between teams. Downstream teams may
+                                    not even have access to the real source system
+                                    and can only read from the lake, so cross-system
+                                    data consumption has to go through the data lake
+                                    as an intermediary.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Multi-cloud/cross-region architectures are
+                                    becoming more common, and full cross-cloud
+                                    synchronization is too expensive, so the data
+                                    lake becomes the interoperability layer across
+                                    clouds — you only need incremental sync from the
+                                    lake to each respective analytical system.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In some scenarios batch processing isn't fast
+                                    enough, but re-scanning the entire lake is too
+                                    costly — you need to process only the "changes,"
+                                    reducing the volume of data to analyze, in order
+                                    to support more real-time queries or data-driven
+                                    apps.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            In these scenarios, customers today mostly write their
+                            own scripts to "manually implement data lake CDC," which
+                            is very cumbersome and fragile — which is why her team
+                            at ClickHouse wants to turn this into a productized
+                            ingestion offering (ClickPipes).
+                        </p>
+                        <p>
+                            She then focuses on the two mainstream lake formats:
+                            Delta Lake and Apache Iceberg. Both carry change
+                            information, but implement it very differently.
+                        </p>
+                        <p>
+                            Delta's approach is to "precompute changes and write
+                            them to a separate directory," so consumers only need to
+                            read this metadata without touching the actual data
+                            files, making the change stream easier to consume. The
+                            difficulty for consumers lies in tracking which version
+                            has already been read and how to recover from the
+                            correct version when an error occurs, but overall it's
+                            fairly straightforward — so ClickHouse plans to support
+                            Delta CDC first, since it only requires orchestrating
+                            version and offset management.
+                        </p>
+                        <p>
+                            Iceberg, on the other hand, embeds change information
+                            "inside the rows" as metadata columns, with no separate
+                            change files. This makes storage cheaper, but consuming
+                            it requires scanning forward from a checkpoint and
+                            walking the metadata tree to find what changed — before
+                            v3 in particular, this was barely feasible for ordinary
+                            users to attempt on their own. Starting with v3, new
+                            primitives such as sequence numbers give CDC "a barely
+                            viable path," but it's still far more complex than
+                            Delta. The community is discussing further designs, such
+                            as a "root manifest": letting you diff just two pointers
+                            to know what changed, without walking the entire tree,
+                            making pulls cheaper.
+                        </p>
+                        <p>
+                            Drawing on her years of experience with OLTP CDC, she
+                            then compares what key pieces data lake CDC is still
+                            missing:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    No "global ordering across tables." Change
+                                    tracking in Delta/Iceberg today is almost
+                                    entirely table-level; if a single logical
+                                    transaction modifies multiple tables at once,
+                                    there's currently no way to know how these
+                                    changes relate to each other, nor to sort and
+                                    replay them on a single timeline — a major
+                                    limitation for applications that need strong
+                                    consistency or cross-table semantics.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A lack of "durable retention" guarantees for
+                                    changes. In theory, the consumer can track its
+                                    own offset, but only if the producer retains
+                                    change metadata long enough. She compares this
+                                    to MySQL binlogs: if binlog retention is too
+                                    short, once a consumer is down too long, the log
+                                    will already have been trimmed by the time it
+                                    restarts, forcing a full re-run of the entire
+                                    database. Data lake formats today rarely provide
+                                    strong semantic guarantees around "change log
+                                    retention" either, which makes recovery and
+                                    replay fragile.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    No "consistent, standard consumption interface."
+                                    Today users often have to understand the details
+                                    of Delta and Iceberg themselves, write their own
+                                    readers, and handle their own scheduling and
+                                    error recovery. She believes this should be
+                                    abstracted away by products like ClickPipes or
+                                    Debezium, which provide the same CDC interface
+                                    regardless of whether the underlying format is
+                                    Delta or Iceberg, so users don't need to
+                                    understand those spec differences.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            In her view, these three gaps — global ordering, durable
+                            retention, and a standard interface — all naturally fall
+                            to the "catalog layer" to solve, i.e., the layer that
+                            manages all the objects in the data lake (Hive
+                            Metastore/Unity Catalog/various catalog services). She
+                            hasn't seen much public discussion of this yet, but this
+                            is her inference about how things will evolve:
+                            cross-cutting semantics like cross-table ordering should
+                            be provided by the catalog, not just by the table format
+                            itself.
+                        </p>
+                        <p>
+                            Finally, she answers the title question, "Are we there
+                            yet?" Her conclusion: not yet, but already "past the
+                            halfway point." The change-tracking primitives in Delta
+                            and Iceberg are both evolving, and a lot of very smart
+                            people are pushing the specs in a CDC-friendly
+                            direction. What will truly make this "mainstream" is a
+                            consumer layer like ClickPipes, which packages up
+                            version management, error recovery, and format details
+                            so that ordinary users don't need to be big data
+                            engineers to do data lake CDC. At the end of the video
+                            she also mentions that ClickHouse is building these
+                            capabilities and the team is hiring.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/XsEBpU1lrhs?si=hKQgwdnwAc4f00KC" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

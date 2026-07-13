@@ -1,0 +1,655 @@
+<div class="lightbox" id="doc-15" role="dialog" aria-modal="true" aria-label="Benchmarking AI Agents Against Realistic Analytical Tasks with ADE-bench">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #2563eb">A · AI Agent 架構與設計</span>
+                <h3>
+                    Benchmarking AI Agents Against Realistic Analytical Tasks with ADE-bench
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        真實世界資料評測：使用 ADE-bench 檢驗 AI 資料 Agent 的工程實戰力
+                    </small>
+                </h3>
+                <p class="lb-sc">ADE-bench team</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片介紹了 ADE-bench，解釋了為什麼我們需要這種新型態的評測（Benchmark），並揭示了當今 AI 「資料分析 Agent」的實際水平與不足之處，以及目前仍缺失的拼圖。
+                </p>
+                <p><strong>這場演講在探討什麼？</strong></p>
+                <p>
+                    講者首先回顧了他過去預測錯誤的經歷（他曾寫過「LLM 不應該撰寫 SQL」，但現在機器寫的 SQL 已經遠多於人類），以此帶出核心論點：目前僅專注於「LLM 撰寫 SQL 與解答統計問題」的評測，其實距離真實世界的資料分析工作依然非常遙遠。
+                </p>
+                <p>在真實世界中，資料分析絕非只是寫出一個正確的 Query (查詢)，還需要：</p>
+                <ul>
+                    <li>首先釐清模糊的商業問題究竟想問什麼。</li>
+                    <li>在一個塞滿歷史遺留程式碼、Bug、Macro (巨集) 與第三方套件的 dbt 專案中，找出正確的資料表與欄位。</li>
+                    <li>修復壞掉的 Pipeline (資料管線)、調整財務申報慣例，並對齊組織內各部門對指標的定義。</li>
+                </ul>
+                <p>這些特質都是傳統評測難以捕捉的。</p>
+                <p><strong>早期的評測：LLM 撰寫 SQL 的進展</strong></p>
+                <p>他們回顧了 2023 年左右的一系列研究：</p>
+                <ul>
+                    <li><strong>Juan Sequeda 與 data.world 的研究</strong>：使用保險資料集，測量 LLM 在簡單/中等/困難問題上的精準度，發現只要部分問題能被正確回答，精準度就會隨著模型與工具的改進而持續攀升。</li>
+                    <li><strong>第二個關鍵發現</strong>：在配置有「語意層（Semantic Layer）/本體論（Ontology）」的環境中，LLMs 的表現顯著優於「純 Text-to-SQL」。他們使用 dbt 語意層重新進行實驗，結果如預期：在語意層之上運行的 LLMs 可以將「定義清晰的查詢」之精準度推升至接近 100%。Text-to-SQL 本身雖也在進步，但相較之下依舊脆弱。</li>
+                </ul>
+                <p>這表明，不只是模型變強，資料建模、語意層與工具鏈支援（Tooling Support）也同樣重要。</p>
+                <p><strong>真實世界的需求：不只是回答問題，還要建構資料管線</strong></p>
+                <p>他們將任務分為兩大類：</p>
+                <ol>
+                    <li>提問並獲取答案（經典的 Text-to-SQL、BI 查詢）。</li>
+                    <li>建構與維護資料管線（dbt 模型、轉換邏輯、指標定義等）。</li>
+                </ul>
+                <p>
+                    前者已經有非常多的評測工具，後者則幾乎為零。因此，他們決定設計一個全新的評測 —— <strong>ADE-bench</strong>，專門測試「Agent 在真實且混亂的 dbt 專案中進行真實資料工程與分析工作的能力」。
+                </p>
+                <p><strong>什麼是 ADE-bench？</strong></p>
+                <p>ADE-bench 的設計圍繞在「真實性」，而非乾淨的小型測試問題。</p>
+                <ul>
+                    <li>它會提供一整套混亂的 dbt 專案，而不是一兩張乾淨的小表。</li>
+                    <li>它包含 Staging Layer (暫存層)、測試環境、Macro、第三方套件，以及企業專案中常見的其他結構。</li>
+                    <li>他們會故意「破壞」專案 —— 比如放入壞掉的模型、錯誤的 Join 關聯、不合邏輯的邏輯，或已更改但程式碼未跟上的商業規則（例如如何認列註冊費），然後要求 Agent 找出問題、修復它，或實現新的業務需求。</li>
+                </ul>
+                <p>其測試重點在於：</p>
+                <ul>
+                    <li>Agent 能否導航大量的上下文並閱讀程式碼與文件。</li>
+                    <li>它能否理解模糊的商業指令並將其轉化為正確的 Schema/模型更新。</li>
+                    <li>它能否真正讓一個「壞掉的資料世界」重新正常運作。</li>
+                </ul>
+                <p>起初他們展示了某種「分數」圖表，但現場聽眾的回饋很一致：從業人員並不在意某個模型在這個評測上是多了 3 分還是少了 5 分。</p>
+                <p><strong>業界真正想知道的是什麼？</strong></p>
+                <p>從業者最常問的問題其實是：</p>
+                <ul>
+                    <li>我應該給 Agent 提供什麼上下文？Notion 文件？dbt 文件？還是語意層？</li>
+                    <li>我應該撰寫技能/工具嗎？如何撰寫？</li>
+                    <li>我要如何將 Slack、工單系統、資料倉儲連結起來，以發揮實際價值？</li>
+                </ul>
+                <p>
+                    還有一個非常務實的基準線問題：「如果我什麼都不做 —— 只啟用開箱即用的 Agent（如 Co-pilot/Co-work），將它連到幾個系統，它就表現得還可以，那我真的需要投資這些客製化開發嗎？」
+                </p>
+                <p>他們借用了棒球的概念 ——「WAR（Wins Above Replacement，超級替代指標價值）」：你真正應該比較的是「你的客製化系統」與「一個開箱即用、只做了一些整合的普通 Agent」之間的差距，而不是去跟抽象的模型排行榜（Leaderboard）排名對抗。</p>
+                <p><strong>Harness (封裝套件) 與 Context 比模型本身更重要</strong></p>
+                <p>他們提出一個核心觀點：Agent Harness（工具、工作流與編排）實質上就是產品本身，其重要性不亞於底層模型。</p>
+                <ul>
+                    <li>許多新的評測不再只測量模型，而是測量「模型 + Harness」的組合。有些模型本身的裸實力極佳，但放入特定產品的 Harness 中時，其編碼得分卻輸給了競爭對手。</li>
+                    <li>在真實世界中，我們使用的是「完整的產品」，而非「赤裸的模型」。</li>
+                </ul>
+                <p>另一方面，業界也逐漸達成共識：上下文（Context）是新的「垃圾進，垃圾出（Garbage in, Garbage out）」。你提供給 Agent 的 Schema、指標定義與內部文件有多完整和乾淨，很大程度上決定了它能否把事情做對。如果你只看模型分數而不去檢查它在你的實際上下文中的表現，你很快就會碰壁。</p>
+                <p><strong>實戰經驗：資料建模 + 說明文件 + 語意層</strong></p>
+                <p>Ganz 分享了實際觀察：對於想要「打造像 Ramp 那樣的資料 Agent」的團隊來說，前幾步其實並不神秘，依然歸結為資料工程的熟悉實踐（Opini 的實驗）：</p>
+                <ul>
+                    <li>起初，直接給 LLM 原始資料進行查詢，效果很差。</li>
+                    <li>加入基礎資料建模 —— 將資料拆分為 staging/intermediate/marts 層 —— 顯著提升了精準度。</li>
+                    <li><strong>最關鍵的步驟是為欄位和資料表撰寫 documentation (說明文件)</strong>：這帶來了幅度最大的提升，因為「人類可能不讀文件，但 Claude 會讀」。</li>
+                    <li>在此基礎上加入語意層，效能又進一步提升。</li>
+                </ul>
+                <p>簡而言之：你在過去十年中所做的「正確建模與清晰撰寫文件」工作，在 LLM 時代變得更加重要，因為模型真的會去閱讀它。</p>
+                <p><strong>我們目前處於什麼階段？</strong></p>
+                <p>整體而言，他們認為 Agent 在資料分析/資料工程領域的進度大約走完了 60-70%：</p>
+                <ul>
+                    <li>遠好於 2017 年左右的早期自然語言 BI 工具（如 Lookerbot），當時的體驗普遍不佳。</li>
+                    <li>現在，只要系統適當對接、上下文正確，Agent 確實能回答有價值之問題並承擔相當多的實際工作。</li>
+                    <li>但仍存在許多盲點、失效場景與脆弱環節 —— 距離「完全放手的自動化 Skynet」仍有一段距離。</li>
+                </ul>
+                <p><strong>評測的局限：為什麼說「測試方法壞掉了」？</strong></p>
+                <p>他們隨後探討了一個哲學問題：評測真的能測量出這種能力嗎？</p>
+                <ul>
+                    <li>Izzy 的 "Metric City" 是目前非常先進的方法：在沙箱中模擬一整間公司，長期提問以觀察 Agent 能否真正學習並改善指標。</li>
+                    <li>但如果要與一個「連接著 Co-work、閱讀真實 Email/Slack/工單」的基準線進行比較，你必須完整模擬這所有周邊資訊 —— 這是極其困難的。</li>
+                    <li>在真實世界中，我們總是會將 Agent 連接到各種內部系統，而絕不會只讓它看一個孤立的資料倉儲。</li>
+                </ul>
+                <p>因此他們說「測試方法壞掉了」：並非評測無用，而是傳統、乾淨、封閉的評測無法完全捕捉真實世界的價值。缺乏領域上下文，就無法真正評測資料 Agent。</p>
+                <p><strong>從「規格」到「體驗」，再到「將模型視為新員工」</strong></p>
+                <p>最後一部分提供了宏觀的思考：</p>
+                <ul>
+                    <li>早年買電腦時，廣告全都是規格表（CPU 多少 MHz、RAM 多少 MB）；如今大家的焦點都在體驗、設計與生態系，規格反而放在最底下。</li>
+                    <li>LLM/Agent 產品目前仍卡在「執著於評測分數」的規格表時代，但長遠來看，人們真正想要的是在自己公司內部的實際表現。</li>
+                </ul>
+                <p>他們將此比喻為「招募員工」：</p>
+                <ul>
+                    <li><strong>通過門檻</strong>：具備一定的技術能力與背景（對應評測分數與模型本身能力）。</li>
+                    <li><strong>文化契合度 (Vibe fit)</strong>：是否契合團隊的文化、風格與風險承受度 —— 這些難以量化。</li>
+                    <li><strong>學習能力</strong>：入職後，能否熟悉公司的資料模型、流程與業務邏輯。</li>
+                    <li><strong>最終最重要的指標</strong>：它在實際生產環境中如何協作與表現。</li>
+                </ul>
+                <p>對於模型與 Agent 亦是如此：重點在於它是否「在某種程度上夠用」而非爭奪榜首；它能否與現有的基礎設施、語意層和內部系統良好整合；以及一旦真正部署，它能否在你的資料與流程中可靠地完成工作。ADE-bench 的真實價值在於提供了一個實用的思考與設計框架，而非一個讓人盲目追逐的單一分數。</p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>跳脫「跑分排行榜」的思維陷阱</strong>：在台灣許多企業評估 LLM 時，常過度沉迷於 Hugging Face 或 LMSYS 的公開排行榜。ADE-bench 的核心訊息是「Harness + Context > Model本身」。一個使用 70B 開源模型但搭配了高度優化 Harness（工具鏈與工作流）的系統，實際業務表現往往擊敗赤裸（Bare）的 GPT-4o。</li>
+                    <li><strong>文件撰寫（Documentation）是 LLM 時代的最佳投資</strong>：Opini 的實驗數據給了我們最震撼的啟示：提升資料 Agent 準確率最有效的方法，既不是改 Prompt，也不是換模型，而是「為資料表與欄位寫清楚說明文件」。人類可能懶得看 dbt 說明，但 AI Agent 會逐字研讀。資料治理（Data Governance）的歷史債務，直接決定了 AI 時代的生產力上限。</li>
+                    <li><strong>以「招募員工」框架評估 Agent 落地</strong>：不要期待一個開箱即用的 AI 能立刻處理你公司混亂的 ERP 資料。企業應該像培養新進員工一樣，第一步檢驗其基本能力（模型跑分），第二步提供完整的引導文件與教育訓練（RAG與上下文工程），第三步在沙箱進行產線實習並給予反饋。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣企業的 dbt 與資料建模現狀</strong>：台灣大部分企業的資料管線常是凌亂的 SQL 腳本而非標準化的 dbt marts。在此基礎上強行導入資料 AI Agent，是否會導致嚴重的「垃圾進、垃圾出」？我們該如何進行前置的資料建模優化？</li>
+                    <li><strong>「AI WAR (替代指標價值)」的衡量</strong>：當我們要為企業內部開發一個專屬的 BI 代理時，要如何量化其比起「員工直接用 Microsoft Copilot」多出來的商業價值，以證明自行研發的 ROI？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph AccuracyDrivers["Opini 實驗：提升 Agent 分析精準度的階梯"]
+                            S1["階段 1: Raw Data 直接查詢 (精準度: 低)"] --> S2["階段 2: 進行資料建模 (Staging / Intermediate / Marts)"]
+                            S2 --> S3["階段 3: 撰寫欄位與資料表 Documentation (幅度最大的躍升)"]
+                            S3 --> S4["階段 4: 加入語意層 Semantic Layer (精準度: 接近 100%)"]
+                        end
+
+                        subgraph EvaluationParadigm["ADE-bench 的真實世界評測維度"]
+                            E1["混亂的 dbt 專案"] -->|"注入破壞"| E2["壞掉的 Joins / 錯誤邏輯 / 變更的商業規則"]
+                            E2 --> E3["測試 Agent 的 Harness 導航能力"]
+                            E3 --> E4["模型能力 + 產品 Harness 的綜合評分"]
+                        end
+
+                        style S3 fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+                        style S4 fill:#eff6ff,stroke:#2563eb,stroke-width:2px
+                        style EvaluationParadigm fill:#fffbeb,stroke:#d97706,stroke-width:2px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical concept diagram visualizing the steps to optimize AI data agents based on the Opini experiment. It shows a staircase where each step represents an upgrade: from querying raw data, implementing staging/intermediate marts, adding rich column/table documentation (highlighted as the largest jump), and finally integrating a semantic layer. On the side, it illustrates the "Model + Harness" pairing concept, proving that the product enclosure and workflows matter just as much as the raw LLM. Flat technical illustration, green and blue palette.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video introduces ADE-bench, explaining why this new
+                            kind of benchmark is needed, and just how good — or not
+                            — today's AI "data analysis agents" really are, and
+                            what's still missing.
+                        </p>
+                        <p>What is this talk about?</p>
+                        <p>
+                            The speaker opens by recalling a prediction he once got
+                            wrong (he'd written that "LLMs shouldn't write SQL," yet
+                            machines now write far more SQL than humans do), using
+                            it to set up a core argument: benchmarks that only look
+                            at "LLMs writing SQL and solving stats problems" are
+                            actually still a long way from real analytical work.
+                        </p>
+                        <p>
+                            In the real world, data analysis isn't just about
+                            writing one correct query — it's about:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    First figuring out what an ambiguous business
+                                    question is actually asking
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Finding the right tables and columns inside a
+                                    DBT project full of legacy code, bugs, macros,
+                                    and third-party packages
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Fixing broken pipelines, adjusting financial
+                                    reporting conventions, and aligning the
+                                    organization's definitions of metrics
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            These qualities are all things traditional benchmarks
+                            struggle to capture.
+                        </p>
+                        <p>Early benchmarks: the progress of LLMs writing SQL</p>
+                        <p>They looked back at a line of work from around 2023:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Juan Sequeda &amp; data.world's research: using
+                                    an insurance dataset, they measured LLM accuracy
+                                    on easy/medium/hard questions and found that as
+                                    long as some questions could be answered
+                                    correctly, accuracy kept climbing as models and
+                                    tools improved.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The second key finding: in settings with a
+                                    semantic layer / ontology, LLMs performed
+                                    markedly better than "pure text-to-SQL." They
+                                    redid the experiment with a DBT semantic layer,
+                                    and the results were as expected: LLMs running
+                                    on top of the semantic layer could push
+                                    "well-defined queries" to near 100% accuracy.
+                                    Text-to-SQL itself kept improving too, but
+                                    remained comparatively fragile.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This shows that it isn't just the models getting
+                            stronger — "data modeling + semantic layer + tooling
+                            support" matters just as much.
+                        </p>
+                        <p>
+                            Real-world needs: not just answering questions, but
+                            building pipelines
+                        </p>
+                        <p>They split tasks into two broad categories:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Asking questions and getting answers (classic
+                                    text-to-SQL, BI queries)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Building and maintaining data pipelines (DBT
+                                    models, transformation logic, metric
+                                    definitions, etc.)
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            The former already has plenty of benchmarks; the latter
+                            has almost none. So they decided to design a new
+                            benchmark, ADE-bench, aimed specifically at "having an
+                            agent do real data-engineering/analysis work inside a
+                            real, messy DBT project."
+                        </p>
+                        <p>What is ADE-bench?</p>
+                        <p>
+                            ADE-bench is designed around "realism," not clean toy
+                            problems.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    It hands over an entire messy DBT project, not
+                                    one or two clean little tables.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    It includes a staging layer, test environments,
+                                    macros, third-party packages, and other
+                                    structures typical of enterprise projects.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They deliberately "break" the project — broken
+                                    models, incorrect joins, illogical logic, or a
+                                    business rule that changed (e.g., how an
+                                    onboarding fee is recognized) without the code
+                                    catching up — and then ask the agent to find the
+                                    problem, fix it, or implement the new
+                                    requirement.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>The point is to test:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Whether the agent can navigate a large amount of
+                                    context and read code and docs
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Whether it can understand ambiguous business
+                                    instructions and turn them into correct
+                                    schema/model updates
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Whether it can actually get a "broken data
+                                    world" running properly again
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            At first they showed some kind of "score" chart, but the
+                            feedback from the room was consistent: people didn't
+                            really care whether a given model scored 3 points higher
+                            or 5 points lower on this benchmark.
+                        </p>
+                        <p>What does the industry actually want to know?</p>
+                        <p>
+                            The questions practitioners ask most often are really:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    What context should I give the agent? Notion
+                                    docs? dbt docs? A semantic layer?
+                                </p>
+                            </li>
+                            <li>
+                                <p>Should I write skills/tools? How?</p>
+                            </li>
+                            <li>
+                                <p>
+                                    How do I connect Slack, ticketing systems, the
+                                    data warehouse... to actually get value out of
+                                    it?
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            There's also a very practical baseline question:<br />
+                            "If I do nothing at all — just turn on an out-of-the-box
+                            agent like Co-pilot/Co-work, hook it up to a few
+                            systems, and it already performs decently — do I really
+                            need to invest in all this custom-built stuff?"
+                        </p>
+                        <p>
+                            They reach for a baseball analogy — "wins above
+                            replacement":
+                        </p>
+                        <ul>
+                            <li>
+                                What you should really be comparing is the gap
+                                between "your system" and "a readily available,
+                                off-the-shelf agent wired up with a bunch of
+                                integrations" — not against some abstract model
+                                leaderboard ranking.
+                            </li>
+                        </ul>
+                        <p>
+                            The harness and context matter more than the model
+                            itself
+                        </p>
+                        <p>
+                            They raise a key idea: the agent harness (the tools,
+                            workflow, and orchestration) is effectively the product
+                            itself, and matters just as much as the underlying
+                            model.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Many new benchmarks no longer measure the model
+                                    alone — they measure the "model + harness"
+                                    pairing. Some models have great raw capability,
+                                    yet once placed inside a particular product's
+                                    harness, their actual coding scores end up
+                                    losing to competitors.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In the real world, we use the "complete
+                                    product," not a "bare model."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            On the other hand, there's also a growing consensus that
+                            context is the new "garbage in, garbage out."
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    How complete and clean the schema, metric
+                                    definitions, and internal docs you give the
+                                    agent are will largely determine whether it can
+                                    get things right.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If you only look at model scores without
+                                    checking how it performs in your actual context,
+                                    you'll hit a wall very quickly.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Field experience: data modeling + documentation +
+                            semantic layer
+                        </p>
+                        <p>
+                            Ganz then shares a practical observation: for a team
+                            trying to "build a data agent like Ramp's," the first
+                            few steps aren't actually that mysterious — they still
+                            come down to the familiar best practices of data
+                            engineering.
+                        </p>
+                        <p>He describes an internal experiment (Opini's work):</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    First, giving the LLM raw data to query directly
+                                    produced poor results.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Adding basic data modeling — splitting things
+                                    into staging/intermediate/marts layers —
+                                    significantly improved accuracy.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The most critical step was adding documentation
+                                    for columns and tables: this produced the single
+                                    biggest jump, because "humans might not read the
+                                    docs, but Claude will."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Adding a semantic layer on top of that improved
+                                    performance further still.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In short: the "model things properly and document them
+                            clearly" work you've been doing for the last decade
+                            matters even more in the LLM era, because the model
+                            actually reads it.
+                        </p>
+                        <p>Where are we now?</p>
+                        <p>
+                            Overall, they feel agents in data analysis/data
+                            engineering are currently at roughly "60-70% of the way
+                            there":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Far better than the early natural-language BI
+                                    tools from around 2017 (like Lookerbot), when
+                                    the experience was generally poor.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Now, as long as the systems are properly wired
+                                    up and the context is right, agents genuinely
+                                    can answer valuable questions and carry out a
+                                    fair amount of real work.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But there are still plenty of blind spots,
+                                    failure scenarios, and fragile points — it's
+                                    still some distance from a "hands-off Skynet."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>The limits of benchmarks: why is "the test broken"?</p>
+                        <p>
+                            They then turn to a philosophical question: can a
+                            benchmark really measure something like this?
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Izzy's "Metric City" is currently a very
+                                    advanced approach: it simulates an entire
+                                    company inside a sandbox, asking questions over
+                                    a long period to see whether the agent genuinely
+                                    learns and improves the metrics.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But to compare it against a baseline that's
+                                    "hooked up to Co-work, reading real
+                                    email/Slack/tickets," you'd have to fully
+                                    simulate all that surrounding information too —
+                                    which is extremely hard.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In the real world, we will always hook agents up
+                                    to all kinds of internal systems — we'd never
+                                    let one look at just an isolated data warehouse.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            They even joked that some lab should just buy up
+                            companies that have gone under but left behind a
+                            complete digital footprint, and use a decade's worth of
+                            real email, tickets, and documents as a sandbox.<br />
+                            The point is: without folding in domain context, you
+                            can't really benchmark a data agent.
+                        </p>
+                        <p>
+                            That's why they say "the test is broken": not that
+                            benchmarks are useless, but that traditional, clean,
+                            closed benchmarks can't fully capture real-world value.
+                        </p>
+                        <p>
+                            From "specs" to "experience" to "treating the model like
+                            a hire"
+                        </p>
+                        <p>
+                            The final section offers a more macro-level reflection:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    In the early days of buying a computer, ads were
+                                    all spec sheets (CPU in MHz, RAM in MB);
+                                    nowadays the focus is on experience, design, and
+                                    ecosystem, with the specs tucked away at the
+                                    bottom.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    LLM/agent products are still stuck in the
+                                    "obsessing over benchmark scores" spec-sheet
+                                    era, but in the long run, what people actually
+                                    want is real performance inside their own
+                                    company.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>They use "hiring an employee" as an analogy:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Clearing the bar: some level of technical
+                                    competence and background (corresponding to
+                                    benchmark scores and model capability).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Vibe fit: whether it matches the team's culture,
+                                    style, and risk appetite — things that are hard
+                                    to quantify.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Ability to learn: whether, once on board, it
+                                    gets familiar with your company's data model,
+                                    processes, and business logic.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    What ultimately matters most: how it actually
+                                    collaborates and performs in production.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            For models and agents, a similar line of thinking
+                            applies:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Whether being "good enough at some level" is
+                                    sufficient, rather than needing to top every
+                                    benchmark.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Whether it can integrate well with your existing
+                                    infrastructure, semantic layer, and internal
+                                    systems.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Whether, once genuinely deployed, it can
+                                    reliably "get the job done" within your data and
+                                    processes.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In other words, in the long run we'll care more about
+                            "how this agent performs at my company" than "where it
+                            ranks on some public benchmark." The real value of
+                            ADE-bench is that it offers a practically grounded
+                            framework for people to think and design with, rather
+                            than a single score to chase.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/wLZLmGcGQZs?si=urfjJBT0wuZ0umE6" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

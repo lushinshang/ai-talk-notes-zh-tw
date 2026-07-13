@@ -1,0 +1,951 @@
+<div class="lightbox" id="doc-67" role="dialog" aria-modal="true" aria-label="Running Enterprise Agents in Production: Architecture and Secure Execution Models">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    Running Enterprise Agents in Production: Architecture and Secure Execution Models
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        企業級 Agent 部署上線實務：架構設計與安全執行模型
+                    </small>
+                </h3>
+                <p class="lb-sc">Salesforce</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    此影片探討了將 AI Agent 從 Demo / 概念驗證 (MVP) 階段推向企業級生產環境 (Production) 長期運作的真實挑戰。其關鍵並非模型本身，而是工程與營運：包含運行時 (Runtime) 類型、協作與狀態管理模式、安全與控制平面，以及觀測性 (Observability) 與評估 (Eval) 閉環。
+                </p>
+                <p>
+                    <strong>核心理念：可靠性是工程問題，而非模型屬性</strong>
+                </p>
+                <p>
+                    講者首先提出一個前提：「可靠性不是模型的屬性，而是一個工程問題。」<br />
+                    模型只是骨架；真正決定一個系統能否在企業中穩定運作的關鍵在於：
+                </p>
+                <ul>
+                    <li>
+                        <p>你如何設計任務拆解、協作、狀態持久化以及故障恢復 (recovery)；</p>
+                    </li>
+                    <li>
+                        <p>你如何在運行時周圍包裝安全、權限、審計、策略與監控；</p>
+                    </li>
+                    <li>
+                        <p>你如何隨著時間推移持續修正系統模式（她使用「帶偏向的隨機漫步：漂移 vs. 變異」來做比喻）。</p>
+                    </li>
+                </ul>
+                <p>
+                    變異度 (Variance，指真實世界的混亂、Bug、部分部署、業務異常等) 永遠不會是 0，因此不要幻想能消滅變異——相反地，你需要讓「系統迭代與修正的漂移值 (Drift)」斜率跑得比變異度更快。
+                </p>
+                <p>
+                    <strong>三種湧現的運行時 (Runtime) 類型</strong>
+                </p>
+                <p>
+                    她將當前在實際生產環境中看到的 Agent 分為三類運行時：
+                </p>
+                <ol>
+                    <li>
+                        <strong>對話型 Agent (Conversational agents)</strong>
+                        <p>▫ 單位：會話 / 輪次 (session / turn)</p>
+                        <p>▫ 延遲要求：秒級</p>
+                        <p>▫ 應用場景：企業搜尋、客服對話等</p>
+                        <p>▫ 主要壓力：低延遲的用戶體驗，所有上下文都存在於單一會話中</p>
+                    </li>
+                    <li>
+                        <strong>自主型 Agent (Autonomous agents - 基於任務)</strong>
+                        <p>▫ 單位：任務 / 劇集 (task / episode)</p>
+                        <p>▫ 特點：任務被拆解為多個子任務/子 Agent，運行時間介於幾分鐘到十幾分鐘之間</p>
+                        <p>▫ 狀態維護：子任務/劇集之間的狀態透過佇列 (Queue) 維持</p>
+                        <p>▫ 主要壓力：如何拆解與重新合併任務，並在企業限制（時間限制、重試次數、工具超時）內完成</p>
+                    </li>
+                    <li>
+                        <strong>長生命週期 Agent (Long-horizon agents - 基於流程)</strong>
+                        <p>▫ 單位：流程（例如「續約 2200 萬份合約」、「協助我建置一個瀏覽器」）</p>
+                        <p>▫ 持續時間：至少 25-30 分鐘到數小時不等（她提到有些系統可運行達 10 天），但在企業實踐中大多在數小時以內</p>
+                        <p>▫ 要求：必須能夠中斷/恢復，而不需要重新建構整個上下文；環境與需求在流程中途可能會發生變化（流程已設計好，但上線後業務條件持續變動）</p>
+                        <p>▫ 這是她最關注的領域，也是難度最高、價值最大的類型</p>
+                    </li>
+                </ol>
+                <p>
+                    她的觀點是：在設計 Agent 之前，必須誠實地決定你到底需要哪種運行時類型；因為這直接決定了你在協作、狀態與控制上的設計空間。
+                </p>
+                <p>
+                    <strong>三大維度：協作、狀態、控制</strong>
+                </p>
+                <p>一旦選定了運行時，就必須同時處理三個維度：</p>
+                <ol>
+                    <li>
+                        <strong>協作 (Coordination - 如何拆解與合併)：</strong>任務如何切分成子任務？子 Agent 如何編排？最終結果如何合併，中途的部分結果如何處理？
+                    </li>
+                    <li>
+                        <strong>狀態 (State - 系統如何記住發生過的事)：</strong>當會話結束或流程中斷時，狀態如何持久化並復原？在多輪互動或長生命週期流程中，中途的變更（例如某個產品達到壽命終點）如何反映到既有流程中？
+                    </li>
+                    <li>
+                        <strong>控制 (Control - 誰決定運行，何時停止)：</strong>哪些部分可以全自動，哪些必須引入人類協同 (human-in-the-loop)？在大規模運行下，如何進行流量限制 (throttle)、審核/呈報以及緊急終止 (kill switch)？當有數百萬次操作時，人類監督的極限在哪裡？
+                    </li>
+                </ol>
+                <p>這三個維度是任何企業級 Agent 避不開的必答題。</p>
+                <p>
+                    <strong>協作模式：層級委派 vs. 分散-聚合+Saga</strong>
+                </p>
+                <p>在「工作如何拆解與合併」上，她提出了兩種常見模式：</p>
+                <ol>
+                    <li>
+                        <strong>層級委派 (Hierarchical delegation)</strong>
+                        <p>▫ 由高層級的編排器/規劃器 (orchestrator/planner) 依序將子任務分配給子 Agent，然後收集並合併結果。</p>
+                        <p>▫ 類比：《不可能的任務》——主任務按部就班一步步執行。</p>
+                        <p>▫ 優點：流程清晰且可預測；合併原則與部分結果處理原則定義明確；在目前的生產環境中，這是最常用、最可靠的模式。</p>
+                    </li>
+                    <li>
+                        <strong>分散-聚合 + Saga (Scatter-gather + saga，並行 + 補償機制)</strong>
+                        <p>▫ 編排器同時分發給多個工作節點/同儕（數量可能非常龐大）。</p>
+                        <p>▫ 工作節點不維持長期狀態，狀態由協調器/編譯 Agent 持有。</p>
+                        <p>▫ 如果某個工作節點失敗，則使用 Saga 模式進行補償 (compensation) 或回滾 (rollback)。</p>
+                        <p>▫ 類比：《瞞天過海》——所有人同時行動，最後再進行匯整。</p>
+                        <p>▫ 優點：速度快、可並行擴展——但補償邏輯很容易寫得比原本的業務流程還要複雜。</p>
+                    </li>
+                </ol>
+                <p>
+                    她的觀察：在企業實踐中，大多數團隊會先選擇「層級委派」，因為它「易於解釋、易於治理、易於審計」。
+                </p>
+                <p>
+                    <strong>狀態模式：事件驅動排序 vs. 共享狀態機</strong>
+                </p>
+                <p>在「狀態如何儲存」上，她對比了兩種模式：</p>
+                <ol>
+                    <li>
+                        <strong>事件驅動排序 (Event-driven sequencing)</strong>
+                        <p>▫ 以「僅允許追加 (append-only)」的事件日誌作為事實來源。</p>
+                        <p>▫ 支援重播 (replay) 與分支 (branching)——這是企業非常看重的特性。</p>
+                        <p>▫ 非常適合用於觸發非同步工作流與下游行為。</p>
+                        <p>▫ 但面臨兩大問題：</p>
+                        <p>⁃ 事件亂序 (Out-of-order events)：一旦事件順序出錯，業務邏輯往往也會隨之崩潰。</p>
+                        <p>⁃ 難以控制每個事件發送器（多個系統、多個團隊各自獨立發送事件）——一旦其中幾個崩潰、重構或改變格式，就很難保證整個 Agent 流程的 100% 正確性。</p>
+                    </li>
+                    <li>
+                        <strong>共享狀態機 (Shared state machine)</strong>
+                        <p>▫ 以單一、明確的狀態儲存/狀態機作為唯一的事實來源。</p>
+                        <p>▫ 工作節點僅僅對此狀態進行「評論 (comment on)」；實際的狀態移轉完全由狀態機自身驅動。</p>
+                        <p>▫ 她認為，特別是在受監管的行業以及長生命週期 Agent 中，共享狀態機是不可或缺的模式，因為：</p>
+                        <p>⁃ 可觀測性更佳（你可以隨時深入任何狀態並查看其完整上下文）。</p>
+                        <p>⁃ 更適合用於審計、合規性與除錯。</p>
+                    </li>
+                </ol>
+                <p>她明確支持共享狀態機，並表示看到產業正逐漸向此方向收斂。</p>
+                <p>
+                    <strong>控制模式：人機協同 vs. 監督者與閘門</strong>
+                </p>
+                <p>在控制平面上，她討論了兩種典型做法：</p>
+                <ol>
+                    <li>
+                        <strong>人機協同 (Human-in-the-loop)</strong>
+                        <p>▫ 最容易理解且最常見的模式，特別是在較小規模的部署中（例如 1,000–5,000 個單位）。</p>
+                        <p>▫ 需要至少四種控制能力：流量限制 (throttling)、審核 (approval)、呈報 (escalation)、緊急終止鍵 (kill switch)。</p>
+                        <p>▫ 缺點：一旦任務達到「續約 2200 萬份合約」的規模，人類的處理能力就會完全過載（Slack 充斥著通知，人們最後只會選擇靜音頻道）。</p>
+                    </li>
+                    <li>
+                        <strong>監督者與閘門 (Supervisor + gates)</strong>
+                        <p>▫ 引入一個監督者 Agent，執行「心跳檢查 + 指數退避 + 策略閘門」。</p>
+                        <p>▫ 子 Agent 執行前，必須先通過閘門的策略檢查（此處模型的性能差異影響極大——某些模型天生更擅長遵循策略與推理）。</p>
+                        <p>▫ 現實約束：企業可能只允許特定模型擔任這些閘門的角色（出於安全/合規考量），因此你不能隨意挑選喜歡的開源 SOTA 模型——這顯著限制了創新的空間。</p>
+                    </li>
+                </ol>
+                <p>
+                    她的結論傾向於：通常從「人機協同 + 緊急終止鍵」開始，隨著規模擴大，再逐步引入以監督者/閘門自動化為核心的控制平面。
+                </p>
+                <p>
+                    <strong>心智模型：先挑選運行時，再針對三大維度挑選模式</strong>
+                </p>
+                <p>她提供了一個實用的心智模型：</p>
+                <ol>
+                    <li>回歸紙筆，誠實地定義你的運行時：是純粹對話型？對話+自主型？還是本質上是長生命週期的流程？</li>
+                    <li>根據該運行時「反向推導」你在三個維度上的選擇：
+                        <p>▫ 協作：層級委派 / 分散-聚合 / 混合型？</p>
+                        <p>▫ 狀態：事件日誌 / 共享狀態機？</p>
+                        <p>▫ 控制：以人類為主，還是以監督者為主？有哪些硬性約束（合規、內部政策）已經幫你做好了決定？</p>
+                    </li>
+                </ol>
+                <p>她提到，回顧自己過去的專案，許多早期的錯誤都源於：將「長生命週期流程」的問題錯當成「事件驅動 + 人類對話」來處理；或者沒有想清楚運行時，就直接拿既有的人類流程生硬地套上一個「AI 層」，導致後續的每個模式層都長歪了。</p>
+                <p>
+                    <strong>案例研究：B2B 電信合約續約流程</strong>
+                </p>
+                <p>她以一個具體的 B2B 電信合約續約流程為例，展示這些模式在現實世界中如何崩潰：</p>
+                <ul>
+                    <li>一份合約可能包含 50-60 種產品，帶有複雜的層級結構與條款。</li>
+                    <li>在大約到期前 90 天開始：監控用量下滑、多個團隊各自執行流失預測模型、分析網絡可用性與支報工單等信號、設計新報價與促銷方案，最後更新 CRM 與計費系統。</li>
+                </ul>
+                <p>她最初的直覺和大多數人一樣：「這看起來非常適合事件驅動 + 分散-聚合模式」——因為有很多獨立的信號與工作流，且需要並行處理。然而實際上線後發現了以下陷阱：</p>
+                <ul>
+                    <li>
+                        <strong>Saga 補償邏輯爆炸：</strong>例如合約 Agent 已經將新合約寄給客戶，但報價 Agent 卻超時或失敗了。此時該如何執行「回滾」？合約已經發出，補償邏輯反而變成了整個流程中最難寫的部分。
+                    </li>
+                    <li>
+                        <strong>無法控制的事件順序與發送器：</strong>中途產品壽命終止、競爭對手出現、新促銷上線都會產生新事件。如果遷移 Agent 還在執行，而關閉 Agent 已經根據舊上下文關閉了案件，就會導致錯誤決策。這高度依賴對每個事件來源的控制，而在真實企業中這幾乎是不可能的。
+                    </li>
+                    <li>
+                        <strong>人類作為主要控制的極限：</strong>在早期對少數客戶試辦時，人機協同運作良好。但當擴大到數千萬份合約時，人類的處理能力完全崩潰，通知與審查全部變成了干擾噪音。
+                    </li>
+                </ul>
+                <p>最終，他們實際交付的是：<strong>層級委派 + 人機協同的變體</strong>，作為「在 6 個月內可實現的、可接受且便宜、可靠的起航點」。他們曾建置了事件驅動的 POC，但在發現風險與複雜度過高後將其束之高閣。他們現在正朝著共享狀態機演進，因為他們無法控制每個源系統，且需要更強的觀測性與合規能力。</p>
+                <p>
+                    她的座右銘是：不要執著於在第一次就找到「完美的模式」——相反地，挑選當前最可靠、最容易交付的組合，讓它在真實環境中跑起來，然後在那個「漂移曲線」上持續迭代。
+                </p>
+                <p>
+                    <strong>觀測與評估：沒有觀測，就稱不上是部署上線</strong>
+                </p>
+                <p>她花了很長一段時間說明「觀測性與評估」幾乎是企業級 Agent 的入場券：</p>
+                <ol>
+                    <li>
+                        <strong>三種觀測透鏡：</strong>
+                        <p>▫ 營運透鏡：P95 延遲、佇列深度、重試/錯誤率等——確保系統「活著並能撐住」。</p>
+                        <p>▫ 業務透鏡：續約率、挽回了多少合約、實際的轉化成效等——用以建立下一輪迭代的商業論據。</p>
+                        <p>▫ 合規透鏡：滿足法規與內部控制所需的證據（UGC、CMMC、CPNI、FCC…）——理想情況下，像彭博終端機一樣，你可以點擊任何事件並查看當時的完整狀態與上下文。</p>
+                    </li>
+                    <li>
+                        <strong>評估模式與干預機制：</strong>
+                        <p>▫ 單步評估：在特定狀態下，檢查下一步動作是否合理且符合策略與風險限制。</p>
+                        <p>▫ 軌跡/重播評估：重播整個流程並進行徹底檢查（這對合規與事件調查至關重要）。</p>
+                        <p>▫ 對抗性場景：與業務部門合作設計極端場景（例如產品突然停產），以驗證流程的韌性。</p>
+                        <p>▫ 生產環境抽樣與影子執行 (shadow runs)：人類與 Agent 同時執行相同的流程並比對表現。</p>
+                    </li>
+                    <li>
+                        <strong>三種標準企業評估介面：</strong>緊急終止鍵 (Kill switch)、重播 (Replay)、人工覆寫 (Override)。
+                    </li>
+                </ol>
+                <p>她甚至建議：先建置「運作控制台 (operational console)」，即使它還不是主產品的一部分；沒有這個控制台，企業通常不會允許你將系統部署上線。</p>
+                <p>
+                    <strong>其他強烈觀點</strong>
+                </p>
+                <ul>
+                    <li>
+                        <strong>多 Agent 辯論模式在長流程中基本上行不通：</strong>除非是在研究或編程 Agent 等特定場景。在一般業務流程中，她更偏好「明確且具型態的輸入/輸出、截止時間、重試預算與部分結果政策」，以減少談判與不確定性。
+                    </li>
+                    <li>
+                        <strong>架構模式將持續比模型本身更重要：</strong>模型間的性能變異度 (sigma) 會持續縮小，但你選擇的架構模式（漂移的方向）不會因此自動變好。一旦某個架構模式在企業中根深蒂固，就極難更改，因此初始的架構模式選擇至關重要。
+                    </li>
+                </ul>
+                <p>
+                    總結來說，這部影片教導我們：如果你希望運行在大型、受監管企業中的 Agent 不僅僅是 Demo，而是能長期穩定地在真實數據與系統上運作，你需要對運行時有清晰的認知、在三大維度上規劃合理的模式組合，並建立完善的監督、安全、觀測與評估基礎設施。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「可靠性是工程問題，而非模型屬性」的思維轉變</strong>：許多企業在評估 AI Agent 時，常陷入「哪個基礎模型最聰明」的盲區。Salesforce 專家一針見血地指出，模型的隨機變異（Variance）永遠無法歸零，系統的可靠性必須仰賴架構設計。透過持續迭代與修正系統設計（Drift），讓 Drift 的改善速度跑贏環境變異，才是 Agent 穩定落地的唯一解法。</li>
+                    <li><strong>狀態管理：長生命週期流程中「共享狀態機」的不可替代性</strong>：在處理如合約續約等長達數天、包含多子系統與多輪互動的任務時，事件驅動排序（Event-driven）常因為事件亂序或外部系統 API 改版而崩潰。共享狀態機（Shared State Machine）作為單一事實來源，讓 Agent 僅作「評論」，而狀態跳轉邏輯由狀態機硬核控制，這在金融與電信等高度合規產業是確保「可審計性 (Auditability)」與安全性的黃金標準。</li>
+                    <li><strong>Saga 補償模式在 Agent 執行中的災難性複雜度</strong>：分散-聚合（Scatter-Gather）看似並行效率高，但在實務中，一旦中途某個子任務失敗，要如何執行「回滾（Rollback）」會成為夢魘（例如：合約已寄給客戶，但報價系統在中途失效）。因此，絕大多數企業落地首選「層級委派（Hierarchical Delegation）」，因為其流程線性、狀態單純、易於加入人機協同的審核閘門。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣合規環境（如金融業）對 Gatekeeper 模型的限制</strong>：講者提到，在受監管的企業中，法規通常只允許特定經過安全認證的模型作為策略閘門（Gates），這限制了開發團隊使用最新開源 SOTA 模型的空間。台灣金管會對金融機構使用生成式 AI 的指導原則中，對於資料落地與模型審查有嚴格要求，我們應如何設計可替換的模型抽象層（Model Abstraction Layer）以因應合規要求？</li>
+                    <li><strong>「彭博終端機」式的合規觀測台建置</strong>：在台灣推動企業級 Agent 時，業務部門常問：「如果 Agent 做錯決定，誰要負責？證據在哪裡？」我們是否能在開發第一天，就建置出包含「緊急終止（Kill Switch）、執行重播（Replay）、人工覆寫（Override）」的三合一運作控制台，以說服合規部門？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["企業級 Agent 架構設計 (可靠性即工程)"] --> B["1. 協作維度 (Coordination)"]
+                        A --> C["2. 狀態維度 (State)"]
+                        A --> D["3. 控制維度 (Control)"]
+                        
+                        B --> B1["層級委派 Hierarchical Delegation (流程線性/易審計 - 企業首選)"]
+                        B --> B2["分散-聚合 + Saga (並行/速度快 - 補償回滾邏輯極複雜)"]
+                        
+                        C --> C1["事件驅動 Event-driven (支持重播 - 易因亂序/外部改版崩潰)"]
+                        C --> C2["共享狀態機 Shared State Machine (單一事實來源 - 易於合規審計)"]
+                        
+                        D --> D1["人機協同 Human-in-the-loop (直觀 - 大規模時人腦載量崩潰)"]
+                        D --> D2["監督者與閘門 Supervisor + Gates (自動化 - 受限於合規模型)"]
+                        
+                        E["監控與評估"] --> F["營運透鏡 (延遲/錯誤率)"]
+                        E --> G["業務透鏡 (轉化率/營收)"]
+                        E --> H["合規透鏡 (狀態審計/重播)"]
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An enterprise architecture diagram outlining the decision matrix for running AI agents in production. It categorizes into Coordination (Hierarchical vs Scatter-gather+Saga), State (Event-driven vs Shared State Machine), and Control (Human-in-the-loop vs Supervisor+Gates), paired with three observation lenses (Operational, Business, Compliance). Professional enterprise blue and steel grey tones.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is about what it really takes to move AI
+                            agents from demo/MVP status to actually running
+                            long-term in enterprise production — and the key isn't
+                            the model itself, but engineering and operations:
+                            runtime types, coordination and state-management
+                            patterns, security and control planes, and observability
+                            plus eval loops.
+                        </p>
+                        <p>
+                            Core idea: reliability is an engineering problem, not a
+                            model problem
+                        </p>
+                        <p>
+                            The speaker opens with a premise: "reliability is not a
+                            model property, it's an engineering problem."<br />
+                            The model is just scaffolding; what actually determines
+                            whether something can run stably in an enterprise is:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    How you design task decomposition, coordination,
+                                    state persistence, and recovery
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    How you wrap security, permissions, auditing,
+                                    policy, and monitoring around the runtime
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    How you keep correcting the pattern over time
+                                    (she uses the metaphor of a "biased random walk:
+                                    drift vs. variance")
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Variance (the real world's messiness, bugs, partial
+                            rollouts, business anomalies) will never be 0, so you
+                            shouldn't fantasize about eliminating variance —
+                            instead, you need the slope of "drift" (your ongoing
+                            iteration and fixes to the system) to outpace variance.
+                        </p>
+                        <p>Three emergent runtime types</p>
+                        <p>
+                            She divides the production agents she's seeing today
+                            into three runtime categories:
+                        </p>
+                        <ol>
+                            <li>Conversational agents</li>
+                        </ol>
+                        <p>▫ Unit: session / turn</p>
+                        <p>▫ Latency requirement: seconds</p>
+                        <p>
+                            ▫ Use cases: enterprise search, customer-service chat,
+                            etc.
+                        </p>
+                        <p>
+                            ▫ Main pressure: low-latency UX, with all context living
+                            inside a single session
+                        </p>
+                        <ol start="2">
+                            <li>Autonomous agents (task-based)</li>
+                        </ol>
+                        <p>▫ Unit: task / episode</p>
+                        <p>
+                            ▫ Trait: a task is broken into multiple
+                            subtasks/subagents, running for anywhere from minutes to
+                            a dozen or so minutes
+                        </p>
+                        <p>
+                            ▫ State between episodes/subtasks is maintained via a
+                            queue
+                        </p>
+                        <p>
+                            ▫ Main pressure: how to split and recombine tasks, and
+                            complete them within enterprise constraints (time
+                            limits, retries, tool timeouts)
+                        </p>
+                        <ol start="3">
+                            <li>Long-horizon agents (process-based)</li>
+                        </ol>
+                        <p>
+                            ▫ Unit: process (e.g. "renew 22 million contracts,"
+                            "help me build a browser")
+                        </p>
+                        <p>
+                            ▫ Duration: at least 25–30 minutes up to several hours
+                            (she mentions systems that can run for 10 days), though
+                            in enterprise practice it's mostly "a few hours or less"
+                        </p>
+                        <p>
+                            ▫ Requirement: must be able to pause/resume without
+                            rebuilding the entire context; the environment and
+                            requirements can change mid-process (the process was
+                            designed, but business conditions keep shifting after it
+                            goes live)
+                        </p>
+                        <p>
+                            ▫ This is the area she focuses on most, and also the
+                            hardest and most valuable type
+                        </p>
+                        <p>
+                            Her point: before designing agents, honestly decide
+                            which runtime type you actually need; that runtime type
+                            then determines your design space for coordination,
+                            state, and control.
+                        </p>
+                        <p>Three dimensions: coordination, state, control</p>
+                        <p>
+                            Once you've picked a runtime, you have to handle three
+                            dimensions at once:
+                        </p>
+                        <ol>
+                            <li>Coordination (how to split / how to merge)</li>
+                        </ol>
+                        <p>▫ How is the task cut into subtasks?</p>
+                        <p>▫ How are the subagents orchestrated?</p>
+                        <p>
+                            ▫ How are final results merged, and how are partial
+                            results handled?
+                        </p>
+                        <ol start="2">
+                            <li>State (how the system remembers what happened)</li>
+                        </ol>
+                        <p>
+                            ▫ After a conversation ends or a process is interrupted,
+                            how is state persisted and restored?
+                        </p>
+                        <p>
+                            ▫ In multi-turn interactions or long-running processes,
+                            how do mid-flight changes (e.g. a product reaching
+                            end-of-life) get reflected into the existing flow?
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Control (who decides what runs, and when it stops)
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ What can be fully automatic, and what absolutely
+                            requires a human in the loop?
+                        </p>
+                        <p>
+                            ▫ At scale, how do you throttle, approve/escalate, and
+                            kill-switch?
+                        </p>
+                        <p>
+                            ▫ When you have millions of operations, where are the
+                            limits of human oversight?
+                        </p>
+                        <p>
+                            These three dimensions are mandatory questions for any
+                            enterprise agent.
+                        </p>
+                        <p>
+                            Coordination patterns: hierarchical delegation vs.
+                            scatter-gather + saga
+                        </p>
+                        <p>
+                            On "how work gets split and merged," she proposes two
+                            common patterns:
+                        </p>
+                        <ol>
+                            <li>Hierarchical delegation</li>
+                        </ol>
+                        <p>
+                            ▫ A high-level orchestrator/planner sequentially assigns
+                            subtasks to subagents, then collects and merges the
+                            results
+                        </p>
+                        <p>
+                            ▫ Analogy: Mission Impossible — the main task executes
+                            step by step
+                        </p>
+                        <p>▫ Advantages:</p>
+                        <p>⁃ The process is clear and predictable</p>
+                        <p>
+                            ⁃ Merge policy and partial-result policy can be clearly
+                            defined
+                        </p>
+                        <p>
+                            ⁃ Among the production systems she's seen, this is
+                            currently the "most common, most reliable" pattern
+                        </p>
+                        <ol start="2">
+                            <li>Scatter-gather + saga (parallel + compensation)</li>
+                        </ol>
+                        <p>
+                            ▫ The orchestrator fans out to multiple workers/peers at
+                            once (can be a lot of them)
+                        </p>
+                        <p>
+                            ▫ Workers don't maintain long-lived state; state is held
+                            by the coordinator/compile agent
+                        </p>
+                        <p>
+                            ▫ If a worker fails, the Saga pattern is used for
+                            compensation or rollback
+                        </p>
+                        <p>
+                            ▫ Analogy: Ocean's Eleven — everyone acts at the same
+                            time, then it's all reconciled at the end
+                        </p>
+                        <p>
+                            ▫ Advantages: fast, scales in parallel — but the
+                            compensation logic can easily end up more complex than
+                            the original flow
+                        </p>
+                        <p>
+                            Her observation: in enterprise practice, most teams land
+                            on hierarchical delegation first, because it's "easy to
+                            explain, easy to govern, easy to audit."
+                        </p>
+                        <p>
+                            State patterns: event-driven sequencing vs. shared state
+                            machine
+                        </p>
+                        <p>
+                            On "how state gets stored," she contrasts two patterns:
+                        </p>
+                        <ol>
+                            <li>Event-driven sequencing</li>
+                        </ol>
+                        <p>
+                            ▫ An append-only event log serves as the source of truth
+                        </p>
+                        <p>
+                            ▫ Supports replay and branching (enterprises love these
+                            two words)
+                        </p>
+                        <p>
+                            ▫ Well suited to triggering async workflows and
+                            downstream behavior
+                        </p>
+                        <p>▫ But there are two big problems:</p>
+                        <p>
+                            ⁃ Out-of-order events: when event ordering breaks down,
+                            business semantics often break along with it
+                        </p>
+                        <p>
+                            ⁃ You usually can't fully control every event producer
+                            (multiple systems, multiple teams each emitting
+                            independently) — once a few of them break, get
+                            refactored, or change format, it becomes very hard to
+                            guarantee the whole agent flow is 100% correct
+                        </p>
+                        <ol start="2">
+                            <li>Shared state machine</li>
+                        </ol>
+                        <p>
+                            ▫ A single, explicit state store/state machine serves as
+                            the sole source of truth
+                        </p>
+                        <p>
+                            ▫ What workers do is merely "comment on" this state; the
+                            actual state transitions are driven by the state machine
+                            itself
+                        </p>
+                        <p>
+                            ▫ She believes that, especially in regulated industries
+                            and for long-horizon agents, the shared state machine
+                            becomes an "unavoidable" pattern, because:
+                        </p>
+                        <p>
+                            ⁃ Observability is better (you can drill into any state
+                            at any time and see its full context)
+                        </p>
+                        <p>
+                            ⁃ It's better suited to auditing, compliance, and
+                            debugging
+                        </p>
+                        <p>
+                            She clearly sides with the shared state machine, and
+                            says she sees the industry gradually converging on it.
+                        </p>
+                        <p>
+                            Control patterns: human-in-the-loop vs. supervisor &amp;
+                            gates
+                        </p>
+                        <p>
+                            On the control plane, she discusses two typical
+                            approaches:
+                        </p>
+                        <ol>
+                            <li>Human-in-the-loop</li>
+                        </ol>
+                        <p>
+                            ▫ The easiest pattern to understand and the most common,
+                            especially at smaller rollout scales (e.g. 1,000–5,000
+                            units)
+                        </p>
+                        <p>▫ Requires at least four control capabilities:</p>
+                        <p>⁃ throttling (rate-limiting/pausing)</p>
+                        <p>⁃ approval (review)</p>
+                        <p>⁃ escalation (escalated handling)</p>
+                        <p>⁃ kill switch (emergency master switch)</p>
+                        <p>
+                            ▫ Downside: once you're dealing with tasks at the scale
+                            of "renewing 22 million contracts," human capacity gets
+                            completely overwhelmed (Slack fills up with
+                            notifications, and people just mute the channel)
+                        </p>
+                        <ol start="2">
+                            <li>Supervisor + gates</li>
+                        </ol>
+                        <p>
+                            ▫ Introduces a supervisor agent that performs "heartbeat
+                            checks + exponential backoff + policy gating"
+                        </p>
+                        <p>
+                            ▫ Before a sub-agent executes, it must first pass the
+                            gate's policy check (model capability differences matter
+                            a lot here — some models are inherently better at
+                            following policy and reasoning)
+                        </p>
+                        <p>
+                            ▫ Real-world constraint: an enterprise may only allow
+                            specific models to serve as these gates (for
+                            security/compliance reasons), so you can't just pick
+                            whatever open-source SOTA model you like — this
+                            significantly limits room for innovation
+                        </p>
+                        <p>
+                            Her conclusion leans toward: you typically start with
+                            human-in-the-loop + kill switch, then as scale grows,
+                            gradually introduce a control plane centered on
+                            supervisor/gates automation.
+                        </p>
+                        <p>
+                            Mental model: pick the runtime first, then pick the
+                            pattern for each of the three dimensions
+                        </p>
+                        <p>
+                            She offers a practical "back-of-the-napkin mental
+                            model":
+                        </p>
+                        <ol>
+                            <li>
+                                Go back to pen and paper and honestly define the
+                                runtime:
+                            </li>
+                        </ol>
+                        <p>▫ Is it purely conversational?</p>
+                        <p>▫ Or conversational + autonomous?</p>
+                        <p>▫ Or is it essentially a long-horizon process?</p>
+                        <ol start="2">
+                            <li>
+                                Based on that runtime, "work backward" to your
+                                choices across the three dimensions:
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Coordination: hierarchical / scatter-gather / a
+                            hybrid?
+                        </p>
+                        <p>▫ State: event log / shared state machine?</p>
+                        <p>
+                            ▫ Control: mostly human, or mostly supervisor? What hard
+                            constraints (compliance, internal policy) have already
+                            decided this for you?
+                        </p>
+                        <p>
+                            She says that, looking back on her own projects, many
+                            early missteps came from:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Wrongly treating a "long-horizon process"
+                                    problem as if it were "event-driven +
+                                    human-conversational"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Or not thinking the runtime through clearly,
+                                    then just taking an existing human process and
+                                    slapping "an AI layer" on top, which caused
+                                    nearly every subsequent pattern layer to grow
+                                    crooked
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Case study: B2B telecom contract-renewal flow</p>
+                        <p>
+                            She uses a concrete B2B telecom contract-renewal flow as
+                            a case study to show how these patterns break down in
+                            the real world:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A single contract can have 50–60 products, with
+                                    complex hierarchical structures and terms
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Starting roughly 90 days before a contract is
+                                    due to expire:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ Watch for usage decline</p>
+                        <p>
+                            ▫ AML/ML models predict churn (often with multiple teams
+                            each running their own churn model)
+                        </p>
+                        <p>
+                            ▫ Analyze signals like network availability, billing,
+                            support tickets, disputed bills, etc.
+                        </p>
+                        <p>▫ Design new offers, pricing, promotions</p>
+                        <p>
+                            ▫ Update CRM and billing systems; the final outcome may
+                            be: renewal / restructuring / churn
+                        </p>
+                        <p>Her initial instinct was the same as most people's:</p>
+                        <ul>
+                            <li>
+                                "This looks like a perfect fit for event-driven +
+                                scatter-gather":
+                            </li>
+                        </ul>
+                        <p>▫ Lots of independent signals and workflows</p>
+                        <p>▫ Needs fast reaction and parallel processing</p>
+                        <p>
+                            ▫ E.g. the churn agent, offer agent, and contract agent
+                            all kick off all at the same time
+                        </p>
+                        <p>Pitfalls discovered once it actually shipped:</p>
+                        <ul>
+                            <li>Saga compensation explosion:</li>
+                        </ul>
+                        <p>
+                            ▫ For example, the contract agent has already sent a new
+                            contract to the customer, but the offer agent times out
+                            or fails on some condition
+                        </p>
+                        <p>
+                            ▫ How do you "compensate" at that point? The contract
+                            has already gone out, so the compensation logic ends up
+                            being the hardest part of the whole flow to write
+                        </p>
+                        <ul>
+                            <li>Uncontrollable event ordering and producers:</li>
+                        </ul>
+                        <p>
+                            ▫ Mid-flight product end-of-life, a competitor
+                            appearing, a new promotion launching — all of these
+                            generate new events
+                        </p>
+                        <p>
+                            ▫ If the migration agent is still running while the
+                            closing agent has already closed the case out based on
+                            stale context, you get bad decisions
+                        </p>
+                        <p>
+                            ▫ This depends heavily on controlling every event
+                            producer, which in a real enterprise is nearly
+                            impossible
+                        </p>
+                        <ul>
+                            <li>
+                                The limits of using humans as the primary control:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ In the early rollout to a small subset of customers,
+                            human-in-the-loop was still fine
+                        </p>
+                        <p>
+                            ▫ When scaling to millions or tens of millions of
+                            contracts, human capacity completely breaks down, and
+                            notifications/reviews turn into noise
+                        </p>
+                        <p>In the end, what they actually shipped was:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A variant of hierarchical delegation +
+                                    human-in-the-loop, as "an acceptable, cheap, and
+                                    reliable starting point achievable within 6
+                                    months"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They built an event-driven POC, then shelved it
+                                    after finding the risk and complexity too high
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They're now evolving toward a shared state
+                                    machine, because:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ They can't fully control every source system</p>
+                        <p>
+                            ▫ They want stronger observability and compliance
+                            capability
+                        </p>
+                        <p>
+                            Her meta-lesson:<br />
+                            Don't fixate on finding "the perfect pattern" on the
+                            first try — instead pick whatever combination is most
+                            reliable and easiest to ship right now, get it running
+                            in a real environment, and keep iterating on that "drift
+                            curve."
+                        </p>
+                        <p>
+                            Observation and evaluation: it isn't really in
+                            production without observability
+                        </p>
+                        <p>
+                            She spends a long stretch on how "observability &amp;
+                            evals" are close to a ticket to entry for enterprise
+                            agents:
+                        </p>
+                        <ol>
+                            <li>Three observation lenses</li>
+                        </ol>
+                        <p>
+                            ▫ Operational lens: P95 latency, queue depth,
+                            retry/error rate, etc. — making sure the system is
+                            "alive and holding up"
+                        </p>
+                        <p>
+                            ▫ Business lens: renewal rate, how many contracts were
+                            saved, how much outreach was sent, actual conversion
+                            outcomes, etc. — used to build the business case for the
+                            next round of iteration
+                        </p>
+                        <p>
+                            ▫ Compliance lens: the evidence needed to satisfy
+                            various regulations and internal controls (UGC, CMMC,
+                            CPNI, FCC…) — ideally, like a Bloomberg terminal, you
+                            can click into any event and see the full state and
+                            context at that moment
+                        </p>
+                        <ol start="2">
+                            <li>Eval patterns &amp; intervention mechanisms</li>
+                        </ol>
+                        <p>
+                            ▫ Single-step evals: given a particular state, check
+                            whether the next action is reasonable and complies with
+                            policy and risk limits
+                        </p>
+                        <p>
+                            ▫ Trajectory/replay evals: replay the entire flow and
+                            check it thoroughly (critical for compliance and
+                            incident investigation)
+                        </p>
+                        <p>
+                            ▫ Adversarial scenarios: work with the business to
+                            design extreme scenarios (e.g. a product suddenly
+                            reaching end-of-life, multiple systems changing at once)
+                            to validate the flow's resilience
+                        </p>
+                        <p>
+                            ▫ Production sampling &amp; shadow runs: have humans and
+                            the agent run the same flow at the same time and compare
+                            performance (standard response metrics)
+                        </p>
+                        <ol start="3">
+                            <li>Three standard enterprise eval interfaces</li>
+                        </ol>
+                        <p>▫ Kill switch</p>
+                        <p>▫ Replay</p>
+                        <p>
+                            ▫ Override (a human steps in to override the agent's
+                            decision when needed)
+                        </p>
+                        <p>
+                            She even suggests: build the "operational console"
+                            first, even if it's not part of the main product stack —
+                            build one on the side if you have to; without this
+                            console, enterprises often won't let you into
+                            production.
+                        </p>
+                        <p>A few other strong opinions</p>
+                        <p>
+                            Finally, she shares a few more subjective but very
+                            practical opinions:
+                        </p>
+                        <ul>
+                            <li>
+                                The multi-agent debate pattern basically doesn't
+                                work for long enterprise processes
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Unless you're in a specialized scenario like research
+                            or coding agents
+                        </p>
+                        <p>
+                            ▫ In general business processes, she prefers "explicit,
+                            typed input/output, deadlines, retry budgets, and
+                            partial-result policy," to cut down on negotiation and
+                            unpredictability
+                        </p>
+                        <ul>
+                            <li>Pattern will keep mattering more than model</li>
+                        </ul>
+                        <p>
+                            ▫ Model variance (sigma) will keep shrinking, but the
+                            pattern you chose (the direction of drift) doesn't
+                            automatically get better as a result
+                        </p>
+                        <p>
+                            ▫ Once a pattern becomes entrenched in an enterprise,
+                            it's very hard to change, so the initial pattern choice
+                            matters all the more
+                        </p>
+                        <ul>
+                            <li>Practical advice</li>
+                        </ul>
+                        <p>
+                            ▫ Think of your flow as a long-horizon agent from the
+                            very start, not as "chat + plugins"
+                        </p>
+                        <p>
+                            ▫ Prioritize patterns that fit the enterprise —
+                            auditable, observable, easy to roll out — over whatever
+                            architecture looks theoretically flashiest
+                        </p>
+                        <p>
+                            ▫ Accept that "continuously iterating the pattern" is
+                            the norm: start with the most stable hierarchical
+                            delegation + human-in-the-loop, then evolve toward
+                            shared state machines, supervisor gating, and so on
+                        </p>
+                        <p>
+                            Overall, this video is teaching you: if you want agents
+                            running in a large, regulated enterprise to be more than
+                            a demo — to run stably long-term on real data and real
+                            systems — you need a clear mental model of runtimes, a
+                            strategy for combining patterns across the three
+                            dimensions, and the supervision, security,
+                            observability, and evaluation infrastructure that
+                            surrounds it all.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/LthkAkIQhgc?si=n4jvdJackttUNW-5" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

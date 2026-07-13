@@ -1,0 +1,692 @@
+<div class="lightbox" id="doc-17" role="dialog" aria-modal="true" aria-label="Beyond the API: Modern Inference for Modern Workloads">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    Beyond the API: Modern Inference for Modern Workloads
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        解構推論基礎設施：AI 代理與微調時代的系統設計挑戰
+                    </small>
+                </h3>
+                <p class="lb-sc">Panel: NVIDIA, Together AI, Modal</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片是一場關於「現代推論基礎設施（Inference Infrastructure）」的座談會，旨在告訴應用層開發者在面對強化學習（RL）、Agent (代理)、多模型組合與成本壓力時，如今該如何理解並使用模型推論。
+                </p>
+                <p><strong>主要主題與結論</strong></p>
+                <p>
+                    主持人開場坦言自己「不懂推論系統」，並邀請來自 NVIDIA、Together AI 與 Modal 的第一線專家，解答應用層開發者目前最需要知道的幾件事：
+                </p>
+                <ul>
+                    <li>為什麼大家又開始討論「微調（Fine-tuning）」—— 它只是被改名為 RL（強化學習）或模型形塑（Model Shaping）。</li>
+                    <li>如何利用更小、更專門的模型，將成本與延遲壓低至可接受的水平。</li>
+                    <li>模型路由（Model Routing，即決定使用哪個模型來處理查詢的邏輯層）該由誰主導 —— 雲端推論供應商，還是應用程式開發者？</li>
+                    <li>為什麼推論算力（Inference Compute）的需求成長遠快於供應，且這個供需缺口可能持續數年。</li>
+                </ul>
+                <p>
+                    核心訊息是：<strong>推論已不再只是簡單的「呼叫 API」，而是一個完整的系統設計問題</strong>。它涵蓋了模型選擇、微調策略、Token 效率，以及雲端與地端（Local）推論的分配。
+                </p>
+                <p><strong>1. 微調沒死 —— 它只是換了個名字出現</strong></p>
+                <p>
+                    影片一開始提問：「微調死了嗎？」專家的共識是：沒有，它現在主要以 RL 或更廣義的「模型形塑（Model Shaping）」形式呈現。
+                </p>
+                <ul>
+                    <li>過去「LoRA 微調、丟入一堆標註資料」只是早期的做法。</li>
+                    <li>現在微調更多是關於「在真實環境中利用 RL 來改進模型」—— 例如在 Agent 沙箱中反覆互動以收集獎勵訊號（Reward Signals）。</li>
+                    <li>NVIDIA 表示其 NeMo/Neimotron 產品線會直接將權重、資料集與工具交付給客戶，以便客戶針對自身領域（如合約文件理解、企業內部文件等）進行微調。</li>
+                </ul>
+                <p>為什麼要微調？</p>
+                <ul>
+                    <li>前沿模型（Frontier Models）是「極強的通才」，但在特定的垂直領域中，它們不見得能擊敗經過專門微調的開源模型。</li>
+                    <li>企業通常擁有自己的資料集與內部評測（Evals）；微調開源模型後，能在自身指標上擊敗前沿模型，且成本更低。</li>
+                </ul>
+                <p>Together AI 將監督式微調（SFT）與 RL 統稱為「模型形塑」，因為這不是在重造基石模型（Foundation Model），而是將「你真正需要的智能」壓縮進一個更小、更合適的模型中。這帶來了兩大好處：更好的使用者體驗（回答更切中要點）與更低的延遲（小模型運行更快）。</p>
+                <p><strong>2. 小型專用模型：為什麼能擊敗單一巨大大腦？</strong></p>
+                <p>以客服工作流為例：</p>
+                <ul>
+                    <li>一個完整的業務流程有很多步驟，如果每一步都呼叫巨大模型，延遲會直接爆炸。</li>
+                    <li>將每一步所需的那一小部分智能壓縮進小模型中，能讓你在固定的延遲預算內塞入更多步驟，進而提供更好的體驗。</li>
+                </ul>
+                <p>這導出了一個重要想法：不要老想著「用一個大模型處理所有事情」，而是將多個專門的小型模型組合成一個複雜的 Agent。在實際生產環境 (Production) 中，許多企業最後幾乎不使用「原生（Vanilla）模型」，每個模型都經過了某種程度的微調。</p>
+                <p><strong>3. 模型路由：應用程式開發者的責任與護城河</strong></p>
+                <p>主持人問：「未來誰該主導模型路由 —— 推論供應商還是應用層？」Together AI 的回答很直接：</p>
+                <ul>
+                    <li>你離業務領域越近，就越能做好路由，這也是應用層開發者的護城河（Moat）。</li>
+                    <li>推論平台非常通用，面對的是各式各樣混合的負載，這使他們最難看清負載的模式。</li>
+                    <li>反而是建構具體產品的團隊，手握真實的使用上下文與資料，最適合將任務拆解、定義每一步驟所需的能力，進而選擇或訓練合適的子模型。</li>
+                </ul>
+                <p>這在經濟上也完全合理：你可以先從最大、最貴的模型起步。隨著對業務理解的加深，將需求拆解為多個子任務，並將原本的大模型換成多個微調過的小模型。兩者之間每千個 Token 的差價，將成為你的長期成本優勢，以及對手難以複製的技術資產。</p>
+                <p><strong>4. 如何挑選模型？不要執著於排行榜上的幾分之差</strong></p>
+                <p>面對市場上如此多的模型，開發者該如何選擇？專家的務實建議：</p>
+                <ul>
+                    <li>對大多數團隊來說，挑選一個在公開評測中表現穩健、社群口碑好的模型，並堅持使用一段時間 —— 不要去追逐每天排行榜（Leaderboard）上起伏的 2-3 分。</li>
+                    <li>只要你的模型形塑管線（Pipeline）設計得當，未來更換底層模型的痛苦程度並不像從 Postgres 遷移到 Oracle 那樣大，它感覺更像是一次小型的後端重構。</li>
+                    <li>公開評測與你自有的私有評測通常是「正相關但並不完美」的 —— 評測可作為初步篩選，但最終還是必須在自己的任務上運行測試。</li>
+                </ul>
+                <p>他們強調，如今的開源/開放權重模型比傳統基礎設施「更容易替換」：許多新創公司已經建構了可插拔的多模型層，測試新模型只需對接一個後端並跑一週實驗即可，這已成為新常態。</p>
+                <p><strong>5. Token 使用量爆炸：Agent 是主要驅動力，供應難以跟上需求</strong></p>
+                <p>討論中提及 Token 使用量的成長曲線：</p>
+                <ul>
+                    <li>粗估今年 Token 使用量比去年成長了約 10 倍。</li>
+                    <li>調查顯示大部分的成長來自於 Coding Agent。</li>
+                    <li>然而，真正「完整採用 Coding Agent」的工程師大約只占總數的 5% 到 15%。</li>
+                </ul>
+                <p>這意味著：目前的暴增只是少數開發者改變行為的結果，如果這種長鏈 Agent 模式延伸到其他知識工作（如金融、內容創作、視訊生成、營運...），需求將再攀升幾個數量級。</p>
+                <p>在供應端方面：幾乎所有推論供應商今年的算力都被「吸乾」，大家都低估了需求。即使算入所有效率提升（更好的硬體、更優化的核心/Kernel、架構優化），算力供應在未來三年內也難以趕上需求成長。因此，Token 價格壓力與對成本優化的強烈需求，將是未來幾年的常態。</p>
+                <p><strong>6. Token 效率與系統設計：誰的責任是省 Token？</strong></p>
+                <p>NVIDIA 專家補充：以視訊理解為例，視訊會消耗極大量的 Token，因此他們在模型與系統層面投入重金研發 Token 壓縮技術，以便用更少的 Token 表達相同的視訊內容。</p>
+                <p>主持人將此與 Prefix Caching (前綴快取) 時代進行對比：起初沒人懂快取，後來大家學會設計 Prompt 與請求模式以避免快取失效。現在則是更高層級的問題：「如何從架構上設計整個系統以節省 Token？」</p>
+                <p>雙方的分工大致如下：</p>
+                <ul>
+                    <li><strong>應用程式/Agent 開發者</strong>：避免不必要的非結構化多模態輸入（不要把一切都轉成圖或影片）；避免無意中破壞快取（例如每次都在 System Prompt 最前方加入動態變化的字串）；理解基礎的推論性能常識，就像知道資料庫要建立索引一樣。</li>
+                    <li><strong>推論供應商</strong>：提供更好的快取、測試期算力擴展（每個 Prompt 生成多次並經由驗證器篩選）、更高效的核心、引擎與調度，甚至可將性能調優打包成保證 SLA 的方案出售。</li>
+                </ul>
+                <p>簡言之，省 Token 是共同責任，但分工不同：領域特定的任務拆解與 Agent 工作流設計在應用端；推論引擎優化與硬體利用率在供應端。</p>
+                <p><strong>7. 雲端 vs. 地端推論：現在是歷史上「最集中於雲端」的時刻</strong></p>
+                <p>討論最後轉向本地推論：</p>
+                <ul>
+                    <li>小型開源模型與高效推論引擎讓許多模型已能在 Mac、PC 甚至手機上流暢運行。</li>
+                    <li>NVIDIA 專家自己就在 MacBook 上使用 LM Studio 運行 Neimotron Omni。</li>
+                </ul>
+                <p>Modal 的觀點是：目前是推論最依賴雲端的時刻，因為這一切都源自於高效能運算（HPC）與大規模訓練。但長遠來看，推論將越來越分散到各種本地設備與小晶片上。資料中心未來將處理需要深層整合、重型、可批次處理的工作；而日常互動、低延遲與隱私敏感的推論，將大量在邊緣（Edge）或本地地端發生。四十年後回顧今天「所有推論都在資料中心進行」的想法，將會像看打孔卡（Punch Cards）一樣古老。</p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「模型路由 (Routing)」是軟體工程師的核心防線</strong>：呼叫單一前沿大模型（如 GPT-4o）固然省事，但對於企業規模化應用而言，高昂的 API 帳單與數秒的延遲（Latency）是無法忽視的痛點。將大任務解構，透過路由層將子任務派發給在本地或地端微調的 8B、70B 開源模型，不僅能取得同等準確度，還能構築專屬的「低成本技術壁壘」。</li>
+                    <li><strong>微調（Fine-tuning）進化為模型形塑（Model Shaping）</strong>：微調不再只是單純餵食結構化資料。在 Agent 時代，我們開始在沙箱環境中，透過強化學習（RL/RLHF）收集 Agent 呼叫工具的軌跡與回饋作為獎勵訊號，這才是訓練「專利業務 Agent」的正確姿勢。</li>
+                    <li><strong>未來推論的去中心化趨勢（Cloud to Edge）</strong>：Modal 提出「當下是雲端推論最集中的時刻」的觀點非常有遠見。隨著晶片技術與小模型（如 Llama-3-8B）的效能突破，未來大量隱私敏感（如醫療個資、商業機密）且要求即時回應的推論，將轉移到台灣企業的本地端邊緣設備（Edge AI），雲端僅作為大模型全局協同的節點。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>快取優化設計（Prefix Caching）的實踐</strong>：在設計 Agent 時，開發團隊是否注意到 Prompt 的排列順序？我們該如何設計 Request 模式，以最大化推論供應商提供的 Prefix Caching 機制，為企業節省 30% 以上的 Token 費用？</li>
+                    <li><strong>地端推論（On-premise Inference）的硬體投資估算</strong>：若台灣中大型企業決定將敏感的 AI 客服 Agent 路由到地端執行，我們該如何估算本地 GPU 伺服器的採購與折舊成本，以與雲端 API 的計費進行比較？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["使用者請求 (User Prompt)"] --> B["應用層路由引擎 (Model Router)"]
+                        B -->|"大任務拆解 (Decomposition)"| C{"子任務類型評估"}
+                        
+                        C -->|"1. 複雜邏輯/規劃"| D["前沿大模型 (Frontier Cloud LLM)"]
+                        C -->|"2. 格式化 JSON 轉換"| E["微調小模型 A (Local 8B SFT)"]
+                        C -->|"3. 程式碼生成"| F["微調小模型 B (Specialized Code Model)"]
+                        
+                        D --> G["快取層 (Prefix Caching Check)"]
+                        E & F & G --> H["結果彙整 (Response Assembler)"]
+                        H --> I["輸出給使用者"]
+                        
+                        style B fill:#fdf2f8,stroke:#db2777,stroke-width:2px
+                        style E fill:#ecfdf5,stroke:#10b981,stroke-width:1px
+                        style F fill:#ecfdf5,stroke:#10b981,stroke-width:1px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture diagram showing a modern model inference routing workflow. A user prompt enters the system, where a smart Model Router splits the query into three sub-tasks: complex logic goes to a frontier cloud model (with prefix caching), format conversion goes to a locally hosted 8B model, and coding goes to a specialized coding model. The responses from all three are assembled and returned to the user, proving cost and latency reduction. Elegant tech-diagram style, pink and green accents.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is a panel discussion on "modern inference
+                            infrastructure," focused on telling application-layer
+                            developers how to understand and use model inference
+                            today, under the pressures of RL, agents, multi-model
+                            composition, and cost.
+                        </p>
+                        <p>Main themes and takeaways</p>
+                        <p>
+                            The moderator opens by admitting he "doesn't understand
+                            inference systems," and brings in frontline
+                            practitioners from NVIDIA, Together AI, and Modal to
+                            answer what application developers really need to know
+                            right now:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Why everyone is talking about "fine-tuning"
+                                    again — it's just been renamed RL or model
+                                    shaping.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    How to use smaller, specialized models to push
+                                    cost and latency down to acceptable levels.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Who should own model routing (the logic layer
+                                    that picks which model to use) — the cloud
+                                    inference provider, or the application
+                                    developer?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Why demand for inference compute is growing far
+                                    faster than supply, and why that gap may persist
+                                    for years.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The core message: inference is no longer as simple as
+                            "calling an API" — it's a whole systems-design problem,
+                            spanning model selection, fine-tuning strategy, token
+                            efficiency, and the split between cloud and local
+                            inference.
+                        </p>
+                        <p>1. Fine-tuning isn't dead — it's just wearing a different outfit</p>
+                        <p>
+                            Right at the start the video asks: "Is fine-tuning
+                            dead?"<br />
+                            The panelists' consensus: no, it isn't — it now mostly
+                            shows up as RL or the broader idea of model shaping.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The traditional image of "LoRA fine-tuning,
+                                    throw in a batch of labeled data" was just an
+                                    early version.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Now it's more about "using RL to improve the
+                                    model in real environments" — for instance,
+                                    repeated interaction inside an agent sandbox to
+                                    collect reward signals.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    NVIDIA says its NeMo / Neimotron line hands
+                                    weights, datasets, and tools directly to
+                                    customers so they can fine-tune for their own
+                                    domain (document understanding, internal
+                                    enterprise documents, and so on).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Why fine-tune at all?</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Frontier models are "extremely strong
+                                    generalists," but in a specific vertical (your
+                                    own domain) they don't necessarily beat an
+                                    open-source model that's been specifically
+                                    fine-tuned.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Customers typically have their own datasets and
+                                    internal evals; after fine-tuning an open-source
+                                    model, they can beat frontier models on their
+                                    own metrics, at a lower cost too.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Together AI lumps supervised fine-tuning and RL together
+                            under the term "model shaping," for this reason:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    You're not rebuilding a foundation model —
+                                    you're compressing "the intelligence you
+                                    actually need" into a smaller, better-suited
+                                    model.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This delivers two big benefits: a better user
+                                    experience (more on-point responses) and lower
+                                    latency (small models run faster).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>2. Small, specialized models: why they beat one giant brain</p>
+                        <p>
+                            Take Decagon's customer-service workflow as an example:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A full workflow has many steps, and if every
+                                    step calls a massive model, latency blows up.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Compressing the "sliver of intelligence" each
+                                    step needs into a small model lets you fit more
+                                    steps into a fixed latency budget, which makes
+                                    for a better experience.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>This leads to an important idea:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Don't just think "one giant model handles
+                                    everything" — instead, assemble a complex agent
+                                    out of multiple specialized small models.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In practice, many companies end up barely using
+                                    "vanilla models" at all — every model has been
+                                    fine-tuned to some degree.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>3. Model routing: the application developer's responsibility, and moat</p>
+                        <p>
+                            The moderator asks: "Going forward, who owns model
+                            routing — the inference provider or the application
+                            layer?"<br />
+                            Together AI's answer is direct:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The closer you sit to the domain, the more you
+                                    should — and the more likely you are to — get
+                                    routing right. That's also the application
+                                    developer's moat.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Inference platforms are very "general-purpose,"
+                                    facing a mix of every kind of workload, which
+                                    makes patterns hardest for them to read.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    It's actually the teams building the specific
+                                    product, holding the real usage context and
+                                    data, who are best positioned to break the task
+                                    down, define what capability each step needs,
+                                    and then choose or train the right sub-model.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>It makes economic sense too:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    You can start out with the biggest, most
+                                    expensive model.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    As your understanding deepens, break the
+                                    requirement into multiple sub-tasks and swap the
+                                    original large model for smaller, fine-tuned
+                                    ones.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The gap in per-token price between the two
+                                    becomes your long-term cost advantage, and
+                                    know-how that's hard for anyone else to copy.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>4. How do you pick a model? Don't get hung up on a few leaderboard points</p>
+                        <p>
+                            With so many models on the market now, the moderator
+                            asks: "As an application developer, how do you actually
+                            choose?"
+                        </p>
+                        <p>A few practical suggestions:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    For most teams, pick a model that looks solid on
+                                    public benchmarks and has good community
+                                    word-of-mouth, and stick with it for a while —
+                                    don't chase the extra 2-3 points that show up on
+                                    the leaderboard every day.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    As long as your model-shaping pipeline is well
+                                    designed, swapping the base model down the road
+                                    won't be as painful as migrating from Postgres
+                                    to Oracle — it'll feel more like a small backend
+                                    refactor.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Public benchmarks and your own private evals are
+                                    usually "correlated but imperfect" — fine as a
+                                    starting filter, but in the end you still need
+                                    to run your own tasks.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            They stress that today's open-source / open-weight
+                            models are actually "more swappable" than traditional
+                            infrastructure:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Many startups have already built a pluggable
+                                    multi-model layer: testing a new model just
+                                    means wiring up one more backend and running a
+                                    week-long experiment.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This kind of "swappability" is the new normal
+                                    now that infrastructure and tooling have
+                                    advanced.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>5. Token usage is exploding: agents are the main driver, and supply can't keep up with demand</p>
+                        <p>
+                            The middle-to-later part of the discussion covers the
+                            growth curve of token usage:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    By rough estimate, token usage has grown roughly
+                                    10x from last year to this year.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Informal surveys suggest most of that growth
+                                    comes from coding agents.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But engineers who have truly "fully adopted
+                                    coding agents" may be only 5-15% of the total.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>What does that mean?</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The current growth is just the effect of a small
+                                    slice of developers changing their behavior,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    and if the same long-horizon agent pattern
+                                    extends to other knowledge work (finance,
+                                    content production, video production,
+                                    operations...), demand will climb several more
+                                    orders of magnitude.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>What about the supply side?</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Nearly every inference provider has suddenly had
+                                    its compute "sucked dry" this year — everyone
+                                    has undershot demand.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Even accounting for every kind of efficiency
+                                    gain (better hardware, better kernels,
+                                    architecture optimization), compute supply is
+                                    unlikely to catch up with demand growth for at
+                                    least the next three years.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In other words: pricing pressure on tokens and the need
+                            for serious cost optimization will be the norm for years
+                            to come.
+                        </p>
+                        <p>6. Token efficiency and systems design: whose job is it to save tokens?</p>
+                        <p>The NVIDIA panelist adds an important angle:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Take Neimotron Omni's video-understanding use
+                                    case — video eats up an enormous number of
+                                    tokens,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    so they've invested heavily, at both the model
+                                    and system level, in token compression/reduction
+                                    techniques so the same video can be represented
+                                    with fewer tokens.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The moderator contrasts this with the era of prefix
+                            caching:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    At first nobody understood caching; later people
+                                    learned to design prompts and request patterns
+                                    so they wouldn't bust the cache every time.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Now it's a higher-level question: "How should
+                                    the whole system be designed to save tokens
+                                    architecturally?"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The division of labor between the two sides is roughly:
+                        </p>
+                        <ul>
+                            <li>Application/agent developers:</li>
+                        </ul>
+                        <p>
+                            ▫ Avoid unnecessary multimodal input (don't turn
+                            everything into image or video input unless you need
+                            to).
+                        </p>
+                        <p>
+                            ▫ Avoid unintentionally busting the cache (e.g.,
+                            prepending something different to the system prompt
+                            every time).
+                        </p>
+                        <p>
+                            ▫ Understand basic "inference performance" common sense,
+                            the same way you'd know to use an index in a database.
+                        </p>
+                        <ul>
+                            <li>Inference providers:</li>
+                        </ul>
+                        <p>
+                            ▫ Provide better caching, test-time compute scaling
+                            (generating multiple times per prompt plus a verifier),
+                            and more efficient kernels, engines, and scheduling.
+                        </p>
+                        <p>
+                            ▫ Can even package most of the performance tuning into a
+                            plan that guarantees "X tokens per minute, with a
+                            certain latency and tail latency," and sell it as such.
+                        </p>
+                        <p>
+                            In summary, saving tokens is a shared responsibility,
+                            but the split is different:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    domain-specific decomposition and agent workflow
+                                    design sit mainly with the application side;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    the core inference engine and hardware
+                                    utilization sit mainly with the provider side.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>7. Cloud vs. local inference: right now is the "most cloud" moment there will ever be</p>
+                        <p>
+                            The later part of the discussion turns to Apple / local
+                            inference:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Small open-source models and efficient inference
+                                    engines now let many models run on a Mac, a PC,
+                                    or even a phone.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The NVIDIA panelist himself runs Neimotron Omni
+                                    on a MacBook using LM Studio.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Modal's view is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Right now is actually the moment when inference
+                                    is at its "most cloud-centric," because all of
+                                    this grew out of HPC and massive training runs.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But over the long run, inference will
+                                    increasingly spread out onto all kinds of local
+                                    devices and small chips,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    with data centers still handling heavy,
+                                    batchable work that needs deep integration;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    while everyday interaction, low latency, and
+                                    privacy-sensitive inference will happen a lot at
+                                    the edge / locally.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>In their words:</p>
+                        <ul>
+                            <li>
+                                Looking back 40 years from now, today's idea that
+                                "all inference happens in the data center" will seem
+                                as quaint as punch cards.
+                            </li>
+                        </ul>
+                        <p>
+                            Overall, this video offers a view that's both high-level
+                            and highly practical:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Fine-tuning (including RL) is once again taking
+                                    center stage, especially in the agent era.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The real competitive edge is knowing how to
+                                    decompose problems, select and shape models, and
+                                    design routing and eval pipelines — not merely
+                                    "knowing how to call an API."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Token demand will keep surging for years, with
+                                    supply unable to keep up, forcing everyone to
+                                    optimize efficiency at the model, system, and
+                                    economic level all at once.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Cloud inference remains important, but over the
+                                    long run, local and edge inference will take up
+                                    an ever-larger share.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/B3axq9qPOVw?si=07Ix9vFeqJcFh0RB" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

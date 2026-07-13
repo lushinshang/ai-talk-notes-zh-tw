@@ -1,0 +1,299 @@
+<div class="lightbox" id="doc-59" role="dialog" aria-modal="true" aria-label="No Dropped Frames: designing a VLM around a latency budget">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    No Dropped Frames: designing a VLM around a latency budget
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        不掉幀：如何圍繞延遲預算設計即時視覺語言模型 VLM
+                    </small>
+                </h3>
+                <p class="lb-sc">Moondream</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講介紹了 Moondream 團隊如何為即時視覺語言模型（Vision-Language Model，簡稱 VLM）設計整套系統，使其在影片串流中「不掉幀」，並能在真實硬體上以極低延遲運行。
+                </p>
+                <p>
+                    講者首先說明背景：傳統電腦視覺（如 YOLO、CNN 等）雖然可行，但每項任務都需要整個機器學習（ML）團隊與昂貴的標記成本，因此僅適用於少數高價值場景。新一代 VLM 提供了極佳的開發者體驗——你只需用自然語言描述任務即可——但現今主流的 VLM 「太慢且太貴」，每處理一幀通常需要數秒，根本無法滿足機器人技術或鏡頭追蹤等需要 30 FPS（每秒幀數）的應用需求。
+                </p>
+                <p>
+                    他接著明確區分了典型的 LLM 推論引擎與視覺工作負載的差異。通用引擎（如 vLLM）是為 Chat/長上下文、多 GPU 及大型模型設計的，優化方向為「預填＋長序列解碼（Prefill + long-sequence decode）」，且可以緩慢輸出文字供人類閱讀；然而，視覺應用是一幀一幀接收影像，每幀必須在幾十毫秒內處理完畢，且通常必須在鏡頭旁的邊緣設備上運行，對延遲的容忍度極低。如果機器人手臂遲滯 200 毫秒，就可能「漏接目標」。
+                </p>
+                <p>
+                    為了在這種延遲預算（Latency Budget）下運作，他們在三個層面做出了設計選擇：模型架構、分詞（Tokenization）與推論引擎。
+                </p>
+                <p>
+                    在模型架構上，他們將原本的小型稠密模型（Dense Model）「升級」為約 9B 參數的混合專家模型（Mixture of Experts，簡稱 MoE）——目的不是為了讓它變大，而是為了加快解碼速度。這是因為解碼過程中的真正瓶頸是高頻寬記憶體（HBM）的權重移動，而非計算量；MoE 每次僅激活少數專家，在相同的 VRAM 預算下，減少了每個 Token 需要移動的權重比例。與典型的大型 MoE 設定不同，他們並不強求專家之間的均勻使用，因為其目標是「單一 GPU、低延遲」，而非分布式多 GPU 訓練。結果，模型自己學會了某些「技能專屬專家」——例如，目標檢測（Object Detection）請求頻繁激活同一批專家，這進一步穩定了延遲。
+                </p>
+                <p>
+                    在分詞方面，他們使用了一種改進的 BPE，稱為「SuperBPE」。它打破了傳統分詞器一律在空格處切分的慣例，允許常用片語跨空格合併為單一 Token。這在一般英文語料上減少了約 20% 的 Token 數量，在視覺描述繁重的語料上則減少了約 30%。這不僅降低了推論延遲，也相當於在訓練時每個 Token 使用了更少的「文字量」，直接節省了訓練成本。此外，針對常見的「定位物體位置」任務，他們設計了專用的定位標記（Grounding Tokens）與額外的解碼器，以少數專用 Token 來表示邊界框（Bounding Box）座標，而非輸出冗長的 JSON（包含大量數字與逗號）。在一個涉及約 30 個物體的密集檢測任務中，Moondream 僅需約 100 個輸出 Token，而通用 VLM 可能會生成數千個 Token，導致延遲拉長至數十秒。
+                </p>
+                <p>
+                    在推論方面，他們建構了專屬的推論引擎「Photon」。這並非單一「神奇優化」的結果，而是累積了許多 1% 至 3% 改善的成果。首先，他們針對自家模型編寫了大量客製化 CUDA 核心（Kernels），將 PyTorch 中通常分離的多個逐元素運算（每一步都需要從 HBM 讀取與寫入活化值）融合成單一核心——僅讀取一次，在晶片上鏈接多個算子，最後僅寫回一次，從而減少了重複的 HBM 存取。他們為此編寫了二十多個此類核心。
+                </p>
+                <p>
+                    接著他討論了「餵飽 GPU（Keeping the GPU fed）」的問題：每個解碼步驟都需要 CPU 與 GPU 之間的兩次同步（提交下一批工作、讀回結果）；天真地「等待上一步完全結束才調度下一步」會在時間線上產生許多微小的空隙，累積起來會造成明顯的變慢。解決方案是讓調度工作與 GPU 解碼並行（Pipeline）：當 GPU 在計算當前 Token 時，CPU 已經準備好下一個 Token 的批次、更新了 KV 快取映射、處理了約束解碼等——確保 GPU 在結束的瞬間能立即處理下一批工作，實現最大連續性。
+                </p>
+                <p>
+                    有趣的是，一旦引擎本身夠快，他們發現在較弱的 CPU（如 Jetson Orin）上，新的瓶頸變成了「影像預處理太慢」，導致 GPU 閒置等待影像幀。他們最終實作了自己更快的影像縮放與其他預處理算法，速度超越了常見的開源庫，在弱 CPU 上實現了接近 1.9 倍的預處理加速。
+                </p>
+                <p>
+                    為了讓模型能盡可能部署在靠近鏡頭與機器人的地方，他們針對不同硬體進行了廣泛的手動調校：針對 NVIDIA Ampere、Ada、Hopper 與 Blackwell 家族的各種 GPU 分別提供客製化核心，對 Jetson Orin 等邊緣板卡也是如此。在 Apple 晶片上，他們沒有用 MLX 重寫第二個引擎，而是透過 PyTorch 的自訂算子（Custom-op）介面引入自己的核心——在保持單一程式碼庫的同時，依然實現了極具競爭力的效能。
+                </p>
+                <p>
+                    他最後給出了一些具體數據：在 B200 上進行單一請求、逐幀推論時，每幀約需 30 毫秒；如果允許批次處理（Batching），可達到每秒約 71 次請求（相當於兩條以上的 30 FPS 影片串流）。在面向機器人/自動駕駛的晶片 NVIDIA Thor 上約為 147 毫秒；在頂配 MacBook Pro 上約為每秒處理 4.6 張影像。
+                </p>
+                <p>
+                    最後，他用《超級瑪利歐世界》進行了直觀的演示。他花了一個晚上寫了一個簡單的框架，讓 Moondream 能以約 30 FPS 的速度「觀看」遊戲畫面：一個「規劃器（Planner）」每次看畫面並產生 10-15 個 Token 的短期規劃，而一個「控制器（Controller）」則以每幀 1 個 Token 的速度輸出即時控制指令（如跳躍、行走、停止）。它仍會犯錯且偶爾會死掉，但在短短幾個小時內建構出一個能自己看螢幕玩遊戲的視覺加行為 Agent，展示了低延遲 VLM 的巨大潛力。這個例子很自然地延伸到機器人技術與鏡頭追蹤：規劃可以非同步且較慢地更新，而控制則能以高頻率持續且可靠地執行，不再受制於昂貴且延遲嚴重的 VLM 推論。
+                </p>
+                <p>
+                    總結來說，這場演講的核心訊息是：要實現「讓每台機器都能看見」，不能只追求參數數量與模型指標——你需要圍繞「延遲預算」重新設計從模型架構、分詞到推論引擎與預處理的一切，如此才能讓 VLM 真正即時地在邊緣設備上運行。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>打破 vLLM 等通用引擎的視覺盲區</strong>：在台灣發展智慧製造與智慧監控（IP Camera / AOI 光學檢測）時，常有人直接拿 vLLM 或 Ollama 來跑 VLM。講者明確指出，通用 LLM 引擎是為「Long-context decode / 緩慢輸出文字供人閱讀」設計的；而實體世界的視覺應用（如機器人手臂抓取、缺陷檢測）是「逐幀輸入、十毫秒級別延遲上限、邊緣部署」。這迫使我們必須採用如 Moondream 的專用引擎 Photon。</li>
+                    <li><strong>MoE (混合專家) 作為「記憶體頻寬減壓閥」</strong>：解碼（Decode）的物理瓶頸在於高頻寬記憶體（HBM）的權重搬移，而非算力。Moondream 將模型設計為 9B MoE，每次僅激活少數專家，是極為聰明的「VRAM/HBM 降壓法」。另外，他們發現目標檢測會自我聚合激活特定專家，這為工業上的「專用功能 MoE」提供了設計靈感。</li>
+                    <li><strong>SuperBPE 與定位標記（Grounding Tokens）的 Token 減量術</strong>：VLM 常因為輸出冗長的 JSON（帶有大量座標、括號與逗號）而導致 Token 數量失控、延遲暴增。Moondream 透過設計專屬的 Grounding Tokens 與 decoder，將 30 個物體的檢測 Token 壓縮至僅 100 個。這對需要傳輸寬頻與低延遲的邊緣端（Edge）設備來說，是極佳的通訊與算力節省方案。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>產能與延遲預算評估</strong>：對於台灣的工業自動化（如台積電/日月光半導體封測廠的機器人搬運與視覺檢測），若要將傳統的 Rule-based Vision (規則視覺) 升級為 VLM，該如何估算 Moondream 這種 30ms 級別的延遲預算（Latency Budget）對生產線產能（Throughput）的實際影響？</li>
+                    <li><strong>邊緣影像預處理加速</strong>：在較弱的邊緣設備（如 NVIDIA Jetson Nano / Orin Nano）上部署即時 VLM 時，如何克服講者提到的「影像預處理（Resizing / Normalization）成為 CPU 瓶頸」的問題？台灣的硬體研發團隊是否能在晶片或硬體層面直接實現加速影像預處理的 pipeline？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Input[1. 影片串流輸入 (30 FPS)]"
+                                Stream["視訊畫面 (Video Frames)"]
+                                Stream -->| Jetson Orin CPU 瓶頸| Preprocess["影像預處理 (自訂快速縮放/歸一化)"]
+                            end
+
+                            subgraph "Optimization[2. 三大核心優化層面 (對應延遲預算)]"
+                                direction TB
+                                subgraph "ModelArch[模型架構優化 (Model Arch)]"
+                                    MoE["9B MoE (混合專家)"] -->|解碼時僅激活部分專家| HBM["降低 HBM 權重搬移壓力"]
+                                end
+                                
+                                subgraph "Tokenization[分詞優化 (SuperBPE & Grounding)]"
+                                    SBPE["SuperBPE (跨空格合併片語)"] -->|節省 20-30% Token 數| Tokens["減少解碼 Token 總量"]
+                                    Ground["專用定位標記 (Grounding Tokens)"] -->|捨棄冗長 JSON 輸出| Tokens
+                                end
+
+                                subgraph PhotonEngine["Photon 推論引擎優化"]
+                                    CUDA["自訂融合 CUDA Kernels"] -->|減少重複 HBM 讀寫| Compute["提升 GPU 使用效率"]
+                                    Pipeline["CPU/GPU 異步調度並行"] -->|CPU 預先準備下一 Token 批次| Compute
+                                end
+                            end
+
+                            subgraph "Output[3. 即時控制應用 (以 Mario 遊戲為例)]"
+                                Compute -->|每幀 30ms / 30 FPS| Planner["規劃器 Planner (10-15 Tokens 規劃)"]
+                                Compute -->|每幀 1 Token 控制| Controller["控制器 Controller (即時動作指令: 跳、走、停)"]
+                                Planner & Controller -->|無掉幀運作| Robotics["🤖 機器人抓取 / 自動駕駛 / 實體控制"]
+                            end
+
+                            Preprocess --> ModelArch & Tokenization & PhotonEngine
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An end-to-end technical system architecture diagram of a real-time vision-language model optimized for a strict latency budget. The flow displays video frame preprocessing (optimized for ARM CPUs), the three optimization layers (MoE weight movement reduction, SuperBPE and grounding token compression, and custom fused CUDA kernels with CPU/GPU pipelining in the Photon engine), leading to a high-frequency real-time planner/controller loop (e.g. playing Mario at 30 FPS). Bright neon-magenta, deep purple, and cyber-pink palette.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk covers how the Moondream team designed an
+                            entire system for a real-time vision-language model
+                            (VLM), so the model doesn't "drop frames" on a video
+                            stream and can run at very low latency on real hardware.
+                        </p>
+                        <p>
+                            The speaker first lays out the background: traditional
+                            computer vision (YOLO, CNNs, etc.) works, but every task
+                            needs a whole ML team and expensive labeling, so it's
+                            only viable for a handful of high-value use cases. The
+                            new generation of VLMs offers a great developer
+                            experience — you just describe the task in natural
+                            language — but mainstream VLMs today are "too slow and
+                            too expensive," often taking several seconds per frame,
+                            which can't keep up with applications like robotics or
+                            camera tracking that need 30 FPS.
+                        </p>
+                        <p>
+                            He then draws a clear line between typical LLM inference
+                            engines and vision workloads. General engines (like
+                            vLLM) are designed for chat/long-context, multi-GPU,
+                            large models, optimized for "prefill + long-sequence
+                            decode," and can stream text slowly for a human to read;
+                            but a vision application receives frames one at a time,
+                            each of which must finish within tens of milliseconds,
+                            and it typically has to run on an edge device near the
+                            camera, with an extremely low tolerance for latency. If
+                            a robot arm stalls for 200ms, it might "miss the catch."
+                        </p>
+                        <p>
+                            To operate under this kind of latency budget, they made
+                            design choices at three layers: model architecture,
+                            tokenization, and the inference engine.
+                        </p>
+                        <p>
+                            On model architecture, they "upgraded" what had been a
+                            small dense model into a roughly 9B-parameter
+                            mixture-of-experts (MoE) — not to make it huge, but to
+                            speed up decode. That's because the real bottleneck
+                            during decode is HBM (high-bandwidth memory) weight
+                            movement, not compute; MoE activates only a small number
+                            of experts each time, reducing the amount of weight that
+                            needs to be moved per token at the same VRAM budget.
+                            Unlike typical large MoE setups, they don't push hard
+                            for even usage across experts, because the goal is
+                            "single-GPU, low latency," not distributed multi-GPU
+                            training. As a result, the model learned some
+                            "skill-specific experts" on its own — for example,
+                            object-detection requests frequently activate the same
+                            batch of experts, further stabilizing latency.
+                        </p>
+                        <p>
+                            For tokenization, they use an improved BPE called
+                            "SuperBPE," which breaks with the traditional tokenizer
+                            convention of always splitting on whitespace, allowing
+                            common phrases to merge across whitespace into a single
+                            token. This cuts token count by about 20% on general
+                            English, and by about 30% on vision-description-heavy
+                            corpora. That not only lowers inference latency, it's
+                            also equivalent to training on less "text volume" per
+                            token, directly saving training cost. In addition, for
+                            the common task of "locating an object's position," they
+                            designed dedicated grounding tokens and an extra
+                            decoder, representing box coordinates with a handful of
+                            dedicated tokens instead of emitting verbose JSON (full
+                            of numbers and commas). On a dense-detection task
+                            involving around 30 objects, Moondream needs only about
+                            100 output tokens, whereas a general-purpose VLM might
+                            generate thousands of tokens, driving latency up to the
+                            tens of seconds.
+                        </p>
+                        <p>
+                            On the inference side, they built a dedicated inference
+                            engine called Photon. This isn't the result of a single
+                            "magic optimization" — it's an accumulation of a bunch
+                            of 1–3% improvements. First, they wrote a large number
+                            of custom CUDA kernels shaped specifically for their own
+                            model, fusing what would normally be many separate
+                            pointwise operations in PyTorch (each step reading and
+                            writing activations from HBM) into a single kernel —
+                            reading in once, chaining several operators together
+                            on-chip, and writing back only once, cutting down
+                            repeated HBM access. They wrote more than twenty such
+                            kernels for this.
+                        </p>
+                        <p>
+                            He then discusses the problem of "keeping the GPU fed":
+                            every decode step needs two synchronization points
+                            between CPU and GPU (submitting the next batch of work,
+                            reading back results); naively "waiting for the previous
+                            step to fully finish before scheduling the next one"
+                            creates a lot of tiny gaps along the timeline that add
+                            up to a noticeable slowdown. The fix is to run
+                            scheduling work in parallel with GPU decode: while the
+                            GPU is computing the current token, the CPU has already
+                            prepared the batch for the next token, updated the
+                            KV-cache mapping, handled constrained decoding, and so
+                            on — ensuring the GPU can immediately pick up the next
+                            batch the instant it finishes, maximizing continuity.
+                        </p>
+                        <p>
+                            Interestingly, once the engine itself was fast enough,
+                            they found that on weaker CPUs (like the Jetson Orin)
+                            the new bottleneck became "image preprocessing is too
+                            slow," leaving the GPU idle waiting for frames. They
+                            ended up implementing their own faster image resizing
+                            and other preprocessing, faster than common open-source
+                            libraries, achieving nearly a 1.9x preprocessing speedup
+                            on weak CPUs.
+                        </p>
+                        <p>
+                            To let the model be deployed as close as possible to
+                            cameras and robots, they hand-tuned extensively for
+                            different hardware: various GPUs across the NVIDIA
+                            Ampere, Ada, Hopper, and Blackwell families each get
+                            custom kernels, as do edge boards like the Jetson Orin.
+                            On Apple silicon, rather than rewrite a second engine in
+                            MLX, they hooked their own kernels in through PyTorch's
+                            custom-op interface — keeping a single codebase while
+                            still achieving quite competitive performance.
+                        </p>
+                        <p>
+                            He closes with a few concrete numbers: on a B200, for
+                            single-request, frame-by-frame inference, it's about
+                            30ms per frame; if batching is allowed, it reaches about
+                            71 requests per second (equivalent to more than two
+                            30-FPS video streams). On a
+                            robotics/self-driving-oriented SoC like NVIDIA Thor,
+                            it's about 147ms; on a top-spec MacBook Pro, about 4.6
+                            images per second.
+                        </p>
+                        <p>
+                            Finally, he gives an intuitive demo using Super Mario
+                            World. In one evening, he wrote a simple framework that
+                            lets Moondream "watch" the game screen at about 30 FPS:
+                            a "planner" looks at the screen each time and produces a
+                            short-term plan of 10–15 tokens, while a "controller"
+                            outputs real-time control commands (like jump, walk,
+                            stop) at a rate of 1 token per frame. It still makes
+                            mistakes and dies occasionally, but building a
+                            vision-plus-behavior agent that can watch the screen and
+                            play the game on its own, in just a few hours,
+                            demonstrates the potential of low-latency VLMs. This
+                            example extends naturally to robotics and camera
+                            tracking: planning can update more slowly and
+                            asynchronously, while control can act continuously at
+                            high frequency and reliably, no longer shackled to
+                            expensive, laggy VLM inference.
+                        </p>
+                        <p>
+                            Overall, the core message of this talk is: to achieve
+                            "every machine can see," you can't just chase parameter
+                            count and model metrics — you need to redesign
+                            everything from model architecture and tokenization to
+                            the inference engine and preprocessing, all around the
+                            "latency budget," so a VLM can genuinely operate on edge
+                            devices, in real time.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/ZTYxdekag-k?si=xCiUgUtJgUAf_Swn" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

@@ -1,0 +1,750 @@
+<div class="lightbox" id="doc-47" role="dialog" aria-modal="true" aria-label="How Open Frontier Labs Actually Train Their Models">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    How Open Frontier Labs Actually Train Their Models
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        前沿開源實驗室如何訓練大模型：從架構優化到推理效率的抉擇
+                    </small>
+                </h3>
+                <p class="lb-sc">Sami, Prime Intellect</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>這部影片介紹了現代大型開源模型實驗室（以 Prime Intellect 與 Trinity/GLM 系列為例）如何透過折衷性能、模型能力與成本來設計和訓練模型——特別是針對以長序列、代理（Agents）以及重度強化學習（RL）訓練為核心的工作負載。</p>
+                <p><strong>影片主線</strong></p>
+                <p>講者 Sami（Prime Intellect 的研究負責人）首先簡要概述了他們的研發成果，例如 Intellect 3 的大規模強化學習（RL）後訓練（Post-training）、與 Arcee 合作建構的 Trinity 大模型，以及他們開源的訓練與強化學習工具鏈。演講的其餘部分致力於回答一個核心問題：如果今天的大部分成本都消耗在推理（Inference）端，且主要應用場景涉及長序列、工具調用和代理，那麼模型架構應該如何設計？</p>
+                <p>他將問題分解為兩個部分：</p>
+                <ol>
+                    <li>如何將推理從「記憶體頻寬受限（Memory-bound）」導向「運算受限（Compute-bound）」以提高效率。</li>
+                    <li>如何在不增加每個 Token 的運算量（FLOPs per token）的情況下，提升模型本身的能力（如稀疏化、MoE）。</li>
+                </ol>
+                <p><strong>一、 為什麼今天推理成本主導了一切？</strong></p>
+                <p>Sami 進行了估算：以類似 Kimi 的模型為例，假設預訓練（Pretraining）消耗 30T（兆）Token，後訓練再消耗 30T Token，但線上服務的累計使用量可能會達到百兆 Token 級別。計算下來，超過 70% 的總運算成本都流向了推理端——對於熱門的雲端 API 而言，這一比例甚至可能更高。</p>
+                <p>這意味著：在進行訓練時，問題不再僅僅是「如何降低訓練成本」——你必須從一開始就問：這種架構在真實的推理和長序列代理場景下的成本和延遲會是怎樣的？</p>
+                <p>因此，許多架構上的選擇（如 Attention 的形式、精度、是否採用 MoE 等）如今都是以「未來的推理成本與延遲」為主要考量，而不僅僅是驗證集上的損失值（Loss）或準確度。</p>
+                <p><strong>二、 推理的兩個階段：首字生成前（Prefill）與解碼（Decode）</strong></p>
+                <p>他將推理劃分為兩種模式：</p>
+                <ol>
+                    <li><strong>Prefill (預填充/首字估計)</strong>：一次性讀入所有輸入（系統提示詞、上下文、工具輸出等）並運行單次大型前向傳播。
+                        <br>▫ 與訓練類似：具備高度並行性與高運算利用率 -> 運算受限（Compute-bound）。
+                        <br>▫ 此階段較容易跑滿 GPU 的 FLOPs（算力限制）。
+                    </li>
+                    <li><strong>Decode (解碼/自迴歸生成階段)</strong>：每次僅處理「前一個 Token -> 下一個 Token」，具有高度序列性。
+                        <br>▫ 僅為了產生單一 Token，就必須將整層的模型權重搬移至運算單元（GPU 核心）。
+                        <br>▫ 在批次大小（Batch Size）較小時，大部分時間都花在等待記憶體搬移上 -> 記憶體頻寬受限（Memory-bound）。
+                        <br>▫ 雖然增大批次大小能提高整體吞吐量，但並不能降低單一用戶的延遲。
+                    </li>
+                </ol>
+                <p>因此，在現代 LLM 應用（特別是 Agent）中，真正的瓶頸在於<strong>解碼階段的記憶體頻寬與 KV 快取（KV Cache）的搬移</strong>，而非原始的算力（FLOPs）。</p>
+                <p><strong>三、 降低解碼延遲的常見技術</strong></p>
+                <p>他列出了幾種主流的優化技術並解釋了各自的權衡：</p>
+                <ol>
+                    <li><strong>Quantization (量化)</strong>：
+                        <br>▫ 將權重從 BF16 降低到 FP8 / NVFP4 或其他更低精度。
+                        <br>▫ 其目的並非降低訓練成本，而是：減小記憶體佔用 -> 加快資料搬移速度 -> 在記憶體受限場景下降低延遲。
+                        <br>▫ 然而，在預訓練期間使用極低精度（如 NVFP4）會降低訓練穩定性，需要額外處理數值不穩定問題。
+                    </li>
+                    <li><strong>Speculative Decoding (投機解碼)</strong>：
+                        <br>▫ 先由一個小模型草擬多個 Token（例如一次 8 個），再由大模型進行批次驗證，必要時覆寫部分 Token。
+                        <br>▫ 若小模型與大模型在半數以上的 Token 上達成共識，效果就相當於大模型一次「向前跳躍了多個步驟」。
+                        <br>▫ 本質上：它利用小模型將「一次搬移計算一個 Token」轉化為「一次搬移計算多個 Token」，將記憶體受限的工作負載轉化為更偏向運算受限的任務，從而同時改善吞吐量與延遲。
+                    </li>
+                    <li><strong>Parallelization (並行化/多卡切分)</strong>：
+                        <br>▫ 將模型權重切分至多張 GPU，每張 GPU 僅負責搬移與計算其分配到的部分。
+                        <br>▫ 在理想情況下，延遲會隨著 GPU 數量的增加而成比例下降，但實務上會因核心利用率下降、通信開銷（Communication Overhead）等因素而面臨邊際效應遞減。
+                    </li>
+                </ol>
+                <p>大多數這些方法都專注於優化「權重搬移」，但代理場景帶來了一個更棘手的問題：KV 快取。</p>
+                <p><strong>四、 代理場景：KV 快取成為真正的效能殺手</strong></p>
+                <p>在純粹的對話模式（短上下文）下，上述分析依然大致成立；但在代理模式下——伴隨著頻繁的工具調用、大量的程式碼、日誌與長文本輸入——序列長度（Sequence Length）呈爆炸式增長。</p>
+                <p>此時，一個新的瓶頸顯現：生成每個 Token 不僅需要搬移整層的模型權重，還需要搬移對應長度的 KV 快取（注意力機制中的 Key/Value 鍵值對）。更嚴重的是：</p>
+                <ul>
+                    <li>KV 快取的大小隨著「序列長度 × 層數 × 隱藏維度（Hidden Dimension）」呈線性甚至更高幅度的增長。</li>
+                    <li>每個用戶的 KV 快取是無法共享的（系統提示詞之後的所有對話都是個人專屬的）。</li>
+                    <li>在 100K（十萬）Token 的規模下，需要搬移的 KV 快取位元組數（Bytes）甚至可能超越模型權重本身的大小。</li>
+                </ul>
+                <p>其結果是：單就序列足夠長而言，不論批次（Batch）設得多大，你終將陷入「完全受限於記憶體頻寬」的境地。這導致 GPU 核心在等待 KV 快取搬入記憶體時處於閒置狀態——這本質上是在浪費算力與資金。</p>
+                <p>因此，如果如今你要為代理場景設計大模型，當務之急便是：<strong>如何在不讓模型變笨的前提下，減少 KV 快取的容量與傳輸開銷</strong>。</p>
+                <p><strong>五、 縮減 KV 快取的架構設計：注意力機制的演進</strong></p>
+                <p>他依序介紹了幾種設計方案：</p>
+                <ol>
+                    <li><strong>GQA / MLA / 低秩壓縮 (Low-rank Compression)</strong>：
+                        <br>▫ 核心思路：減少需要儲存與搬移的 Query/Key/Value 項目數量。
+                        <br>▫ 如 GQA（群組查詢注意力）與 MLA（多頭潛在注意力）等方法，將多個注意力頭進行聚合，或在低秩空間中計算注意力。
+                        <br>▫ 優點：直接縮減 KV 快取的大小，減緩記憶體壓力。
+                        <br>▫ 缺點：若壓縮過度，模型的表達能力會下降、智力受損——這成為了架構設計中需要反覆尋找平衡點的新維度。
+                    </li>
+                    <li><strong>Sliding Window (滑動窗口) / Linear Attention (線性注意力)</strong>：
+                        <br>▫ 滑動窗口：在訓練與推理時，每個位置僅關注最近的 N 個 Token（例如 512 個）。
+                        <br>▫ 線性注意力（例如 DeltaNet 家族）：以累加狀態（Accumulated State）取代完整的 KV 快取，帶有類似 RNN 的色彩。
+                        <br>▫ 優點：KV 快取的開銷僅取決於窗口或狀態大小，而與整個長序列無關。
+                        <br>▫ 缺點：如果整個模型完全依賴滑動窗口，它會遺忘久遠的重要資訊，在實務上無法成為一個出色的 LLM。
+                        <br>▫ <strong>結論</strong>：單純的滑動窗口或線性注意力不足以支撐起一個實用的 LLM——必須與全注意力（Full Attention）混合使用。
+                    </li>
+                    <li><strong>Hybrid Attention (混合注意力)</strong>：
+                        <br>▫ 實用做法：在大多數層使用開銷極低的注意力變體（如滑動窗口或線性注意力），僅保留少數幾層使用全注意力機制。
+                        <br>▫ 思路：大多數計算只需要進行「局部處理」，僅需少數層來處理長距離依賴與「全局整合」。這在保持模型可用性的同時，大幅降低了 KV 快取容量與 FLOPs。例如在 Trinity 架構中，在其 80 多層中，只有一小部分層被配置了全注意力。
+                        <br>▫ 這種方法實質上是<strong>將無法避免的二次方複雜度稀釋到少數層中</strong>，從而推遲系統陷入「完全記憶體受限」的臨界點。
+                    </li>
+                    <li><strong>Sparse Attention (稀疏注意力)</strong>：
+                        <br>▫ 核心思路：依然為所有 Token 保存完整的 KV 快取，但在實際計算注意力時，僅對排名前 K 個（Top-K）關鍵 Token 進行稠密注意力計算。K 值可由模型自行學習並選擇（例如 GSA：群組選擇性注意力 Grouped Selective Attention）。
+                        <br>▫ 結果：保留了「理論上能關注所有 Token」的表達能力。但實際的資料搬移與計算僅針對少數關鍵 Token，使成本逼近滑動窗口。
+                        <br>▫ 他引用了 GLM-5 的實驗：無論是一開始就用全注意力訓練，還是在訓練中途插入 GSA，最終的 Loss 幾乎相同，但推理效能得到了大幅提升。
+                        <br>▫ 局限性：KV 快取仍需完整儲存（記憶體容量佔用問題並未解決）——僅僅是「將其從 HBM 搬移至運算單元」的頻寬開銷變便宜了。
+                        <br>▫ <strong>總體而言，他認為</strong>：<strong>混合注意力 + 稀疏注意力</strong>是目前最適合代理型工作負載的演進方向。
+                    </li>
+                </ol>
+                <p><strong>六、 從記憶體受限重回運算受限：以「稀疏模型」提升模型能力</strong></p>
+                <p>一旦注意力機制的開銷被降低，推理重新回到「運算受限」的範疇，下一個問題便是：如何在不顯著增加每個 Token 運算量（FLOPs）的情況下，提升模型能力？</p>
+                <p>這正是「模型級稀疏化」派上用場之處，特別是 <strong>MoE (混合專家模型 Mixture-of-Experts)</strong>：</p>
+                <ol>
+                    <li><strong>稠密模型 (Dense Models) 的困境</strong>：
+                        <br>▫ 縮放定律（Scaling Laws）告訴我們模型規模越大越強，但稠密架構意味著：在每次推理步驟中，每一個額外的參數都必須被搬移並參與計算。
+                        <br>▫ 隨著參數規模的不斷擴大，像 GPT-3 這類的稠密模型已逼近實用性的極限——如果再變大，執行速度會慢到無法接受。
+                    </li>
+                    <li><strong>專家稀疏化 (Expert Sparsity) / MoE 解決方案</strong>：
+                        <br>▫ 將每個 FFN/MLP（前饋網絡）層拆分為多個「專家（Experts）」，每個 Token 僅會被路由（Routed）至其中少數幾個專家（例如 Top-2）。
+                        <br>▫ 其結果是：Total parameter count可以非常龐大（以儲存更多知識），但每個 Token 實際活化（Activated）的參數，依然保持與小型稠密模型相當的水平。
+                        <br>▫ GPT-4 級別的模型，以及幾乎所有主流的閉源與開源前沿模型（如 DeepSeek 等），都採用了這種設計。
+                    </li>
+                    <li><strong>工程與訓練挑戰</strong>：
+                        <br>▫ 路由器可能會發生「坍塌」（所有 Token 都被路由到同一個專家，退化為稠密模型）。
+                        <br>▫ 專家負載不均會導致部分 GPU 過載，而其他 GPU 閒置，這需要特殊的損失函數項與負載平衡（Load Balancing）技術。
+                        <br>▫ 實作從「大型矩陣乘法」轉變為「許多小矩陣乘法加上訊息傳遞」，這使得編譯器、通信與任務調度都變得複雜得多。
+                    </li>
+                    <li><strong>成功案例：DeepSeek-V3 等</strong>：
+                        <br>▫ 他提到了一個公開實例：總參數約 1.6T（兆），但每個 Token 僅活化 48B（十億）參數。
+                        <br>▫ 結果：其訓練與推理成本甚至低於訓練一個 70B 級別的稠密模型，但其能力與表達空間卻更接近「萬億參數（Trillion-parameter）」模型。
+                        <br>▫ <strong>結論</strong>：MoE / 專家並行是目前在不暴增推理成本的前提下提升模型能力的關鍵技術，並已成為主流前沿架構的標準配備。
+                    </li>
+                </ol>
+                <p><strong>七、 總結：前沿實驗室在設計模型時究竟在優化什麼？</strong></p>
+                <p>Sami 最後將整個演進歸納為兩個<strong>「設計軸線」</strong>：</p>
+                <ol>
+                    <li><strong>高效注意力機制 (Efficient Attention)</strong>：降低注意力計算與 KV 快取的記憶體開銷，盡可能將推理推向「運算受限」狀態，以充分利用 GPU 的算力。技術包含：GQA/MLA、滑動窗口、線性注意力、混合注意力以及稀疏注意力（如 GSA 等）。</li>
+                    <li><strong>模型稀疏化 (Model Sparsity)</strong>：透過 MoE 與專家並行，在不增加每個 Token 運算量的情況下，大幅提高總參數規模與表達能力。這能讓模型變得更強大，在相同的推理成本下，更好地處理複雜的代理任務。</li>
+                </ol>
+                <p>總結而言，當今的前沿開源實驗室（如 Trinity、GLM-5、以及 DeepSeek 家族）在架構設計上正走向趨同的道路：</p>
+                <ul>
+                    <li><strong>超大規模但稀疏的模型</strong>（兆級總參數，百億級活化參數）。</li>
+                    <li><strong>混合注意力或稀疏注意力設計</strong>，以支持長序列的 Agent 場景。</li>
+                    <li><strong>每一項決策都受到推理成本與延遲的強烈驅動</strong>，而非僅僅追求基準測試（Benchmarks）的精準度。</li>
+                </ul>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「推理經濟學」取代「訓練指標優先」</strong>：隨着 AI 代理落地，大模型 70% 以上的生命週期算力成本發生在推理端（特別是長序列、頻繁工具調用的 Agent 應用）。前沿實驗室的設計哲學已發生典範轉移：模型架構（如 Attention 壓縮與 MoE 路由）的設計首要考量是「Serving 成本與解碼延遲」，而非單純的驗證集 Loss。</li>
+                    <li><strong>Decode 階段的「記憶體頻寬飢餓」</strong>：推理的瓶頸不在 GPU 算力，而是在自迴歸解碼時，每生成一個 Token 就必須把幾百 GB 的模型權重與極長的 KV Cache 從顯示記憶體（HBM）搬移到運算核心。這導致 GPU 算力經常處於閒置。投機解碼與 MLA 本質上都是為了解決「記憶體頻寬受限（Memory-bound）」的工程突圍。</li>
+                    <li><strong>混合注意力（Hybrid Attention）與 MoE 稀疏化的共生</strong>：為了解決長上下文造成的 KV Cache 記憶體爆炸，最新的趨勢是「稀釋二次方複雜度」。即 80% 的層使用滑動窗口或線性注意力，僅保留 20% 的層使用全注意力；同時結合 MoE 專家並行（如 DeepSeek-V3），讓模型具備兆級參數的知識容量，卻只消耗百億級參數的推理 FLOPs，這是達成「Token 經濟豐饒」的必經之路。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>MLA 與低精度量化（如 NVFP4）的硬體相依性</strong>：台灣半導體與伺服器供應鏈在面對 FP8/FP4 等極低精度量化，以及如 MLA 等新型 Attention 機制的硬體加速支援上，有哪些規格設計與晶片封裝（如 CoWoS 頻寬限制與 HBM 的高熱耗散）的挑戰？</li>
+                    <li><strong>企業私有化部署 MoE 的門檻與突圍</strong>：雖然 MoE 模型活化參數小，但為了載入兆級總參數，仍需要極大的顯示記憶體容量（通常需要 8 張 H200/B200 等多卡並行）。對於台灣大多數預算有限、無法負擔大型 GPU 叢集的企業，如何利用混合注意力與量化模型，在單卡或雙卡環境下實現長上下文 Agent 的落地？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        Inference["AI 代理推理任務 (Inference)"] --> Mode{"推理階段模式"}
+                        
+                        Mode --> |"1. Prefill (預填充)"| CB["運算受限 (Compute-bound)<br>高度並行，跑滿 GPU FLOPs"]
+                        Mode --> |"2. Decode (自迴歸解碼)"| MB{"記憶體頻寬受限 (Memory-bound)<br>Token 逐字生成，GPU 閒置等待搬移"}
+
+                        MB --> MB_Sol1["量化 (Quantization)<br>BF16 -> FP8 / NVFP4 (縮小權重)"]
+                        MB --> MB_Sol2["投機解碼 (Speculative Decoding)<br>小模型草擬 + 大模型驗證 (減少搬移次數)"]
+                        MB --> MB_Sol3["KV 快取優化 (KV Cache Optimization)<br>解決長序列 Agent 記憶體爆炸"]
+
+                        MB_Sol3 --> Axis1{"設計軸 1: 高效注意力 (Efficient Attention)"}
+                        Axis1 --> GQA["GQA / MLA<br>低秩壓縮 KV 鍵值對"]
+                        Axis1 --> Hybrid["混合注意力 (Hybrid Attention)<br>多數層用滑動窗口/線性，少數層用全注意力"]
+                        Axis1 --> Sparse["稀疏注意力 (Sparse Attention)<br>保留全快取，僅對 Top-K Token 進行 Dense 計算"]
+
+                        Inference --> Axis2{"設計軸 2: 模型稀疏化 (Model Sparsity)"}
+                        Axis2 --> MoE["混合專家模型 (MoE / Expert Parallelism)"]
+                        MoE --> MoE_Detail["超大總參數 (儲存兆級知識)<br>小部分活化參數 (控制推理 FLOPs)"]
+                        
+                        GQA & Hybrid & Sparse & MoE_Detail --> Target["低成本、低延遲的長序列 Agent 推理"]
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture map showcasing the design choices for optimizing frontier LLMs. It divides the space into 'Decode Stage Memory Bottlenecks' and shows two main optimization axes: 'Efficient Attention' (GQA/MLA, Hybrid Attention, Sparse Attention) and 'Model Sparsity' (MoE / Expert Parallelism). Flat blueprint design style, clear groupings, with distinct colors representing compute-bound vs memory-bound bottlenecks.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video covers how modern large open-model labs
+                            (using Prime Intellect and the Trinity/GLM series as
+                            examples) design and train models by trading off between
+                            performance, capability, and cost — especially for
+                            workloads centered on long sequences, agents, and
+                            RL-heavy training.
+                        </p>
+                        <p>Main thread of the video</p>
+                        <p>
+                            The speaker, Sami (Head of Research at Prime Intellect),
+                            starts by briefly summarizing their results, such as
+                            Intellect 3's large-scale RL post-training, the Trinity
+                            large model built in collaboration with Arcee, and their
+                            open-sourced training/RL toolchain. The rest of the talk
+                            is devoted to answering one core question:<br />
+                            If most of today's cost goes into inference, and the use
+                            cases involve long sequences, tool calls, and agents,
+                            how should the model architecture be designed?
+                        </p>
+                        <p>He breaks the question down into two parts:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    How to push inference from being \"memory-bound\"
+                                    toward \"compute-bound\" to improve efficiency.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    How the model itself can become more capable
+                                    without increasing FLOPs per token
+                                    (sparsification, MoE).
+                                </p>
+                            </li>
+                        </ol>
+                        <p>I. Why does inference cost dominate everything today?</p>
+                        <p>
+                            Sami worked through an estimate: taking a Kimi-like
+                            model as an example, suppose pretraining uses 30T tokens
+                            and post-training another 30T, but cumulative usage from
+                            online serving could reach the hundred-trillion-token
+                            scale. Doing the math, over 70% of total compute cost
+                            goes to inference — and it could be even higher for
+                            popular cloud APIs.
+                        </p>
+                        <p>
+                            This means:<br />
+                            when training, the question is no longer just \"how do we
+                            make training cheap\" — you have to ask from the very
+                            start:
+                        </p>
+                        <p>
+                            What will this architecture's cost and latency look like
+                            in real inference and long-sequence agent scenarios?
+                        </p>
+                        <p>
+                            As a result, many architectural choices (the form of
+                            attention, precision, whether to use MoE, etc.) are now
+                            made with \"future inference cost and latency\" as the
+                            primary consideration, not just validation-set
+                            loss/accuracy.
+                        </p>
+                        <p>II. The two phases of inference: Prefill vs. Decode</p>
+                        <p>He splits inference into two modes:</p>
+                        <ol>
+                            <li>
+                                Prefill:<br />
+                                Ingests the entire input in one go (system prompt,
+                                context, tool output, etc.) and runs a single large
+                                forward pass.
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Similar to training: high parallelism, high compute
+                            utilization → compute-bound.
+                        </p>
+                        <p>▫ This phase can more easily saturate GPU FLOPs.</p>
+                        <ol start="2">
+                            <li>
+                                Decode (autoregressive generation phase):<br />
+                                Processes only \"previous token → next token\" at a
+                                time, and is highly sequential.
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ The entire layer's weights must be moved to the
+                            compute unit just to produce a single token.
+                        </p>
+                        <p>
+                            ▫ With small batches, most of the time is spent waiting
+                            on memory transfers → memory-bound.
+                        </p>
+                        <p>
+                            ▫ Increasing batch size improves throughput, but doesn't
+                            reduce latency for a single user.
+                        </p>
+                        <p>
+                            So in modern LLM applications (especially agents), the
+                            real bottleneck is:<br />
+                            memory bandwidth and KV cache handling during the decode
+                            phase — not raw FLOPs.
+                        </p>
+                        <p>III. Common techniques for reducing decode latency</p>
+                        <p>
+                            He lists several mainstream optimization techniques and
+                            explains the trade-offs of each:
+                        </p>
+                        <ol>
+                            <li>Quantization</li>
+                        </ol>
+                        <p>
+                            ▫ Lowering weights from BF16 down to FP8 / NVFP4 or
+                            other lower precisions.
+                        </p>
+                        <p>
+                            ▫ The goal isn't cheaper training, but rather:<br />
+                            smaller memory footprint → faster transfers → lower
+                            latency in memory-bound scenarios.
+                        </p>
+                        <p>
+                            ▫ But using extremely low precision (like NVFP4) during
+                            pretraining makes training less stable, requiring extra
+                            handling of numerical instability.
+                        </p>
+                        <ol start="2">
+                            <li>Speculative Decoding</li>
+                        </ol>
+                        <p>
+                            ▫ A small model first drafts multiple tokens (e.g., 8 at
+                            a time), and the large model then verifies them in a
+                            batch, overwriting some as needed.
+                        </p>
+                        <p>
+                            ▫ If the small and large models agree on more than half
+                            the tokens, it's effectively as if the large model
+                            \"skipped ahead many steps\" at once.
+                        </p>
+                        <p>
+                            ▫ In essence: it uses a small model to turn \"moving one
+                            token at a time\" into \"moving multiple tokens at a
+                            time,\" converting a memory-bound workload into something
+                            more compute-heavy, which improves both throughput and
+                            latency.
+                        </p>
+                        <ol start="3">
+                            <li>Parallelization (sharding across GPUs)</li>
+                        </ol>
+                        <p>
+                            ▫ Splitting weights across multiple GPUs, each
+                            responsible for moving and computing its portion.
+                        </p>
+                        <p>
+                            ▫ Ideally, latency scales down roughly by the number of
+                            GPUs, but in practice it suffers diminishing returns due
+                            to reduced kernel efficiency, communication overhead,
+                            and so on.
+                        </p>
+                        <p>
+                            Most of these methods focus on optimizing \"weight
+                            movement,\" but agent scenarios bring an even bigger
+                            problem: KV cache.
+                        </p>
+                        <p>IV. Agent scenarios: KV cache becomes the real killer</p>
+                        <p>
+                            In pure chat mode (short context), the analysis above
+                            still roughly holds;<br />
+                            but in agent mode — with frequent tool calls, large
+                            amounts of code, logs, and long-text input — sequence
+                            length explodes.
+                        </p>
+                        <p>
+                            At this point, a new bottleneck emerges:<br />
+                            generating each token requires moving not just the full
+                            layer weights, but also the KV cache (the attention
+                            key/value pairs) of the corresponding length.<br />
+                            What's more:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    KV cache size grows linearly, or at an even
+                                    higher rate, with \"sequence length × number of
+                                    layers × hidden dimension.\"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Each user's KV cache cannot be shared
+                                    (everything after the system prompt is
+                                    personalized to that interaction).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    At the 100K-token scale, the number of bytes
+                                    that need to be moved for the KV cache can even
+                                    exceed that of the model weights themselves.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The result:<br />
+                            as long as the sequence is long enough, you will
+                            eventually fall into a regime where \"no matter how large
+                            the batch is, you're always memory-bound.\"<br />
+                            → GPU cores sit idle while waiting for the KV cache to
+                            move through memory — effectively burning money.
+                        </p>
+                        <p>
+                            So if you're designing a large model for agent use
+                            today, the top priority becomes:
+                        </p>
+                        <p>
+                            How to reduce the size and transfer cost of the KV cache
+                            without making the model \"dumber.\"
+                        </p>
+                        <p>
+                            V. Architectural designs to reduce KV cache: the
+                            evolution of attention
+                        </p>
+                        <p>He walks through several design approaches in turn:</p>
+                        <ol>
+                            <li>GQA / MLA / Low-rank compression</li>
+                        </ol>
+                        <ul>
+                            <li>
+                                <p>
+                                    Idea: reduce the number of Query/Key/Value
+                                    entries that need to be stored/moved.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Approaches like GQA (grouped-query attention)
+                                    and MLA (multi-head latent attention) aggregate
+                                    multiple heads or perform attention in a
+                                    low-rank space.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Advantage: directly reduces KV cache size,
+                                    easing memory pressure.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Disadvantage: if compressed too aggressively,
+                                    expressiveness drops and the model gets dumber —
+                                    this becomes a new design dimension that needs
+                                    to be swept over.
+                                </p>
+                            </li>
+                        </ul>
+                        <ol start="2">
+                            <li>Sliding Window / Linear Attention</li>
+                        </ol>
+                        <ul>
+                            <li>
+                                <p>
+                                    Sliding window: each position only attends to
+                                    the most recent N tokens (e.g., 512), both
+                                    during training and inference.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Linear attention (such as the DeltaNet family):
+                                    replaces the full KV cache with an accumulated
+                                    state, somewhat in the spirit of an RNN.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Advantage: KV cache cost now depends only on the
+                                    window or state size, not the entire sequence.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But: if the entire model relies solely on
+                                    sliding windows, it will \"forget\" important
+                                    information from farther back, and in practice
+                                    fails to produce a good LLM.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Conclusion:<br />
+                            pure sliding-window or pure linear attention isn't
+                            enough to support a practical LLM — it needs to be mixed
+                            with full attention.
+                        </p>
+                        <ol start="3">
+                            <li>Hybrid Attention</li>
+                        </ol>
+                        <ul>
+                            <li>
+                                <p>
+                                    Practical approach: use cheap attention variants
+                                    like sliding-window or linear attention for most
+                                    layers, while keeping a small number of layers
+                                    with full attention.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Idea:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Most computation only needs \"local processing,\" while
+                            a small number of layers handle long-range dependencies
+                            and \"global integration.\"
+                        </p>
+                        <p>
+                            ▫ This substantially cuts costs on both KV cache and
+                            FLOPs while keeping the model usable.
+                        </p>
+                        <ul>
+                            <li>
+                                For example, in an architecture like Trinity, only a
+                                subset of its 80+ layers is given full attention.
+                            </li>
+                        </ul>
+                        <p>
+                            This approach essentially \"dilutes the unavoidable
+                            quadratic complexity down to a small number of layers,\"
+                            pushing back the threshold at which you fall into being
+                            \"fully memory-bound.\"
+                        </p>
+                        <ol start="4">
+                            <li>Sparse Attention</li>
+                        </ol>
+                        <ul>
+                            <li>Core idea:</li>
+                        </ul>
+                        <p>
+                            ▫ Still maintain a KV cache for all tokens, but when
+                            actually computing attention, only perform dense
+                            attention over the top-K tokens.
+                        </p>
+                        <p>
+                            ▫ K can be learned and selected by the model itself
+                            (e.g., GSA: Grouped Selective Attention).
+                        </p>
+                        <ul>
+                            <li>Result:</li>
+                        </ul>
+                        <p>
+                            ▫ It retains the expressiveness of being \"theoretically
+                            able to attend to all tokens,\"
+                        </p>
+                        <p>
+                            ▫ while actual data movement and computation only target
+                            a small number of key tokens, bringing the cost close to
+                            that of a sliding window.
+                        </p>
+                        <ul>
+                            <li>
+                                He cites an experiment from GLM-5:<br />
+                                whether training with full attention or inserting
+                                GSA partway through training, the loss ends up
+                                nearly identical, but performance improves
+                                substantially.
+                            </li>
+                        </ul>
+                        <p>Limitation:</p>
+                        <ul>
+                            <li>
+                                The KV cache still needs to be fully stored (the
+                                memory footprint issue remains) — it's just that
+                                \"moving it from HBM to the compute unit\" becomes
+                                cheaper.
+                            </li>
+                        </ul>
+                        <p>
+                            Overall, he believes:<br />
+                            hybrid + sparse attention is currently the most
+                            promising direction for agent-type workloads.
+                        </p>
+                        <p>
+                            VI. After moving from memory-bound to compute-bound:
+                            boosting capability with \"sparse models\"
+                        </p>
+                        <p>
+                            Once the attention side has become \"cheap enough,\"
+                            inference re-enters compute-bound territory, and the
+                            next question becomes:
+                        </p>
+                        <p>
+                            How can the model become more capable without
+                            significantly increasing FLOPs per token?
+                        </p>
+                        <p>
+                            This is where \"model-level sparsification\" comes in,
+                            especially MoE (Mixture-of-Experts):
+                        </p>
+                        <ol>
+                            <li>The dilemma of dense models</li>
+                        </ol>
+                        <p>
+                            ▫ Scaling laws tell us that bigger models get stronger,
+                            but a dense architecture means:<br />
+                            every extra parameter has to be moved and computed on at
+                            every single inference step.
+                        </p>
+                        <p>
+                            ▫ After scaling all the way up, dense models like GPT-3
+                            were already nearing the limits of practicality — any
+                            bigger, and they'd simply be too slow.
+                        </p>
+                        <ol start="2">
+                            <li>The Expert Sparsity / MoE solution</li>
+                        </ol>
+                        <p>
+                            ▫ Split each FFN/MLP layer into multiple \"experts,\" with
+                            each token routed through only a small number of them
+                            (e.g., top-2).
+                        </p>
+                        <p>▫ As a result:</p>
+                        <p>
+                            ⁃ Total parameter count can be very large (storing more
+                            knowledge),
+                        </p>
+                        <p>
+                            ⁃ but the number of parameters actually activated per
+                            token stays close to that of a smaller dense model.
+                        </p>
+                        <p>
+                            ▫ GPT-4-class models, and nearly all major closed- and
+                            open-source frontier models (DeepSeek and others), adopt
+                            this kind of design.
+                        </p>
+                        <ol start="3">
+                            <li>Engineering and training challenges</li>
+                        </ol>
+                        <p>
+                            ▫ The router can \"collapse\" (all tokens get routed to
+                            the same expert → degenerating into a dense model).
+                        </p>
+                        <p>
+                            ▫ Uneven distribution can overload some GPUs while
+                            leaving others idle, requiring special loss terms and
+                            load-balancing techniques.
+                        </p>
+                        <p>
+                            ▫ Implementation shifts from \"large matrix
+                            multiplication\" to \"many small matrices plus message
+                            passing,\" making compilers, communication, and
+                            scheduling all considerably more complex.
+                        </p>
+                        <ol start="4">
+                            <li>Success stories: DeepSeek-V3 and others</li>
+                        </ol>
+                        <p>
+                            ▫ He mentions a public example:<br />
+                            roughly 1.6T total parameters, but only 48B \"active.\"
+                        </p>
+                        <p>▫ Result:</p>
+                        <p>
+                            ⁃ Training and inference costs even come in lower than
+                            training a 70B-class dense model,
+                        </p>
+                        <p>
+                            ⁃ yet its capacity and expressiveness are much closer to
+                            those of a \"trillion-parameter\" model.
+                        </p>
+                        <p>
+                            Conclusion:<br />
+                            MoE / expert parallelism is currently the key technique
+                            for boosting capability without blowing up inference
+                            cost, and it has become part of mainstream frontier
+                            architectures.
+                        </p>
+                        <p>
+                            VII. Summary: what are frontier labs actually optimizing
+                            for when designing models?
+                        </p>
+                        <p>
+                            Sami finally distills the whole story into two \"design
+                            axes\":
+                        </p>
+                        <ol>
+                            <li>Efficient Attention</li>
+                        </ol>
+                        <p>
+                            ▫ Drive down the memory cost of attention and the KV
+                            cache,
+                        </p>
+                        <p>
+                            ▫ pushing inference toward compute-bound as much as
+                            possible so GPU FLOPs can be fully utilized.
+                        </p>
+                        <p>
+                            ▫ Techniques include: GQA/MLA, sliding window, linear
+                            attention, hybrid attention, and sparse attention (GSA,
+                            etc.).
+                        </p>
+                        <ol start="2">
+                            <li>Model Sparsity</li>
+                        </ol>
+                        <p>
+                            ▫ Through MoE / expert parallelism, without increasing
+                            FLOPs per token,<br />
+                            substantially increase total parameter count and
+                            representational capacity.
+                        </p>
+                        <p>
+                            ▫ This lets the model become stronger and better able to
+                            handle complex agent tasks at the same inference cost.
+                        </p>
+                        <p>
+                            Taken together, today's frontier open labs (such as the
+                            Trinity, GLM-5, and DeepSeek families they're involved
+                            with) are largely converging on the same direction:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Massive but sparse models (trillion-scale total
+                                    parameters, with tens of billions of active
+                                    parameters),
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Hybrid or sparse attention designs to support
+                                    long-sequence agent scenarios,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    and every decision is strongly driven by
+                                    inference cost and latency, rather than just
+                                    benchmark accuracy.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/JEoG1v62APM?si=OA-yhaQQRsws71Ww" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

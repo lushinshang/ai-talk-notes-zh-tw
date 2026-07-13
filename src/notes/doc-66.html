@@ -1,0 +1,681 @@
+<div class="lightbox" id="doc-66" role="dialog" aria-modal="true" aria-label="Recursively Self-Improving Agents as Autonomous Software Engineering">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #16a34a">H · BI 與產品資料飛輪</span>
+                <h3>
+                    Recursively Self-Improving Agents as Autonomous Software Engineering
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        遞迴自我優化 Agent：自主軟體工程維護的落地實踐
+                    </small>
+                </h3>
+                <p class="lb-sc">Factory</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    此影片解釋了 Factory 如何將「自我優化 Agent (self-improving agents)」用於自動化的軟體工程維護與優化。他們讓旗下的 Agent「Droid」持續從真實用戶行為中學習、自動提交 PR (合併請求) 並修復自身的 Bug，而人類工程師僅需負責最後的品味把關與決策。
+                </p>
+                <p>
+                    <strong>影片核心要點：</strong>
+                </p>
+                <p>
+                    講者首先描述了當前的現狀：LLM 與 Agent 雖然已經讓「撰寫程式碼」變得非常快速，但「整體的工程交付速度 (velocity)」並未成比例提升。真正的瓶頸已轉移至：
+                </p>
+                <ul>
+                    <li>
+                        <p>在實際生產環境 (Production) 中「發現」問題</p>
+                    </li>
+                    <li>
+                        <p>決定「哪些問題值得修復」</p>
+                    </li>
+                    <li>
+                        <p>驗證變更是否「確實在不破壞任何既有功能的前提下，讓系統變得更好」</p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>1. 「信號到修復 (Signal-to-Fix)」自動化閉環</strong>
+                </p>
+                <p>
+                    Factory 建立了一個通用的「信號 → 修復」自動化閉環，並將其應用於自家的程式碼庫：
+                </p>
+                <ol>
+                    <li><strong>檢測 (Detection)：</strong>從真實使用會話中收集信號。</li>
+                    <li><strong>分流 (Triage)：</strong>識別出值得處理的模式，並將其撰寫成工作票券 (ticket)。</li>
+                    <li><strong>執行 (Execution)：</strong>Droid 根據工作票券自動建立 PR 並新增測試。</li>
+                    <li><strong>驗證 (Validation)：</strong>經過多層自動化 QA 與安全檢查。</li>
+                    <li><strong>合併與部署 (Merge &amp; Deploy)</strong></li>
+                    <li><strong>監控 (Monitoring)：</strong>檢查修復上線後，各項指標與用戶體驗是否確實提升。</li>
+                </ol>
+                <p>
+                    關鍵在於：Agent 不僅僅用於「撰寫 PR」這一步驟——它們幾乎參與了整個閉環，而人類僅在最後的「PR 審查與核准」階段介入。
+                </p>
+                <p>
+                    <strong>2. 「Signals」：線上評估系統</strong>
+                </p>
+                <p>
+                    他們內部開發了一套名為「Signals」的線上評估 (online eval) 系統，每天以批次工作 (batch job) 方式執行一次：
+                </p>
+                <ul>
+                    <li>
+                        <p>使用 LLM 作為裁判 (LLM judge) 來閱讀「用戶與 Agent」的互動會話。</p>
+                    </li>
+                    <li>
+                        <p>為每個會話產生三種結構化的標註 (annotations)：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ <strong>摩擦力 (friction)：</strong>用戶「雖然完成了任務，但過程很坎坷」的痛點（例如反覆修改指令、上下文混淆、錯誤的預設值等）。
+                </p>
+                <p>
+                    ▫ <strong>驚艷時刻 (delight)：</strong>Agent「超出預期並贏得信任」的瞬間。
+                </p>
+                <p>
+                    ▫ <strong>特徵構面 (facets)：</strong>包含任務類型、意圖、技術堆疊、語言等上下文背景。
+                </p>
+                <p>這些標註特點如下：</p>
+                <ul>
+                    <li>
+                        <p>附帶指向原始會話的證據/引用，但只使用摘要與標籤而非逐字轉錄，且僅在彙整層級進行分析以保護個人隱私。</p>
+                    </li>
+                    <li>
+                        <p>可用於識別哪些「體驗摩擦」會導致用戶在中途放棄會話。</p>
+                    </li>
+                </ul>
+                <p>他們發現的一些有趣模式包括：</p>
+                <ul>
+                    <li>
+                        <p>頻繁的「分支切換」與不良的會話結果高度相關（Agent 在不同環境間被拉扯）。</p>
+                    </li>
+                    <li>
+                        <p>上下文流失（context churn，上下文反覆重置）是用戶「即將放棄會話」的領先指標。</p>
+                    </li>
+                </ul>
+                <p>
+                    所有這些都是透過 Signals 系統的聚類與分類法自發顯現的，不需要預先定義任何明確的評估集 (eval set)。
+                </p>
+                <p>
+                    <strong>3. Droid 的自動分流與 Ticket 建立</strong>
+                </p>
+                <p>
+                    一旦某個摩擦模式累積了足夠的數據，下一步就是讓 Droid 扮演自己的數據科學家：
+                </p>
+                <ul>
+                    <li>
+                        <p>使用「信號分析技能」查詢數據庫、將摩擦進行聚類，並找出問題模式。</p>
+                    </li>
+                    <li>
+                        <p>比對現有的 tickets/PRs 以排除重複工作。</p>
+                    </li>
+                    <li>
+                        <p>如果是全新問題：自動開啟 Linear 工作票券、指派負責人，並給予建議的優先級與標籤。</p>
+                    </li>
+                </ul>
+                <p>
+                    例如：他們曾發現某個工具呼叫頻繁逾時，導致 Agent 不斷重試，白白浪費時間與 Token 成本——這被系統自動提煉成一張可執行的 ticket。
+                </p>
+                <p>
+                    <strong>4. Droid 自動提交 PR，但不能成為自己程式碼的唯一審查者</strong>
+                </p>
+                <p>
+                    在獲得 Linear 指派的工作票券後，Droid 會：
+                </p>
+                <ul>
+                    <li>
+                        <p>閱讀票券內容，理解程式碼庫，並進行根本原因分析 (RCA)。</p>
+                    </li>
+                    <li>
+                        <p>撰寫修復程式碼與防退化測試 (regression tests)。</p>
+                    </li>
+                    <li>
+                        <p>執行自身的「建立/修改 PR」技能：自我檢查至少一次，確保建置 (build)、型別檢查 (type check)、代碼檢查 (lint) 與測試全部通過。</p>
+                    </li>
+                </ul>
+                <p>
+                    然而，講者強調 <strong>Agent 不能是其變更的唯一驗證者</strong>，因為：
+                </p>
+                <ul>
+                    <li>它們寫的測試往往只能「證明自己剛剛寫的實現是正確的」，而非「檢查行為是否符合原本的意圖」。</li>
+                </ul>
+                <p>
+                    因此，他們設計了一整套自動化關卡，必須在「送交人類審查之前」全數通過。
+                </p>
+                <p>
+                    <strong>5. 多重 QA 閘門：將人類時間留給最具影響力的層級</strong>
+                </p>
+                <p>在人類看到 Droid 的 PR 之前，它必須通過：</p>
+                <ol>
+                    <li>
+                        <strong>防退化測試與評測 (Evals)：</strong>包含標準單元/整合測試，以及從真實失敗案例演變而來的合成會話與評估，還有 A/B 測試和並排對比。
+                    </li>
+                    <li>
+                        <strong>獨立的 Agent Code Review：</strong>由另一個「沒有寫這段代碼」的獨立 Agent 進行審查，檢查正確性、編碼風格與規範，最重要的是驗證「該 PR 聲稱要解決的問題是否真的被解決了」。
+                    </li>
+                    <li>
+                        <strong>安全審查：</strong>多個 Agent 對每次的程式碼變更進行 STRIDE 威脅建模，尋找潛在的安全漏洞。
+                    </li>
+                    <li>
+                        <strong>端到端 QA：</strong>這是最沉重、最耗時也最關鍵的一步。針對所有變更的介面，多個 Agent 會啟動真實的產品介面並像真實用戶一樣進行操作。例如在 TUI（文字用戶介面）中，Droid 會實際開啟 TUI、輸入訊息並完成任務，以確保沒有影響用戶體驗的退化。
+                    </li>
+                </ol>
+                <p>通過上述所有關卡後，PR 才會移交至：</p>
+                <ol start="5">
+                    <li>
+                        <strong>人類審查與批准：</strong>此時人類基本上不需要再花精力去尋找微小的 Bug，關注焦點主要在於：
+                        <p>⁃ 從產品與策略角度來看，這個變更真的是我們想要的嗎？</p>
+                        <p>⁃ 在設計與架構上，這段程式碼的放置與抽象化是否正確？</p>
+                    </li>
+                </ol>
+                <p>
+                    之後，便進入正常的合併與部署流程，Droid 也會協助自動化發布。
+                </p>
+                <p>
+                    這帶來的成效是：從「用戶遇到障礙」到「問題被修復並上線」的時間急遽縮短，且大部分流程在無人看守的情況下自動完成。
+                </p>
+                <p>
+                    <strong>6. 成效與局限性</strong>
+                </p>
+                <p>他們觀察到：</p>
+                <ul>
+                    <li>
+                        <p>許多 PR 都是在修復邊角案例 (edge cases)，這在技術上非常適合自動合併。</p>
+                    </li>
+                    <li>
+                        <p>大約 70% 的此類 PR 只需要人類審查員給予一個「LGTM」即可合併，幾乎不需要任何修改。</p>
+                    </li>
+                    <li>
+                        <p>然而，以下領域仍有最大的優化空間：</p>
+                    </li>
+                </ul>
+                <p>▫ 問題本身難以診斷或重現。</p>
+                <p>▫ 執行環境極為特殊。</p>
+                <p>▫ 產品行為非常開放（open-ended），多種設計選擇在邏輯上都說得通。</p>
+                <p>
+                    在這些情況下，人類對於「產品意圖與品味 (taste)」的掌控依然不可或缺。例如：Agent 寫的提示詞往往過於冗長，而產品團隊更偏好「簡短精煉」——這種折衷選擇並非評估指標能輕易量化的。
+                </p>
+                <p>
+                    簡言之，自動化可以吞下大量「定義明確、可局部修補」的工作，但產品方向與細膩體驗仍需由人類掌舵。
+                </p>
+                <p>
+                    <strong>7. 推廣至任何產品團隊</strong>
+                </p>
+                <p>
+                    最後，講者將此閉環進行了抽象化，認為任何產品都能採用類似的架構：
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>輸入：</strong>你可能已經擁有了日誌、指標與遙測數據 (telemetry)。</p>
+                    </li>
+                    <li>
+                        <p><strong>驗證：</strong>強化測試與評估，建立與真實失敗案例相連的合成評估集。</p>
+                    </li>
+                    <li>
+                        <p><strong>自主性：</strong>讓 Agent 參與：尋找問題信號、自動開 Ticket、自動提交修復與測試，以及自動執行多層 QA 與安全檢查。</p>
+                    </li>
+                </ul>
+                <p>
+                    Factory 也將他們內部使用的審查/QA 能力產品化，讓用戶能直接透過類似 `/install QA`、`/install review`、`/install security review` 的指令套用相同的管線。
+                </p>
+                <p>
+                    <strong>他的最終結論：</strong><br />
+                    如果你將此「信號到修復」的閉環應用於自家的軟體並持續運作，你所關心的指標（體驗、可靠性等）將會持續改善，且這種優勢會隨著時間不斷累積，從而解放你的團隊，讓他們將精力投入在更具影響力、更有趣的問題上。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>軟體交付瓶頸轉移與「信號到修復 (Signal-to-Fix)」自動化閉環</strong>：在 AI 代碼生成工具普及後，寫程式碼已不再是瓶頸。真正的瓶頸在於發現問題、診斷排定優先權，以及確保變更不搞壞現有系統。Factory 證明了 Agent 不應只扮演「代碼編輯器」，而應深度融入「監控（Signals）-> 診斷開單（Linear）-> 編碼修復 -> 四重 QA 閘門」的完整研發飛輪，實現自主工程維護。</li>
+                    <li><strong>「不要讓 Agent 當自己程式碼的唯一審查人」的工程防線</strong>：這是一個關鍵的防錯設計。Agent 撰寫的單元測試，往往只是在「證明它剛寫好的邏輯是運作的」，而無法發現其是否偏離了原本的產品意圖。Factory 透過「獨立的 Peer Agent Review」以及模擬真實用戶操作的「E2E GUI QA 閘門」，在人類看到 PR 之前就過濾掉 70% 的低級錯誤。</li>
+                    <li><strong>人類在 AI-Native 軟體工程中的新角色：架構與品味（Taste）的守門人</strong>：當 70% 的 Bug 修復與邊界條件（Edge Cases）處理被 Agent 吞下後，人類工程師的時間得以被大幅釋放。人類不再需要去抓語法錯誤或拼寫問題，而是專注於更高維度的決策：這段程式碼的抽象層級對嗎？這個體驗符合我們的「產品品味」嗎？這種品味與意圖的選擇是無法被自動化 Eval 量化的。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣企業導入自主修復 Agent 的文化與信任障礙</strong>：台灣許多金融或大型企業的開發流程極為嚴格，從開單到 PR 合併常需要多層主管人工簽核。若要推廣如 Droid 的「Signal-to-Fix」自動化閉環，應如何逐步建立組織信任？是否可以先從「唯讀監控」與「草稿建議」開始？</li>
+                    <li><strong>模擬真實環境（E2E QA）的硬體與環境成本</strong>：Factory 提到為了驗證變更，他們使用多個 Agent 啟動真實的 UI 進行 E2E 互動測試。在台灣多數企業缺乏自動化部署（DevOps）基礎建設的情況下，如何低成本地為 Agent 建置能頻繁銷毀與重置的沙盒測試環境？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["生產環境用戶會話"] -->|收集 Telemetry 記錄| B["Signals 線上評估系統 (每日批次)"]
+                        B -->|LLM Judge 標記| C["分類: Friction (摩擦) / Delight (驚艷)"]
+                        C -->|分析聚集 / 發現問題| D["Droid 自動開啟 Ticket (線性系統 Linear)"]
+                        D -->|Droid 診斷與編碼| E["自動編寫修復與測試 PR"]
+                        E -->|QA 閘門 1| F["迴歸測試與模擬會話 Evals"]
+                        F -->|QA 閘門 2| G["獨立 Agent Code Review"]
+                        G -->|QA 閘門 3| H["STRIDE 威脅安全評估 Agent"]
+                        H -->|QA 閘門 4| I["E2E 自動化 UI/TUI 互動 QA"]
+                        I -->|通過所有閘門| J["人類審核 (聚焦架構與產品品味)"]
+                        J -->|Merge & Deploy| K["生產環境"]
+                        K -->|持續監控效果| A
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A DevOps and software engineering lifecycle diagram showing the Signal-to-Fix loop by Factory. The flow starts from user telemetry, Daily Signals Batch Job (LLM Judge), Linear ticket creation, Droid auto-fixing and creating PRs, followed by four layers of QA gates (Evals, Peer Agent Review, Security STRIDE review, and E2E GUI testing) before final human sign-off. High contrast tech flow design.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video explains how Factory uses "self-improving
+                            agents" for automated software engineering maintenance
+                            and optimization, letting their agent Droid continuously
+                            learn from real user behavior, open its own PRs, and fix
+                            its own bugs, with engineers responsible only for the
+                            final taste and decision-making.
+                        </p>
+                        <p>Key takeaways from the video</p>
+                        <p>
+                            The speaker first describes the current situation:
+                            LLMs/agents have already made "writing code" very fast,
+                            but "overall engineering velocity" hasn't scaled up
+                            proportionally. The real bottleneck has shifted to:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>"Discovering" problems in production</p>
+                            </li>
+                            <li>
+                                <p>"Deciding "which problems are worth fixing"</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Verifying whether a change "actually made things
+                                    better without breaking anything"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>1. The Signal-to-Fix automated loop</p>
+                        <p>
+                            Factory built a general "signal → fix" automated loop
+                            and applied it to their own codebase:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Detection: gathering signals from real usage
+                                    sessions
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Triage: identifying patterns worth acting on and
+                                    writing them up as tickets
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Execution: Droid opens a PR and adds tests based
+                                    on the ticket
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Validation: multiple layers of automated QA and
+                                    security checks
+                                </p>
+                            </li>
+                            <li>
+                                <p>Merge &amp; Deploy</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Monitoring: checking whether metrics and user
+                                    experience improved after the fix
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            The key point is: agents aren't used only for the
+                            "writing the PR" step — they're involved in nearly the
+                            entire loop, with humans stepping in only for the "final
+                            PR approval."
+                        </p>
+                        <p>2. Signals: an online evaluation system</p>
+                        <p>
+                            They built an in-house "online eval" system called
+                            Signals, run once a day as a batch job:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Using an LLM judge to read through user-agent
+                                    conversation sessions
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Producing three types of structured annotations
+                                    for each session:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ friction: points where the user "completed the task
+                            but the process was rough" (repeatedly rewording
+                            instructions, confused context, wrong defaults, etc.)
+                        </p>
+                        <p>
+                            ▫ delight: moments where the agent "exceeded
+                            expectations and earned trust"
+                        </p>
+                        <p>
+                            ▫ facets: context like task type, intent, tech stack,
+                            language, etc.
+                        </p>
+                        <p>These annotations:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Come with evidence/citations pointing back to
+                                    the original session, but only use summaries and
+                                    labels rather than verbatim transcripts, and are
+                                    analyzed only at an aggregate level to protect
+                                    privacy
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Can be used to identify which friction patterns
+                                    lead users to abandon a session midway
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Some interesting patterns they discovered include:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Frequent branch switching strongly correlates
+                                    with worse session outcomes (the agent gets
+                                    yanked back and forth between environments)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Context churn (context being repeatedly rebuilt)
+                                    is a leading indicator of "about to abandon this
+                                    session"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            All of these emerged from Signals' clustering and
+                            taxonomies, without any explicitly defined eval set in
+                            advance.
+                        </p>
+                        <p>3. Droid's automatic triage and ticket creation</p>
+                        <p>
+                            Once a friction pattern accumulates enough data, the
+                            next step is having Droid act as its own data scientist:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Using a "signal analysis skill" to query the
+                                    database, cluster friction, and find issue
+                                    patterns
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Cross-checking against existing
+                                    tickets/PRs/existing work to deduplicate
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If it's a new issue: automatically open a
+                                    ticket, assign an owner, and add a suggested
+                                    priority and labels
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Example:<br />
+                            They once found that tool calls were timing out too
+                            frequently, causing the agent to keep retrying and
+                            wasting time and cost — this was automatically distilled
+                            into an actionable ticket.
+                        </p>
+                        <p>
+                            4. Droid opens PRs automatically, but can't be the sole
+                            reviewer of its own work
+                        </p>
+                        <p>
+                            After getting a ticket, Droid is assigned from a project
+                            management tool (like Linear):
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Reading the ticket, understanding the codebase,
+                                    and doing root cause analysis
+                                </p>
+                            </li>
+                            <li>
+                                <p>Writing the fix and regression tests</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Running its own "create PR / fix PR" skill:
+                                    self-checking at least once to make sure build,
+                                    type check, lint, and tests all pass
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            However, the speaker stresses that an agent shouldn't be
+                            the sole verifier of its own changes, because:
+                        </p>
+                        <ul>
+                            <li>
+                                The tests it writes tend only to "prove that the
+                                implementation it just wrote is correct," rather
+                                than "check whether the behavior matches the intent"
+                            </li>
+                        </ul>
+                        <p>
+                            So they designed an entire set of automated gates that
+                            must be passed "before reaching human review."
+                        </p>
+                        <p>
+                            5. Multiple QA gates: reserving human time for the
+                            highest-leverage layer
+                        </p>
+                        <p>Before a human ever sees a Droid PR, it goes through:</p>
+                        <ol>
+                            <li>Regression tests &amp; evals</li>
+                        </ol>
+                        <p>▫ Standard unit/integration tests</p>
+                        <p>
+                            ▫ Synthetic sessions + evals evolved from real failure
+                            cases
+                        </p>
+                        <p>▫ A/B and side-by-side comparisons</p>
+                        <ol start="2">
+                            <li>Independent agent code review</li>
+                        </ol>
+                        <p>
+                            ▫ Reviewed by a different agent that "didn't write this
+                            code"
+                        </p>
+                        <p>▫ Checking correctness, coding style, and conventions</p>
+                        <p>
+                            ▫ Most importantly: verifying whether "the problem the
+                            PR claims to solve" has actually been solved
+                        </p>
+                        <ol start="3">
+                            <li>Security review</li>
+                        </ol>
+                        <p>
+                            ▫ Multiple agents run threat modeling like STRIDE
+                            against every diff
+                        </p>
+                        <p>▫ Searching for possible security risks</p>
+                        <ol start="4">
+                            <li>End-to-end QA</li>
+                        </ol>
+                        <p>
+                            ▫ The heaviest, most time-consuming, and most critical
+                            step
+                        </p>
+                        <p>
+                            ▫ For every changed product surface, multiple agents
+                            launch the real product interface and operate it just
+                            like an actual user
+                        </p>
+                        <p>
+                            ▫ For example: in a TUI, Droid opens an actual TUI,
+                            types messages, and completes tasks, to make sure
+                            there's no user-facing regression
+                        </p>
+                        <p>Only after passing everything does the PR move on to:</p>
+                        <ol start="5">
+                            <li>Human review and approval</li>
+                        </ol>
+                        <p>
+                            ▫ At this point humans essentially don't need to hunt
+                            for small bugs anymore
+                        </p>
+                        <p>▫ Their main concerns are:</p>
+                        <p>
+                            ⁃ Is this change actually what's wanted from a
+                            product/strategy standpoint?
+                        </p>
+                        <p>
+                            ⁃ In terms of design and architecture, is this code
+                            placed and abstracted correctly?
+                        </p>
+                        <p>
+                            After that, it moves into the normal merge &amp; deploy
+                            process, and Droid also helps automate the release.
+                        </p>
+                        <p>
+                            The result:<br />
+                            The time from "user hits a snag" to "issue fixed and
+                            shipped" has shrunk dramatically, and a lot of the
+                            process completes automatically without anyone
+                            specifically watching it.
+                        </p>
+                        <p>6. Results and limitations</p>
+                        <p>They observed that:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Many PRs are fixing "edge cases" and are, from a
+                                    technical standpoint, very well suited to
+                                    automatic merging
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    About 70% of this type of PR only needs a "LGTM"
+                                    from a human reviewer to be merged, with almost
+                                    no changes needed
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    However, the areas with the most room for
+                                    improvement are still those where:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ The problem itself is hard to diagnose or reproduce</p>
+                        <p>▫ The environment is highly unusual</p>
+                        <p>
+                            ▫ Or the product behavior is very open-ended, with
+                            multiple design choices all being justifiable
+                        </p>
+                        <p>
+                            In these cases, human control over "product intent and
+                            taste" remains crucial.<br />
+                            For example:<br />
+                            The agent tends to write prompts that are overly
+                            verbose, whereas the product team prefers "short and
+                            precise" — this kind of tradeoff isn't something an eval
+                            can easily quantify.
+                        </p>
+                        <p>
+                            In summary: automation can absorb a large amount of
+                            "clear-cut, locally patchable" work, but product
+                            direction and nuanced experience are still steered by
+                            humans.
+                        </p>
+                        <p>7. Generalizing to any product team</p>
+                        <p>
+                            Finally, the speaker abstracts this loop, arguing that
+                            any product could adopt a similar architecture:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Input: you probably already have logs, metrics,
+                                    and telemetry
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Validation: strengthen tests and evals, building
+                                    synthetic evals tied to real failure cases
+                                </p>
+                            </li>
+                            <li>
+                                <p>Autonomy: let agents participate in:</p>
+                            </li>
+                        </ul>
+                        <p>▫ Finding issues from signals</p>
+                        <p>▫ Automatically opening tickets</p>
+                        <p>▫ Automatically submitting fixes and tests</p>
+                        <p>
+                            ▫ Automatically running multi-layer QA and security
+                            checks
+                        </p>
+                        <p>
+                            Factory has also productized the review/QA capabilities
+                            they use internally, letting users apply the same
+                            pipeline directly through commands like ‎⁠/install QA⁠,
+                            ‎⁠/install review⁠, ‎⁠/install security review⁠ and
+                            similar.
+                        </p>
+                        <p>
+                            His final conclusion:<br />
+                            If you apply this signal-to-fix loop to your own
+                            software and keep it running continuously, the metrics
+                            you care about (experience, reliability, etc.) will keep
+                            improving, and this advantage will compound over time,
+                            freeing up your team to spend more energy on
+                            higher-leverage, more interesting problems.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/m0VyJ4v-jrA?si=0UIVqASZAQzoi7yW" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

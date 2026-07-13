@@ -1,0 +1,486 @@
+<div class="lightbox" id="doc-48" role="dialog" aria-modal="true" aria-label="How Product and Research Build Together at the Frontier">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #9333ea">I · 小型／專用模型與 Agent</span>
+                <h3>
+                    How Product and Research Build Together at the Frontier
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        如何在模型前沿協同研發：Hex 的 AI 產品與研究實務手冊
+                    </small>
+                </h3>
+                <p class="lb-sc">Izzy &amp; Olivia, Hex</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>這場 Hex 在 AI Council 的對談主要分享了他們「在模型前沿進行產品開發與研究」的實務手冊（Playbook），而非單純展示產品功能。</p>
+                <p><strong>這部影片主要在探討什麼？</strong></p>
+                <p>Izzy 是 Hex 的 AI 研究負責人，Olivia 則是核心產品團隊的主導者。兩位共同探討了當底層模型每隔幾週就更新版本時，該如何進行產品規劃？何時該「奮力推進」？何時又該「果斷停手」？以及研究與產品部門之間如何互相拉扯又彼此成就。</p>
+                <p><strong>1. 兩人的職涯轉變路徑</strong></p>
+                <ul>
+                    <li><strong>Izzy (AI 研究負責人)</strong>：最初在 Hex 負責行銷與開發者關係（DevRel），並非典型工程背景。他的轉職故事表明：對用戶與產品的深刻理解，結合 LLM 模型（如 Claude Sonnet）日益強大的輔助，使他能夠轉型為高效的工程師與研究員。他強調，真正的關鍵在於「病態般的好奇心與堅持（Pathological curiosity and persistence）」，而非傳統履歷。</li>
+                    <li><strong>Olivia (產品負責人)</strong>：以工程師身份加入 Hex，最初負責基於 GPT-3.5 的初代 AI 功能（當時表現極差）。由於團隊當時沒有產品經理（PM），她便挺身而出。正因為沒有傳統 PM 的思維框架包袱，她得以直接從「身為工程師，我現在最需要什麼？」的痛點出發，重新定義了 AI 產品經理的角色。</li>
+                </ul>
+                <p><strong>2. 前 80% 很簡單——真正的難關在於 80% 到 95% 的「品質鴻溝」</strong></p>
+                <p>他們反覆強調：在 LLM 時代，要將功能「做到 80% 可用於 Demo 的狀態」變得非常簡單，但要將其拋光至真正穩定可靠（例如 90% 以上的成功率，能安全交付給大量用戶上線使用）——這最後的 20% 卻極其艱難，且充滿了系統元件之間的互相干擾。</p>
+                <p>例如，Hex 的分析代理擁有 70 多種工具，再加上各種記憶系統、指南、範例查詢等。每增加一個功能，都會微妙地改變模型的行為：例如，僅僅是看到了過去查詢的範例，模型就會自信地「盲目執行（YOLOs）」對 <code>dim_customers</code> 表的查詢，甚至不先檢查 Schema 便開始瞎猜欄位名稱。他們表示，這種「看似變聰明了，實際上卻更不穩定」的副作用，是他們每天都要面對的日常考量。</p>
+                <p><strong>3. 何謂「研究（Research）」？何謂「工程（Engineering）」？</strong></p>
+                <p>Izzy 將 Hex 的「研究工作」劃分為兩類：</p>
+                <ul>
+                    <li><strong>第一類：品質模糊但極為關鍵的事務</strong>。這通常不會直接變成一個獨立的產品功能，但會深刻形塑整體體驗。例如利用 LLM 進行論點驗證（Claim Validation），或用一個 LLM 去評判另一個 LLM 產出的 SQL/資料分析是否合理（即使在沒有標準答案的情況下）。</li>
+                    <li><strong>第二類：全球尚未有成熟解決方案的新問題</strong>。例如對資料分析工作進行真正可靠的自動化評測（Evals）、無參考評估（Reference-free Eval），或對 SQL 查詢結果進行自動合理性檢查。這些問題絕非聽著 YouTube 音樂、寫個單一 Prompt 就能解決；它們需要完整的路徑規劃、反覆實驗、推進與回滾的循環。</li>
+                </ul>
+                <p>相較之下，以「生成式應用（Generative Apps）」功能為例：你已經可以直接叫 Claude 幫你寫一個 JS 應用程式——這在技術上已被驗證可行。Hex 的附加價值更多在於將其轉化為一個安全、受權限控制、與 Hex 深度整合且易於使用的「工作流」。他認為這更偏向工程而非研究。</p>
+                <p><strong>4. 何時該「死嗑到底」，何時該承認「只能等待新模型」</strong></p>
+                <p>他們坦言這是他們跌倒最深的地方。兩年前，他們就想打造出如今的 Notebook Agent，但當時的模型能力根本不足。他們投入了大量時間死嗑，拼命建構各種複雜的代理系統與研究專案——事後看來，這簡直是緣木求魚（如同從石頭中擠出血來）。</p>
+                <p>他們的結論是：你無法總是預先知道「下一代模型是否會解決這個問題」，但你必須學會<strong>及早放棄（Call it quits early）</strong>。當你發現堆疊無數個 Hack 招式依然無法突破特定天花板時，很可能是底層模型的能力尚未就緒——此時更明智的作法是退後一步，去建構「一旦模型升級，肯定能派上用場的基礎設施」，而不是繼續砸錢死嗑。</p>
+                <p>透過與 Anthropic 及 OpenAI 的緊密合作，他們會從「模型大廠目前也無法回答的問題」出發，逆向推導出自己的實驗方向——試圖預測哪些能力即將被原生模型吸收，哪些鴻溝在短期內無法填補——並以此決定哪些模糊、高昂的研究值得自己投入資源。</p>
+                <p><strong>5. 經典的痛苦案例：UUID 別名系統與「可拆卸性」的教訓</strong></p>
+                <p>一個具體的故事：在早期的 Notebook Agent 中，模型完全無法記住或正確輸入長格式的 UUID，而 Hex 極度依賴 UUID 進行權限控制。為了讓代理可用，他們開發了一套龐大的「引用註冊表（Ref Registry）」：將複雜的 UUID 對應到短 ID，讓模型僅與短 ID 互動，系統再於底層處理轉換與驗證。</p>
+                <p>在當時，這是讓產品得以存活的關鍵工程。然而問題在於，他們把這個組件設計得過於「底層」且「長壽」，將其與整個 Agent 外殼（Harness）緊密庫合。當後來如 Claude / Opus 4.5 等模型對長 ID 的輸入準確率達到 99%（使這個短 ID 註冊表幾乎失去價值）時，將它從架構中剝離卻變得無比痛苦，成了沉重的維護與開發負擔。</p>
+                <p><strong>他們的反思</strong>：許多為了彌補當前模型缺陷而建構的基礎設施，本質上都是<strong>「過渡性系統（Transitional Systems）」</strong>。從設計的第一天起，就應該將其設計為<strong>「可隨時拆卸、可拋棄的（Removable and disposable）」</strong>，而非將其當作永久的核心代碼。</p>
+                <p><strong>6. 產品 vs. 研究：何時該「直接上線給用戶」？</strong></p>
+                <ul>
+                    <li><strong>Olivia (產品視角)</strong> 傾向於「如果淨收益明顯，就直接上線」——即便有 Bug、成功率不完美，但只要它在特定工作流上能帶來 10 倍的速度提升或體驗改善，多數客戶都願意包容瑕疵。她作為 PM 的自我衡量標準是：「如果我今天把這個功能拿掉，用戶會不會覺得痛？」如果是，那就代表該功能已達到上線門檻。她強調 PM 的新職責是為團隊「保留實驗的空間」，同時有勇氣在功能「夠好（Good enough）」時宣布收工，而非被拖入追求「近乎完美」的泥淖。</li>
+                    <li><strong>Izzy (研究視角)</strong> 則常希望多花兩到四週進行研究衝刺（Research Spike）以大幅提升品質。他們的經驗是，每當他們刻意停下來進行這種衝刺，產品品質往往能獲得「徹底升級」；反之，若從不保留這類研究時間，長期下來只會累積一堆「能用卻不夠好」的半成品。</li>
+                </ul>
+                <p>兩人之間最大的張力，在於決定何時該聽從「研究直覺」，何時該聽從「先丟給用戶、邊用邊修」。他們依賴內部評測基礎設施、真實環境的錯誤率數據，以及針對特定客戶的 Alpha 測試，來決定哪些問題值得深入鑽研。</p>
+                <p><strong>7. 評測、資料分析，與「健全懷疑論（Healthy Skepticism）」的難題</strong></p>
+                <p>Izzy 花了相當多的篇幅討論為什麼資料分析特別難做：它看起來極具可驗證性（畢竟數據總有對錯之分），但在實務上卻高度主觀且極度依賴領域知識（Domain Knowledge）。</p>
+                <p>他舉了一個例子：他故意在 Hex 內部的客戶經理（AE）業績儀表板中植入了一個 Fanout Bug（資料重複計算的 Bug），導致每位 AE 的業績達成率看起來都高達數千百分比。如果你問任何前沿模型：「本季的業績表現如何？」它會興高采烈地宣稱：「棒極了，歷史最好的一季！」只有當你追問：「這個數字看起來不太對，會不會是資料品質問題？」它才會立刻發現 Bug，向你道歉並進行修正。</p>
+                <p>換言之：<strong>模型本身完全沒有「懷疑數據本身」的本能</strong>，除非人類先對其提出質疑。如何培養模型具備適度的健全懷疑能力，同時又不至於讓它變成「懷疑一切、什麼都不信」的極端，這正是他目前正在著手研究的評測與論點驗證難題。</p>
+                <p><strong>8. LLM 時代產品路線圖（Roadmap）的崩潰與重構</strong></p>
+                <p>Olivia 表示，在模型每隔幾週就大幅升級的世界裡，「傳統的產品路線圖已幾乎不復存在」。你今天寫下的 12 個月路線圖，在幾週後新模型發布時，優先順序就可能被徹底打亂。</p>
+                <p>他們的務實做法是：</p>
+                <ul>
+                    <li>路線圖上極少對功能進行「硬性承諾（Hard-committed）」——保留下來的多為安全性與穩定性等基礎必備工作。</li>
+                    <li>他們在內部溝通時公開聲明路線圖會持續變動，預先設定好預期。</li>
+                    <li>他們為工程師留出自主提案與打造原型（Prototyping）的空間——許多重要功能（如用戶記憶）最初只是工程師自發建構的原型，隨後才「逆襲」擠進路線圖。</li>
+                </ul>
+                <p>在研究端，他們將長期精力聚焦在少數「白鯨級（White Whale）」問題上：如自動評測、資料可信度、長旅程代理（Long-horizon Agents）、企業級資料工作流等——將「我們要解決哪些重大問題」視為比「明年第三季要上線什麼功能」更穩定的北極星指標。</p>
+                <p><strong>9. 與前沿模型大廠的既合作又競爭（Coopetition）與差異化</strong></p>
+                <p>面對「當 Anthropic/OpenAI 自己開始做應用產品時，你們還有什麼護城河？」的問題，他們的回答是：如果你從不思考這個問題，無異於坐以待斃；但同時，你也不能僅從「功能對功能」的競爭者視角來看待它。</p>
+                <p>他們認為自己的優勢主要在於兩點：</p>
+                <ul>
+                    <li><strong>基礎設施與工作流</strong>：例如，Hex 很早便建構了沙盒環境與可程式化的雲端執行環境，這在 Agent 時代突然成了最關鍵的基礎設施，使他們能直接槓桿前沿模型的進步。</li>
+                    <li><strong>對特定工作流的深刻理解</strong>：資料分析真正困難的部分，在於企業內部的私有數據與複雜業務邏輯，這些絕不會出現在公開的訓練數據中。模型大廠不可能、也沒時間將每一個垂直工作流都打磨到極致——這為專注於「資料工作流」的 Hex 留下了充足的生存空間。</li>
+                </ul>
+                <p>影片最後並非給出「標準答案」，而是分享了他們在模型前沿摸爬滾打一年多所換來的傷疤與經驗法則：學會及早放棄、設計系統時從第一天起就考慮其可拆卸性、接受路線圖的流動性、在研究與產品交付之間取得平衡，以及為了給更強模型驅動的新體驗騰出空間，而甘願親手終結那些曾辛勤培育的舊功能。</p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「可拋棄式基礎設施（Disposable Infrastructure）」的防禦性設計</strong>：為了解決底層 LLM 的缺陷（例如早期無法記住/輸入 UUID），工程師常會寫大量輔助代碼（如 UUID 註冊表）。但底層模型進化極快。如果這些過渡性工程與核心架構（Agent Harness）深度耦合，一旦模型升級（如 Claude 3.5 級別直接解決長 ID 記憶問題），這些過渡代碼就會退化為難以剝離的巨大技術債。從第一天起，就應把這些防禦代碼設計成「可拆卸模組」。</li>
+                    <li><strong>「及早放棄（Call it quits early）」的停損藝術</strong>：很多時候，AI 產品的體驗瓶頸是底層模型的硬傷。在模型能力未就緒時，死嗑複雜的 Multi-agent 系統與 Hack 招式，往往是事倍功半的「緣木求魚」。當面臨技術天花板時，明智的研發團隊會主動停損，將精力轉向開發「一旦模型升級，肯定能派上用場的基礎設施」（如安全沙盒、權限控制），靜待模型大廠的「東風」。</li>
+                    <li><strong>資料分析的核心難題：模型缺乏「健全懷疑論」</strong>：資料工作不僅僅是產出 SQL，更關乎資料品質的懷疑與驗證。LLM 具備極強的「順從性」，當面對資料庫中的重複計算 Bug 時，模型會興奮地讚美荒謬的增長數據，除非人類先提出質疑。如何設計評測與 Claim-validation 機制，讓 Agent 在動手前先對數據進行「合理性懷疑（Sanity Check）」，是目前 AI 數據應用的最前沿課題。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>「10倍速提升」與「瑕疵產品」在台灣企業文化中的衝突</strong>：Olivia 提倡 PM 在淨收益顯著時直接上線「不完美」的產品，因為客戶願意用容忍 Bug 來換取 10 倍的效率提升。然而，台灣的許多企業（如半導體供應鏈、金融保險業）對「零出錯率」有極高要求。在此類保守的企業環境中，如何界定 AI 應用的上線標準？</li>
+                    <li><strong>AI 時代產品路線圖的變動管理</strong>：面對每隔幾週就洗牌的 AI 模型能力，台灣的專案經理（PM）與研發主管該如何向高層決策者溝通「無硬性承諾、流動性」的產品路線圖，以避免因模型大廠的能力更新而導致既有開發預算與人力的浪費？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "SystemArch[過渡性系統設計 (如別名註冊表)]"
+                            Compensate["彌補當前模型缺陷 (如無法準確輸入長 ID)"] --> DesignPrinciple{"設計原則"}
+                            DesignPrinciple --> |"❌ 錯誤做法: 深度耦合核心"| Coupled["與 Agent Harness 綁定"]
+                            Coupled --> |"模型升級後"| Debt["剝離痛苦，成為沉重技術債"]
+                            
+                            DesignPrinciple --> |"✅ 正確做法: 可拆卸設計"| Decoupled["封裝為獨立、可隨時拋棄的過渡模組"]
+                            Decoupled --> |"模型升級後 (如 Claude 99% 精準)"| Discard["一鍵拆除，直接整合原生模型"]
+                        end
+
+                        subgraph ProductLoop["研究 vs. 產品交付決策"]
+                            Feature["新 AI 功能研發"] --> Qual{"達 80% Demo 狀態"}
+                            Qual --> |"拼 80% -> 95% 品質鴻溝"| DecideGrind{"是否要死嗑 (Grind)?"}
+                            
+                            DecideGrind --> |"底層模型限制，不斷 Hack"| CallQuits["及早放棄 (Call it quits early)"]
+                            CallQuits --> Shift["轉為開發模型升級後必備的基礎設施 (如 Sandbox)"]
+                            
+                            DecideGrind --> |"研究衝刺 (Research Spike)"| Spike["投入 2-4 週提升核心品質"]
+                            DecideGrind --> |"產品經理視角: 淨收益顯著"| Ship["直接上線 (邊用邊修)"]
+                        end
+
+                        subgraph Roadmap["路線圖重構"]
+                            Stable["1. 穩定北極星: 終極難題 (Evals/資料可信度)"]
+                            Fluid["2. 流動路線圖: 不做硬性功能承諾，預期隨時調整"]
+                            EnginePrototype["3. 工程師自主 Prototype -> 逆襲路線圖"]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A conceptual diagram mapping the AI product development playbook of Hex. It shows the tension and lifecycle of 'Transitional System Design' (coupled vs. disposable UUID ref registries), the 'Research vs. Shipping decision loop' (where 80% to 95% is the quality gap), and the 'Fluid Roadmap' strategy. Modern tech workspace color palette, minimalist design.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This Hex conversation at AI Council mainly shares their
+                            hands-on playbook for "building product and research at
+                            the frontier," rather than demoing features themselves.
+                        </p>
+                        <p>What is this video about?</p>
+                        <p>
+                            Izzy is Hex's Head of AI Research, and Olivia is the
+                            lead for core product. The two of them talk through how
+                            to plan a product when models get a new version every
+                            few weeks, when to "push forward" and when to "stop,"
+                            and how research and product pull against each other
+                            while also enabling each other.
+                        </p>
+                        <ol>
+                            <li>How each of them arrived at their current role</li>
+                        </ol>
+                        <p>
+                            Izzy originally worked in marketing/developer relations
+                            at Hex, not a typical engineering background. His
+                            career-shift story is that a deep understanding of users
+                            and product, combined with models (like Claude Sonnet)
+                            getting more capable, let him become a highly productive
+                            engineer and researcher with LLM assistance. He stresses
+                            that the real key is "pathological curiosity and
+                            persistence," not a traditional résumé.
+                        </p>
+                        <p>
+                            Olivia joined Hex as an engineer and was initially
+                            responsible for the first version of its AI features,
+                            back when it ran on GPT‑3.5 and performed poorly. Since
+                            there was no PM, she stepped up to do the job herself,
+                            and because she carried no traditional PM baggage, she
+                            was able to redefine the PM role starting directly from
+                            the question "as an engineer, what do I need most right
+                            now?"
+                        </p>
+                        <ol start="2">
+                            <li>
+                                The first 80% is easy — the real difficulty is the
+                                80→95% \"quality gap\"
+                            </li>
+                        </ol>
+                        <p>
+                            A point they kept returning to: in the LLM era,
+                            \"building something 80% of the way to a demoable state\"
+                            has become very easy, but polishing it into something
+                            genuinely stable and reliable (e.g., a 90%+ success
+                            rate, ready for production with large numbers of users)
+                            — that last 20% is extremely hard, and full of strange,
+                            mutual interference between parts.
+                        </p>
+                        <p>
+                            For instance, Hex's analytics agent has more than 70
+                            tools, plus various memory systems, guides, example
+                            queries, and so on. Every additional feature subtly
+                            changes the model's behavior: for example, seeing an
+                            example of a past query, the model confidently YOLOs a
+                            query against ‎⁠dim_customers⁠ without even checking the
+                            schema, then guesses at column names. This kind of
+                            \"looks smarter but is actually less stable\" side effect
+                            is, they say, something they deal with on a daily basis.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                What counts as \"research\"? What's merely
+                                \"engineering\"?
+                            </li>
+                        </ol>
+                        <p>
+                            Izzy splits Hex's \"research work\" into two categories:
+                        </p>
+                        <p>
+                            One category is things that are \"fuzzy in quality yet
+                            critically important\" — usually not turned directly into
+                            a standalone product feature, but which profoundly shape
+                            the overall experience. Examples include using an LLM to
+                            do claim validation, or having one LLM judge whether
+                            another LLM's SQL/data analysis is reasonable (even
+                            without a ground-truth answer).
+                        </p>
+                        <p>
+                            The other category is \"new problems nobody in the world
+                            has truly solved yet\" — for example, genuinely reliable
+                            automatic evaluation of data work, reference-free eval,
+                            or automatic sanity checks on SQL query results. These
+                            aren't the kind of problems you solve by putting on some
+                            binaural-beats YouTube video and firing off a single
+                            prompt; they require a whole cycle of roadmapping,
+                            repeated experimentation, pushing forward, and rolling
+                            back.
+                        </p>
+                        <p>
+                            By contrast, take a feature like \"Generative apps\": you
+                            could already just ask Claude to write you a JS app —
+                            it's technically already proven feasible. Hex's
+                            value-add is more about turning that into a workflow
+                            that's safe, permission-controlled, integrated into Hex,
+                            and easy to use. He considers this to lean toward
+                            engineering rather than research.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                How long to \"grind it out,\" and when to admit: just
+                                wait for the model
+                            </li>
+                        </ol>
+                        <p>
+                            This is one of the areas where they admit they stumbled
+                            the most. Two years ago, they already wanted to build
+                            the notebook agent they have today, but the models back
+                            then weren't good enough. They spent a lot of time
+                            \"grinding it out,\" desperately building all sorts of
+                            complex agent systems and research projects — which, in
+                            hindsight, was like trying to squeeze blood from a
+                            stone.
+                        </p>
+                        <p>
+                            Their conclusion: you can't always know upfront that
+                            \"the next generation of models will solve this,\" but you
+                            need to learn to call it quits early. When you find that
+                            piling on hack after hack still can't get you past a
+                            certain ceiling, it's likely that the model itself just
+                            isn't there yet — and at that point, a better move is to
+                            step back and build \"infrastructure that will definitely
+                            be useful once the model improves,\" instead of
+                            continuing to dig yourself deeper.
+                        </p>
+                        <p>
+                            Through their relationships with Anthropic and OpenAI,
+                            they work backward from \"questions those labs can't
+                            answer\" to figure out their experimental direction —
+                            trying to guess which capabilities are about to be
+                            absorbed into the models, and which gaps won't be filled
+                            anytime soon — and use that to decide which problems are
+                            worth investing their own high-cost, ambiguous research
+                            into.
+                        </p>
+                        <ol start="5">
+                            <li>
+                                A classic painful case: the UUID aliasing system and
+                                lessons in decomposability
+                            </li>
+                        </ol>
+                        <p>
+                            One concrete story: in the early notebook agent, the
+                            model simply couldn't remember or correctly type out
+                            long UUIDs, and Hex relied heavily on UUIDs for
+                            permission control. To make the agent usable, they built
+                            an entire ref registry: mapping complex UUIDs to short
+                            IDs, so the model only ever interacted with short IDs,
+                            while the system handled the conversion and validation.
+                        </p>
+                        <p>
+                            At the time, this was the critical piece of engineering
+                            that let the product \"survive.\" The problem is, they
+                            built this piece to be too \"foundational\" and too
+                            \"long-lived,\" coupling it heavily into the entire agent
+                            harness. By the time models like Claude / Opus 4.5 had
+                            become 99% accurate at handling long IDs — making the
+                            registry nearly unnecessary — ripping it out turned out
+                            to be extremely painful, becoming a huge operational and
+                            development burden.
+                        </p>
+                        <p>
+                            Their reflection: a lot of infrastructure built to
+                            compensate for model shortcomings is, by nature, a
+                            \"transitional system,\" and should be designed from day
+                            one to be \"removable and disposable,\" rather than
+                            treated as a permanent core.
+                        </p>
+                        <ol start="6">
+                            <li>
+                                Product vs. research: when should you \"just ship it
+                                to users\"?
+                            </li>
+                        </ol>
+                        <p>
+                            Olivia's philosophy leans toward \"if the net benefit is
+                            clear, ship it\" — even with bugs and an imperfect
+                            success rate, as long as it's genuinely 10x faster or
+                            10x better on certain workflows, many customers are
+                            willing to accept rough edges.
+                        </p>
+                        <p>
+                            One personal standard she holds herself to as a PM is:
+                            \"if I removed this feature today, would it actually
+                            hurt?\" If yes, then it's probably good enough to ship.
+                            She also emphasizes that a new responsibility for PMs is
+                            to \"preserve room for experimentation\" for the team,
+                            while also having the courage to call it done once
+                            something is \"good enough,\" rather than getting dragged
+                            down chasing \"almost perfect.\"
+                        </p>
+                        <p>
+                            Izzy, on the other hand, often wants to spend an extra
+                            two to four weeks on a research spike to substantially
+                            raise a feature's quality. Their observation is that
+                            whenever they deliberately pause to do this kind of
+                            spike, it almost always \"thoroughly upgrades\" the
+                            initial version; conversely, if they never set aside
+                            this kind of research time, they end up accumulating a
+                            large pile of things over the long run that are \"usable
+                            but not good enough.\"
+                        </p>
+                        <p>
+                            The biggest tension between the two of them is knowing
+                            when to defer to \"research instinct\" and when to defer
+                            to \"let customers use it and fix things as you go.\" What
+                            they rely on is internal eval infrastructure, real-world
+                            error-rate data, and alpha testing with the right
+                            customers to decide which problems are worth continuing
+                            to dig into.
+                        </p>
+                        <ol start="7">
+                            <li>
+                                Eval, data work, and the difficulty of \"healthy
+                                skepticism\"
+                            </li>
+                        </ol>
+                        <p>
+                            Izzy spends a fair amount of time discussing what makes
+                            data work especially hard: it looks verifiable (data has
+                            right and wrong answers, after all), but in practice
+                            it's highly subjective and steeped in domain knowledge.
+                        </p>
+                        <p>
+                            He gives an example: he deliberately planted a fanout
+                            bug in their internal AE performance dashboard, making
+                            every AE appear to have a quota attainment rate in the
+                            thousands of percent. Ask any frontier model \"how did
+                            this quarter's performance look?\" and it will excitedly
+                            declare: amazing, best quarter ever. Only when you
+                            follow up with \"this number looks off, could it be a
+                            data quality issue?\" will it immediately spot the bug,
+                            apologize, and correct it.
+                        </p>
+                        <p>
+                            In other words: the model has zero instinct to \"doubt
+                            the number itself\" unless a human doubts it first. How
+                            to cultivate the right kind of healthy skepticism,
+                            without turning the model into something that \"doubts
+                            everything and believes nothing,\" is the
+                            eval/claim-validation research problem he's currently
+                            working on.
+                        </p>
+                        <ol start="8">
+                            <li>
+                                The collapse and rebuilding of the roadmap in the
+                                LLM era
+                            </li>
+                        </ol>
+                        <p>
+                            Olivia says that in a world where models get major
+                            updates every few weeks, \"traditional roadmapping barely
+                            exists anymore.\" A 12-month roadmap you write today
+                            could have all its priorities completely reshuffled just
+                            a few weeks later when a new model ships.
+                        </p>
+                        <p>Their practical approach is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Fewer features are truly \"hard-committed\" on the
+                                    roadmap — most of what remains is foundational,
+                                    must-do work like security and stability.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They openly state that the roadmap will change,
+                                    setting expectations upfront in internal
+                                    communication.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They leave engineers room for spontaneous ideas
+                                    and prototyping — many important features (like
+                                    user memory) started as prototypes engineers
+                                    built on their own initiative, which then forced
+                                    their way onto the roadmap.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            On the research side, they keep their long-term focus on
+                            a handful of \"white whale\"-level problems: eval, data
+                            trustworthiness, long-horizon agents, enterprise data
+                            workflows, and so on — treating \"which big problems are
+                            we solving\" as a more stable north star than \"what
+                            feature ships next Q3.\"
+                        </p>
+                        <ol start="9">
+                            <li>
+                                Coopetition and differentiation with frontier labs
+                            </li>
+                        </ol>
+                        <p>
+                            On the question of \"when Anthropic/OpenAI start building
+                            products themselves, what moat do you have left?\" their
+                            answer is: if you never think about this question at
+                            all, you're basically waiting to die; but at the same
+                            time, you can't view it purely through a
+                            \"feature-for-feature competitor\" lens either.
+                        </p>
+                        <p>They see their advantage as falling into two parts:</p>
+                        <p>
+                            One is infrastructure and workflow. For example, Hex had
+                            sandbox environments and programmable cloud execution
+                            environments early on, which suddenly became
+                            super-critical \"infrastructure\" in the agent era,
+                            letting them directly leverage advances in frontier
+                            models.
+                        </p>
+                        <p>
+                            Another is deep understanding of specific workflows.
+                            Much of what makes data work genuinely hard happens
+                            around a company's private internal data and complex
+                            business logic — none of which shows up in public
+                            training data. Model companies are unlikely to, and
+                            don't have the time to, polish every single vertical
+                            workflow to perfection — which leaves room for teams
+                            like Hex that focus specifically on \"data workflows.\"
+                        </p>
+                        <p>
+                            The video closes not with \"we already have the complete
+                            answer,\" but by sharing the scars and heuristics they've
+                            picked up from over a year of operating at the frontier:
+                            learning to call it quits early, designing systems to be
+                            removable from the start, accepting the fluidity of the
+                            roadmap, swinging back and forth between research and
+                            delivery, and being willing to kill off old features
+                            they worked hard to grow, in order to make room for new
+                            experiences driven by more capable models.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/zFrf7YWqWYM?si=wCXtlOsTdKmm3dBD" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

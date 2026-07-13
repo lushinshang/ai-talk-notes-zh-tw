@@ -1,0 +1,990 @@
+<div class="lightbox" id="doc-65" role="dialog" aria-modal="true" aria-label="RLVR in Practice: From Synthetic Data to GRPO">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    RLVR in Practice: From Synthetic Data to GRPO
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        實戰 RLVR：從合成數據到 GRPO 強化學習的落地路徑
+                    </small>
+                </h3>
+                <p class="lb-sc">Chris, NVIDIA</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    此影片說明了 NVIDIA 在訓練 Nemotron-3 Super 時，如何從合成數據 (synthetic data) 出發，一路經由多環境 RLVR（Reinforcement Learning from Verifiable Rewards，可驗證獎勵強化學習）與 GRPO，將模型轉化為具備強大「Agentic」推理與工具調用能力的模型。
+                </p>
+                <p>
+                    <strong>整體脈絡：從「大雜燴」到 Agent 模型</strong>
+                </p>
+                <p>
+                    Chris 首先解釋：純粹預訓練好的 LLM 只是一個「巨型的自動接字 (autocomplete)」，還不夠實用。後續在「後訓練 (post-training)」管線中所做的一切，都是為了解構這個大雜燴，將其塑造成我們現在所期待的：能聊天、做多步驟推理、呼叫工具並規劃長程任務的 Agent 模型。
+                </p>
+                <p>
+                    整條黃金訓練管線大致如下：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>SFT (監督式微調)：</strong>使用規模小但精心設計的數據集來為強化學習 (RL)「鋪路」，而不是在此階段直接追求最終能力。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>多環境 RLVR：</strong>在多個可程式化驗證的環境中進行強化學習，使模型學會在廣泛的任務中真正「把問題做對」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>SWE (軟體工程) RL：</strong>因為驗證整個軟體專案既慢又昂貴，所以會將其拆分到獨立的階段進行。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>RLHF / GenRM：</strong>使用針對人類偏好、安全、禮貌、實用性等特質的獎勵模型，使模型不僅好用，也更容易與人類合作。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>MTP 修正 (Healing)：</strong>在使用多 Token 預測 (multi-token prediction) 加速推論後，進行「修正」步驟以挽回因此損失的幾個百分點的品質。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>合成數據與 SFT：使用少量高質量數據來「為 RL 鋪平道路」</strong>
+                </p>
+                <p>
+                    他強調，現在的數據質量不只取決於「數量」，更取決於「設計」：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>合成數據生成 (SDG/STG)：</strong>使用模型與管線自行生成訓練數據，針對 RL 稍後要訓練的能力進行「量身打造」，使模型在進入 RL 階段時就已經有大約 30% 的成功率，而不是 0.1%。這樣一來，強化學習的算力就不會被白白浪費。
+                        </p>
+                    </li>
+                    <li>
+                        <p>STG (合成軌跡生成) 的優勢：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 可以直接生成針對特定能力（網頁開發、Python 等）的題目。
+                </p>
+                <p>
+                    ▫ 由於每一列數據都是自主生成的，所以每一項都可以單獨驗證並標記後設資料 (metadata)，從而精確控制難度分布，以便 RL 後續進行策略性使用。
+                </p>
+                <p>
+                    ▫ 比起大規模網頁數據更容易進行「去污染 (decontaminate)」，避免意外將評測基準 (benchmark) 的測試集納入訓練。
+                </p>
+                <p>他也概述了標準的 SDG 管線：</p>
+                <ol>
+                    <li>首先，準備具代表性的種子數據 (seed data)。</li>
+                    <li>「扇出 (Fan out)」：擴展問題類型與場景的多樣性——不僅僅是生成類似 GSM8K 的問題，而是擴展到周邊所有變體問題。</li>
+                    <li>建立大量的執行軌跡 (trajectories，完整的互動歷史)，然後進行驗證與篩選，以過濾掉低質量的樣本。</li>
+                </ol>
+                <p>
+                    Nemotron-3 Nano 僅有 5 個領域；到了 Nemotron-3 Super，則擴展到了 838 個領域，旨在打造一個能在各種任務中都站得住腳的模型，而非僅在少數一兩個基準測試中表現優異。
+                </p>
+                <p>
+                    <strong>數據配比與 Persona：明確告訴你模型「被設計用來擅長什麼」</strong>
+                </p>
+                <p>
+                    他展示了「數據配比 (data mix)」圖表，指出這基本上描繪出了該模型未來預期應用的場景。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            36% 是「Agent 相關任務」，31% 是推理，23% 是對話，其餘則是長上下文及雜項。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            他表示，這張圖表顯示 NVIDIA 將 Nemotron 系列定位為「強推理加上強 Agent」的模型，而非主要的閒聊模型。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    為了多樣性，數據管線也使用了 Persona (角色特徵) 技術：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            首先，使用有普查數據支持的人口統計資料，來生成代表不同背景、地區、職業的用戶 Persona，以豐富提問的語意表達。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            然後，在進行查詢生成之前，對對話類型和主題進行取樣。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            生成的查詢會先用其他模型進行模擬，以確認「這批數據確實能激發我們想要的行為」——如果不行，就會被捨棄。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            他強調，開源與多模型生態系極為重要，因為這些外部模型本身就是用來審查與生成訓練數據的工具。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>推理樣本與 SFT：防止「長推理樣本」淹沒整個訓練運行</strong>
+                </p>
+                <p>
+                    在推理任務中，思考 Token 的數量通常非常龐大，如果直接餵給 SFT，長樣本很容易主導整個梯度信號。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            他說明了其中的數學原理：如果不調整取樣與權重，長推理樣本會壓倒其他能力，導致模型最終退化成只有單一風格。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            因此，在 SFT 期間他們做了大量的重新平衡，以確保模型不會只學會「寫出巨型的思考鏈 (Chain-of-Thought)」，而依然能處理其他工作。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>RLVR：將「程式碼可驗證的正確性」作為獎勵</strong>
+                </p>
+                <p>
+                    進入 RLVR 的主題，他首先將其與傳統 RLHF 進行了對比：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>傳統 RLHF：</strong>使用一個獎勵模型（類似 BERT）來預測「人類會有多喜歡這個回答」，這容易遇到獎勵優化漏洞 (reward hacking)，且需要不斷更新獎勵模型。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>RLVR：</strong>如果任務本身有明確的正確答案，就直接寫程式碼來檢查它——例如單元測試、與標準答案比對、結構化輸出驗證等。
+                        </p>
+                    </li>
+                </ul>
+                <p>優點：</p>
+                <ul>
+                    <li>避免了獎勵模型漂移 (drift) 的問題。</li>
+                    <li>特別適合處理「非主觀性」任務（數學、工具使用、寫程式）。</li>
+                </ul>
+                <p>
+                    但前提是，驗證器與環境必須極為嚴謹。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            驗證程式碼就像其他關鍵基礎設施一樣，必須被當作嚴肅的軟體工程來測試和審查。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            如果環境設計不良，即使使用 RLVR，模型依然會進行獎勵鑽空子（reward-hack），學會「透過利用 Bug 來拿到高分」。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>GRPO：群體相對策略優化，相較於單次成敗，對一組樣本進行相對排名</strong>
+                </p>
+                <p>
+                    他介紹了 GRPO 演算法，並打趣說自己一直叫它「Gerpo」。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            與其只產生一個答案，它會產生多個答案，然後由驗證器判斷群組內哪些更好、哪些更差。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            獎勵不是非黑即白的 0 或 1——而是根據群組內誰「更對」或誰「更錯」的相對得分，來逐步將策略導向更好的樣本。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            這在模型初期能力較弱的場景下特別有幫助，因為你不需要等到模型突然「一步到位做對」才能給予正向獎勵。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他順帶提到，這種方法也避免了「價值評估誤差 (value estimation error)」等問題。
+                </p>
+                <p>
+                    <strong>多環境 RLVR：在多個環境中同時學習多種能力</strong>
+                </p>
+                <p>
+                    早期他們嘗試過「一次只在一個環境上進行 RL」，發現這既慢又容易導致獎勵鑽空子，因此後來完全切換到了多環境並行。
+                </p>
+                <ul>
+                    <li>為什麼要多個環境一起做？</li>
+                </ul>
+                <p>
+                    ▫ 能力太多了——如果一項一項依序訓練，會使研發時程爆炸。
+                </p>
+                <p>
+                    ▫ RL 本身非常昂貴，因此只要能並行的地方就並行（他開玩笑說：「我們是 NVIDIA，並行化是我們最喜歡的消遣」）。
+                </p>
+                <p>
+                    ▫ 多環境使得模型很難找到一個能同時滿足所有環境獎勵的「單一鑽空子技巧」。
+                </p>
+                <ul>
+                    <li>但多環境也需要精心設計：</li>
+                </ul>
+                <p>
+                    ▫ 必須調整每個環境的獎勵權重，避免任何單一環境的信號過強、被 reward-hack 並主導一切。
+                </p>
+                <p>
+                    ▫ 在每項任務中，他們會先執行一次模型來衡量目前的成功率，然後剔除掉那些「總是對」或「總是錯」的任務，以免浪費 RL 預算。
+                </p>
+                <p>在批次架構上，他們：</p>
+                <ul>
+                    <li>
+                        <p>
+                            同步生成多個環境的執行軌跡，在大量的 CPU/GPU 上執行驗證。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            同時「默默地」注入來自 GenRM 的偏好/安全獎勵，確保輸出不僅正確，而且合乎常理且可用。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>SWE 環境：軟體工程任務昂貴到必須單獨處理</strong>
+                </p>
+                <p>他將 SWE 畫為黃金訓練管線中的一個獨立橙色區塊。</p>
+                <ul>
+                    <li>
+                        <p>
+                            驗證軟體工程任務（執行測試、啟動容器環境、檢查整個系統）需要耗費極長的時間。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            如果將其混入一般的多環境 RL 中，整個 Batch 就會被最慢的 SWE 任務給拖垮，進而導致 Token 長度與執行時間大增。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            因此他們的方法是：所有驗證速度快的環境都在多環境 RLVR 下並行運作，而 SWE 則在之後以非同步的方式獨立處理。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>Pivot RL：僅在「事情開始變難的步驟」啟動 RL</strong>
+                </p>
+                <p>
+                    他展示了純 SFT 與端到端 RL 的對比圖，並最終提出了他們折衷的方法：Pivot RL。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>純 SFT：</strong>在遇到分布外 (OOD) 的全新場景時非常脆弱。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>純端到端 RL：</strong>極其昂貴，需要巨量的線上 rollout 採樣。
+                        </p>
+                    </li>
+                    <li>
+                        <p>Pivot RL 的做法：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 訓練一組「專家小模型」，各自擅長在特定領域生成軌跡。
+                </p>
+                <p>
+                    ▫ 識別長軌跡中「由易轉難」的關鍵步驟（Pivot step）——即模型開始變得不確定、頻繁出錯的臨界點。
+                </p>
+                <p>
+                    ▫ 僅在 Pivot 之後的後半段軌跡執行 RL rollout，而不是從頭訓練整條軌跡。這能以大約四分之一的採樣工作量，達到相同的精準度。
+                </p>
+                <p>
+                    <strong>GenRM、安全性以及「好用的模型」</strong>
+                </p>
+                <p>
+                    即使 RLVR 專注於「對與錯」，他們依然整合了生成式獎勵模型 (GenRM)：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            在所有環境中，持續注入針對安全性、減少偏見、遵循指令與約束的獎勵。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            與前述的 RLHF 目標一致，旨在讓模型在處理寫程式等技術任務時，也能產生對人類友善、具可維護性的輸出，而非僅追求邏輯上的絕對正確。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>非同步 GRPO 與工程挑戰：讓 RL 真正「動起來」</strong>
+                </p>
+                <p>
+                    他展示了同步與非同步 GRPO 的對比圖：
+                </p>
+                <ul>
+                    <li>
+                        <p>以「需要多少更新步驟」來看，非同步 (Async) 需要更多步驟才能超越基準線。</p>
+                    </li>
+                    <li>
+                        <p>但以「實際牆鐘時間 (wall-clock time)」來看，非同步曲線總是更快達到相同的效果。</p>
+                    </li>
+                    <li>
+                        <p>結論是：即使需要更多次更新，只要每一步的運算成本更低且高度可並行，整體的端到端時間就會縮短。</p>
+                    </li>
+                </ul>
+                <p>
+                    他還用一張畫滿箭頭的架構圖標示出了所有會被延遲「重擊」的地方——包括環境啟動、工具調用、驗證流程等——強調這是一個非常沉重的工程問題。
+                </p>
+                <p>
+                    <strong>Nemotron-3 Super 與即將推出的 Ultra</strong>
+                </p>
+                <p>最後，他回到產品面：</p>
+                <ul>
+                    <li>
+                        對於 Nemotron-3 Super 的完整黃金訓練——從 SFT、多環境 RLVR、SWE、RLHF 到 MTP——幾乎一切都是「非常開放」的：包含權重、方法論以及豐富的消融實驗。大部分的訓練環境也將發佈在 Hugging Face 的 NeMo Gym 上。
+                    </li>
+                    <li>
+                        同時，預告了規模更大的 Nemotron-3 Ultra：將使用更多 GPU、更多環境，並在每條軌跡中進行更多工具調用。相應的訓練工具與環境也將會釋出。
+                    </li>
+                </ul>
+                <p>
+                    他最後展示了兩個 QR code——一個指向整個開源的 NeMo RL 與 Pivot RL 訓練框架，另一個指向 NeMo Gym 環境集——並強調這正是 NVIDIA 自身研究團隊用來訓練 Nemotron-3 Super/Ultra 的同一套程式碼與環境，大家可以直接下載使用。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>以「可驗證正確性」取代傳統 RLHF 的價值</strong>：傳統基於人手標註或獎勵模型（Reward Model）的 RLHF，在推理與編程任務中常因為「獎勵模型漂移 (Drift)」而失效，甚至模型會透過鑽漏洞（Reward Hacking）來迎合人類偏好。NVIDIA 採用 RLVR，只要輸出有客觀對錯（如單元測試 Pass），就直接給予硬核獎勵。這證明在推理（Reasoning）時代，可驗證的規則環境是訓練 Agent 最佳的訓練場。</li>
+                    <li><strong>「Pivot RL」的算力精省哲學</strong>：端到端 RL Rollout 極其耗費運算資源。NVIDIA 提出的 Pivot RL 給了我們很大的工程啟發：不需要每次都從頭執行整條軌跡，而是識別出任務「由易轉難」的臨界步驟（Pivot step），僅對臨界點之後的動作進行 RL 採樣與更新。這將算力開銷直接砍掉 75% 且不影響最終精度，是非常精妙的資源分配策略。</li>
+                    <li><strong>多環境 RLVR 與 SWE 的非同步解耦</strong>：在實施多環境強化學習時，不同環境的執行延遲（Latency）差異極大。軟體工程（SWE）任務需要啟動沙盒與編譯，其延遲可能是數學題目驗證的數百倍。NVIDIA 將快速環境並行化，並將慢速的 SWE 異步解耦訓練，避免了木桶效應，是典型「計費與算力最大化」的底層工程實踐。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>企業內部 Agent 的可驗證環境（Gym）建置</strong>：如果台灣企業想要針對特定業務（如 ERP 語意查詢、財務報表核對）訓練專屬的 Agent。我們該如何定義並設計一個「防 Reward-hack」且具備高度防禦性的自動驗證器（Verifier）？這項軟體工程的難度是否不亞於模型訓練本身？</li>
+                    <li><strong>非同步 GRPO 在私有雲的調度難題</strong>：Async GRPO 雖然牆鐘時間（Wall-clock time）表現優異，但其對 CPU/GPU 異步調度的頻繁度極高，非常容易造成硬體資源的閒置（Idling）或通訊瓶頸。在沒有 NVIDIA 般龐大 GPU 叢集的情況下，中小型企業應如何評估同步與非同步 GRPO 的算力性價比？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["基座模型 (Pretrained)"] -->|"SFT 監督式微調 (SDG/STG 數據引導)"| B["SFT 模型 (RL 啟航點, 成功率 ~30%)"]
+                        B -->|並行處理| C["Multi-Env RLVR (快速驗證環境)"]
+                        B -->|異步單獨處理| D["SWE RL (慢速軟體測試環境)"]
+                        C & D -->|引進 GenRM| E["RLHF / GenRM (安全性與人性化)"]
+                        E -->|MTP Healing 補償| F["Nemotron-3 Super / Ultra"]
+                        
+                        subgraph "Multi-Env RLVR 機制 (以 GRPO 相對排名)"
+                            C1["輸入題目"] -->|GRPO 採樣| C2["生成多個軌跡 (Trajectories)"]
+                            C2 -->|程式碼單元測試 / Verifier| C3["計算相對評分 (GRPO Reward)"]
+                            C3 -->|策略更新| C2
+                        end
+                        
+                        subgraph Pivot RL 節算力機制
+                            P1["完整執行軌跡"] -->|識別由易轉難轉折點| P2["Pivot Step (樞紐步驟)"]
+                            P2 -->|僅在後半段執行 RL Rollout| P3["節省 75% 運算力"]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A comprehensive machine learning training pipeline flowchart for NVIDIA Nemotron. The diagram illustrates SFT with synthetic data seeding, asynchronous split of Multi-environment RLVR (fast) and SWE RL (slow), group relative policy optimization (GRPO), and Pivot RL for compute savings. Clean technical diagram in Nvidia green and dark mode styling.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video explains how NVIDIA, in training Nemotron-3
+                            Super, went from synthetic data all the way through
+                            multi-environment RLVR (Reinforcement Learning from
+                            Verifiable Rewards) and GRPO to turn the model into a
+                            strong "agentic" reasoner and tool-user.
+                        </p>
+                        <p>The overall arc: from "big soup pot" to agentic model</p>
+                        <p>
+                            Chris first explains: a purely pretrained LLM is just "a
+                            giant autocomplete," not yet very useful. [03:55]
+                            Everything that follows in the "post-training" pipeline
+                            aims to twist this big soup pot into what we now expect:
+                            an agent model that can chat, do multi-step reasoning,
+                            call tools, and plan long-horizon tasks. [4:41][6:27]
+                        </p>
+                        <p>The overall hero-run pipeline is roughly:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    SFT (supervised fine-tuning): using a small but
+                                    carefully designed dataset to "prime" the model
+                                    for RL, rather than chasing final capability at
+                                    this stage. [10:18][17:43]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Multi-environment RLVR: doing RL across many
+                                    programmatically verifiable environments, so the
+                                    model learns to genuinely "get the problem
+                                    right" across a wide range of tasks.
+                                    [9:20][11:00]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    SWE (software engineering) RL: because verifying
+                                    an entire software project is slow and
+                                    expensive, it's split off into its own separate
+                                    stage. [12:49][39:59]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    RLHF / GenRM: using reward models for human
+                                    preference, safety, politeness, helpfulness, and
+                                    so on, to make the model pleasant to work with
+                                    well as useful. [14:00][41:56]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    MTP healing: after speeding up inference with
+                                    multi-token prediction, a "healing" step
+                                    recovers the few percentage points of quality
+                                    lost as a result. [15:02]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Synthetic data and SFT: using a small amount of
+                            high-quality data to "pave the way for RL"
+                        </p>
+                        <p>
+                            He emphasizes that data quality now relies not just on
+                            "quantity" but on "design":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Synthetic Data Generation (SDG/STG): using
+                                    models and pipelines to generate training data
+                                    themselves, "purpose-building" samples targeted
+                                    at the capabilities RL will later train, so the
+                                    model already has roughly a 30% success rate
+                                    going into RL, instead of 0.1%. This way RL
+                                    compute isn't wasted. [17:20][17:43]
+                                </p>
+                            </li>
+                            <li>
+                                <p>The advantages of STG:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Can directly generate problems targeting specific
+                            capabilities (web dev, Python, etc.). [18:19]
+                        </p>
+                        <p>
+                            ▫ Since every row is self-generated, each one can be
+                            individually verified and tagged with metadata, giving
+                            control over the difficulty distribution, which RL can
+                            later use strategically. [18:27][19:01]
+                        </p>
+                        <p>
+                            ▫ Easier to "decontaminate" than large-scale web data,
+                            avoiding accidentally training on benchmark test data.
+                            [19:10]
+                        </p>
+                        <p>He also outlines the standard SDG pipeline: [20:22]</p>
+                        <ol>
+                            <li>
+                                <p>First, prepare representative seed data.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    "Fan out": expand the diversity of question
+                                    types and scenarios — not just problems that
+                                    look like GSM8K, but variations across the whole
+                                    surrounding neighborhood of problems. [21:05]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Build a large number of trajectories (complete
+                                    interaction histories), then do verification and
+                                    selection to filter out low-quality samples.
+                                    [21:46][22:01]
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Nemotron-3 Nano had only 5 domains; by Nemotron-3 Super,
+                            that grew to 838 domains, aiming for a model that holds
+                            up across all kinds of tasks rather than being good at
+                            just one or two benchmarks. [22:08]
+                        </p>
+                        <p>
+                            Data mix and personas: explicitly telling you what the
+                            model "was designed to be good at"
+                        </p>
+                        <p>
+                            He shows a "data mix" chart, saying it essentially maps
+                            out which scenarios this model is meant to be used in
+                            going forward. [22:27]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    36% is "agent stuff," 31% is reasoning, 23% is
+                                    chat, and the rest is long-context and
+                                    miscellaneous. [22:51]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    He says this chart shows that NVIDIA positions
+                                    the Nemotron series as a
+                                    strong-reasoning-plus-strong-agent model, not
+                                    primarily a chit-chat model. [23:06]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            For diversity, the data pipeline also uses personas:
+                            [24:39][25:31]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    First, using census-backed persona data to
+                                    generate user personas from different
+                                    backgrounds, regions, and occupations, enriching
+                                    how questions are phrased.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Then sampling by conversation type and topic,
+                                    before moving on to query generation.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The generated queries are first simulated with
+                                    other models to confirm "this batch of data
+                                    really does elicit the behavior we want" — if
+                                    not, it gets discarded. [27:25][27:48]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    He stresses that the open-source and multi-model
+                                    ecosystem matters a great deal, because these
+                                    external models are themselves the tools used to
+                                    review and generate training data. [28:01]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Reasoning samples and SFT: preventing "long reasoning
+                            samples" from swamping the whole training run
+                        </p>
+                        <p>
+                            In reasoning tasks, the number of thinking tokens is
+                            usually very large, and if fed directly into SFT, long
+                            samples can easily dominate the entire gradient signal.
+                            [28:29]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    He walks through a bit of math: without
+                                    adjusting sampling/weighting, long reasoning
+                                    samples overwhelm other capabilities, causing
+                                    the model to end up with only one style.
+                                    [28:31][29:02]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    So during SFT they do a lot of rebalancing, to
+                                    make sure the model doesn't only learn to "write
+                                    a giant chain-of-thought" but can still do other
+                                    things. [29:07]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            RLVR: using "programmatically verifiable correctness" as
+                            the reward
+                        </p>
+                        <p>
+                            Moving into the main topic of RLVR, he first contrasts
+                            it with traditional RLHF: [29:28][29:38]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Traditional RLHF: uses a reward model (similar
+                                    to BERT) to predict "how much a human would like
+                                    this answer," which is prone to reward hacking
+                                    and requires constantly updating the reward
+                                    model.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    RLVR: if the task itself has a clear correct
+                                    answer, just write code to check it directly —
+                                    for example, unit tests, comparison against
+                                    ground truth, structured output validation, and
+                                    so on. [29:42][29:59]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Benefits:</p>
+                        <ul>
+                            <li>
+                                <p>Avoids reward-model drift issues.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Especially well-suited to "non-subjective" tasks
+                                    (math, tool use, coding). [30:08][30:30]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            But this is on the condition that the environment and
+                            verifier must be extremely rigorous. [31:18]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Verification code, just like any other critical
+                                    infrastructure, needs to be tested and reviewed
+                                    as a serious software engineering concern.
+                                    [31:26][31:48]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If the environment is poorly designed, even with
+                                    RLVR the model will still reward-hack, learning
+                                    to "score high by exploiting bugs." [32:10]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            GRPO ("Gerpo"): ranking a group of samples against each
+                            other, instead of a single pass/fail
+                        </p>
+                        <p>
+                            He introduces group relative policy optimization (GRPO),
+                            joking that he keeps calling it "Gerpo." [32:40]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Instead of producing just one answer, it
+                                    produces multiple answers, and then a verifier
+                                    judges which are better and which are worse.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The reward isn't 0/1 — it's about who's "more
+                                    right" and who's "more wrong" within the group,
+                                    using relative scores to nudge the policy step
+                                    by step toward the better samples.
+                                    [33:00][33:09]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This is especially helpful in scenarios where
+                                    early-stage capability is weak, because you
+                                    don't have to wait for the model to suddenly
+                                    "get it right in one shot" before giving
+                                    positive reward. [33:20]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He also mentions in passing that this approach avoids
+                            issues like "value estimation error." [33:44]
+                        </p>
+                        <p>
+                            Multi-environment RLVR: learning many capabilities
+                            across many environments at once
+                        </p>
+                        <p>
+                            Early on, they tried "doing RL on just one environment
+                            at a time" and found it both slow and prone to reward
+                            hacking, so they later switched entirely to
+                            multi-environment. [34:39][35:03]
+                        </p>
+                        <ul>
+                            <li>Why do many environments together?</li>
+                        </ul>
+                        <p>
+                            ▫ There are too many capabilities — training them one at
+                            a time sequentially would blow up the timeline.
+                        </p>
+                        <p>
+                            ▫ RL itself is extremely expensive, so they parallelize
+                            wherever possible (he jokes, "we're NVIDIA,
+                            parallelizing things is our favorite pastime").
+                            [34:52][35:00]
+                        </p>
+                        <p>
+                            ▫ Multiple environments make it harder for the model to
+                            find a "single trick" loophole that satisfies all
+                            rewards at once. [35:10][35:44]
+                        </p>
+                        <ul>
+                            <li>
+                                But multi-environment also requires careful design:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ The reward weight for each environment must be tuned,
+                            to avoid any single environment's signal becoming too
+                            strong, getting reward-hacked, and dominating
+                            everything. [36:01][36:04]
+                        </p>
+                        <p>
+                            ▫ For each task, they first run the model once to
+                            measure the current success rate, then cut tasks that
+                            are "always right" or "always wrong," so as not to waste
+                            RL budget. [37:33][38:04]
+                        </p>
+                        <p>In terms of batch structure, they:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Generate trajectories from multiple environments
+                                    in sync, running verification across large
+                                    amounts of CPU/GPU.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    At the same time, "quietly" inject
+                                    preference/safety reward from GenRM, ensuring
+                                    outputs are not just correct but also sensible
+                                    and usable. [38:29][39:00]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The SWE environment: software engineering is too
+                            expensive to handle any other way but separately
+                        </p>
+                        <p>
+                            He draws SWE as a separate orange box in the hero-run
+                            pipeline. [12:49]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Verifying software engineering tasks (running
+                                    tests, spinning up environments, checking the
+                                    whole system) takes an extremely long time.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If it were folded into multi-environment RL, the
+                                    whole batch would be dragged down by the slowest
+                                    SWE task, blowing out both token length and
+                                    runtime. [39:36][39:54]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    So the approach is: all the fast-to-verify
+                                    environments run together under
+                                    multi-environment RL, while SWE is handled
+                                    separately and asynchronously afterward. [40:01]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Pivot RL: launching RL only at the "step where things
+                            start getting hard"
+                        </p>
+                        <p>
+                            He shows a comparison chart of pure SFT versus
+                            end-to-end RL, and ultimately proposes his own
+                            middle-ground approach: Pivot RL. [40:10][40:43]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Pure SFT: very fragile on out-of-distribution
+                                    (OOD) novel scenarios.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Pure end-to-end RL: extremely expensive,
+                                    requiring a huge amount of online rollout.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Pivot RL's approach:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Train a group of "expert small models," each skilled
+                            at generating trajectories in its own domain.
+                            [40:43][40:48]
+                        </p>
+                        <p>
+                            ▫ Identify the pivot step within long trajectories where
+                            things go "from easy to hard" — the point where the
+                            model starts becoming uncertain and making frequent
+                            mistakes. [41:02]
+                        </p>
+                        <p>
+                            ▫ Only run RL rollout on the segment after the pivot,
+                            rather than training the whole trajectory from scratch.
+                            This achieves the same accuracy with roughly a quarter
+                            of the rollout volume. [41:15][41:45]
+                        </p>
+                        <p>
+                            GenRM, safety, and a model that's "pleasant to work
+                            with"
+                        </p>
+                        <p>
+                            Even though RLVR focuses on "right/wrong," they still
+                            integrate a Generative Reward Model (GenRM):
+                            [41:49][42:14]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Continuously injecting reward for safety, bias
+                                    reduction, instruction-following, and constraint
+                                    compliance across all environments.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Just like the RLHF mentioned earlier, the goal
+                                    is for the model to produce human-friendly,
+                                    maintainable output even on technical tasks like
+                                    coding, rather than pursuing only logical
+                                    correctness. [14:28][14:36]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Async GRPO and engineering challenges: making RL
+                            "actually run"
+                        </p>
+                        <p>
+                            He shows a chart comparing synchronous vs. asynchronous
+                            GRPO: [43:26]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Looking at "how many steps it took," async needs
+                                    more steps to surpass the baseline.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But looking at "wall-clock time," the async line
+                                    always reaches the same level faster.
+                                    [43:04][43:20]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Conclusion: even if it takes more updates, as
+                                    long as each step is much cheaper and highly
+                                    parallelizable, the overall end-to-end time
+                                    shrinks.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He also uses an architecture diagram full of arrows to
+                            mark all the places getting "hammered" by latency —
+                            including environment startup, tool invocation,
+                            verification workflows, and so on — emphasizing that
+                            this is a very heavy engineering problem. [39:10][39:26]
+                        </p>
+                        <p>Nemotron-3 Super and the upcoming Ultra</p>
+                        <p>Finally, he returns to the product side:</p>
+                        <ul>
+                            <li>
+                                For Nemotron-3 Super's entire hero run — from SFT,
+                                multi-environment RLVR, SWE, RLHF, to MTP — almost
+                                everything is "very open":
+                            </li>
+                        </ul>
+                        <p>▫ Weights, methodology, and plenty of ablations.</p>
+                        <p>
+                            ▫ Most of the training environments will also be
+                            published on Hugging Face's NeMo Gym.
+                            [8:15][9:15][32:35]
+                        </p>
+                        <ul>
+                            <li>
+                                At the same time, previewing the larger Nemotron-3
+                                Ultra:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Using more GPUs, more environments, and more tool
+                            calls per trajectory. [43:27][43:53]
+                        </p>
+                        <p>
+                            ▫ The corresponding training tools and environments will
+                            also be released.
+                        </p>
+                        <p>
+                            He finishes by showing two QR codes — one for the entire
+                            open-source NeMo RL and Pivot RL training framework, and
+                            one for the NeMo Gym environment collection —
+                            emphasizing that this is genuinely the exact same code
+                            and environments NVIDIA's own research team uses to
+                            train Nemotron-3 Super/Ultra, and you can go use it
+                            directly. [44:14][44:56]
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/sVyZVtnygD8?si=6LttdnyVCJdd4JGr" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

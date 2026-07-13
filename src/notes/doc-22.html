@@ -1,0 +1,1079 @@
+<div class="lightbox" id="doc-22" role="dialog" aria-modal="true" aria-label="Building Durable, Long-Running Autonomous Agents">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    Building Durable, Long-Running Autonomous Agents
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        構建持久、長期運作的自主代理系統
+                    </small>
+                </h3>
+                <p class="lb-sc">RedScope AI</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片主要探討如何讓 AI Agent（代理）不僅僅在展示（Demo）中表現良好，而且能在真實世界的生產環境中長期穩定運行。
+                </p>
+                <p><strong>核心概念</strong></p>
+                <p>
+                    講者以他自己的內容平台專案為例：在早期，Agent 在生產環境中不斷失敗，每次失敗都帶來 API 費用、運算成本、SLA（服務層級協定）違規、客戶投訴和退款談判。整個團隊都被困在救火的工作中，無法正常迭代產品。他們最終意識到，問題並非出在「糟糕的 Prompt（提示詞）或模型」，而是整個系統架構在設計之初就根本沒有考慮到生產環境的複雜性。
+                </p>
+                <p>
+                    他將一個「持久的代理系統（Durable Agent System）」拆解為三大支柱：持久執行（Durable Execution）、持久自主（Durable Autonomy）與持久狀態（Durable Statefulness），並強調 Agent 難免會犯錯、漂移並產生錯誤結果——系統設計的重點不在於完全避免錯誤，而在於確保系統在發生錯誤後仍能安全地繼續運行。
+                </p>
+                <p>
+                    <strong>一、持久執行（Durable Execution）：確保任務能夠真正被完成</strong>
+                </p>
+                <p>
+                    第一大支柱是持久執行：先不管工作做得好不好，如果系統甚至無法可靠地完成任務，其他一切都無從談起。
+                </p>
+                <p>
+                    他指出，開發環境與生產環境之間的最大差別在於失敗的「級聯效應（Cascading Effect）」：一個卡住的任務會導致積壓，排隊滿載，最後整個 Pipeline（流水線）崩潰。在開發階段，你可以自由地終止並重新啟動；但在生產環境中，可能會有數百個 Agent 同時崩潰。
+                </p>
+                <p>
+                    工程師的本能是增加重試（Retries）機制——他稱之為「等級 1（Level 1）」：這比什麼都不做（Level 0）好一點，但依然遠遠不夠。原因包括：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            許多失敗來自於流程或基礎設施（Infra）層級的問題——例如伺服器下線、虛擬機（VM）記憶體耗盡（OOM）、部署中斷等——這絕非簡單的單行程式碼重試所能解決。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            當錯誤分類不夠完善時，系統可能會盲目地對 400 等用戶端錯誤進行重試，無謂地對外部服務進行轟炸。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            開發者通常只在預期會出錯的地方加上重試，留下其餘程式碼作為盲點——這使得除錯變成一場無止境的打地鼠遊戲。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他主張思維必須從「防錯（Failure-proof）」轉變為「容錯（Failure-tolerant）」：你無法保證第三方 API、網路或機器永遠不出錯，因此目標應該是「即使這些東西壞了，系統依然能挺住」。要實現這一點，需要具備三個特性：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            <strong>狀態持久化（State Persistence）</strong>：狀態必須被持久化保存，否則就沒有任何持久性的基礎。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>全局容錯（Universal Fault Tolerance）</strong>：這必須涵蓋所有路徑，而不僅僅是單個 API 呼叫，包括檔案 I/O 與內部服務呼叫。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>智慧重試（Intelligent Retries）</strong>：重試策略需要具備判斷力，而非機械式、無差別地重試。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    在持久執行方面，他比較了兩個主流框架：Temporal 與 LangGraph。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>Temporal 的哲學</strong>：持久性是基礎設施（Infrastructure）的工作，程式碼不需要擔心它——這是透過持久的事件日誌（Durable Event Log）來實現確定性重放（Deterministic Replay）。發生失敗時，它會從頭重放工作流，但限制或昂貴的操作結果會直接從日誌中讀取，而不是重新執行。其好處是恢復過程是自動且神奇的；代價是工作流必須是確定性的——像是隨機數、時間戳記和 LLM 回應等非確定性要素，必須封裝在「活動（Activities）」中。此外，它的狀態會自動持久化為局部變數，這對開發者來說不夠透明，除錯或檢查需要使用專用工具。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>LangGraph 的哲學</strong>：如果你能清晰地定義 Agent 的結構（圖形/狀態機），持久性就會自然產生。它在每一步都對狀態進行 Checkpoint（檢查點）存檔，失敗時會「從最近的檢查點恢復」——就像玩單機遊戲讀檔一樣。狀態是一個明確宣告的類型化物件，可以隨意記錄和檢查。開發者可以自由選擇持久化層（如 Postgres、Redis、記憶體等），提供更高的控制力與可見度，但也把系統設計的責任交給了開發者。
+                        </p>
+                    </li>
+                </ul>
+                <p>如何選擇？他提供了幾個指導原則：</p>
+                <ul>
+                    <li>
+                        <p>
+                            當控制流程簡單且線性時，Temporal 是很自然的選擇。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            當控制流程包含許多分支、動態路由或複雜的圖形結構時，LangGraph 更合適。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Temporal 需要額外的基礎設施層（Temporal Server），這對小團隊來說是負擔；而 LangGraph 不需要額外的 Infra，更加親民。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他的建議：針對 Agent 需求，先從 LangGraph 開始，等需要更強的保證且有足夠的人力維護額外基礎設施時，再「升級」到 Temporal。
+                </p>
+                <p>
+                    <strong>二、持久自主（Durable Autonomy）：讓 Agent 知道何時需要人類介入</strong>
+                </p>
+                <p>
+                    第二大支柱是關於持久自主——處理的是「隱性失敗（Silent Failures）」，而不是直接報錯崩潰的「顯性失敗」。
+                </p>
+                <p>
+                    他指出，顯性失敗其實是件好事，至少它很誠實。最危險的情況是 Agent 看似順暢地跑完，卻產生了錯誤或極低品質的輸出，而沒有人注意到。在內容平台中常見的場景是：模型有能力寫出一篇文章，但缺少了「只有人類在關鍵時刻才能提供的資訊」，例如：
+                </p>
+                <ul>
+                    <li>
+                        <p>哪種關鍵字變體對 SEO 更好？</p>
+                    </li>
+                    <li>
+                        <p>
+                            公司對這個主題的官方立場和語氣是什麼？
+                        </p>
+                    </li>
+                    <li>
+                        <p>真正的目標受眾是誰？</p>
+                    </li>
+                </ul>
+                <p>
+                    沒有這些資訊，Agent 只能瞎猜，產出品質低下但「格式上看起來完整」的內容——這就是隱性失敗。
+                </p>
+                <p>
+                    他指出了一個經常被忽視的矛盾：<br />
+                    團隊的一端想要「完全自動化，無人干預」；另一端因為擔心風險，傾向於「每件事都讓人類檢查」，這使得人類成了系統的瓶頸。正確的做法不是走向極端，而是先選擇一個起步的自動化程度，然後隨著 Agent 贏得信任，逐漸提高其自主權。
+                </p>
+                <p>他提出了一個「自主成熟度模型（Autonomy Maturity Model）」：</p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>階段 1：Demo 等級</strong>——快速、華麗，但非常脆弱。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>階段 2：策略閘道的「人機協同（Human-in-the-loop）」模式</strong>——生產環境中常見的模式，高風險操作在執行前必須先獲得人類批准。這是一個必要的安全網，但問題在於：
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 它可能會產生過多中斷，超出人類支援的處理能力；
+                </p>
+                <p>
+                    ▫ 或者因為策略是寫死的，而真實情況千變萬化，許多應該升級（Escalate）處理的案件反而被漏掉了。
+                </p>
+                <ul>
+                    <li>
+                        <strong>階段 3：Agent 主動求助</strong>——Agent 可以將人類視為一種工具（Tool），就像使用搜尋引擎或資料庫一樣，每當它感覺自己缺乏足夠資訊時，就會主動把人拉進來。這是一個混合層級：
+                    </li>
+                </ul>
+                <p>▫ 底線層（Layer 1）：固定的安全策略底線，永遠開啟；</p>
+                <p>
+                    ▫ 天花板層（Layer 2）：由 Agent 自身判斷驅動的動態天花板，補足固定策略的不足。
+                </p>
+                <ul>
+                    <li>
+                        <strong>階段 4：自適應決策</strong>——Agent 是否「尋求人類幫助」不再依賴直覺，而是依賴可衡量、可學習的判斷。
+                    </li>
+                </ul>
+                <p>
+                    階段 4 的架構運作如下：<br />
+                    在每個需要做決策的節點，Agent 會計算三個分數：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            <strong>不確定性分數（Uncertainty score）</strong>：Agent 對自己處理當前情況的能力有多大程度的不確定。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>新穎性分數（Novelty score）</strong>：當前情況與它之前見過的情況有多大差異。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>干預效益分數（Intervention benefit score）</strong>：在過去類似的情況下，人類的介入實際上提供了多少幫助，以及效果有多大。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    這三個分數會被組合成一個加權的最終分數；如果超過特定閾值，案件就會被升級給人類處理——否則 Agent 會自己做決定。
+                </p>
+                <p>在具體實作上，他提供了非常務實的方法：</p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>不確定性</strong>：在決策點對模型進行多次查詢，收集置信度分數（Confidence Scores）與推導過程，並從置信度值的離散程度以及語氣中的「猶豫/迴避詞彙」來評估不確定性。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>新穎性</strong>：如果已經有了 Embedding/RAG 基礎，計算當前情況與歷史情況之間的向量距離——距離越遠，代表越新奇。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>干預效益</strong>：將曾被升級給人類的案例及其最終結果存儲為資料表；當未來出現類似情況時，查詢這些紀錄，看看當時人類的介入是否真的改善了結果。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    權重可以先設為各佔 1/3，之後再利用簡單的線性回歸與新收集的數據進行持續微調。閾值也可以從保守（偏低，傾向於多叫人類幫忙）開始，隨著時間逐漸調高。
+                </p>
+                <p>
+                    這種方法的好處是：每次人機協同的升級，都會成為下一次判斷的訓練數據，讓整個升級策略自動自我校準。<br />
+                    他的結論是：自主權不是預設就有的，而是 Agent 透過持續穩定的表現「贏得」的。
+                </p>
+                <p>
+                    <strong>三、持久狀態（Durable Statefulness）：讓工作能「跨上下文與跨會話」持續進行</strong>
+                </p>
+                <p>
+                    第三大支柱解決的是持久狀態。這與自主權的判斷無關，也不同於執行的崩潰/重試行為，而是一個「連續性（Continuity）」問題：Agent 能否在長期運作的任務中，可靠地知道自己目前所處的位置。
+                </p>
+                <p>
+                    他首先嚴格區分了三個經常被混淆的概念：狀態（State）、記憶（Memory）與上下文（Context）。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>狀態（State）</strong>：為了「任務連續性」而存在外部記錄，描述「當前進度」——哪些做了、哪些沒做、有哪些輸出的 Artifacts。它存在於模型之外，並且會被持久化。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>記憶（Memory）</strong>：為了「更好推理」而累積的知識——例如使用者偏好、過去的案例等。它同樣存在於模型之外，會被持久化，並在需要時進行查詢。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>上下文（Context）</strong>：模型在「單次推理（Inference）」中看見的一小部分資訊——是從狀態與記憶中裁剪出來，放入 Attention Window（注意力窗口）的內容。它本身不保證持久化。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他用護理站的例子來說明：<br />
+                    在換班時，你不會把資深護理師的所有知識與經驗（記憶）轉移給接班的護理師——真正交接的是病患的「病歷表（Chart）」。病歷表就是狀態，而資深護理師的臨床技能是記憶。接班的護理師只需閱讀病歷表，就能無縫接軌，不需重新來過。
+                </p>
+                <p>
+                    回到 Agent：當人們覺得上下文不夠用時，往往只會胡亂擴大上下文視窗。但真正的解決方案是妥善設計狀態與記憶，使得每次推理只需要一個乾淨、小巧的上下文切片，就能推動任務前進。
+                </p>
+                <p>
+                    如果沒有持久狀態，系統會出現兩種架構上的病態現象：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            <strong>上下文腐爛（Context rot）</strong>：在長期運作的任務中，上下文不斷被塞滿；隨著新資訊進來，早期的關鍵資訊被擠出，Agent 逐漸「忘記」自己已經做過的事，導致回答品質默默下滑。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>上下文限制與重設（Context limits / resets）</strong>：Agent 突然達到上下文上限，或因其他原因重啟。由於沒有外部的權威記錄，它醒來時完全不知道任務進度，只能從殘缺的上下文中瞎猜。
+                        </p>
+                    </li>
+                </ol>
+                <p>在實務中，這兩種情況會演變成：</p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>「過早宣告勝利」</strong>：看到一堆局部產出的程式碼或文件，就誤以為任務已完成，但實際上還有部分功能未完成。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>「一網打盡式執行（One-shotting）」</strong>：一旦上下文被清空，Agent 試圖在沒有外部進度記錄的情況下一口氣做完所有事，導致產出一堆未完成、未記錄的半成品。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他指出，這些問題的背後只有一個根源：缺乏一個外部的、權威的任務狀態記錄。好消息是，單一解決方案就能搞定。
+                </p>
+                <p>
+                    這個解決方案有兩個基礎步驟，講者以 Anthropic 的「git-commit 模式」為例：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            在工作開始前，明確定義「進度標記（Progress Markers）」與「完成標準」。<br />
+                            將大任務拆解成小步驟，每個步驟都有可驗證的完成條件，並記錄在外部 Artifact 中。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將狀態外部化為結構化的 Artifacts，使其能跨 Sessions（會話）、跨 Contexts 持久存在，並在系統崩潰中倖存。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    以 Anthropic 的 Coding Agent（開發代理）為例，他將其分為兩個階段：
+                </p>
+                <p><strong>階段 1：初始化代理（Initializer Agent）</strong></p>
+                <p>
+                    這個 Agent 不寫任何一行功能程式碼——它只做四件事，全是為了建立「狀態」：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            建立功能清單 JSON：列出待開發功能，初始狀態皆為「未完成」。此清單為進度的唯一權威來源。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            建立進度日誌檔案（Progress-log）：起初為空，之後的每一次 Session 都會在此記錄做了什麼。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            建立第一個 Git Commit：捕捉專案當前的檔案狀態，以便後續的 Session 能透過 Git Log 瞭解歷史脈絡。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            建立初始化檔案（Init file）：一個能啟動環境並執行基礎測試的腳本，確保下一個 Session 不會浪費時間重複設定。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    初始化代理的價值在於「為後續的所有 Session 建立一個可持續的工作環境」，而非親自完成功能。
+                </p>
+                <p>
+                    <strong>階段 2：後續 Session 的四步驟循環</strong>
+                </p>
+                <p>
+                    此後的每一次開發 Session 都遵循固定的四步驟運作節奏：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            <strong>喚醒（Wake）</strong>：讀取進度日誌與 Git Log，執行 Init 並確認環境健康——不要預設一切都好，先檢查再說。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>定位（Orient）</strong>：查看功能清單，挑選出優先級最高且尚未完成的單一功能——專注於這件事，不要貪多。此清單才是「該做什麼」的權威來源，而非模型在當前上下文中的主觀判斷。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>執行（Act / Work）</strong>：實際實作該功能——撰寫程式碼並進行測試。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>回寫與清理（Write-back / Clean）</strong>：更新功能清單狀態、寫入進度日誌、進行 Git Commit，並整理環境，確保下一個 Session 不會繼承一個「半毀爛的工作環境」。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    如果沒有最後的回寫與清理，下一個 Session 就會繼承一個過期或不一致的狀態，整個工作鏈很快就會崩潰。
+                </p>
+                <p>
+                    他補充說明：如果你的任務實際上可以在單次上下文視窗內完成，就不需要搬出這套複雜的狀態機與外部 Artifact 機制。這套設計是專門為了「跨越多個回合、多個 Agent 或多個流程的長期運行任務」而準備的。
+                </p>
+                <p><strong>總結</strong></p>
+                <p>
+                    許多討論 Agent 的團隊都專注於更強的能力：更深的推理、更大的上下文、更華麗的工具整合。但講者認為，一個 Agent 系統在六個月後是「依然挺立」，還是早已崩潰到無人敢碰，關鍵不在於能力（Capability），而在於持久性設計（Durability Design）。
+                </p>
+                <p>
+                    真正的差別在於：在某個平凡的星期二早上，當沒有人密切注意時，那個 Agent 系統是否仍能穩定地自主運作？這正是他所描述的三大支柱——持久執行、持久自主與持久狀態——所要解決的核心問題。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>生產環境（Production）與展示（Demo）的分水嶺在於容錯力</strong>：本影片一針見血地指出，在實際生產環境中，AI Agent 的崩潰是常態。將設計思維從「如何讓 Agent 不出錯（防錯）」轉向「如何讓系統在 Agent 出錯後依然安全運行（容錯）」，是衡量一個團隊是否具備企業級 AI 開發能力的關鍵分水嶺。</li>
+                    <li><strong>LangGraph 與 Temporal 的架構取捨</strong>：對於長期運行的 Agent，狀態持久化（Checkpointing）至關重要。講者給出了清晰的工程建議：偏向動態圖形路由的 Agent 系統優先使用 LangGraph；而需要極強事務保證（Transaction Guarantee）且有足夠 Infra 運作能力的團隊，再移轉至 Temporal。這對台灣正在規劃 Agent 系統架構的企業提供了明確的路徑。</li>
+                    <li><strong>可量化的自主權決策模型（Stage 4 Autonomy）</strong>：將「何時需要人機協同（HITL）」這件事，從工程師寫死的 Policy 升級為由「不確定性」、「新穎性」與「干預效益」三維加權的決策模型，這是一個極具啟發性的設計。它讓 Agent 的自主權演進變成一個可藉由數據自我校準的閉環系統。</li>
+                    <li><strong>Git-Commit 模式在狀態管理上的妙用</strong>：將代碼庫本身的 Git Log 作為 Agent 的「外部狀態記錄器」，搭配進度清單（JSON）與進度日誌（Progress Log），非常聰明地解決了 Context Rot（上下文腐爛）的問題。這示範了如何利用傳統且成熟的軟體工程工具（Git）來治理現代 LLM Agent 的不確定性。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>人機協同（Human-in-the-loop）的組織架構與流程對接</strong>：當 Stage 4 決策模型決定升級給人類處理時，企業內部應如何對接這個「人工審核」流程？在台灣的製造業或金融業中，是否有現成的 ticketing system（如 Jira、ServiceNow）能承接這種高頻率、低延遲的 AI 升級請求，而不會造成人工端的過載？</li>
+                    <li><strong>非確定性活動（Activities）在確定性工作流中的治理</strong>：若採用 Temporal 進行持久執行，所有的 LLM 呼叫（非確定性）都必須封裝在 Activity 中。這在實務開發上會帶來哪些維護挑戰？當 Prompt 進行微調或 LLM 版本更新時，如何確保 Temporal 歷史工作流的 Deterministic Replay（確定性重放）不會出錯？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Pillar1[Pillar 1: Durable Execution (持久執行)]"
+                                A["LangGraph Checkpointing"] -->|故障時| B["從最近 Save File 恢復"]
+                                C["Temporal Event Log"] -->|故障時| D["Deterministic Replay (重放活動)"]
+                            end
+                            
+                            subgraph "Pillar2[Pillar 2: Durable Autonomy (持久自主)]"
+                                E["Agent 決策點"] -->|計算| F["不確定性分數 (Uncertainty)"]
+                                E -->|計算| G["新穎性分數 (Novelty)"]
+                                E -->|計算| H["干預效益分數 (Intervention Benefit)"]
+                                F & G & H -->|加權求和| I{"超過閾值?"}
+                                I -->|Yes| J["人機協同 (Human-in-the-loop)"]
+                                I -->|No| K["Agent 自主決策"]
+                                J -->|回饋反思| H
+                            end
+                            
+                            subgraph "Pillar3[Pillar 3: Durable Statefulness (持久狀態)]"
+                                L["Session 循環"] -->|1. Wake| M["讀取 Git/Progress Log"]
+                                M -->|2. Orient| N["比對功能清單 (JSON)"]
+                                N -->|3. Act| O["實作單一功能並測試"]
+                                O -->|4. Clean| P["Git Commit & 更新 JSON 狀態"]
+                                P -->|Loop| L
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An architectural diagram representing the Three Pillars of Durable AI Agents: Durable Execution (using LangGraph/Temporal for fault tolerance), Durable Autonomy (calculating Uncertainty, Novelty, and Intervention Benefit to decide Human-in-the-loop escalation), and Durable Statefulness (illustrating the 4-step Session Loop: Wake, Orient, Act, and Write-back using a Git-Commit pattern). Clean layout, modern tech diagram style, teal, blue, and orange color palette.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is about how to make an AI agent not just
+                            perform well in demos, but actually survive long-term in
+                            a real-world environment.
+                        </p>
+                        <p>Core idea</p>
+                        <p>
+                            The speaker uses his own content-platform project as an
+                            example: early on, the agent kept failing in production,
+                            and every failure brought API costs, compute costs, SLA
+                            violations, customer complaints, and refund
+                            negotiations. The whole team got stuck firefighting and
+                            couldn't properly iterate on the product. They
+                            eventually realized the problem wasn't "a bad prompt or
+                            model" — the entire architecture simply wasn't designed
+                            for production in the first place.
+                        </p>
+                        <p>
+                            He breaks a "durable agent system" down into three
+                            pillars: durable execution, durable autonomy, and
+                            durable statefulness, emphasizing that agents will
+                            inevitably make mistakes, drift, and produce wrong
+                            results — the point isn't to avoid errors, but to make
+                            sure the system can keep running safely after errors
+                            occur.
+                        </p>
+                        <p>
+                            I. Durable Execution: tasks must actually be completable
+                        </p>
+                        <p>
+                            The first pillar is durable execution: never mind
+                            whether the job is done well — if you can't even
+                            reliably finish the task at all, nothing else matters.
+                        </p>
+                        <p>
+                            He says the biggest difference between dev and
+                            production is the "cascading effect" of failure: one
+                            stuck task causes a backlog, the queue fills up, and the
+                            whole pipeline breaks. In dev you can freely kill and
+                            restart, but in production hundreds of agents can go
+                            down at once.
+                        </p>
+                        <p>
+                            Engineers' instinct is to add retries — he calls this
+                            "Level 1": a bit better than doing nothing at all (Level
+                            0), but still far from enough. The reasons include:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Many failures come from process/infra issues — a
+                                    server taken offline, a VM running out of
+                                    memory, a deploy interrupted — and a simple
+                                    one-line retry can't fix any of that.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    When error classification is imperfect, you
+                                    might blindly retry a client error like a 400,
+                                    needlessly hammering an external service.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    People only add retries where they assume things
+                                    will break, leaving the rest of the code as
+                                    blind spots — turning it into an endless game of
+                                    whack-a-mole.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He argues the mindset needs to shift from
+                            "failure-proof" to "failure-tolerant": you can't
+                            guarantee third-party APIs, networks, or machines will
+                            never break, so the goal should be that the system can
+                            still hold up even though these things are bound to
+                            break. Achieving this requires three properties:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    State persistence: state must be persisted, or
+                                    there's no basis for any durability at all.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Universal fault tolerance: this must cover not
+                                    just a single API call, but every path —
+                                    including file I/O and internal service calls.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Intelligent retries: the retry strategy needs
+                                    judgment, not mechanical, indiscriminate
+                                    retrying.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            For durable execution, he compares two mainstream
+                            frameworks: Temporal and LangGraph.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Temporal's philosophy: durability is
+                                    infrastructure's job — the code doesn't need to
+                                    worry about it — achieved through a durable
+                                    event log that enables deterministic replay. On
+                                    failure, it replays the workflow from the start,
+                                    but the results of expensive operations are
+                                    pulled back from the log instead of being
+                                    redone. The upside is that recovery is automatic
+                                    and almost magical; the cost is that the
+                                    workflow must be deterministic —
+                                    non-deterministic things like random numbers,
+                                    timestamps, and LLM responses have to be wrapped
+                                    inside "activities." Also, its state is
+                                    automatically persisted as local variables,
+                                    which is less transparent for developers —
+                                    debugging/inspecting requires special tooling.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    LangGraph's philosophy: if you clearly define
+                                    the agent's structure (graph / state machine),
+                                    durability emerges naturally. It checkpoints
+                                    state at every step, and on failure it "resumes
+                                    from the most recent checkpoint" — like loading
+                                    a save file in a video game. State is an
+                                    explicitly declared typed object, free to log
+                                    and inspect. You choose the persistence layer
+                                    yourself — Postgres, Redis, in-memory, all work
+                                    — giving you more control and visibility, but
+                                    also putting the responsibility on you.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>How do you choose? He offers a few guidelines:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    When the control flow is simple and linear,
+                                    Temporal is a natural fit.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    When the control flow has many branches, dynamic
+                                    routing, or a graph-like structure, LangGraph is
+                                    more suitable.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Temporal needs an extra layer of infrastructure
+                                    (a Temporal server), which is a burden for small
+                                    teams; LangGraph requires no additional infra,
+                                    making it friendlier.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            His recommendation: for agentic needs, start with
+                            LangGraph, and only "graduate" to Temporal once you need
+                            stronger guarantees and have the bandwidth to operate
+                            the extra infrastructure.
+                        </p>
+                        <p>
+                            II. Durable Autonomy: letting the agent know when it
+                            needs a human
+                        </p>
+                        <p>
+                            The second pillar is about durable autonomy — dealing
+                            with "silent failures," not the "loud failures" that
+                            blow up outright.
+                        </p>
+                        <p>
+                            He says a loud failure is actually a good thing — at
+                            least it's honest. The most dangerous case is when the
+                            agent appears to run through smoothly, yet produces
+                            wrong or extremely poor-quality output that nobody
+                            notices. A common scenario on a content platform: the
+                            model is capable of writing an article, but is missing
+                            certain "information that only a human can supply at key
+                            moments," such as:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Which keyword variant is better for SEO?</p>
+                            </li>
+                            <li>
+                                <p>
+                                    What's the company's official stance and tone on
+                                    this topic?
+                                </p>
+                            </li>
+                            <li>
+                                <p>Who is the real target audience?</p>
+                            </li>
+                        </ul>
+                        <p>
+                            Without this information, the agent can only guess,
+                            producing output that's low quality yet "formally looks
+                            complete" — this is a silent failure.
+                        </p>
+                        <p>
+                            He points out a tension that's often overlooked:<br />
+                            One end of the team wants "full automation, no human
+                            intervention"; the other end, wary of risk, leans toward
+                            "check with a human on everything," which turns humans
+                            into the bottleneck. The right approach isn't to pick
+                            one extreme, but to choose a starting operating point
+                            and then gradually move toward higher autonomy as the
+                            agent earns trust.
+                        </p>
+                        <p>He proposes an "autonomy maturity model":</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Stage 1: demo-grade — fast, flashy, but fragile.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Stage 2: the "policy-gated human in the loop"
+                                    pattern common in production — high-risk actions
+                                    always require human approval first. This is a
+                                    necessary safety net, but the problems are:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ It can generate too many interruptions, overwhelming
+                            human support capacity;
+                        </p>
+                        <p>
+                            ▫ Or, because the policy is hard-coded while real
+                            situations vary endlessly, many cases that should be
+                            escalated aren't.
+                        </p>
+                        <ul>
+                            <li>
+                                Stage 3: Agents can ask for help. The agent can
+                                treat a human as a kind of tool, the same way it
+                                would use search or a database, proactively pulling
+                                a person in whenever it senses it lacks enough
+                                information. This is a hybrid tier:
+                            </li>
+                        </ul>
+                        <p>▫ Layer 1: a fixed safety-policy floor, always on;</p>
+                        <p>
+                            ▫ Layer 2: a dynamic ceiling driven by the agent's own
+                            judgment, covering whatever the policy misses.
+                        </p>
+                        <ul>
+                            <li>
+                                Stage 4: whether the agent "asks for a human" no
+                                longer relies on intuition, but on measurable,
+                                learnable judgment.
+                            </li>
+                        </ul>
+                        <p>
+                            Stage 4's architecture works like this:<br />
+                            At every point requiring a decision, the agent computes
+                            three scores:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Uncertainty score: how uncertain the agent is
+                                    about its own ability to handle the current
+                                    situation.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Novelty score: how different this situation is
+                                    from situations it has seen before.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Intervention benefit score: in similar past
+                                    situations, how much human intervention actually
+                                    helped, and how large the effect was.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            These three scores are then combined into a weighted
+                            final score; if it exceeds a certain threshold, the case
+                            is escalated to a human — otherwise the agent decides
+                            for itself.
+                        </p>
+                        <p>In implementation, he offers very concrete methods:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Uncertainty: query the model multiple times at
+                                    the decision point, gather confidence scores
+                                    plus reasoning, and estimate uncertainty from
+                                    the spread of the confidence values and
+                                    "hesitation / hedging language" in the tone.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Novelty: if embeddings/RAG are already in place,
+                                    measure the embedding distance between the
+                                    current situation and historical situations —
+                                    the farther the distance, the more novel it is.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Intervention benefit: store cases that were once
+                                    escalated to a human, along with their outcomes,
+                                    as a table; when a similar situation comes up
+                                    later, look up these records to see whether
+                                    human intervention actually improved the outcome
+                                    at the time.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The weights can start at 1/3, 1/3, 1/3, and then be
+                            continuously tuned afterward with simple linear
+                            regression and new data. The threshold, too, can start
+                            conservative (on the low side, preferring to call in a
+                            human more often) and gradually rise over time.
+                        </p>
+                        <p>
+                            The benefit of this approach: every escalation becomes
+                            training data for the next judgment, so the entire
+                            escalation strategy self-calibrates over time.<br />
+                            His conclusion: autonomy isn't granted by default — it's
+                            something the agent "earns" through consistently solid
+                            performance.
+                        </p>
+                        <p>
+                            III. Durable Statefulness: letting work continue "across
+                            contexts and across sessions"
+                        </p>
+                        <p>
+                            The third pillar addresses durable statefulness. This
+                            isn't about judgment (as with autonomy), nor is it about
+                            execution's crash/retry behavior — it's a question of
+                            "continuity": can the agent reliably know where it
+                            stands within a long-running task.
+                        </p>
+                        <p>
+                            He starts by rigorously distinguishing three concepts
+                            that are often conflated: state, memory, and context.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    State: an external record that exists for the
+                                    sake of "task continuity," describing "current
+                                    progress" — what's been done, what hasn't, and
+                                    what output artifacts exist. It lives outside
+                                    the model and is persisted.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Memory: knowledge accumulated for the sake of
+                                    "better reasoning" — user preferences, past
+                                    cases, and so on. It, too, lives outside the
+                                    model, is persisted, and is queried on demand.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Context: the small slice of information the
+                                    model sees during "one particular inference" — a
+                                    slice cut from state and memory and placed into
+                                    the attention window. It carries no guarantee of
+                                    persistence on its own.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He illustrates this with a nursing-station example:<br />
+                            At shift change, you don't transfer all of a veteran
+                            nurse's knowledge and experience to the incoming nurse —
+                            what actually gets handed off is the patient's chart.
+                            That chart is the state; the senior nurse's clinical
+                            skill is the memory. The next-shift nurse only has to
+                            read the chart to pick up seamlessly, without starting
+                            over from scratch.
+                        </p>
+                        <p>
+                            Back to agents: when people feel context isn't enough,
+                            they tend to just keep enlarging the context window
+                            haphazardly. But the real solution is to properly design
+                            state and memory, so that each inference only needs one
+                            small, fresh slice of context to carry the task forward.
+                        </p>
+                        <p>
+                            Without durable statefulness, two architectural
+                            pathologies show up:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Context rot: in a long-running task, the context
+                                    keeps getting stuffed full; as new things come
+                                    in, early critical information gets crowded out,
+                                    and the agent gradually "forgets" what it
+                                    already did, with quality silently sliding
+                                    downhill.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Context limits / resets: the agent suddenly hits
+                                    a context limit, or restarts for some other
+                                    reason, and with no external, authoritative
+                                    record, it wakes up with no idea of task
+                                    progress at all, forced to guess from a partial
+                                    context.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>In practice, these two situations turn into:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    "Declaring victory too early": seeing a pile of
+                                    partial output and mistakenly assuming the task
+                                    is complete, when parts of it are actually
+                                    unfinished.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    "One-shotting": once context has been wiped, the
+                                    agent tries to do a great many things in one
+                                    shot, with no external progress record at all,
+                                    resulting in a pile of "unfinished /
+                                    undocumented" half-done work.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He points out that behind all these problems there is
+                            really just one root cause: the lack of an external,
+                            authoritative record of task state. The good news: a
+                            single fix addresses it too.
+                        </p>
+                        <p>
+                            The solution has two foundational moves, illustrated
+                            using Anthropic's "git-commit pattern":
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Before work begins, clearly define "progress
+                                    markers" and "what counts as done."<br />
+                                    Cut the large task into small pieces, each with
+                                    verifiable completion criteria, and write these
+                                    down as an external artifact.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Externalize state into structured artifacts that
+                                    persist across sessions, across contexts, and
+                                    survive crashes.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Using Anthropic's coding agent as an example, he splits
+                            this into two phases:
+                        </p>
+                        <p>Phase 1: Initializer agent</p>
+                        <p>
+                            This agent doesn't write a single line of feature code —
+                            it only does four things, all of which are about
+                            building "state":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Create a feature-list JSON: listing the features
+                                    to be built, all initially marked "not done."
+                                    This list is the sole authority on progress.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Create a progress-log file: empty at first, with
+                                    every later session recording what it did here.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Create the first git commit: capturing the
+                                    project's current file state, so later sessions
+                                    can consult the git log to understand history.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Create an init file: a script that can spin up
+                                    the environment and run basic tests, ensuring
+                                    the next session doesn't waste time repeating
+                                    setup.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The key point: the Initializer's value lies in "creating
+                            a sustainable working environment for every session that
+                            follows," not in completing any feature itself.
+                        </p>
+                        <p>
+                            Phase 2: a four-step loop for every subsequent session
+                        </p>
+                        <p>
+                            Every coding session after that follows a fixed,
+                            four-step operational heartbeat:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Wake: read the progress log and git log, run
+                                    init, and confirm the environment is healthy —
+                                    don't assume everything is fine, check first.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Orient: look at the feature list and pick out
+                                    the single highest-priority feature that's still
+                                    unfinished — focus on just that one thing, don't
+                                    be greedy. This list, rather than the model's
+                                    own judgment in the current context, is the
+                                    authority on "what should be done."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Act / Work: actually implement that feature —
+                                    write the code, test it.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Write-back / Clean: update the feature list's
+                                    status, write the progress log, make a git
+                                    commit, and tidy up the environment, making sure
+                                    the next session doesn't inherit a "half-broken
+                                    world."
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Without this write-back and cleanup, the next session
+                            would "inherit a stale or inconsistent state," and the
+                            whole chain would break down before long.
+                        </p>
+                        <p>
+                            He adds one caveat: if your task can actually be
+                            finished within a single context window, there's no need
+                            to bring out this entire state machine and
+                            external-artifact apparatus. All of this design is
+                            really meant for "long-running tasks spanning many
+                            rounds, many agents, or many processes."
+                        </p>
+                        <p>Key takeaways from the video</p>
+                        <p>The whole video's key message is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A single Docker Compose command can spin up a
+                                    complete agentic RAG stack: ClickHouse (data
+                                    plus the LangFuse backend), LibreChat
+                                    (multi-agent UI + MCP + skills + artifacts +
+                                    sub-agents), and LangFuse (observability +
+                                    evals).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    MCP lets an agent drive ClickHouse operations
+                                    (listing DBs, querying tables, SELECTs...) using
+                                    natural language, instead of writing SQL
+                                    directly.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Skills and artifacts provide reusable capability
+                                    and visual presentation, so the agent isn't just
+                                    doing text Q&amp;A — it can automatically
+                                    produce interactive dashboards for you.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Sub-agents, together with LangFuse's
+                                    tracing/evals, let you make engineered
+                                    trade-offs between quality, cost, and
+                                    reliability, instead of a "black-box" chat
+                                    experience.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The LibreChat admin panel, RBAC, and audit log
+                                    let all of this actually run in an enterprise
+                                    environment, rather than staying a developer
+                                    toy.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/aYSl1hbuPfs?si=L8MPE5E5RMG3Se4t" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

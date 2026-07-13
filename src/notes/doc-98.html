@@ -1,0 +1,639 @@
+<div class="lightbox" id="doc-98" role="dialog" aria-modal="true" aria-label="Your Agent Failed in Prod. Good Luck Reproducing It.">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Your Agent Failed in Prod. Good Luck Reproducing It.
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        你的 Agent 在生產環境失敗了。祝你好運重現它。
+                    </small>
+                </h3>
+                <p class="lb-sc">Tisha Chawla &amp; Susheem Koul, Microsoft</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講探討一個核心問題：當 AI Agent 在生產環境中發生故障時，幾乎不可能「重現該特定失敗」，這使得實際的除錯變得極其困難。講者提出了一種「錄製與重放（Record & Replay）」模式來解決這個難題。
+                </p>
+                <p><strong>演講核心主線</strong></p>
+                <p>
+                    講者首先描述了一個典型場景：<br />
+                    在生產環境中，一個 Agent 呼叫了錯誤的工具、算錯了數字，最終損壞了關鍵數據。事後，你從日誌中拉出當時的 Prompt，並在本地使用相同的模型與相同的 Prompt 重新運行 —— 但模型卻「運行得非常完美」。那個實際對你造成損害的特定運行軌跡再也無法被重現，因此你無法進行真正的除錯，也無法保證類似問題不會再次發生。
+                </p>
+                <p>
+                    許多團隊的第一反應是將溫度參數（Temperature）設為 0，以為這樣就能讓模型展現出完全的確定性（Deterministic）。演講指出，這其實是一個迷思：
+                </p>
+                <ul>
+                    <li>
+                        <p>溫度設為 0 僅代表「在每一步都選擇機率最大值（Argmax）」，這並不能保證底層的對數機率（Logits）在每次運行中都完全相同。</p>
+                    </li>
+                    <li>
+                        <p>GPU 的浮點運算誤差、矩陣運算的執行順序、批次處理（Batching）以及混合專家模型（MoE）的路由選擇等，都可能導致即使在溫度為 0 的情況下，輸出依然有所不同。</p>
+                    </li>
+                    <li>
+                        <p>因此，在雲端託管的模型環境中，「追求位元級確定性（Bitwise Determinism，即相同輸入必得出相同輸出）」幾乎是不可能的，甚至可能不是你真正想要的，因為隨機性本身賦予了模型探索與展現創意的空間。</p>
+                    </li>
+                </ul>
+                <p>
+                    他們的提案是：我們的目標不應該是控制模型在位元級別的決策，而是要讓「事故發生時的執行路徑」能夠被完整重放，以便進行除錯。
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>位元級確定性</strong>：相同的輸入永遠產生相同的輸出 —— 關注的是可控制性（Controllability）。</p>
+                    </li>
+                    <li>
+                        <p><strong>可重放性（Replayability）</strong>：能夠重新驗證「已經發生」的運行，讓你一步步走回整個執行過程進行觀測與除錯 —— 關注的是可觀測性（Observability）。</p>
+                    </li>
+                </ul>
+                <p>
+                    演講的總體觀點是：停止執著於讓模型本身變得確定，而是要建置一個能「錄製」Agent 實際執行過程的系統，以便日後進行「重放」。
+                </p>
+                <p><strong>股票交易 Agent 事故案例</strong></p>
+                <p>他們以一個股票交易 Agent 為例進行展示：</p>
+                <ul>
+                    <li>
+                        <p>使用者說：「幫我賣出價值 1,000 美元的股票。」</p>
+                    </li>
+                    <li>
+                        <p>Agent 並沒有先換算金額與股數，而是直接把 1,000 當作「股數」，填入交易工具的 `quantity` 欄位中。</p>
+                    </li>
+                    <li>
+                        <p>假設股票每股 190 美元，這就變成了 1,000 股 ≈ 190,000 美元 —— 一個 1,000 美元的請求變成了一場 190,000 美元的災難。</p>
+                    </li>
+                    <li>
+                        <p>更糟糕的是，券商 API 迅速回傳了 200 OK，沒有拋出任何異常 —— 監控儀表板上全是一片綠燈，錯誤完全無法察覺。</p>
+                    </li>
+                </ul>
+                <p>
+                    這個例子突顯了：<br />
+                    傳統的可觀測性指標（狀態碼、錯誤率、延遲）看起來都完全正常，但在「業務語意（Business Semantics）」上卻發生了嚴重錯誤。你想要重現那個出錯的執行流，但你卻無能為力。
+                </p>
+                <p><strong>核心概念：Record & Replay，從「網路層日誌」到「邏輯邊界」</strong></p>
+                <p>
+                    他們的主張是「在 Agent 流程的邏輯邊界（Logical Boundaries）進行錄製」，而不是僅僅捕獲網路層的請求/回應：
+                </p>
+                <ul>
+                    <li>
+                        <p>許多 Agent 行為根本不會接觸到網路 —— 例如本地檢索、處理程序內的工具、記憶體操作等 —— 如果你只在 HTTP 層進行日誌記錄，你將無法觀測到這些行為。</p>
+                    </li>
+                    <li>
+                        <p>進行錄製的正確位置是每個節點的方法邊界（Method Boundary） —— 亦即「進入該步驟的輸入，以及它產出的輸出」。</p>
+                    </li>
+                    <li>
+                        <p>將整個 Agent 運行視為一個圖（Graph），每個節點可能是：一個 LLM 呼叫、一個工具呼叫，或是一個 RAG 檢索。</p>
+                    </li>
+                    <li>
+                        <p>你在每個節點周圍繪製「邊界」，記錄：此節點的輸入、此節點產出的輸出，以及相關的元資料（後設資料）（如模型版本、取樣參數、程式碼組建 ID、RAG 文本塊版本等）。</p>
+                    </li>
+                </ul>
+                <p>
+                    透過這種僅追加（Append-only）的事件日誌，你可以在日後「重放」該運行而無需再次呼叫模型，並能精確定位是哪一個節點開始損壞了系統狀態。
+                </p>
+                <p><strong>Chronicle / Boundary：實作與 Demo</strong></p>
+                <p>
+                    他們展示了自家 PoC 系統 Chronicle，其核心就是上述的邊界註釋（Boundary Annotation）：
+                </p>
+                <ul>
+                    <li>
+                        <p>任何方法（工具、LLM 呼叫、RAG 或其他業務邏輯）都可以被標註邊界。</p>
+                    </li>
+                    <li>
+                        <p>該邊界會在「執行時記錄方法的輸入、輸出以及你指定的任何元資料（如模型版本、程式碼版本）」，作為 Trace 的一部分。</p>
+                    </li>
+                    <li>
+                        <p>一旦 Agent 工作階段結束，你就會得到一個完整被錄製的執行軌跡（Execution Trace）。</p>
+                    </li>
+                </ul>
+                <p>在股票 Agent 範例中，整個流程被拆分為三個節點：</p>
+                <p>▫ `plan`（LLM 規劃）</p>
+                <p>▫ `place_order`（實際的下單工具）</p>
+                <p>▫ `finalize`（LLM 生成給用戶的最終回覆）</p>
+                <ul>
+                    <li>
+                        <p>這三個節點都被加入了邊界。</p>
+                    </li>
+                    <li>
+                        <p>在出問題的那次運行中：<br />
+                        你可以清楚地看到 `plan` LLM 節點產生了錯誤的工具呼叫：`symbol=ACME, quantity=1000`。接著，`place_order` 工具按照指示賣出了 1,000 股。</p>
+                    </li>
+                    <li>
+                        <p>透過 Chronicle，這條出錯的路徑在 Trace 中被「凍結」—— 你不再只是看到「最終哪筆記錄損壞了」，而是可以循序漸進地追溯到究竟是哪一個推理步驟首先出錯。</p>
+                    </li>
+                </ul>
+                <p><strong>利用「重放」進行測試與保護：確定性測試 vs. 行為測試</strong></p>
+                <p>
+                    擁有了這些錄製的 Trace 之後，演講更進一步探討：如何利用「重放」將單一事故轉化為可重複的測試。
+                </p>
+                <p>他們強調了兩種測試類型：</p>
+                <ol>
+                    <li>
+                        <p><strong>確定性測試（Deterministic Testing）</strong><br />
+                        針對本質上是確定性的節點（如護欄 Guardrails、工具/業務邏輯）。<br />
+                        Chronicle 非常適合此場景，因為：<br />
+                        LLM 節點已被「模擬（Stubbed）」以使用錄製好的輸出（不再實際呼叫模型），因此消除了隨機性。整個 Agent 運行會將錄製好的上下文輸入到每個確定性節點，因此你只需測試你實際修改的那段程式碼。這些測試可以「無限次重新運行而不會產生任何模型 Token 成本」，且執行路徑保持絕對一致。</p>
+                        <p>其 Demo 流程大致為：<br />
+                        載入原始事故的 Trace → 開啟重放模式（大部分節點被 Stub 模擬，直接重用先前錄製的輸出） → 只有你剛修復的節點（例如下單工具）執行新版本的程式碼 → 最後對該節點的輸出進行斷言（Assertion，例如驗證這一次訂單被護欄攔截，不再賣出 1,000 股）。如此一來，同一個出錯的執行路徑就被轉化為一個「測試案例」—— 未來的任何程式碼變更都可以透過重放來驗證。</p>
+                    </li>
+                    <li>
+                        <p><strong>行為測試（Behavioral Testing）</strong><br />
+                        專注於較主觀的行為品質層面（例如語氣是否得體、Agent 採取的策略路徑是否合理、整體任務是否完成）。<br />
+                        這部分更適合使用「LLM 作為裁判（LLM-as-a-judge）」等評測技術 —— 大多數情況下你仍需實際呼叫模型，並在資料集上進行統計學上的評估。</p>
+                    </li>
+                </ol>
+                <p>
+                    他們的主張是：Chronicle/Boundary 的重放極其適用於確定性測試，能將一次性的事故運行凍結為一個「可重複的單元/整合測試」。而行為層面的評估則作為輔助的獨立層次來處理。
+                </p>
+                <p><strong>實用設計要點總結</strong></p>
+                <p>演講最後總結了幾個實用想法，可作為設計生產 Agent 系統時的檢核清單：</p>
+                <ol>
+                    <li>
+                        <p><strong>停止追求 API 的位元級確定性</strong>：鑑於當前雲端 LLM 的實現方式（GPU 非確定性、批次處理、MoE 路由等），這在實務上無法達成，且無必要。</p>
+                    </li>
+                    <li>
+                        <p><strong>明確知道每次工作階段存在哪些變數，並予以記錄</strong>：例如 LLM 版本、部署組建 ID、RAG 文本塊版本等。這些都是重放和定位問題時的關鍵維度。</p>
+                    </li>
+                    <li>
+                        <p><strong>「錄製整個套件」，而不僅僅是 Prompt</strong>：記錄每一步中每個節點的輸入/輸出與元資料。該次運行的「語意級別」執行狀態必須是可還原的，而不僅僅是記錄 HTTP 請求主體。</p>
+                    </li>
+                    <li>
+                        <p><strong>使用重放進行除錯，然後將 Trace 轉為測試</strong>：首先使用重放找出哪一個節點和狀態轉移出錯，接著修復護欄或工具邏輯，最後使用相同的 Trace 撰寫測試，確保未來的變更不會重蹈覆轍。</p>
+                    </li>
+                    <li>
+                        <p><strong>保留模型生成中的隨機性 —— 不要為了解決「看起來穩定」而限縮溫度參數</strong>：隨機性是 Agent 產生多元解決方案與探索空間的源泉。正確的做法是在行為層級提供護欄與測試，並在可觀測性層級提供完整的錄製與重放，而不是將模型限制為死板的靜態結構。</p>
+                    </li>
+                </ol>
+                <p>
+                    總結來說，本演講傳達了一種觀念的轉變：與其試圖將 LLM Agent 改造為傳統「完全可控」的確定性系統，不如接受底層存在不確定性的現實，並利用系統設計（邊界錄製與重放、Trace 轉測試）來建構一個可觀測、可重放且能持續改善的 Agent 執行環境。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>打破 Text-to-SQL Agent 的「確定性」迷思</strong>：許多開發者認為將 Temperature 設為 0 就能保證 Text-to-SQL Agent 生成的 SQL 完全一致。然而，雲端 hosted 模型的 MoE 架構與 GPU 浮點運算的不確定性，使得「位元級確定性（Bitwise Determinism）」在生產環境中幾乎不可能實現。</li>
+                    <li><strong>以「可重放性（Replayability）」取代「可控制性（Controllability）」</strong>：當語意查詢 Agent 發生嚴重錯誤（例如把「查詢 $1,000 元訂單」誤轉為「刪除 1,000 筆訂單」且 API 回傳 200 OK 時），與其執著於讓模型百分百不隨機，不如建立「邏輯邊界錄製機制（Chronicle）」，將每個節點的 Input、Output 與 Metadata（如 dbt 版本、模型 ID）完整錄製為 Trace。</li>
+                    <li><strong>利用「虛擬樁（Stubbing）」實現零 Token 消耗的局部重放測試</strong>：透過錄好的 Trace，在進行 Text-to-SQL 優化除錯時，我們可以將不受影響的 LLM 節點全部設為 Stub（直接回傳錄製的 SQL），僅對修改過的邏輯節點（如資料庫連線或安全防護 Guardrail）執行新代碼。這能讓我們在零 API 成本下，精確驗證修復成效。</li>
+                    <li><strong>語意查詢的雙軌測試：確定性測試 vs 行為測試</strong>：Agent 系統的測試必須分流。針對 SQL 生成的語法防護、權限檢驗等客觀邏輯，使用 Replay Trace 進行確定性測試；而針對 SQL 的「查詢意圖是否得體、對話口氣是否合適」，則使用 LLM-as-a-judge 進行統計學上的行為測試。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>Text-to-SQL 語意查詢在台灣企業環境下的資料安全審計防線</strong>：當語意查詢 Agent 在生產環境執行錯誤的 SQL 時，可能會對營運資料庫造成毀滅性影響。企業該如何利用 Record & Replay 機制，作為資安審計（Security Auditing）的依據，並在錯誤發生時迅速「回滾（Rollback）」受影響的資料庫狀態？</li>
+                    <li><strong>混合專家模型（MoE）路由變動下的 Text-to-SQL 演進挑戰</strong>：雲端 AI 供應商常在背景微調或變更 MoE 路由規則，導致同一個 SQL Prompt 在今天與明天的輸出不同。在這種「基礎設施動態漂移」的現實下，台灣企業該如何設計彈性的語意解析容錯機制？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "第一階段: 生產環境執行與錄製 (Record)"
+                            A["使用者提問 (如: 查詢敏感數據)"] --> B["邏輯節點 1 (LLM 規劃): 錄製 In/Out/Metadata"]
+                            B -->|生成 SQL 計劃| C["邏輯節點 2 (Text-to-SQL 轉換): 錄製 In/Out"]
+                            C -->|產生 SQL 語記| D["邏輯節點 3 (資料庫工具): 執行查詢並錄製結果"]
+                            D --> E["寫入 Trace 日誌儲存庫 (Append-only Event Log)"]
+                        end
+
+                        subgraph "第二階段: 故障除錯與局部重放測試 (Replay & Stub)"
+                            E -->|載入故障 Trace| F["啟動 Chronicle 重放模式"]
+                            F --> G["邏輯節點 1 (LLM 規劃): 被 Stub 模擬 (重用錄好的結果)"]
+                            F --> H["邏輯節點 2 (Text-to-SQL 轉換): 被 Stub 模擬 (免呼叫 LLM)"]
+                            
+                            I["修改後的代碼 (如: 新增 SQL Guardrail)"] --> J["邏輯節點 3 (資料庫工具): 實地執行新代碼"]
+                            G -->|傳遞模擬輸入| J
+                            H -->|傳遞模擬輸入| J
+                            
+                            J --> K["斷言驗證 (Assertion): 檢查是否成功攔截不安全 SQL"]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An IT infrastructure diagram explaining the Record and Replay pattern (Chronicle) for debugging a failed database querying agent. The top flow shows the live environment recording inputs and outputs at logical boundaries (LLM planning, SQL generation, DB execution) to an append-only trace log. The bottom flow shows the offline sandbox loading the trace, stubbing the LLM nodes, and executing the revised SQL guardrail logic code. Dark background, highlighted interactive nodes.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video addresses a core problem: when an AI agent
+                            fails in production, it's almost impossible to
+                            "reproduce that specific failure," which makes real
+                            debugging very difficult — and they use a "record &amp;
+                            replay" pattern to solve it.
+                        </p>
+                        <p>Main thread of the talk</p>
+                        <p>
+                            The speakers start by describing a typical scenario:<br />
+                            In production, an agent calls the wrong tool,
+                            miscalculates a number, and corrupts critical data.
+                            Afterward, you pull the prompt from the logs at that
+                            moment and rerun it locally with the same model and the
+                            same prompt — but it keeps "working just fine." The
+                            exact run that actually hurt you can never be reproduced
+                            again, so there's no way to really debug it or guarantee
+                            it won't happen again.
+                        </p>
+                        <p>
+                            Many teams' first reaction is to set temperature to 0,
+                            assuming that will make the model fully deterministic.
+                            The video says this is a myth:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Temperature 0 just means "take the argmax at
+                                    every step" — it doesn't guarantee the
+                                    underlying logits are actually identical.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    GPU floating-point arithmetic, the order of
+                                    matrix operations, batching, Mixture-of-Experts
+                                    routing, and so on can all cause different
+                                    outputs even at temperature 0.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    So "pursuing bitwise determinism (same input →
+                                    same output)" is nearly impossible in a
+                                    cloud-hosted model environment, and may not even
+                                    be what you actually want, because randomness
+                                    itself is what gives the model room to explore
+                                    and be creative.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Their proposal: the goal shouldn't be making the model's
+                            decisions bit-level controllable, but making "the
+                            execution path from the incident" fully replayable, so
+                            it can be used for debugging.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Bitwise determinism: the same input always
+                                    produces the same output — this is about
+                                    controllability.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Replayability: being able to re-verify a run
+                                    that "already happened," letting you walk back
+                                    through the entire execution step by step for
+                                    observation and debugging — this is about
+                                    observability.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The overall point of the video is: stop fixating on
+                            making the model itself deterministic, and instead build
+                            systems that can "record" the agent's actual execution
+                            so it can be "replayed" later.
+                        </p>
+                        <p>Stock agent incident example</p>
+                        <p>They demonstrate with a stock-trading agent:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The user says: "Sell $1,000 worth of stock for
+                                    me."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The agent doesn't first work out dollar amount →
+                                    share count — instead, it directly treats
+                                    ‎⁠1000⁠ as the "share count" and puts it into
+                                    the tool's ‎⁠quantity⁠ field.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Assuming the stock is $190 a share, that becomes
+                                    1000 shares ≈ $190,000 — a $1,000 request
+                                    turning into a $190,000 disaster.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Worse still, the broker API quickly returns 200
+                                    OK with no exception at all — the dashboards
+                                    look all green, and the error is completely
+                                    undetectable.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This example highlights that:<br />
+                            traditional observability (status codes, error rates,
+                            latency) all look normal, yet it's a serious error in
+                            "business semantics." You want to reproduce that broken
+                            execution flow, but you can't.
+                        </p>
+                        <p>
+                            Key concept: Record &amp; Replay, from "network-layer
+                            logs" to "logical boundaries"
+                        </p>
+                        <p>
+                            Their proposal is to "record at the logical boundaries
+                            of the agent flow," rather than just capturing
+                            request/response at the network layer:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Many agent behaviors never touch the network at
+                                    all — local retrieval, in-process tools, memory
+                                    operations, and so on — and if you only log at
+                                    the HTTP layer, you can't see any of it.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The right place to record is at the method
+                                    boundary of every node — that is, "the input
+                                    entering that step, and the output it produces."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Think of the whole agent run as a graph: each
+                                    node might be:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ An LLM call</p>
+                        <p>▫ A tool call</p>
+                        <p>▫ A RAG retrieval</p>
+                        <ul>
+                            <li>
+                                You draw a "boundary" around each node, recording:
+                            </li>
+                        </ul>
+                        <p>▫ This node's input</p>
+                        <p>▫ The output the node produces</p>
+                        <p>
+                            ▫ Relevant metadata: model version, sampling parameters,
+                            code build ID, RAG chunk version, and so on
+                        </p>
+                        <p>
+                            With this kind of append-only event log, you can later
+                            "replay" that run without ever calling the model again,
+                            and pinpoint exactly which node started corrupting the
+                            state.
+                        </p>
+                        <p>Chronicle / Boundary: implementation and demo</p>
+                        <p>
+                            They demo their own PoC system, Chronicle, whose core is
+                            exactly the boundary annotation just described:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Any method (tool, LLM call, RAG, other business
+                                    logic) can be annotated with a boundary.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    That boundary will, "at execution time, record
+                                    the method's input, output, and any metadata you
+                                    specify (such as model version, code version),"
+                                    all as part of a trace.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once an agent session ends, you're left with an
+                                    entire, "fully recorded execution trace."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>In their stock agent example:</p>
+                        <ul>
+                            <li>The whole flow is split into three nodes:</li>
+                        </ul>
+                        <p>▫ ‎⁠plan⁠ (LLM planning)</p>
+                        <p>▫ ‎⁠place_order⁠ (the actual order-placing tool)</p>
+                        <p>
+                            ▫ ‎⁠finalize⁠ (LLM generates the final reply to the
+                            user)
+                        </p>
+                        <ul>
+                            <li>
+                                <p>All three get a boundary added.</p>
+                            </li>
+                            <li>
+                                <p>In the run where things went wrong:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ You can clearly see that the ‎⁠plan⁠ LLM node produced
+                            an incorrect tool call: ‎⁠symbol=ACME, quantity=1000⁠.
+                        </p>
+                        <p>
+                            ▫ The ‎⁠place_order⁠ tool then sold 1000 shares as
+                            instructed.
+                        </p>
+                        <ul>
+                            <li>
+                                Through Chronicle, this entire faulty path is
+                                "frozen" inside the trace — you no longer just see
+                                "which record ended up corrupted," you can trace
+                                step by step back to which reasoning step first went
+                                wrong.
+                            </li>
+                        </ul>
+                        <p>
+                            Using "replay" for testing and protection: Deterministic
+                            vs Behavioral Testing
+                        </p>
+                        <p>
+                            With these recorded traces in hand, the video takes it a
+                            step further: how to use "replay" to turn a single
+                            incident into a repeatable test.
+                        </p>
+                        <p>They emphasize two kinds of testing:</p>
+                        <ol>
+                            <li>
+                                Deterministic testing<br />
+                                Targets nodes that are inherently deterministic:
+                            </li>
+                        </ol>
+                        <p>▫ Guardrails</p>
+                        <p>
+                            ▫ Tools (business logic)<br />
+                            Chronicle fits well here, because:
+                        </p>
+                        <p>
+                            ▫ LLM nodes have already been "stubbed" to use the
+                            recorded output (no longer actually calling the model),
+                            so there's no more randomness.
+                        </p>
+                        <p>
+                            ▫ The entire agent run feeds each deterministic node
+                            with the recorded context, so you only test the piece of
+                            code you actually changed.
+                        </p>
+                        <p>
+                            ▫ These tests can be "rerun endlessly without incurring
+                            model costs," and the execution path stays exactly
+                            consistent. The workflow they demo roughly goes:
+                        </p>
+                        <p>▫ Load the trace from the original incident.</p>
+                        <p>
+                            ▫ Turn on replay mode: most nodes are stubbed out,
+                            directly reusing the originally recorded output.
+                        </p>
+                        <p>
+                            ▫ Only the node you just fixed (for example, the
+                            order-placing tool) actually runs the new version of the
+                            code.
+                        </p>
+                        <p>▫ Finally, assert on that node's output, for example:</p>
+                        <p>
+                            ⁃ This time the order got blocked by the guardrail (no
+                            longer selling 1000 shares).<br />
+                            This way, the same faulty execution path has been turned
+                            into a "test case" — every future code change can be
+                            verified by replaying it.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Behavioral testing<br />
+                                Focuses on more subjective aspects of behavioral
+                                quality:
+                            </li>
+                        </ol>
+                        <p>▫ Whether the tone is appropriate</p>
+                        <p>
+                            ▫ Whether the strategic path the agent took makes sense
+                        </p>
+                        <p>
+                            ▫ Whether the overall task was completed<br />
+                            This part is better suited to evaluation techniques like
+                            "LLM-as-a-judge" — for the most part you still need to
+                            actually call the model and run statistical evaluation
+                            over a dataset.
+                        </p>
+                        <p>
+                            Their argument is: Chronicle/Boundary's replay is
+                            extremely well suited to deterministic testing, freezing
+                            a one-off incident run into a "repeatable unit /
+                            integration test." The behavioral side is then addressed
+                            as a supplementary, separate layer.
+                        </p>
+                        <p>A few practical design points / Takeaways</p>
+                        <p>
+                            The video closes by summarizing a few practical ideas
+                            you can use as a checklist when designing a production
+                            agent system:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Stop chasing bitwise determinism through the
+                                    API<br />
+                                    Given how most cloud LLMs are implemented today
+                                    (GPU non-determinism, batching,
+                                    Mixture-of-Experts, and so on), this is
+                                    practically unachievable — and unnecessary.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Know exactly what variables exist for each
+                                    session, and record them<br />
+                                    For example:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>▫ LLM version</p>
+                        <p>▫ Deployment build ID</p>
+                        <p>
+                            ▫ RAG chunk version<br />
+                            These are all critical dimensions when replaying and
+                            pinpointing issues.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                "Record the whole package," not just the prompt<br />
+                                That is:
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Record the input/output and metadata for every node at
+                            every step.
+                        </p>
+                        <p>
+                            ▫ The "semantic-level" execution state of that run needs
+                            to be recoverable, not just the HTTP request body.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                Use replay to debug, then turn the trace into a
+                                test<br />
+                                First use replay to find which node, and which state
+                                transition, went wrong, then:
+                            </li>
+                        </ol>
+                        <p>▫ Fix the guardrail or tool logic</p>
+                        <p>
+                            ▫ Use that same trace to write a test, so every future
+                            change can confirm the same mistake won't happen again.
+                        </p>
+                        <ol start="5">
+                            <li>
+                                Preserve the randomness in the model's generation —
+                                don't lock temperature down just to "look stable"<br />
+                                Randomness is the source of an agent's ability to
+                                produce diverse solutions and explore the space.<br />
+                                The right approach is to provide guardrails and
+                                tests at the behavioral level, and complete record
+                                &amp; replay at the observability level, rather than
+                                reducing the model to something rigid and static.
+                            </li>
+                        </ol>
+                        <p>
+                            Overall, this video is conveying a conceptual shift:<br />
+                            rather than trying to turn LLM agents into traditional,
+                            "fully controllable" deterministic systems, it's better
+                            to accept that there will be underlying uncertainty, and
+                            instead use system design (boundary record &amp; replay,
+                            trace → tests) to build an agent execution environment
+                            that's observable, replayable, and continuously
+                            improvable.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=Lc8zRh9muoY" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

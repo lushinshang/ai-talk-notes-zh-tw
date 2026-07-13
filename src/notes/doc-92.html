@@ -1,0 +1,291 @@
+<div class="lightbox" id="doc-92" role="dialog" aria-modal="true" aria-label="What It Takes to Build Reliable AI Systems for Production Operations">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    What It Takes to Build Reliable AI Systems for Production Operations
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        如何在實際生產運維中建立可靠的 AI 系統
+                    </small>
+                </h3>
+                <p class="lb-sc">Steven, Resolve AI</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講探討如何利用 AI 來建立「可靠的」實際生產環境運維系統，特別是針對事故排除（Incident Response）與日常運維操作。
+                </p>
+                <p>
+                    Steven 首先指出，現在程式碼生成的成本已經變得非常低廉（編程 Agent 非常擅長撰寫程式碼），因此真正的瓶頸已經從「編寫程式碼」轉移到「部署上線後的運行維護與除錯」。真實的生產環境充滿雜訊、涉及跨團隊協作，且工具鏈極其碎片化。同時，運維是一個高風險的場景 —— 如果讓 AI 在生產環境中「自由行動」，出錯的代價將是無法承受的（例如意外刪除了資料庫）。
+                </p>
+                <p>
+                    他指出了幾個核心挑戰：<br />
+                    工程師花費越來越多的時間處理事故和除錯客戶問題；系統規模已經龐大到沒有任何單一工程師能完整理解端到端的架構；遙測數據（Telemetry Data）的量近乎無限，無法直接全部丟給模型處理；關鍵的背景知識大多只存在於同仁的腦海中或內部的部落格文章中，且隨著時間推移而逐漸偏離；一旦 AI 在生產環境中做出了錯誤的操作，其影響將是災難性的，而不僅僅是一個程式碼審查（PR）中的負面留言。
+                </p>
+                <p>
+                    為了解決這些問題，Resolve AI 並非單純建立一個「對話機器人」，而是構建了一個多 Agent（Agent Swarm）系統：<br />
+                    當警報觸發時，系統會啟動多個分工明確的 Agent，就像多位工程師進入事故戰情室（Incident War Room）一樣。它首先進行分流（Triage，分析哪些服務、組織、叢集受到影響，以及是否與特定的部署相關），接著提出多個根本原因假設，讓不同的 Agent 相互質疑並收集證據，最後標記出「根本原因（Root Cause）」、「誘發因素」以及被排除的假設。在此過程中，系統會持續生成一份易讀的調查報告，工程師可以在報告中反白文字、提出追問、要求 Agent 對特定方向進行深挖，或讓 Agent 代替他們向遙測系統發送查詢 —— 這樣工程師就不用記憶每家廠商的 PromQL 或查詢語法。
+                </p>
+                <p>
+                    他花了不少時間討論這類系統為何會失敗，以及如何防範：<br />
+                    第一，模型給出「自信但錯誤」的答案（即幻覺 Hallucination）。這在生產環境中特別危險，因為資淺工程師可能會直接照著執行。因此，評測（Evaluation）不能只看「正確率」，還必須檢查模型在不確定時是否選擇承認不確定性，並呈現其調查過程與支持的數據，而不是憑空捏造。<br />
+                    第二，「部落知識（Tribal Knowledge）」問題：一次事故涉及多個團隊的多名成員，且輪班值班人員不斷更換；如果調查過程和關鍵洞見只留在某個人的腦海中，下一次發生類似事故時就必須從頭開始。AI 系統必須在協助解決問題的過程中，同時自動產生、整理並維護企業級的知識資產（發生了什麼、原因為何、如何修復）。<br />
+                    第三，「不知道自己不知道」：任何 Agent 都是基於不完整的資訊進行操作。因此設計上需要良好的「人機協作介面」：Agent 必須能指出自己理解上的盲點，並暴露出推理過程中的不確定性，以便人類進行補充；同時，人類也需要一種簡單的方式來向 Agent 提供指示並修正其假設。
+                </p>
+                <p>
+                    因此他主張，用於生產環境的 AI 絕對不僅僅是「模型問題」——它是一個整體系統設計問題：<br />
+                    你必須處理與各種遙測和基礎設施工具的整合、明確的行為邊界與權限控制、人機溝通介面，以及最重要的 —— 評測（Evals）。在 Resolve，他們秉持「在設計系統之前先設計評測」的原則：
+                </p>
+                <ul>
+                    <li>
+                        <p>首先，使用正向評測來測量：在已知答案的歷史事故中，系統有多少比例能推理出正確的根本原因（這大致建立了一個約 30% 的基準線）。</p>
+                    </li>
+                    <li>
+                        <p>接著加入負向評測：測量模型誤導人類的頻率，以及當它不知道答案時，是否願意誠實回答「我不知道」。</p>
+                    </li>
+                    <li>
+                        <p>進一步設計「證據鏈評測（Evidence Chain Eval）」：不只檢查最終產出的根本原因文字是否正確，更要檢查整個因果鏈中的每一步是否都有相應的遙測數據或操作證據支持 —— 避免系統因為「矇對了」而獲得高分。</p>
+                    </li>
+                    <li>
+                        <p>最後進行信心校準（Confidence Calibration）：將每個因果關係標記為「高度因果相關」或「僅具備某種信心水準的相關性」，以便系統在資訊不完全的情況下仍能做出合理的決策，而不是假裝無所不知。</p>
+                    </li>
+                </ul>
+                <p>
+                    在架構決策上，他們特意將「調查工作」與「對用戶的匯報/報告撰寫」拆分開來，由不同的 Agent 負責，以避免單一 Agent 同時進行推理和撰寫精美報告時分心而出錯。針對外部操作的權限設計則採用漸進式安全模型：<br />
+                    初期，所有高風險操作都必須通過「人類介入（Human-in-the-loop）」——AI 只能提出建議和理由，由工程師進行審查並按下按鈕執行。隨著時間推移、透過評測和真實事故累積足夠信任後，他們逐步允許某些較安全的補救措施（如版本回滾、自動擴容/縮容）在低風險服務上自動運行，此時工程師轉變為「人類監管（Human-on-the-loop）」，工作重心轉為監控和審計，而非逐一批准每個動作。
+                </p>
+                <p>
+                    他最後展示了約 12 個月的時程表：<br />
+                    短期內，AI 負責大部分的調查工作，由人類批准補救措施；中期，在受控場景下允許 AI 自動執行小範圍、低風險的修復；長期目標是讓 AI 提前進行容量規劃與預防性優化，並在事故發生時作為第一線的值班響應者 —— 將人類從半夜三點被喚醒、拉 8 到 30 人進戰情室的夢魘中解放出來。整個過程的關鍵不在於口頭宣稱系統「值得信任」，而是一次次地在真實事故中累積證據與信心，直到系統在特定領域的表現穩定地達到甚至超越人類工程師的水準。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>AI 時代的運維瓶頸轉移：從寫 Code 到 Run Code</strong>：隨著 AI 程式碼生成成本趨近於零，真正的技術債與資源消耗已轉移到上線後的運維與故障排除（Ops & Debugging）。在生產環境中，AI 的錯誤代價極高，因此不可盲目給予 AI 自由度。</li>
+                    <li><strong>運維評測（Ops Evals）的四大支柱：從 Accuracy 到 Evidence Chain</strong>：Resolve AI 提出「先設計評測，再設計系統」的思維。評測不能只看結果的正確率（Accuracy），還必須加入「負向評測」（檢驗是否能在不確定時坦承不知道）以及「證據鏈評測」（確保推論的每一步都有遙測證據支持，避免瞎貓碰上死耗子）。</li>
+                    <li><strong>Multi-Agent Swarm 與職責分離（Separation of Concerns）</strong>：將「事故調查（Investigation）」與「對外匯報（Reporting）」拆分給不同的專屬 Agent。這能有效防止單一 Agent 同時處理深度推理與撰寫報告時產生上下文干擾或幻覺。</li>
+                    <li><strong>漸進式信任模型：從 Human-in-the-loop 到 Human-on-the-loop</strong>：對於高風險的運維操作（如刪除、修改配置），初期必須採用 Human-in-the-loop 機制（AI 提建議，人類一鍵執行）。隨著 Evals 的信心累積，再逐步過渡到對低風險操作（如重啟、自動擴容）實施 Human-on-the-loop 自動化治理。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>企業內部「部落知識（Tribal Knowledge）」的數位化與對齊挑戰</strong>：運維事故中，有高達 80% 的關鍵脈絡（Context）只存在於資深工程師的腦海中或零散的 Slack 對話中。企業要如何利用 AI 在每次事件排除的過程中，自動沉澱並更新這些動態知識，以避免 Agent 拿到過時的 SOP？</li>
+                    <li><strong>遙測數據（Telemetry）的噪聲過濾與上下文視窗限制**：在微服務架構中，一次事故會產生近乎無限的 Log、Metric 與 Trace 數據。若直接將其塞入 LLM，不僅成本高昂且容易迷失。我們應如何設計前置的過濾代理（Filtering Agents），來協助主推論 Agent 精準擷取關鍵證據？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["系統警報觸發 (Alert Fires)"] --> B["啟動 Multi-Agent 戰情室"]
+                        B --> C["分流 Agent (Triage): 分析受影響服務/叢集/部署"]
+                        C --> D["假說生成 Agent: 提出多個根本原因假設"]
+                        D --> E["辯證與取證 Agent: 相互質疑並向遙測系統撈取證據"]
+                        E --> F["報告生成 Agent: 產出動態調查報告"]
+                        F --> G["人機協作介面: 工程師標記、提問、執行查詢"]
+                        G --> H{"權限與信任等級 (Trust Level)"}
+                        H -->|初期: 高風險/低信任| I["人類介入 (Human-in-the-loop): AI 提建議，人類審查執行"]
+                        H -->|後期: 低風險/高信任| J["人類監管 (Human-on-the-loop): AI 自動執行修復 (回滾/擴容)，人類監督"]
+                        I --> K["事件排除並自動更新企業知識庫 (Tribal Knowledge Update)"]
+                        J --> K
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A detailed architectural workflow for an AI DevOps incident response swarm. The diagram starts with an alert trigger, opening into a multi-agent war room where agents like Triage, Hypothesis Generator, and Verification agents interact. Telemetry databases feed data to these agents, who produce a live incident report. The human engineer interacts with the report, directing either a manual approval gate (Human-in-the-loop) or letting the system execute self-healing actions (rollback, scale) autonomously (Human-on-the-loop). Styled in a futuristic tech dark mode with cyan and green accents.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video discusses how to use AI to build "reliable"
+                            production operations systems, particularly for incident
+                            response and day-to-day operations.
+                        </p>
+                        <p>
+                            Steven opens by noting that generating code has gotten
+                            cheap (coding agents are very good at writing code), so
+                            the real bottleneck has shifted from "writing code" to
+                            "operating and debugging after launch." The real
+                            production world is noisy, cross-team, and fragmented in
+                            tooling, and it's also a high-risk setting — so if you
+                            let AI just "act freely" in that environment, the cost
+                            of a mistake is enormous (e.g. accidentally deleting a
+                            database).
+                        </p>
+                        <p>
+                            He identifies several core challenges:<br />
+                            engineers spend more and more time handling incidents
+                            and debugging customer issues; systems have grown so
+                            large that no one fully understands them end to end; the
+                            volume of telemetry data is "nearly infinite," so it
+                            can't just be dumped into a model; the critical
+                            background knowledge mostly lives in people's heads and
+                            internal blog posts, and keeps drifting over time; and
+                            once AI takes a wrong action in production, the impact
+                            is catastrophic, not just a PR comment.
+                        </p>
+                        <p>
+                            To address these problems, Resolve AI didn't build a
+                            single "chatbot" — they built a multi-agent (agent
+                            swarm) system:<br />
+                            when an alert fires, it spins up many agents with
+                            different responsibilities, like multiple engineers in
+                            an incident war room. It first does triage (which
+                            services, orgs, clusters are affected, whether it
+                            correlates with a specific deploy), then proposes
+                            multiple root-cause hypotheses, has them challenge each
+                            other and gather evidence, and finally labels out the
+                            "root cause," "contributing factors," and theories that
+                            were ruled out. Throughout the process it continuously
+                            produces a highly readable investigation report, inside
+                            which engineers can highlight text, ask follow-up
+                            questions, ask the agents to dig deeper into a
+                            particular direction, or have it run queries against the
+                            telemetry system for them — so they don't have to
+                            remember every vendor's PromQL or query syntax.
+                        </p>
+                        <p>
+                            He spends quite a bit of time discussing why such
+                            systems fail, and how to prevent it:<br />
+                            first, models giving "confident but wrong" answers
+                            (hallucination). This is especially dangerous in
+                            production, because a junior engineer might just act on
+                            it directly. So evaluation can't just look at "accuracy
+                            rate" — it also has to check whether the model, when
+                            uncertain, chooses to admit uncertainty and present its
+                            investigation process and supporting data, rather than
+                            making things up.<br />
+                            second, the "tribal knowledge" problem: an incident
+                            involves many people across many teams, with on-call
+                            rotating; if a lot of the investigation process and key
+                            insights stay only in that one person's head, the next
+                            incident has to start from scratch. An AI system has to
+                            simultaneously produce, organize, and maintain org-level
+                            knowledge assets (what happened, why, how it was fixed)
+                            as a byproduct of helping solve the problem.<br />
+                            third, "not knowing what you don't know": any agent acts
+                            on an incomplete understanding. The design needs a good
+                            human-AI collaboration interface: the agent has to be
+                            able to point out gaps in its own understanding and
+                            expose uncertainty in its reasoning so a human can fill
+                            it in; and a human also needs an easy way to give the
+                            agent instructions and correct its assumptions.
+                        </p>
+                        <p>
+                            So he argues that AI for production is absolutely not
+                            simply "a model problem" — it's a whole-system design
+                            problem:<br />
+                            you have to handle integration with all kinds of
+                            telemetry and infrastructure tooling, clear behavioral
+                            boundaries and permission control, a human-AI
+                            communication interface, and — most importantly —
+                            evaluation (evals). At Resolve, they "design the eval
+                            before designing the system":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    First, use a positive eval to measure: on
+                                    incidents where the answer is already known, how
+                                    often can it reason its way to the correct root
+                                    cause (roughly, this establishes a baseline of
+                                    around 30%).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Then add a negative eval: measuring how often
+                                    the model misleads people, and whether it's
+                                    willing to say "I don't know" when it doesn't.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Further design an "evidence chain eval": not
+                                    just checking whether the final root-cause text
+                                    is correct, but checking that every step of the
+                                    entire causal chain is backed by corresponding
+                                    telemetry or operational evidence — avoiding
+                                    reward hacking of the "wild guess that happens
+                                    to be right" kind.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Finally, do confidence calibration: labeling
+                                    each causal link as either "highly causal" or
+                                    "merely correlated, with some confidence level,"
+                                    so the system can still act reasonably under
+                                    imperfect information instead of pretending to
+                                    be omniscient.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            On architecture decisions, they also deliberately split
+                            "investigation work" from "narrating/reporting to the
+                            user," handling them with separate agents, so that a
+                            single agent isn't simultaneously trying to reason and
+                            write a polished report and getting distracted into
+                            mistakes. The permission design for outward-facing
+                            actions follows a progressive safety model:<br />
+                            at first, all high-risk actions go through
+                            "human-in-the-loop" — the AI can only propose a
+                            recommendation and rationale, which an engineer reviews
+                            and executes with a button press. Over time, as trust is
+                            built up through evals and real incidents, they
+                            gradually allow certain safer remediations — like
+                            rollback, scale up/down — to run automatically on some
+                            low-risk services, with the engineer shifting to
+                            "human-on-the-loop," where the focus is monitoring and
+                            auditing rather than approving every single action.
+                        </p>
+                        <p>
+                            He closes by laying out a roughly 12-month roadmap:<br />
+                            in the near term, AI does most of the investigation work
+                            while humans approve remediation actions; next, in
+                            controlled scenarios, AI is allowed to automatically
+                            perform narrow, low-risk fixes; the long-term goal is
+                            for AI to do capacity planning and preventive
+                            optimization ahead of time, and to become the first-line
+                            on-call responder when incidents happen — freeing humans
+                            from the pattern of being woken up at 3am and pulling 8
+                            to 30 people into a war room at once. The key to the
+                            whole process isn't declaring that it "can be trusted" —
+                            it's accumulating evidence and confidence incident by
+                            real incident, until its performance in a given domain
+                            reliably matches or even exceeds that of human
+                            engineers.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/USe4fZk1mag?si=-CkhGDJh3zcVHhsj" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

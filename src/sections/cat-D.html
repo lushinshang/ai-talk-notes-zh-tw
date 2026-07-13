@@ -1,0 +1,230 @@
+            <section class="catsec" id="cat-D" style="--c: #dc2626">
+                <div class="catsec-h">
+                    <span class="catletter">D</span>
+                    <div>
+                        <h2>
+                            Agent Security &amp; Identity
+                            <span class="cnt">6 talks</span>
+                        </h2>
+                        <p class="catdesc">
+                            Prompt injection, least privilege, identity control
+                            planes, PII protection — the prerequisites for
+                            agents accessing enterprise data.
+                        </p>
+                    </div>
+                </div>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="[D] 類別演講關聯圖">
+                    <div class="mermaid">
+                        graph TD
+                        classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
+                        classDef highlight fill:#fdf2f8,stroke:#db2777,stroke-width:2px;
+
+                        D1["AI 代理自主運行 (Autonomous Agents)"] -->|破壞傳統軟體防線| D2["代理安全威脅與攻擊面 (#09, #75)"]
+                        D1 -->|破壞傳統資料存取控制| D3["資料安全與隱私挑戰 (#12)"]
+                        D1 -->|需要獨立行為主體憑證| D4["新一代身份認證與信任機制 (#35, #51)"]
+                        D2 & D3 & D4 -->|重塑網頁生態與防爬機制| D5["網路生態與流量變革 (#79)"]
+
+                        class D2,D4 highlight;
+                    </div>
+                </div>
+                <figure class="codex-figure">
+                    <img src="assets/images/cat-D.png" alt="Production 可靠性分類架構資訊圖" loading="lazy" />
+                </figure>
+                <div class="grid">
+                    <article class="card" id="t9" style="--c: #dc2626">
+                        <div class="card-top">
+                            <span class="idnum">#09</span>
+                            <span class="chip" style="--c: #dc2626"
+                                >D · Agent Security &amp; Identity</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-9"
+                                >Agentic AI: From Risk Awareness to Practical Control<br><small style="font-size: 0.85em; color: var(--text-muted)">代理導向 AI：從風險意識到實務控制</small></a
+                            >
+                        </h4>
+                        <p class="sc">Noma Security</p>
+                        <p class="sm">
+                            Noma Security 探討隨著 AI 代理獲得資料庫讀寫與 API 執行權限後所帶來的全新安全威脅。介紹了間接提示詞注入（indirect prompt injection）等新型攻擊手法，並提出一套務實的安全控制框架，協助企業在不犧牲代理自主性的前提下，部署即時的安全攔截與防護層。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-9"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/uo_C7rh01GY?si=B-Hclg9znZvrM_2E"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t12" style="--c: #dc2626">
+                        <div class="card-top">
+                            <span class="idnum">#12</span>
+                            <span class="chip" style="--c: #dc2626"
+                                >D · Agent Security &amp; Identity</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-12"
+                                >Agents Break Data Security — And Here&#x27;s What You Do About It<br><small style="font-size: 0.85em; color: var(--text-muted)">AI 代理破壞了資料安全——這正是你的應對之道</small></a
+                            >
+                        </h4>
+                        <p class="sc">Skyflow</p>
+                        <p class="sm">
+                            Skyflow 指出，傳統的資料存取控制（如基於資料表的權限）在 AI 代理面前完全失效，因為代理會將多個資料來源混合並以文字形式輸出。他們提出了一套「資料隱私保險箱（Data Privacy Vault）」架構，將敏感的個人識別資訊（PII）在進入 LLM 之前進行去識別化與 Token 化，確保代理在不接觸真實隱密資料的前提下依然能完成業務分析。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-12"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/Abh6CW0jvLQ?si=j-XBgmuhHcO2FH2b"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t35" style="--c: #dc2626">
+                        <div class="card-top">
+                            <span class="idnum">#35</span>
+                            <span class="chip" style="--c: #dc2626"
+                                >D · Agent Security &amp; Identity</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-35"
+                                >Enabling Highly Autonomous Trusted Agents<br><small style="font-size: 0.85em; color: var(--text-muted)">啟用高度自主的受信賴代理</small></a
+                            >
+                        </h4>
+                        <p class="sc">
+                            Panel discussion (AI Council SF &#x27;26)
+                        </p>
+                        <p class="sm">
+                            來自舊金山 AI Council '26 的座談會，專家們共同探討「受信賴代理（Trusted Agents）」的未來。討論了代理在代表人類簽署合約、進行交易時的法律定位、如何建立跨代理的信任認證協議，以及如何防範惡意代理對數位資產進行詐欺或未授權的操作。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-35"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/l6aHWUfzk7E?si=8DkhTfr5yF-DP_Nr"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t51" style="--c: #dc2626">
+                        <div class="card-top">
+                            <span class="idnum">#51</span>
+                            <span class="chip" style="--c: #dc2626"
+                                >D · Agent Security &amp; Identity</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-51"
+                                >Identity Is the Bottleneck: Why Agents Force a New Security Model<br><small style="font-size: 0.85em; color: var(--text-muted)">身份認證是瓶頸：為什麼 AI 代理迫使我們採用全新安全模型</small></a
+                            >
+                        </h4>
+                        <p class="sc">Keycard</p>
+                        <p class="sm">
+                            Keycard 團隊指出，目前的 Identity (OAuth, API Keys) 都是為人類或簡單的伺服器對伺服器（S2S）串接設計的，無法適應具備自主決策能力的 AI 代理。他們提出了一套以代理為中心的全新身份模型，支持細粒度、具時效性且可動態調整授權的「代理憑證」，讓代理能夠安全地在不同的第三方服務間穿梭執行任務。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-51"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/I69W6cuBKzM?si=1ATz3Y6syZVN7FYo"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t75" style="--c: #dc2626">
+                        <div class="card-top">
+                            <span class="idnum">#75</span>
+                            <span class="chip" style="--c: #dc2626"
+                                >D · Agent Security &amp; Identity</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-75"
+                                >The Agent Attack Surface: Why AI Is Breaking Software Security As We Know It<br><small style="font-size: 0.85em; color: var(--text-muted)">代理攻擊面：為什麼 AI 正在打破我們所知的軟體安全</small></a
+                            >
+                        </h4>
+                        <p class="sc">Feross, Socket</p>
+                        <p class="sm">
+                            Socket 創辦人 Feross 深入剖析 AI 代理所面臨的開源供應鏈安全與執行環境威脅。當代理被授權自主安裝 npm/pip 套件或執行終端機命令時，惡意套件可藉由惡意代碼注入或混淆，輕易劫持整個伺服器。他呼籲開發者必須建立「零信任（Zero Trust）」的代碼執行防範機制。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-75"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/XnP3td72tng?si=IY4wTDMythmAU00o"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t79" style="--c: #dc2626">
+                        <div class="card-top">
+                            <span class="idnum">#79</span>
+                            <span class="chip" style="--c: #dc2626"
+                                >D · Agent Security &amp; Identity</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-79"
+                                >The End of the Internet As We Know It<br><small style="font-size: 0.85em; color: var(--text-muted)">我們所熟知的網際網路終結</small></a
+                            >
+                        </h4>
+                        <p class="sc">Raffi Krikorian, Mozilla</p>
+                        <p class="sm">
+                            Mozilla 專家探討當網路上充斥著自主運行、自動爬取並生成內容的 AI 代理時，傳統的網頁生態與流量模型將如何崩解。討論了反爬蟲機制（如 CAPTCHA）的失效、網站失去廣告曝光收入的生存危機，以及未來的 Web 協議如何界定人與代理的訪問權限。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-79"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/YCRE3yRvazg?si=k1Qq0WrQJosSHri1"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                </div>
+            </section>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

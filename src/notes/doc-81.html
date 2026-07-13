@@ -1,0 +1,206 @@
+<div class="lightbox" id="doc-81" role="dialog" aria-modal="true" aria-label="The Modern Data Stack Lost the War: Stop Building more DataFrame APIs">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    The Modern Data Stack Lost the War: Stop Building more DataFrame APIs
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        現代數據棧之戰已結束：別再開發新的 DataFrame API 了
+                    </small>
+                </h3>
+                <p class="lb-sc">OpenAI</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講指出：我們不應該再把希望寄託在另一個新的 DataFrame (資料框架) API 上，而是應該採用「以函數為中心（Function-Centric）的數據工具」來服務 AI Agent (代理)。
+                </p>
+                <p>
+                    講者首先回顧了數據工具的演進歷程：從最早的試算表，到 2010 年代伴隨 Pandas 等框架成長起來的資料工程師與資料科學家，再到今天由自然語言介面驅動的 AI Agent。如今許多企業都在構建「數據 Agent」——結合 Prompt (提示詞) 與 Context (上下文)，將任務交給大模型，再由模型呼叫類似 Code Interpreter (程式碼解釋器) 的工具來產出結果。但講者以一個簡單的「10 + 32」計算為例指出，運行一整套 Agent 流水線實際上非常緩慢且昂貴，其效率遠低於人類工程師隨手寫一段 Python 小片段並在本地運行。
+                </p>
+                <p>
+                    接著，他分析了為什麼人類如此喜愛 DataFrame：表格化結構直觀、API 具備良好的組合性與可讀性，且比複雜的 SQL 容易理解得多，讓人類能夠進行迭代式的數據處理。然而，在 Pandas、Polars 與 PySpark 等不同世界中，大家本質上都在做非常相似的事情，只是 API 風格與效能表現有所不同。過去，「哪一個 API 更有『人味』、更好讀」是決定性的關鍵；但在 LLM 時代，API 的可讀性優勢正在逐漸消失，因為模型本身就能自動生成並轉換這些 API。
+                </p>
+                <p>
+                    因此，如果你今天還想構建一個全新的 DataFrame 函式庫——不論是「影片 DataFrame」、「地理資訊 DataFrame」還是「以 Rust 重寫的版本」——重點都不應該放在 API 的外觀，而是應該思考：我們是否採用了正確的抽象？講者提出的答案是，將核心邏輯抽離成簡單、可重用的 Python 函數（即 User-Defined Functions，UDF / 使用者自定義函數）。
+                </p>
+                <p>
+                    他指出，傳統的 DataFrame 系統大多把對 UDF 的支援視為事後補貼的附加功能，優化重點通常放在框架自身的列運算式（Column Expressions）上，因此一旦高度依賴 UDF，效能就會大幅下滑。演講中展示了一項基準測試：在單台機器上使用 12 個 UDF 處理 10GB 的 CSV 檔案，並對比 Pandas、PySpark 與 Polars 在單執行緒與多核心下的效能表現。結論顯示，部分框架能夠隨核心數線性擴展，有些則不行，且在 UDF 密集的場景下，「純 Python 程式碼」的效能甚至有時能擊敗這些框架。
+                </p>
+                <p>
+                    他主張，如果能從「以函數為先 (Function-First)」的角度重新設計底層引擎，就能在保留普通 Python 語法與函數風格的同時，大幅優化執行效能：僅在單執行緒下，執行速度就能比純 Python 快上一個數量級，並能有效率地在多核心間實現近乎線性的效能擴展。Demo 數據顯示，處理時間從單核心的約 144 秒下降至 26 秒，並在多核心並行下進一步縮短至約 4 秒。換句話說，真正將函數視為一等公民，並結合優秀的查詢引擎，能帶給我們比現有 DataFrame 生態系快上整整一個數量級的效能優勢。
+                </p>
+                <p>
+                    更進一步地，一旦核心抽象轉變為「Python 函數 + UDF 引擎」，我們就能在保持相同 API 的同時，於底層抽換不同的執行引擎，甚至能依賴大模型來自動生成「翻譯層」。他分享了一個實驗：利用既有的 API 加上「以 UDF 為先」的引擎，接著啟動幾個 Codex 實例並設計一個簡單的 Evals (評測)，模型僅花費一天的時間，就產生了過去產業需要 20 個人年才能構建出的翻譯層。這表明，只要專注於正確的抽象（函數 + 引擎），AI 就能為你重寫大量的基礎設施。
+                </p>
+                <p>
+                    總結來說，他的結論是：在 AI 與 Agent 的時代，數據工具應從「又一個新的 DataFrame API」轉向「基於高階運算子 + 共享 Python 函數 + 高效 UDF 引擎」的數據導向程式碼工具。函數就像是 Agent 的樂高積木：可組合、可測試、可評估，並且能在整個組織內重用，透過強大的底層引擎與 AI 自動翻譯，在效能與生產力上取得雙贏。他最後用了一個遊戲比喻：這種以數據為中心的程式碼工具並非要取代大模型，它更像是《超級瑪利歐》裡的「超級蘑菇」，是讓 Agent 變得更強大同時又能節省成本的傳送門。他呼籲大家：「別再開發新的 DataFrame 函式庫了，開始為 Agent 構建以數據為中心的程式碼工具吧。」
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>API 易用性的邊際效益遞減與 AI 的崛起</strong>：在 LLM 時代，以往人類所偏好的 API 可讀性（如 Pandas 語法糖相較於 SQL）不再是系統設計的首要考量。因為 LLM 能夠自動生成、翻譯並最佳化各種數據 API。真正有價值的不是 API 的外觀，而是底層的執行效率與底層抽象。</li>
+                    <li><strong>以函數為中心（Function-Centric）的數據工具才是 Agent 的樂高積木</strong>：AI Agent 在調用外部工具時，本質上是在呼叫特定的 Function/Tool。傳統 DataFrame 系統把 UDF 當作附加功能，導致效能瓶頸；而以 Function-First 的引擎，能直接把 Python 函數當作一等公民，在多核環境下發揮近乎線性的擴充性，極大降低 Agent 的延遲與運算成本。</li>
+                    <li><strong>基礎設施的 AI 自動化重構趨勢</strong>：講者提到透過少量 Codex (LLM) 實例與 UDF-first 引擎，僅花一天就建立起過去需要 20 人年才能開發的 API 轉換層。這揭示了未來軟體基礎設施將由 LLM 自動適應與編譯的趨勢。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣企業在邁向 AI Agent 時代時，現有的 Modern Data Stack 基礎設施（如 dbt, Snowflake, Spark）應如何轉型？</strong>：是否需要從現有的列式表達式優先的管道，轉向更輕量化、以 UDF/微服務函數為中心的架構來迎合 Agent 的調用？</li>
+                    <li><strong>在實務上，如何建立安全的 Sandbox（沙盒）環境以讓 AI Agent 執行這些 UDF，並同時兼顧效能與企業資安？</strong>：當 Agent 可以自由編寫與執行 Python 函數時，如何防範惡意程式碼注入，同時保持記憶體與 CPU 的極致效能？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph Traditional_Data_Flow["傳統數據工作流"]
+                                A[開發人員] -->|編寫複雜 API| B["DataFrame API (Pandas / Polars / PySpark)"]
+                                B -->|資料綁定| C["傳統執行引擎 (UDF 支援差/效能瓶頸)"]
+                            end
+                            subgraph Agent_Centric_Flow["AI Agent 與 Function-Centric 工作流"]
+                                D[AI Agent] -->|自然語言意圖| E[Code Interpreter / Prompt]
+                                E -->|呼叫| F["共享 Python 函數 (UDFs as Legos)"]
+                                F -->|執行| G["高效能 UDF 執行引擎 (多核線性擴展)"]
+                                H[LLM / Codex] -->|自動生成翻譯層| F
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A professional technical architecture diagram contrasting traditional DataFrame API workflows with modern agent-centric, function-first UDF data engines. On the left, show a developer writing complex Pandas/Spark APIs flowing into a legacy engine with a bottleneck on custom functions. On the right, show an AI Agent triggering reusable, shared Python functions (designed like Lego bricks) executing on a high-performance, multi-core optimized UDF query engine, with a Codex LLM layer generating the translation wrappers. Use a clean, modern tech style with cool tech colors (indigo, teal, and amber highlights) on a dark background.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video argues: stop putting faith in yet another new
+                            DataFrame API, and instead adopt "function-centric data
+                            tools" to serve AI agents.
+                        </p>
+                        <p>
+                            The speaker starts with the evolution of data tools:
+                            from spreadsheets, to the data engineers/data scientists
+                            of the 2010s raised on frameworks like Pandas, to
+                            today's AI agents driven by natural-language interfaces.
+                            Many companies today are building "data agents": prompt
+                            plus context, handing things to a model that calls a
+                            code-interpreter-like tool to produce results. But using
+                            a "10 + 32" example, he points out that running the full
+                            agent pipeline is actually slow and expensive — far less
+                            efficient than a human just writing a small snippet of
+                            Python and running it locally.
+                        </p>
+                        <p>
+                            He then reviews why humans love data frames so much: the
+                            tabular structure is intuitive, the API is composable
+                            and readable, and it's far easier to understand than
+                            complex SQL, letting us process data iteratively. But
+                            across the worlds of Pandas, Polars, and PySpark,
+                            everyone is really doing very similar things — just with
+                            different API styles and performance characteristics. In
+                            the past, "which API feels more human" was the deciding
+                            factor; but in the LLM era, the readability advantage of
+                            an API erodes, because models can generate and translate
+                            these APIs themselves.
+                        </p>
+                        <p>
+                            So if you're going to build yet another new DataFrame
+                            library today — whatever kind, a "video dataframe," a
+                            "geo dataframe," or "rewritten in Rust" — the focus
+                            shouldn't be what the API looks like, but rather: are we
+                            using the correct abstraction? His proposed answer is to
+                            extract the core logic into simple, reusable Python
+                            functions (user-defined functions, or UDFs).
+                        </p>
+                        <p>
+                            He points out that traditional data frame systems mostly
+                            bolt on UDF support as an afterthought, with
+                            optimization concentrated on the framework's own column
+                            expressions, so performance collapses as soon as you
+                            rely heavily on UDFs. There's a benchmark experiment in
+                            the video: using 12 UDFs to process a 10GB CSV on a
+                            standard machine, comparing Pandas, PySpark, and Polars
+                            on single-threaded versus multi-core performance. The
+                            conclusion: some frameworks scale with core count and
+                            some don't, and "plain Python code" sometimes even beats
+                            these frameworks' performance in UDF-heavy scenarios.
+                        </p>
+                        <p>
+                            He argues that redesigning the engine from a
+                            "function-first" perspective can massively optimize
+                            performance while preserving ordinary Python syntax and
+                            function style: single-threaded execution alone can be
+                            an order of magnitude faster than plain Python, and it
+                            can scale effectively and near-linearly across cores —
+                            the demo numbers go from roughly 144 seconds down to 26
+                            seconds on a single core, and then to about 4 seconds
+                            across multiple cores. In other words, truly treating
+                            functions as first-class citizens, combined with a good
+                            query engine, can give you a full order-of-magnitude
+                            performance advantage over the existing data-frame
+                            ecosystem.
+                        </p>
+                        <p>
+                            Going further, once the core abstraction becomes "Python
+                            functions + a UDF engine," you can keep the same API
+                            while swapping in different execution engines
+                            underneath, or even lean on a large model to
+                            automatically generate a "translation layer." He shares
+                            an experiment: using the existing API plus a UDF-first
+                            engine, then spinning up a few Codex instances and
+                            designing a simple eval, the model produced, within a
+                            single day, a translation layer that used to take the
+                            industry 20 people and 2 years to build. This shows that
+                            focusing on the right abstraction (functions + engine)
+                            can let AI "rewrite" massive amounts of infrastructure
+                            for you.
+                        </p>
+                        <p>
+                            In summary, his conclusion is: in the AI/agent era, data
+                            tools should shift from "yet another new DataFrame API"
+                            toward a data-oriented code tool built on "high-level
+                            operators + shared Python functions + an efficient UDF
+                            engine." Functions are like Lego bricks for agents:
+                            composable, testable, evaluable, reusable across an
+                            entire organization, and able to win on both performance
+                            and productivity through a powerful underlying engine
+                            plus automatic AI translation. He closes with a gaming
+                            metaphor: this kind of data-centric code tool doesn't
+                            replace the large model — it's more like the "mushroom"
+                            in Super Mario, a power-up that makes agents stronger
+                            while saving money — and he calls on everyone to "stop
+                            building more DataFrame libraries, and start building
+                            data-centric code tools for agents."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/xp1wC3nx94Q?si=52ziNVtZ5Oiguk0B" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

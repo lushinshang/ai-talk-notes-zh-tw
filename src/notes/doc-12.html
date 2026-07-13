@@ -1,0 +1,360 @@
+<div class="lightbox" id="doc-12" role="dialog" aria-modal="true" aria-label="Agents Break Data Security — And Here's What You Do About It">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #dc2626">D · Production 可靠性</span>
+                <h3>
+                    Agents Break Data Security — And Here's What You Do About It
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        當 AI Agent 碰壁傳統資安：如何在執行期進行細粒度資料保護
+                    </small>
+                </h3>
+                <p class="lb-sc">Skyflow</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場 Skyflow 的工作坊主要探討傳統的資料安全（Data Security）實踐在現今內建 Agent (代理) 的 AI 系統中如何難以維持。他們提出了一種具體的架構與實現方式，旨在「於執行期（Runtime）保護資料」。
+                </p>
+                <p><strong>這段影片在講什麼？</strong></p>
+                <p>
+                    演講開場指出，為什麼大型模型公司如今越來越像「顧問公司」：因為將 AI 導入企業的難處不在於模型本身，而在於企業環境的複雜性 —— 包括權限、工作流、身份識別、治理，以及散落於各式系統、擁有不同存取控制（Access Control）的資料。緊密耦合、一體化的企業平台（如 Palantir）證明了這種整合具有實質價值，但其代價極其高昂，高度客製化且難以複製。
+                </p>
+                <p>
+                    講者的目標是將這種「一體化架構解構為模組」，讓企業能使用現有的工具（如 Snowflake、Databricks、BigQuery、Neo4j，以及各種編排/Agent 框架），逐步組裝出自己的 AI 基礎設施，且必須從第一天起就將「安全與隱私」設計進去，而非事後修補。
+                </p>
+                <p><strong>核心論點：AI 破壞了舊有的資料安全模型</strong></p>
+                <p>他們將控制維度拆分為兩個層面：</p>
+                <ul>
+                    <li><strong>身份識別 (Identity)</strong>：人、Agent 等的權限與可行動作。</li>
+                    <li><strong>資料 (Data)</strong>：哪些資料可以被接觸、如何被處理、是否該被遮蔽/標記化（Masked/Tokenized），以及是否應根據任務意圖套用「最小化資料收集」原則。</li>
+                </ul>
+                <p>
+                    目前大多數企業出於恐懼，選擇直接「徹底封鎖資料」，這導致 AI 完全無法發揮價值，決策層也只能看到「花了巨資卻沒有投資報酬率（ROI）」。因此他們的論點是：不要封鎖資料，而是採用細粒度的執行期資料控制（Fine-grained Runtime Data Control），使 AI 能在妥善治理下使用必要的敏感資訊。
+                </p>
+                <p>
+                    為什麼舊方法不夠用？過去是「使用者 ➔ 應用程式 ➔ 資料庫」，權限相對容易理解。現在的架構加入了 Agent、多代理協作（Multi-agent Collaboration）、MCP (Model Context Protocol) 伺服器、模型間的互相呼叫、上下文 (Context) 以及各種短期與長期記憶（Memory）。資料在這些組件之間高速流動與產生，新型攻擊可能在警報響起前就造成巨大損害。結論是：安全控制必須跟著資料走，在每個組件中持續運行，而非只守護少數固定的邊界。
+                </p>
+                <p><strong>工作坊實作：如何偵測與保護敏感資料？</strong></p>
+                <p>接著由 Skyflow 的開發者推廣者帶領大家進行 Colab 實驗實作。</p>
+                <ol>
+                    <li>
+                        <strong>評測五種 PII（個人識別資訊）偵測工具</strong>
+                        <p>他們從兩個公開的「AI 隱私保護」資料集提取了 1,000 個包含 PII 的文本樣本（約 20 萬至 30 萬條記錄），並測試了五種模型：</p>
+                        <ul>
+                            <li>Microsoft Presidio（模式匹配 + 簡單 NER）</li>
+                            <li>Glyner PII（Zero-shot 命名實體識別 NER）</li>
+                            <li>NVIDIA 版本的 Glyner</li>
+                            <li>OpenAI 最新的開源隱私過濾模型（OPF，雙向 Token 分類）</li>
+                            <li>Skyflow 的 Detect API（其自有的複合分類器）</li>
+                        </ul>
+                        <p>他們計算了 F1 分數（結合精準率與召回率），並分析了不同實體類型（Entity Type）和語言的表現。Presidio 的表現最弱，OpenAI 的隱私過濾器表現不錯，而 Skyflow 在本次評測中得分最高。他們也展示了一些「歧義」的例子，例如某模型將 "Miss Mercedes" 誤認為車名而非人名，而 Skyflow 能將其正確拆分為名字與姓氏，強調了「偵測正確實體類型」的重要性。</p>
+                    </li>
+                    <li>
+                        <strong>保護方法：不只是「全部塗黑遮蔽」</strong>
+                        <p>發現 PII 後該如何處理？他們演示了四種清理方法：</p>
+                        <ul>
+                            <li><strong>直接遮蔽 (Direct Redaction)</strong>：所有內容都變成 <code>*</code>，人類和模型都無法看到任何資訊。</li>
+                            <li><strong>替換為標籤 (Label)</strong>：例如替換為 <code>[EMAIL]</code>，能知道這是一個電子郵件，但不知道具體地址。</li>
+                            <li><strong>標籤加編號 (Label + Numbering)</strong>：例如 <code>[EMAIL_1]</code>，允許區分同一文本中的多個不同電子郵件實例。</li>
+                            <li><strong>標籤加安全庫代幣 (Vault Token，Skyflow 推薦)</strong>：替換為確定性或隨機的 Token，例如 <code>[EMAIL_TOKEN_abc123]</code>。</li>
+                        </ul>
+                        <p>第四種是關鍵：如果你在 27 個不同系統中對同一個電子郵件使用相同的確定性 Token，就能在所有系統間保持「參照完整性（Referential Integrity）」，而這些系統本身都不需要持有實際的電子郵件地址。</p>
+                    </li>
+                </ol>
+                <p><strong>關鍵演示：搜尋與知識庫 (RAG) 的安全性</strong></p>
+                <p>他們演示了一個簡化的企業搜尋 / Agent 搜尋場景：</p>
+                <ul>
+                    <li>先將文件送入偵測器找出 PII，再套用不同的處理（遮蔽、標籤、標記化）。</li>
+                    <li>建立 BM25 索引，接著以電子郵件地址（如 <code>alice@example.com</code>）作為查詢字串，該查詢同樣會經過相同的標記化管線。</li>
+                </ul>
+                <p>比較結果如下：</p>
+                <ul>
+                    <li><strong>原始明文索引</strong>：精準率 = 1，召回率 = 1（完全可以找到 Alice）。</li>
+                    <li><strong>直接遮蔽、純標籤或標籤+編號</strong>：精準率與召回率幾乎都跌到 0，因為根本無法用電子郵件檢索到對應的紀錄。</li>
+                    <li><strong>標籤 + Token</strong>：精準率與召回率均為 1，與明文索引完全相同。</li>
+                </ul>
+                <p>換言之，基於 Token 的做法能同時實現兩個目標：一方面，索引和系統都不儲存真實的 PII；另一方面，搜尋與檢索功能與未受保護前完全一樣好。</p>
+                <p>他們將此連結到真實的企業問題：許多公司想建立「AI 知識搜尋」，但出於恐懼而不敢納入 Workday (HR 系統)、財務、合約等資料，導致大半業務部門無法從中受益。這種 Tokenization (標記化) 方法讓你可以將整間公司的「語料庫（Corpus）」納入搜尋/RAG 系統，而不用將敏感資訊散落到一堆第三方服務中。</p>
+                <p><strong>從偵測、保護到治理：完整的解決方案是什麼樣子？</strong></p>
+                <p>在實驗和資料展示之後，他們強調了完整的三步鏈結：</p>
+                <ol>
+                    <li>在非結構化資料（文字、檔案、對話記錄、評測軌跡等）中<strong>精準偵測</strong> PII/敏感資訊。</li>
+                    <li>採用合適的方法「<strong>保護而非封鎖</strong>」，優先使用標記化以保留可用性與參照完整性。</li>
+                    <li>在最後一步進行<strong>治理與解密</strong>：
+                        <ul>
+                            <li>大多數人只能看到一串 Token。</li>
+                            <li>具備部分權限的人可以看到部分遮蔽的結果。</li>
+                            <li>唯有同時滿足「身份 + 意圖 + 時間窗口」條件的人，才能看到完整明文。</li>
+                        </ul>
+                    </li>
+                </ol>
+                <p>
+                    他們提到 Skyflow 支援跨多種語言的約 70 種實體類型，除了傳統 PII，還處理 IP/網域、專案代號等敏感企業資訊，並具備合規認證與跨境資料落地能力。由於 Token 與原始資料之間沒有可逆的演算法關係，它不受個人資料法規的同等嚴格限制，因此可以安全地進行跨境傳輸。
+                </p>
+                <p>
+                    他們的總結指出：企業可以使用其開源的評測與 Colab 筆記，換上自己的真實資料和場景進行測試。Skyflow 的標記化技術可與任何開源偵測器或自建偵測模型搭配使用。核心訊息是：在 Agent/AI 系統中，「執行期資料控制」需要被當成基礎積木設計進去，而不是事後強加的附加元件。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「標記化 (Tokenization)」打破安全與實用性的零和賽局</strong>：傳統去識別化（如塗黑遮蔽）會直接摧毀 RAG 的檢索能力。透過 Skyflow 展示的 Tokenization 技術，我們可以用隨機或確定性的代幣（Token）保留 PII 在非結構化文本中的位置與關聯性，使得向量檢索與 BM25 搜尋的指標（Precision & Recall）完美維持在 1.0，解決了企業導入 AI 最頭痛的痛點。</li>
+                    <li><strong>AI 執行期（Runtime）防禦是新一代資安的核心</strong>：過去資安防禦建立在靜態的邊界上。然而，AI Agent 具備動態編排與上下文組合（Context Assembler）能力，敏感資料會在短期記憶、LLM 系統提示詞、MCP 伺服器間快速複製流通。這意味著防禦必須跟隨「資料生命週期本身」，在資料流入 LLM 前即時偵測並標記化，在輸出給特定授權者時才在邊緣解密。</li>
+                    <li><strong>偵測精度是隱私防護的第一哩路</strong>：工作坊對比了 Presidio、OpenAI OPF 等工具。微軟的 Presidio 依賴規則與靜態 NER，容易在複雜情境下失效（如混淆人名 Miss Mercedes 與車子）。企業應建立複合式偵測架構，結合輕量級雙向 Token 分類模型與業務自訂字典，才能在第一階段精準抓出敏感資料。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣個資法（PDPA）跨境傳輸的解套路徑</strong>：當台灣企業需要將客服紀錄送往國外 Frontier Model 進行分析時，將個資（如身分證字號、電話）在本地端經由 Tokenization 轉換為不可逆的 Token，是否能有效合規地規避個資跨境傳輸的法規限制？</li>
+                    <li><strong>Token Vault 的效能與可用性挑戰</strong>：在高併發、低延遲的 Agentic loop 中，每次對話都要呼叫 Token 偵測與代幣庫。企業在部署此架構時，該如何克服網路延遲（Latency）與代幣庫單點故障（Single Point of Failure）的問題？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["原始非結構化資料 (含敏感 PII)"] --> B["PII 偵測器 (Skyflow Detect/OPF/Presidio)"]
+                        B --> C{"處理方式選擇"}
+                        C -->|"遮蔽/貼標籤"| D["丟失參照完整性 (RAG 召回率 -> 0)"]
+                        C -->|"Tokenization (標記化)"| E["產生加密 Token (如 [EMAIL_TOKEN_abc123])"]
+                        E --> F["寫入 RAG 索引 / 送入 Agent (安全無 PII)"]
+                        F --> G["Agent 執行推理與檢索 (F1 Score = 1.0)"]
+                        G --> H["安全解密閘口 (Decryption Gate)"]
+                        H -->|"檢查 Identity + Intent + Time"| I["解密回明文給授權使用者"]
+                        
+                        style E fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+                        style H fill:#fef2f2,stroke:#ef4444,stroke-width:2px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A sequence diagram or flowchart showing the runtime data security pipeline for AI Agents. A document containing PII passes through a detector, gets converted into secure, non-reversible tokens, and is indexed safely into a RAG vector database. The agent performs queries using tokenized queries, achieving perfect search precision, and the final output is decrypted back to cleartext only after passing through an access gate that checks user identity and task intent. Modern enterprise tech design, soft green and red accents.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This Skyflow workshop is mainly about how traditional
+                            data-security practices can't hold up under today's AI
+                            systems, which now have agents built in — they propose a
+                            concrete architecture and implementation for "protecting
+                            data at runtime."
+                        </p>
+                        <p>What's this video about?</p>
+                        <p>
+                            The talk opens by pointing out why big model companies
+                            increasingly look like "consulting firms":<br />
+                            the hard part of bringing AI into an enterprise isn't
+                            the model itself, but the complexity of the enterprise
+                            environment — permissions, workflows, identity,
+                            governance, and data scattered across all kinds of
+                            systems with different access controls. Tightly coupled,
+                            all-in-one enterprise platforms like Palantir prove this
+                            kind of integration has real value, but at a cost:
+                            extremely expensive, heavily customized, and hard to
+                            replicate.
+                        </p>
+                        <p>
+                            The speakers' goal is to "decouple this all-in-one
+                            architecture into modules," so enterprises can gradually
+                            assemble their own AI infrastructure with the tools they
+                            already have (Snowflake, Databricks, BigQuery, Neo4j,
+                            and various orchestration/agent frameworks), with
+                            "security and privacy" that has to be designed in from
+                            day one rather than patched on afterward.
+                        </p>
+                        <p>Core argument: AI breaks the old data-security model</p>
+                        <p>
+                            They split this into two control dimensions:<br />
+                            one is identity (the permissions and possible actions of
+                            people, agents, etc.), and the other is data (which data
+                            can be touched, how it's processed, whether it should be
+                            masked/tokenized, whether data minimization should apply
+                            based on task intent).
+                        </p>
+                        <p>
+                            Right now, most companies, out of fear, choose to just
+                            "block the data outright" — which means AI can't deliver
+                            any value at all, and the C-suite only sees "spending a
+                            fortune with no ROI." So their argument is:<br />
+                            don't "block" data — use fine-grained runtime data
+                            control instead, so AI can use the necessary sensitive
+                            information under proper governance.
+                        </p>
+                        <p>
+                            Why isn't the old approach good enough?<br />
+                            In the past it was "user – application – database," and
+                            permissions were reasonably well understood; now the
+                            architecture has added agents, multi-agent
+                            collaboration, MCP servers, models calling each other,
+                            context, and various kinds of memory (short-term and
+                            long-term). Data now flows and gets generated at high
+                            speed among all these components, and new kinds of
+                            attacks can already do enormous damage before you ever
+                            see an alert (they cite the McKinsey incident as an
+                            example).<br />
+                            The conclusion: security controls have to follow the
+                            data, running continuously across every component,
+                            instead of just guarding a handful of fixed boundaries.
+                        </p>
+                        <p>
+                            Workshop hands-on: how do you detect and protect
+                            sensitive data?
+                        </p>
+                        <p>
+                            Next comes the more hands-on part, led by a Skyflow
+                            developer advocate walking everyone through experiments
+                            in Colab.
+                        </p>
+                        <p>1. Comparing five PII-detection tools</p>
+                        <p>
+                            They took 1,000 text samples containing PII from two
+                            public "AI for Privacy" datasets (roughly 200k/300k
+                            records), and tested five models:
+                        </p>
+                        <ul>
+                            <li>Microsoft Presidio (pattern matching + simple NER)</li>
+                            <li>Glyner PII (zero-shot NER)</li>
+                            <li>NVIDIA's version of Glyner</li>
+                            <li>OpenAI's newest open-source privacy-filtering model (OPF, bidirectional token classification)</li>
+                            <li>Skyflow's Detect API (their own composite classifier)</li>
+                        </ul>
+                        <p>
+                            They compute F1 (combining precision and recall), and
+                            also look at performance broken down by entity type and
+                            by language. Presidio came out weakest, OpenAI's privacy
+                            filter did well, and Skyflow scored highest in this
+                            particular evaluation.<br />
+                            They also show some "ambiguous" examples — for instance,
+                            one model mistook "Miss Mercedes" for a car rather than
+                            a person's name, while Skyflow was able to split it into
+                            first name / last name separately, underscoring how
+                            important it is to "detect the correct entity type."
+                        </p>
+                        <p>2. Protection methods: it's not just "blacking things out"</p>
+                        <p>
+                            Once you've found PII, what can you do with it? They
+                            demonstrate four sanitization approaches:
+                        </p>
+                        <ol>
+                            <li>Direct redaction — everything becomes *, so neither humans nor the model can see anything</li>
+                            <li>Replace with a label — e.g. [EMAIL], so you know "it's an email" but not which one</li>
+                            <li>Label plus numbering — e.g. [EMAIL_1], letting you tell multiple instances apart within the same text</li>
+                            <li>Label plus a vault token (Skyflow's recommendation) — replace with a deterministic or random token, e.g. [EMAIL_TOKEN_abc123]</li>
+                        </ol>
+                        <p>
+                            The key is the fourth option: if you use the same
+                            deterministic token for the same email across 27
+                            different systems, you can preserve referential
+                            integrity across all of them without any of them ever
+                            holding the actual email address.
+                        </p>
+                        <p>
+                            A key demonstration: security for search &amp; the
+                            knowledge base (RAG)
+                        </p>
+                        <p>
+                            They demo a simplified enterprise-search / agent-search
+                            scenario:
+                        </p>
+                        <ul>
+                            <li>Run documents through the detector to find PII first, then apply different treatments (redaction, labeling, tokenization).</li>
+                            <li>Build a BM25 index, then use an email address as the query (e.g. alice@example.com), which likewise goes through the same tokenization pipeline.</li>
+                        </ul>
+                        <p>Comparing the results:</p>
+                        <ul>
+                            <li>Raw plaintext index: precision = 1, recall = 1 (Alice can be found perfectly)</li>
+                            <li>Redaction, plain labels, or label+numbering: precision / recall nearly both drop to 0, since there's no way at all to look up the matching record using the email</li>
+                            <li>Label + token: precision / recall are 1, the same as plaintext</li>
+                        </ul>
+                        <p>
+                            In other words, the token-based approach lets you
+                            achieve two things at once:<br />
+                            on one hand, neither the index nor any system stores the
+                            real PII; on the other, search and lookup functionality
+                            work exactly as well as they would with no protection
+                            applied at all.
+                        </p>
+                        <p>
+                            They tie this back to a real enterprise problem: a lot
+                            of companies want to build "AI knowledge search," but
+                            are too afraid to include Workday (HR), finance,
+                            contracts, and similar data — leaving a large share of
+                            business units without any help from it. This
+                            tokenization approach lets you put the entire company's
+                            "corpus" into a search/RAG system without scattering
+                            sensitive information across a pile of third-party
+                            services.
+                        </p>
+                        <p>
+                            From detection and protection to governance: what does
+                            the whole solution look like?
+                        </p>
+                        <p>
+                            After the experiments and the data, they emphasize a
+                            complete three-step chain:
+                        </p>
+                        <ol>
+                            <li>Accurately detect PII/sensitive information inside unstructured data (text, files, chat messages, eval traces…)</li>
+                            <li>Use an appropriate method to "protect rather than block," preferring tokenization to preserve usability and referential integrity</li>
+                            <li>Handle governance and decryption at the final step:
+                                <ul>
+                                    <li>▫ Most people only ever see a string of tokens</li>
+                                    <li>▫ People with partial permissions can see a partially masked result</li>
+                                    <li>▫ Only someone who satisfies identity + intent + time-window conditions can see the full plaintext</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        <p>
+                            They also mention Skyflow supports around 70 entity
+                            types across multiple languages, and handles not just
+                            traditional PII but also things like IPs/domains,
+                            project codenames, and other sensitive enterprise
+                            information; it also comes with extensive compliance
+                            certifications and cross-border data-residency
+                            capability. Because a token has no reversible
+                            algorithmic relationship to the original data, it isn't
+                            subject to the same tier of regulation as personal data,
+                            so it can be safely transmitted across borders.
+                        </p>
+                        <p>
+                            Their closing summary:<br />
+                            enterprises can take their open-source evaluation and
+                            Colab notebook and swap in their own real data and
+                            scenarios to test. Skyflow's tokenization can be paired
+                            with any open-source detector or your own in-house
+                            detection model, whichever you choose. The overall
+                            message: inside agent/AI systems, "runtime data control"
+                            needs to be designed in as a foundational building
+                            block, not bolted on afterward as an add-on.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/Abh6CW0jvLQ?si=j-XBgmuhHcO2FH2b" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

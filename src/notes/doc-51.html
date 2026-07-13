@@ -1,0 +1,310 @@
+<div class="lightbox" id="doc-51" role="dialog" aria-modal="true" aria-label="Identity Is the Bottleneck: Why Agents Force a New Security Model">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #dc2626">D · Production 可靠性</span>
+                <h3>
+                    Identity Is the Bottleneck: Why Agents Force a New Security Model
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        身分識別是瓶頸：為什麼 AI Agent 迫切需要全新的安全模型
+                    </small>
+                </h3>
+                <p class="lb-sc">Keycard</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講指出，傳統的身分識別與授權系統已不再敷使用，因為 AI Agent (代理) 帶來了全新的風險與需求——身分識別必須轉變為跨系統、持續運作的控制平面（Control Plane），而非一次性的登入或 OAuth 授權。
+                </p>
+                <p>
+                    演講開場以一個典型的開發場景提示詞為例：「Production (實際生產環境) 壞了——請檢查日誌、建立 Ticket、修復它並提交 PR。」這對人類來說很自然，但對 Agent 而言，卻隱含了一連串未說明的授權決定：要使用哪套日誌系統（Datadog、CloudWatch 等）、哪套問題追蹤系統（Linear、Jira、GitHub）、它可以讀寫哪些儲存庫（Repos）、可以執行哪些 Shell 指令、PR 應該歸功於人類還是 Agent 等。這些都沒有事先獲得明確授權——Agent 是在工具、MCP (Model Context Protocol，模型上下文協定) 伺服器與本地指令之間自行「發現」並使用它們。結果是：使用者以為自己只是「要求 Agent 調查問題」，但在幕後卻發生了一連串未經審計的存取行為——意圖與實際授權之間存在著巨大鴻溝。
+                </p>
+                <p>
+                    接著他指出，當前大多數 Agent 存取資源的方式極起危險：通常依賴寫在 .env 檔案中的 API 金鑰，或是檔案系統中的服務帳戶（Service Account）憑證，這使 Agent 自動繼承了啟動它的那個人類帳戶的所有權限。這種「Ambient Authority (環境權限)」意味著在審計日誌中，每個動作看起來都像是該人類執行的，無法分辨到底是哪一個 Agent 所為。雖然 OAuth 比靜態憑證更好（它是動態的，並由 MCP 等生態系統推動），但目前 OAuth 的使用仍有幾個致命限制：授權通常是長期創立的，且與特定「任務」無關；不同的 SaaS 產品（如 Datadog、GitHub、Linear 等）之間沒有共享的「Agent 身分識別（Agent Identity）」概念；且它們的日誌與政策是孤立的，因此你幾乎無法從全局視角重建「該 Agent 為此任務實際做了什麼」。
+                </p>
+                <p>
+                    他總結了使 Agent 難以控制的幾項特點，這些是當前身分識別系統根本無法處理的：
+                    <br />
+                    第一，「Emergent Behavior (湧現行為)」：Agent 會自行探索與組合工具，這導致它們會接觸到無人預料的系統與資料，而這種探索本身就是一種存取決策，只是它發生在模型的推理內部，缺乏外部治理。
+                    <br />
+                    第二，「Crossing Boundaries (跨越邊界)」：單一提示詞可能跨越四個或更多的信任網域，每個網域都有自己的身分識別、授權與日誌，但沒有任何單一系統能端到端看清整個鏈條。
+                    <br />
+                    第三，「Multi-hop Delegation Chains (多跳委派鏈)」：從人類 → Agent → 子 Agent → 遠端 MCP → API，每一次跳轉都會剝離更多上游的意圖與授權上下文，直到 API 只看到孤立的請求，這使得極難判斷這些動作是否仍符合最初的人類意圖。
+                    <br />
+                    第四，「Speed (速度)」：Agent 的行動速度遠快於人類，因此不可能在每個步驟都加入人類確認畫面；那些假設每個決策點都有人類參與的傳統設計根本無法跟上。
+                </p>
+                <p>
+                    從安全角度來看，他強調：Agent 在系統中「探索新路徑」的方式，在結構上與入侵者的「Lateral Movement (橫向移動)」幾乎完全相同；每個單一動作看起來可能都是「合法的」，但組合起來就會產生風險（例如：從日誌中讀取 PII (個人識別資訊)，寫入 Ticket 中，然後在 PR 中引用該 Ticket——實際上創造了一條全新的資料外洩路徑）。傳統安全工具幾乎無法察覺這種「組合式風險（Compositional Risk）」；真正缺少的不是更多檢查點，而是運行於 Agent 之外且持續運作的治理與授權平面。
+                </p>
+                <p>
+                    因此，他說，核心問題無法僅靠「增加一個 OAuth 擴充功能」來解決——無論是「人類身分識別系統」（SAML、OIDC、OAuth）還是「工作負載身分識別系統（Workload Identity）」（如 SPIFFE、雲端平台身分識別）背後的架構假設都不適用：前者假設人類可以在每個決策點點擊「批准」，後者則假設所有參與者都是預先知曉的封閉生態系統。Agent 同時具備這兩者的特性：踐行由人類委派授權，然後像軟體工作負載一樣跨系統自主運作。它們既非純粹的人類，也不是傳統的微服務，因此你不能只延伸其中一個技術堆疊——你需要一個整合兩者的全新平台。
+                </p>
+                <p>
+                    在「我們該怎麼做」方面，他提出未來系統應具備的一套關鍵能力，以將 Agent 限制在可控的框架內。
+                    <br />
+                    第一，「一等 Agent 身分識別 (First-class Agent Identity)」：不需要預先註冊或共享金鑰，而是給予每個 Agent 可被多方驗證的加密身分識別，使所有服務看到的都是同一個 Agent，而非孤立在各服務內部的不同用戶端識別碼。
+                    <br />
+                    第二，「上下文感知政策評估 (Context-aware Policy Evaluation)」：授權決策不能只看使用者或資源，還必須考慮 Agent、當前任務與環境狀態，將目前分散在各服務孤島中的資訊拉進一個能進行協調的治理層。
+                    <br />
+                    第三，「漸進式信任 (Progressive Trust)」：授權不再記錄是/否，你可以縮小請求範圍、要求 Agent 在低權限下執行、在需要時引入人類介入、要求在安全環境（如飛地 Enclave）中執行，或是推遲到有更多上下文時再處理——形成一種持續的治理，而非一次性的授權。
+                    <br />
+                    第四，「任務範疇權限 (Task-scoped Permissions)」：Agent 的權限應與任務/目標綁定，並在任務結束後消失——預設應為零長期特權（Zero Standing Privilege），而非現今 OAuth 那種「一次授權，直到手動撤銷前皆有效」的模型。
+                    <br />
+                    第五，「完整審計鏈 (Complete Audit Chain)」：能夠跨越整個多跳委派鏈，記錄是誰授權了哪個權限給哪位 Agent、它實際做了什麼以及為何被允許——這不僅能滿足合規性要求，還能利用這些軌跡來訓練與改進未來更自動化的治理。
+                    <br />
+                    最後，也是最難的一點：「目標範疇授權 (Goal-scoped Authorization)」——如何將 Agent 的目標/意圖轉化為系統能理解的約束，並自動偵測其行為何時偏離了最初的目標，即使在沒有人類在場的情況下，也能有信心地拒絕或調整其行為。
+                </p>
+                <p>
+                    他將這些放入歷史脈絡中：從早期僅有帳號/密碼（純身分識別，授權完全是隱性的），到後來的 SSO 與 OAuth（攜帶身分識別與部分授權的權杖）——我們已經經歷過一次類似的演進。然而，OAuth 的核心本質仍是圍繞著「避免分享密碼，改用應用程式專用密碼」所建構的系統，在 Agent 時代，它的各種限制被放大到無法忽視的地步。因此，下一步需要的是一個能讓我們正式將「權限」委派給自主軟體參與者，並在其整個生命週期中針對「意圖」進行約束與治理的系統。
+                </p>
+                <p>
+                    最後，他指出這並非純理論：像 AARM 這樣的框架已經開始為這類系統定義合規要求，OAuth 社群也有許多擴充功能正在制定中，甚至提出了像 AAuth 這樣的新協定；在 Keycard，他們正在構建這種基礎設施——將身分識別轉化為 Agent 的控制平面。回到他開場提出的問題：「你的 Agent 已經在運行了——你真的能控制它們做什麼嗎？」為了能夠自信地回答「是」，他認為我們需要將身分識別系統重塑為跨越人類、工作負載與 Agent 目標的新安全模型，消除「使用者意圖」與「實際授權」之間的巨大鴻溝。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>環境權限（Ambient Authority）的資安盲區</strong>：在台灣企業引進 AI Agent 時，最常見的作法是讓 Agent 繼承開發者或使用者的 API Key 或 Local 權限。這會導致審計日誌（Audit Log）完全無法區分「人類行為」與「Agent 自主行為」，一旦發生資安事件（如誤刪資料庫或外洩敏感個資），將無法追蹤與究責。</li>
+                    <li><strong>多跳委派鏈（Multi-hop Delegation Chain）的信任流失</strong>：當 Agent 呼叫子 Agent 或透過 MCP 伺服器存取外部 API 時，原本人類的「意圖」在層層傳遞中被剝離。因此，建立跨系統的「Agent 一等身分識別（First-class Identity）」是未來企業建構安全 AI 應用的基石，而非僅依靠零散的 OAuth Token。</li>
+                    <li><strong>任務與目標範疇授權（Task/Goal-scoped Authorization）的轉變</strong>：傳統權限管理多為「靜態且長期有效」，這對具有自主湧現行為的 Agent 來說極度危險。未來的資安控制平面必須能動態解讀 Agent 的「任務意圖」，並在任務結束後立即回收權限（零長期特權，Zero Standing Privilege）。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>資安合規挑戰</strong>：當台灣企業面臨嚴格的資安合規（如金融業的個人資料保護法或 ISO 27001 審計），現有的 API 網關與 IAM 系統要如何調整，才能辨識並記錄「由 AI Agent 發起且跨越多個系統的連續性操作」？</li>
+                    <li><strong>過渡期架構設計</strong>：在尚未有成熟的 AAuth 或 AARM 協定前，開發團隊應該如何在架構設計上限制 Agent 的「橫向移動」風險？是否應優先採用沙盒（Sandbox）或微隔離（Micro-segmentation）技術？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Traditional[傳統環境權限 (Ambient Authority)]"
+                                Human1["人類用戶 / 開發者"] -->|啟動| Agent1["AI Agent (.env API Key)"]
+                                Agent1 -->|使用人類憑證| SystemA["日誌系統 (Datadog)"]
+                                Agent1 -->|使用人類憑證| SystemB["程式庫 (GitHub)"]
+                                SystemA -->|審計日誌記為| Audit1["'操作者: 人類用戶' (無法區分)"]
+                                SystemB -->|審計日誌記為| Audit1
+                            end
+
+                            subgraph Modern["未來 Agent-Aware 任務範疇授權"]
+                                Human2["人類用戶"] -->|指派任務 & 限制| ControlPlane["安全控制平面 (AAuth / Keycard)"]
+                                ControlPlane -->|發放任務範疇金鑰| Agent2["AI Agent (具加密身分)"]
+                                Agent2 -->|存取請求| SystemC["日誌系統"]
+                                Agent2 -->|存取請求| SystemD["程式庫"]
+                                SystemC -->|驗證任務 & 限制| ControlPlane
+                                SystemD -->|驗證任務 & 限制| ControlPlane
+                                SystemC -->|審計日誌| Audit2["'操作者: Agent-X (為任務-123 代行)'"]
+                                SystemD -->|審計日誌| Audit2
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A high-quality technical architecture diagram comparing two security models for AI Agents. On the left, the traditional "Ambient Authority" model where an agent inherits a human's .env API keys, leading to mixed and unauditable logs. On the right, the modern "Agent-Aware Task-Scoped" model where a central security control plane (like AAuth/Keycard) issues cryptographic, task-scoped credentials to the agent, providing clear audit trails and goal-scoped boundaries. Use clean shapes, professional color schemes (dark blue, teal, coral accents), and clear directional flows.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk argues that traditional identity and
+                            authorization systems are no longer enough, because
+                            agents bring entirely new risks and requirements —
+                            identity has to become a cross-system, continuously
+                            operating control plane, not a one-time login or OAuth
+                            grant.
+                        </p>
+                        <p>
+                            The talk opens with a typical dev-scenario prompt as an
+                            example: "Production is broken — check the logs, open a
+                            ticket, fix it, and submit a PR." That's natural for a
+                            human, but for an agent it implicitly bundles a pile of
+                            unstated authorization decisions: which logging system
+                            to use (Datadog, CloudWatch...), which issue tracker
+                            (Linear, Jira, GitHub), which repos it can read/write,
+                            which shell commands it can run, whether the PR should
+                            be attributed to the human or the agent, and so on. None
+                            of this was explicitly authorized in advance — the agent
+                            "discovers" and uses it on its own, across tools, MCP
+                            servers, and local commands. The result: the user thinks
+                            they just "asked the agent to look into an issue," but
+                            behind the scenes a whole chain of unaudited access
+                            actions has taken place — a huge gap between intent and
+                            actual authorization.
+                        </p>
+                        <p>
+                            He then points out that most agents today access
+                            resources in an extremely dangerous way: often relying
+                            on API keys sitting in a ‎⁠.env⁠ file, or
+                            service-account credentials on the filesystem, so the
+                            agent automatically inherits all the permissions of
+                            whatever human account launched it. This "ambient
+                            authority" means every action looks, in the audit log,
+                            like it was done by the human — there's no way to tell
+                            which agent actually did it. OAuth is better than static
+                            credentials — it's dynamic, and pushed forward by
+                            ecosystems like MCP — but the way OAuth is used today
+                            still has several fatal limitations: grants are
+                            typically long-lived and unrelated to any particular
+                            "task"; different SaaS products (Datadog, GitHub,
+                            Linear...) share no common notion of "agent identity"
+                            between them; and their logs and policies are siloed, so
+                            you can almost never reconstruct, from a global view,
+                            "what did this agent actually do for this task."
+                        </p>
+                        <p>
+                            He summarizes a few properties that make agents hard to
+                            control — properties today's identity systems simply
+                            can't handle:<br />
+                            First, "emergent behavior" — agents explore and combine
+                            tools on their own, which leads them to touch systems
+                            and data nobody anticipated, and this exploration itself
+                            is an access decision, except it happens inside the
+                            model's reasoning, with no external governance.<br />
+                            Second, "crossing boundaries" — a single prompt can
+                            cross four or more trust domains, each with its own
+                            identity, authorization, and logs, but no single system
+                            can see the whole chain end to end.<br />
+                            Third, "multi-hop delegation chains" — from human →
+                            agent → sub-agent → remote MCP → API, each hop strips
+                            away more of the upstream intent and authorization
+                            context, until the API sees only an isolated request,
+                            making it very hard to tell whether the "chips" still
+                            line up with the original human intent.<br />
+                            Fourth, "speed" — agents act far faster than humans, so
+                            it's impossible to insert a human approval screen at
+                            every single step; traditional designs that assume a
+                            human sits at every decision point simply can't keep up.
+                        </p>
+                        <p>
+                            From a security standpoint, he stresses: the way an
+                            agent "discovers new paths" through a system is
+                            structurally almost identical to an intruder doing
+                            lateral movement; each individual action may look
+                            "legitimate," but combined they can create risk (e.g.,
+                            reading PII out of a log, writing it into a ticket, then
+                            referencing that ticket in a PR — effectively creating a
+                            brand-new data-exfiltration path). Traditional security
+                            tools can barely see this kind of "compositional risk";
+                            what's truly missing isn't more checkpoints, but a
+                            governance-and-authorization plane that sits outside the
+                            agent and operates continuously.
+                        </p>
+                        <p>
+                            So, he says, the core problem can't be solved just by
+                            "adding one more OAuth extension" — the architectural
+                            assumptions behind both "human identity systems" (SAML,
+                            OIDC, OAuth) and "workload identity systems" (like
+                            SPIFFE, cloud-platform identity) simply don't fit: the
+                            former assumes a human can click "approve" at every
+                            decision point, the latter assumes a closed ecosystem
+                            where all actors are known in advance. Agents have
+                            properties of both at once: they start out delegated
+                            authority from a human, then act autonomously across all
+                            kinds of systems like a software workload. They're
+                            neither purely human nor a traditional microservice, so
+                            you can't just extend one of the two stacks — you need a
+                            new platform that integrates both.
+                        </p>
+                        <p>
+                            On the "what should we do" front, he proposes a set of
+                            key capabilities a future system should have, to keep
+                            agents inside a controllable framework.<br />
+                            First, "first-class agent identity": no pre-registration
+                            or shared secrets — instead, give every agent a
+                            cryptographic identity that can be verified by multiple
+                            parties, so every service sees the same agent, instead
+                            of a different client ID siloed inside each service.<br />
+                            Second, "context-aware policy evaluation": authorization
+                            decisions can't just look at the user or the resource —
+                            they must also factor in the agent, the current task,
+                            and environmental state, pulling information currently
+                            scattered across separate service silos into one
+                            governance layer that can coordinate it.<br />
+                            Third, "progressive trust": authorization is no longer
+                            just yes/no — you can narrow the scope of a request,
+                            require the agent to run with reduced privilege, pull a
+                            human into the loop when needed, require execution
+                            inside a high-security environment (like an enclave), or
+                            defer until more context is available — forming a kind
+                            of continuous governance rather than a single one-time
+                            grant.<br />
+                            Fourth, "task-scoped permissions": an agent's
+                            permissions should be bound to a task/goal and disappear
+                            once the task ends — the default should be zero standing
+                            privilege, instead of today's OAuth model of "grant
+                            once, valid until manually revoked."<br />
+                            Fifth, "a complete audit chain": able to record, across
+                            the entire multi-hop delegation chain, exactly who
+                            granted what permission to which agent, what it actually
+                            did, and why it was allowed — letting you both satisfy
+                            regulatory requirements and use these traces to train
+                            and improve more automated governance in the future.<br />
+                            Finally, and hardest of all: "goal-scoped authorization"
+                            — how do you turn an agent's goal/intent into a
+                            constraint the system can actually understand, and
+                            automatically detect when its behavior starts drifting
+                            from that original goal, confidently denying or
+                            adjusting behavior even when no human is present.
+                        </p>
+                        <p>
+                            He places all this in historical context: from the early
+                            days of just username/password (pure identity, with
+                            authorization entirely implicit), to later SSO and OAuth
+                            (a token carrying both identity and partial
+                            authorization) — we've already been through one such
+                            evolution. But OAuth, at its core, is still a system
+                            built around "avoid sharing passwords, use app-specific
+                            passwords instead," and in the age of agents, its
+                            various limitations get amplified to the point they can
+                            no longer be ignored. So the next step needed is a
+                            system that lets us formally delegate "permission" to an
+                            autonomous software actor, and bind and govern that
+                            permission against "intent" throughout its entire
+                            lifetime.
+                        </p>
+                        <p>
+                            Finally, he notes this isn't purely theoretical:
+                            frameworks like AARM have already begun defining
+                            compliance requirements for this kind of system, the
+                            oauth community has a pile of extensions in flight, and
+                            entirely new protocols like AAuth are being proposed;
+                            and at Keycard, they're building exactly this kind of
+                            infrastructure — turning identity into the agent control
+                            plane. Back to the question he opened with: "Your agents
+                            are already operating — can you actually control what
+                            they do?" To be able to confidently say "yes," he
+                            argues, we need to rebuild identity systems into a new
+                            security model that spans humans, workloads, and agent
+                            goals — so there's no longer such a large gap between
+                            "user intent" and "actual authorization."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/I69W6cuBKzM?si=1ATz3Y6syZVN7FYo" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

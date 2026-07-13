@@ -1,0 +1,243 @@
+<div class="lightbox" id="doc-86" role="dialog" aria-modal="true" aria-label="Towards Reliable Financial Agents: How a 4B Model Outsmarted a 235B Giant">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    Towards Reliable Financial Agents: How a 4B Model Outsmarted a 235B Giant
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        邁向可靠的金融 Agent：4B 專家模型如何勝過 235B 巨型模型
+                    </small>
+                </h3>
+                <p class="lb-sc">Snorkel AI (with UC Berkeley)</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片介紹了 Snorkel AI 如何與加州大學柏克萊分校的 Sky Computing 實驗室合作，利用強化學習（RL）微調（Fine-Tuned）的 4B (40億參數) 專家模型，在實際的財務報告分析任務上擊敗 235B (2350億參數) 的通用巨型模型。其中的關鍵不在於推理能力的大小，而在於「工具使用的紀律性與可靠性（Tool-Use Discipline & Reliability）」。
+                </p>
+                <p>
+                    講者首先說明了 Snorkel 的研究背景：他們專注於以數據為中心的 AI（Data-Centric AI），並發表了許多基準測試（Benchmarks）與開源工具，本項工作即為其中之一。合作團隊使用開源的 RLLM 框架，專門針對「金融問答 + 工具呼叫（Tool Use）」場景進行訓練。
+                </p>
+                <p>
+                    核心實驗的第一步是建立 FinQA 基準測試。該過程包含三個階段：首先，使用模型與程式化方法從 SEC 10-K 年度財務報告中提取將近 7,000 個 SQL 表格與 Schema (綱要)；接著，在金融專家的協助下，設計問題類型（成長率、財務比率、年增率等），並讓模型自動從表格中生成問題-答案對以及結構化的中間資訊（使用了哪些欄位、資料列以及推理步驟）；最後，應用三層驗證——程式化檢查（避免虛構的欄位/表格）、代理模型自動審查，以及人類專家的逐項修正，以取得高品質的訓練與測試數據。
+                </p>
+                <p>
+                    在此 FinQA 環境中，Agent 僅被賦予四個簡單的工具：列出表格名稱、查詢表格資訊、執行 SQL 查詢以及計算器。這聽起來很簡單，但大型通用模型（以 Qwen3 235B 為例）在使用這些工具時會犯下嚴重錯誤：它們會憑空「幻覺（Hallucinate）」出表格名稱，而不是使用可用的 <code>get_table_names</code> 查詢；它們喜歡草率地執行 <code>SELECT *</code> 查詢，導致無用的數據塞滿 Context Window (上下文視窗)；而當它們遇到錯誤時，只會重複失敗的策略，而不是根據錯誤訊息進行修正。這些問題在其他企業場景（如保險核保）以及閉源模型（如 ChatGPT 和 Claude）中同樣存在。
+                </p>
+                <p>
+                    接著，他們使用 RLLM 框架對 Qwen3 4B Instruct 基礎模型進行 RL 微調。環境是經典的強化學習閉環：模型在多達 20 步的 ReAct 風格互動中呼叫工具並查詢 SQLite（一個包含 6,900 張表格的記憶體資料庫），最後由「LM-as-a-Judge」（GPT-5 Nano）給予二元（正確/錯誤）的獎勵訊號。為了克服 Judge 模型带来的延遲，他們使用大約 1,000 個併發環境生成 Rollouts (軌跡)，並透過 Portkey 快取 Judge 呼叫——約 40% 的 Judge 呼叫命中快取——使超過 36 萬次的評分呼叫在 8 張 H100 GPU 上於大約 21 小時內完成，成本低於 500 美元。
+                </p>
+                <p>
+                    訓練結果：這個 4B 模型在 FinQA 基準測試上達到了接近 60% 的 pass@1，而 235B 版本僅獲得約 51% 的分數。換句話說，在明確定義的工具環境中，小型專用模型不僅成本更低，而且精確度更高。更為有趣的是：儘管模型僅在「單一表格且有唯一數值答案」的任務上進行訓練，但它學到的「工具使用紀律」成功轉移到了難度高得多的 FinQA Reasoning 任務上——該任務涉及多個表格（2-5 個）且需要給出帶有分析性敘述的開放式答案。在該任務上，4B 模型也顯著優於其自身的 Baseline (基準線) 以及 235B 模型。
+                </p>
+                <p>
+                    他們還將微調後的模型放入柏克萊函式呼叫排行榜（Berkeley Function Calling Leaderboard）以測試「跨領域」效果。結果顯示，雖然在其他通用工具呼叫任務上沒有顯著提升，但金融專業化微調也未造成效能倒退——僅在多輪記憶等指標上有微幅改善——這表明此類專業化的 RL 微調並不會破壞模型原有的通用工具呼叫能力。
+                </p>
+                <p>
+                    在訓練設計方面，團隊進行了幾項消融研究（Ablation Studies）。第一項是關於數據課程（Data Curriculum）：僅單表數據、單表與多表數據混合，以及先單表後多表的課程設計。結果顯示，一旦模型真正掌握了三項「基礎工具技能」——Schema 探索、正確的 SQL 語法以及錯誤復原（Error Recovery），它就能自然地將這些技能組合成多表處理能力；真正的瓶頸在於工具呼叫的可靠性，而非單純餵給它更複雜的範例。第二項是關於獎勵設計：對比純二元獎勵、部分積分（例如僅因查詢了正確的表格就給予 0.2 分），以及細粒度的評分量表（逐項評估數據提取、計算、推理結構等）。結論是，最簡單的「0/1 正確性」獎勵效果最好，因為複雜的獎勵過於容易融入人類對「正確步驟」的偏見，反而限制了模型的探索空間，最終壓抑了效能表現。
+                </p>
+                <p>
+                    影片在結尾給出了幾個實用的建議。首先，對於流程高度固定且工具定義明確的工作（如財務報告分析），「效率可以擊敗規模」：一個 4B 專家模型的推論成本約為 235B 模型的十分之一，估計每月 50,000 次的分析查詢僅需單張 GPU 即可搞定——對企業部署而言，經濟效益極為顯著。其次，如果你的業務流程有清晰的工具與固定步驟（金融、醫療、法律、保險等），建立 FinQA 風格的基準測試加上 RLLM 風格的 RL 微調是一個可重用的藍圖。第三，Snorkel 正透過其「開放基準測試資助計劃」投入數百萬美元，持續開源更多基準測試、數據與模型權重，希望讓社群能構建出「可靠的專家 Agent」——而非只會胡亂推理的通用巨型模型——使其成為企業實際生產環境中的新常態。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>工具使用紀律（Tool-use discipline）超越推理規模</strong>：在特定的垂直場景（如 SQL 查詢金融資料庫），235B 的巨型通用模型常因為缺乏紀律而出現「幻覺 Table 名稱、SELECT * 塞爆 Context、出錯時重複失敗策略」等低級錯誤。而經由 RL 訓練的 4B 模型能精確遵循探索步驟與語法，用十分之一的成本取得更高精確度。</li>
+                    <li><strong>0/1 簡單二元獎勵優於細粒度評分（Partial Credit）</strong>：在 RL 訓練的 reward 設計中，消融研究顯示，最簡單的「非對即錯二元獎勵」效果最好。過於複雜的 Step-by-step 評分量表會將人類的偏見硬編碼（Hard-code）進去，反而限制了模型的最佳探索路徑。</li>
+                    <li><strong>零樣本泛化至複雜多表任務</strong>：模型雖然僅在「單表問答」上進行 RL 訓練，但因為真正內化了三項核心技能（Schema 探索、SQL 語法、Error Recovery），其能力成功泛化至需要 2-5 個表格聯接的複雜 Reasoning 任務上，且通用 Function Calling 能力並未退化。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>在台灣的企業級環境中（如保險核保、財務審計），如何快速低成本地構建如 FinQA 風格的基準評測集？</strong>：企業應如何整合內部的領域專家，將日常的 Excel、SQL 轉換為高質量的 Evals 軌跡？</li>
+                    <li><strong>以 4B 專家模型部署於單張 GPU 的方案，對台灣中小企業（SMEs）的 AI 落地有哪些啟發？</strong>：這是否意味著不需要斥巨資建置大型 GPU 叢集，僅需租用單卡（如 L4 或單張 H100）即可滿足高度專業的內部自動化需求？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            A[金融報告分析 / FinQA 任務] --> B[Qwen3 235B 通用模型]
+                            A --> C["Qwen3 4B 專家模型 (RL 微調後)"]
+                            
+                            subgraph "Giant_Model_Behavior[通用巨型模型行為 (51% 準確度 / 10倍成本)]"
+                                B --> B1["幻覺 Table 名稱 / 憑空捏造"]
+                                B --> B2["使用 SELECT * 塞爆 Context 視窗"]
+                                B --> B3["出錯時重複失敗策略，無法自我修復"]
+                            end
+                            
+                            subgraph "Expert_Model_Behavior[微調專家模型行為 (60% 準確度 / 1/10 成本)]"
+                                C --> C1["精確進行 Schema 探索 (get_table_names)"]
+                                C --> C2["寫出語法正確的精準 SQL"]
+                                C --> C3["執行錯誤復原 (Error Recovery) + 計算器"]
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A visual comparison diagram between a general-purpose 235B giant model and an RL-fine-tuned 4B expert model performing financial report analysis. On the left side, illustrate the giant model's failure paths: table name hallucination, querying SELECT * (flooding the context), and repeating failed loops. On the right side, show the 4B expert model's disciplined execution path: exploring schemas, generating precise SQL, and executing error recovery, leading to higher accuracy at 1/10th the cost. Use the Security category colors (pink/magenta accent tones) on a clean, dark backdrop.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video introduces how Snorkel AI, working with UC
+                            Berkeley's Sky Computing Lab, used a 4B expert model
+                            fine-tuned with reinforcement learning to beat a 235B
+                            general-purpose giant model on real financial-report
+                            analysis tasks — the key wasn't reasoning power, but
+                            "tool-use discipline" and reliability.
+                        </p>
+                        <p>
+                            The speaker first explains Snorkel's research
+                            background: they focus on data-centric AI, and have
+                            published many benchmarks and open-source tools, of
+                            which this work is one. The collaborating team used the
+                            open-source RLLM framework to train specifically for the
+                            "financial Q&amp;A + tool use" scenario.
+                        </p>
+                        <p>
+                            The first step of the core experiment was to build the
+                            FinQA benchmark. The process has three stages: first,
+                            extract close to 7,000 SQL tables and schemas from SEC
+                            10-K annual reports using models and programmatic
+                            methods; then, with the help of financial experts,
+                            design question types (growth rate, financial ratios,
+                            year-over-year change, etc.), and have the model
+                            automatically generate question-answer pairs plus
+                            structured intermediate information (which fields, rows,
+                            and reasoning steps were used) from the tables; finally,
+                            apply three layers of verification — programmatic checks
+                            (to avoid hallucinated fields/tables), automated review
+                            by a proxy model, and item-by-item correction by human
+                            experts — to obtain high-quality training and test data.
+                        </p>
+                        <p>
+                            In this FinQA environment, the agent is given only four
+                            simple tools: list table names, look up table info,
+                            execute a SQL query, and a calculator. It sounds simple,
+                            but large general-purpose models (using Qwen3 235B as
+                            the example) make serious mistakes with these tools:
+                            they "hallucinate" table names out of thin air instead
+                            of using the available get_table_names; they like to
+                            fire off careless ‎⁠SELECT *⁠ queries that flood the
+                            context with useless data; and when they hit an error,
+                            they repeat the same failed strategy instead of
+                            correcting based on the error message. These issues also
+                            show up in other enterprise scenarios (e.g. insurance
+                            underwriting) and in closed-source models (like ChatGPT
+                            and Claude).
+                        </p>
+                        <p>
+                            They then used the RLLM framework to RL fine-tune a
+                            Qwen3 4B Instruct base model. The environment is a
+                            classic reinforcement-learning loop: the model calls
+                            tools and queries SQLite (an in-memory set of 6,900
+                            tables) over ReAct-style interactions of up to about 20
+                            steps, and is finally rewarded via a binary
+                            correct/incorrect signal from an "LM-as-a-judge" (GPT-5
+                            Nano). To overcome judge latency, they generated
+                            rollouts with roughly a thousand concurrent environments
+                            and cached judge calls via Portkey — about 40% of judge
+                            calls hit the cache — letting more than 360,000 scoring
+                            calls complete on 8 H100s in about 21 hours for under
+                            $500.
+                        </p>
+                        <p>
+                            The training result: this 4B model reached close to 60%
+                            pass@1 on the FinQA benchmark, while the 235B version
+                            scored only about 51%. In other words, in this
+                            well-defined tool environment, the small, specialized
+                            model is not only cheaper but also more accurate. Even
+                            more interesting: although it was trained only on tasks
+                            with "a single table and a unique numeric answer," the
+                            "tool-use discipline" it learned transferred to the much
+                            harder FinQA Reasoning task — multiple tables (2–5)
+                            requiring an open-ended answer with analytical
+                            narrative. Here too, the 4B model significantly
+                            outperformed both its own baseline and the 235B model.
+                        </p>
+                        <p>
+                            They also tested "cross-domain" effects by dropping the
+                            fine-tuned model onto the Berkeley Function Calling
+                            Leaderboard. The results showed that while there wasn't
+                            a big improvement on other general tool-calling tasks,
+                            there was no regression from the
+                            financial-specialization fine-tuning either — only small
+                            improvements on metrics like multi-turn memory —
+                            indicating that this kind of specialized RL fine-tuning
+                            doesn't destroy the model's original general tool-use
+                            ability.
+                        </p>
+                        <p>
+                            The team ran several ablation studies. The first was on
+                            data curriculum: single-table data only, a mix of
+                            single-table and multi-table data, and a curriculum that
+                            starts with single-table before moving to multi-table.
+                            The results showed that once the model truly mastered the
+                            three "foundational tool skills" — schema exploration, correct
+                            SQL syntax, and error recovery — it could naturally
+                            compose them into multi-table capability; the real
+                            bottleneck was tool-use reliability itself, not simply
+                            feeding it more complex examples. The second was on
+                            reward design: comparing pure binary reward, partial
+                            credit (giving 0.2 just for querying the right table),
+                            and a fine-grained rubric (scoring data extraction,
+                            computation, reasoning structure, etc. item by item).
+                            The conclusion was that the simplest "0/1 correctness"
+                            reward actually worked best, because a complex reward
+                            too easily bakes in human bias about "the correct
+                            steps," constraining the model's exploration and
+                            ultimately suppressing performance.
+                        </p>
+                        <p>
+                            The video closes with a few practical takeaways. First,
+                            for work with a highly fixed process and well-defined
+                            tools, like financial-report analysis, "efficiency can
+                            beat scale": a 4B expert model's inference cost is
+                            roughly 1/10th that of the 235B model, and an estimated
+                            50,000 analysis queries per month can be handled on a
+                            single GPU — very favorable economics for enterprise
+                            deployment. Second, if your business process has clear
+                            tools and fixed steps (finance, healthcare, law,
+                            insurance, etc.), building a FinQA-style benchmark plus
+                            RLLM-style RL fine-tuning is a reusable blueprint.
+                            Third, Snorkel is investing several million dollars
+                            through its "Open Benchmark Grants" program to keep
+                            opening up more benchmarks, data, and model weights,
+                            hoping the community can make "reliable expert agents" —
+                            rather than giant generalists that just reason
+                            haphazardly — the new normal in real enterprise
+                            settings.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/s3P2d6DfHxA?si=sa0uV8OUkoswkl8f" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

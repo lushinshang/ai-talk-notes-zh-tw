@@ -1,0 +1,204 @@
+<div class="lightbox" id="doc-87" role="dialog" aria-modal="true" aria-label="Trillion is the New Billion: Managing Really Large Multimodal Datasets for AI">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    Trillion is the New Billion: Managing Really Large Multimodal Datasets for AI
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        萬億級是新常態：為 AI 管理極大型多模態數據集
+                    </small>
+                </h3>
+                <p class="lb-sc">LanceDB</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片介紹了 LanceDB 如何協助 AI 團隊管理「萬億級（Trillion-Scale）的多模態數據集」，避免模型開發的進度受阻於繁重的資料基礎設施。
+                </p>
+                <p>
+                    講者首先指出當今多模態 AI（包含文字、影像、音訊、感測器、影片等）開發中的典型痛點：同一批資料在標註、特徵工程、訓練與評估等不同階段中，會被不同團隊使用不同工具，反覆在 S3、Iceberg 資料表、Snowflake、各種向量資料庫及檔案系統間進行複製與傳輸。結果導致大型檔案被重複 Shuffle (洗牌/搬移)，資料表規模高達數十億甚至數兆列，而搜尋、資料過濾及訓練又各自運行在不同系統上，必須透過自訂的程式碼進行拼接。即便是一流的前沿實驗室，也得花費大量時間來維運一堆工具與 Kubernetes，而非專注於模型本身的研發。
+                </p>
+                <p>
+                    LanceDB 的核心前提是：<strong>使用單一、統一的數據層（Unified Data Layer）</strong>來支援 AI 開發生命週期中的幾項關鍵工作負載（搜尋、掃描與過濾、訓練、評核），而非為每個步驟構建獨立的資料孤島。在技術上，他們有幾個核心的設計選擇：
+                    - 首先，同一個數據集會同時儲存非常大型的「Blobs (二進位大型物件)」（如影像、感測器序列）以及細粒度的欄位，並針對多種模態建立索引。因此，即使資料表達到數百億列，你依然能在時間戳記、LiDAR (光達)、感測器與位置串流間進行高速的切片與聯合搜尋。
+                    - 其次，資料是不可變（Immutable）的，且具備版本控制與資料血統（Lineage）——每一次 Commit (提交) 都會告知是誰透過什麼管線產生了哪些欄位，讓資料出錯時的溯源與偵錯變得非常容易。
+                    - 第三，他們實作了所謂的「零成本架構/特徵演進（Zero-Cost Schema/Feature Evolution）」：在 50PB 規模的資料表上新增一個特徵，不需要重新寫入整張表或建構獨立的孤島，每位 AI 工程師都能在同一張表上增量新增欄位，並能立即建立索引供查詢使用。
+                </p>
+                <p>
+                    講者也強調了現代 AI 工作負載與傳統大數據的差異：以往的核心是傳統的大規模 Scan-and-Aggregate（掃描與聚合），而現在則更偏向互動式、帶有複雜條件的查詢——尤其是自駕與機器人領域，需要跨模態且時間對齊（Time-Aligned）的查詢。除此之外，客戶目前正派遣「數千個 24/7 全天候運行的 Agent」在資料集上執行搜尋、偵錯與評估，因此系統必須支援高度彈性的查詢流量與成本效益，而儲存體本身則保持相對穩定（不可變，且帶有大量歷史資料）。
+                </p>
+                <p>
+                    在經驗與建議章節中，他們提出了幾個關鍵點：
+                    - 必須透過不可變、可重播的版本控制來平衡資料集的正確性與特徵工程的彈性（Schema 演進、多人協作）。
+                    - 系統必須處理在「少數人類研究員」與「數千個 AI Agent」之間有著數量級差異的併發查詢。
+                    - 資料流經一個巨大的「漏斗」——從爬取整個網路或原始感測器數據，通過過濾與去重層，最後收斂到小型、精選的訓練集——而每一個層級都需要優良的 Primitives (原語)（創建、過濾、去重），而非臨時湊合的腳本。
+                    即使在頂尖實驗室中，他也觀察到研究人員仍有 80% 以上的時間花在構建工具與基礎設施上，而非改進模型，因此改善資料與工具層仍是極為關鍵的投資。
+                </p>
+                <p>
+                    最後，他以「資料管理成熟度階梯（Data Management Maturity Ladder）」作結：
+                    - <strong>L0</strong>：僅將資料隨意傾倒至 S3/GCS，甚至不清楚裡面有什麼。
+                    - <strong>進階層級</strong>：開始有 Schema 與統計資料，並使用 DuckDB/Trino/Spark 等工具進行探索。
+                    - <strong>最高層級</strong>：具備清晰的資料血統、資料治理與管理規範。
+                    他鼓勵 AI 實驗室思考自己目前處於哪一個階梯，而 LanceDB 的目標就是協助團隊從 L0 一路爬升到 L5，建構能承載萬億級、多模態 AI 資料的統一數據層。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>AI 基礎設施應告別碎裂的「大數據組裝」</strong>：傳統多模態 AI 開發在 S3、Snowflake、向量資料庫間的資料複製與洗牌（Data Shuffling），耗費了團隊 80% 的精力。LanceDB 倡導的「統一數據層（Unified Data Layer）」將大型 Blob 資料、結構化 Meta（後設資料）與 Vector（向量）儲存於單一不可變表中，大幅簡化了系統架構。</li>
+                    <li><strong>零成本 Schema 演進（Zero-Cost Schema Evolution）</strong>：在 PB 級數據規模下，傳統上為表格新增特徵欄位需要耗費數天進行全表重寫（Table Rewrite）。LanceDB 藉由底層檔案格式的不可變性設計，允許工程師以「零成本」即時新增特徵欄位並建立索引，極大加速了 Feature Engineering（特徵工程）的迭代。</li>
+                    <li><strong>成熟度階梯（Maturity Ladder）的實務檢視</strong>：許多 AI 團隊的資料管理仍停留在 L0（S3 垃圾堆）。要邁向萬億級 AI 規模，企業必須建立資料血統（Lineage）與版本控制，並設計出能同時應付「數名研究員」與「數千個 Agent 7x24 併發查詢」的高彈性資料存取架構。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>針對自駕、IoT 或多模態監控場景，台灣企業如何將時間序列感測器資料與影像資料高效聯接？</strong>：這類「時間對齊（Time-aligned）的跨模態查詢」在使用 LanceDB 時，其效能表現與傳統的 NoSQL/Time-series DB 組合相比有何優劣？</li>
+                    <li><strong>在多人協作與 Agent 頻繁存取下，如何有效進行資料的版本控制與資料血統治理？</strong>：當 Agent 24/7 自動對資料庫進行標註、過濾與特徵更新時，企業該如何制定資料審查與 Rollback (回滾) 機制，以確保訓練資料的品質？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph Traditional_Silo["傳統分散式 AI 數據泥潭"]
+                                A[Raw Images/Video in S3] -->|複製/轉換| B[Iceberg / Snowflake Tables]
+                                B -->|向量提取| C[Vector Database]
+                                C -->|自訂 Glue Code 拼接| D[AI 訓練 / 評測]
+                            end
+                            subgraph LanceDB_Unified["LanceDB 統一數據基礎設施"]
+                                E["LanceDB 統一數據層 (Unified Data Layer)"]
+                                E -->|直接儲存| E1["大檔案 (Blobs) e.g. LiDAR, Video"]
+                                E -->|直接索引| E2["細粒度特徵 / 向量 / Timestamps"]
+                                E -->|特色| E3["零成本 Schema 演進 + Immutable 版本控制"]
+                                E -->|高效能查詢| F["7x24 數千個 AI Agents / 研究員並發查詢"]
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A visual comparison diagram contrasting traditional fragmented AI data silos with LanceDB's Unified Data Layer. On the top, show raw images, tabular metadata, and vector embeddings scattered across S3, Iceberg, and specialized vector databases, joined by messy custom code. On the bottom, show LanceDB uniting blobs, structured metadata, and vectors in a single immutable table, supporting zero-cost schema evolution and linear querying by thousands of parallel AI agents. Design with dark theme and orange/amber colors for the Data Infrastructure category.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video covers how LanceDB helps AI teams manage
+                            "trillion-scale, multimodal datasets" so that model
+                            development doesn't get dragged down by data
+                            infrastructure.
+                        </p>
+                        <p>
+                            The speaker opens by describing the typical pain points
+                            of today's multimodal AI (text, image, audio, sensor,
+                            video, etc.) development: the same batch of data gets
+                            copied over and over across different stages — labeling,
+                            feature engineering, training, evaluation — by different
+                            teams using different tools, scattered across S3,
+                            Iceberg tables, Snowflake, various vector stores, and
+                            file systems. The result is large files being shuffled
+                            around repeatedly, tables running into the billions or
+                            trillions of rows, with search, data filtering, and
+                            training each running on separate systems that then have
+                            to be joined together with custom code. Small frontier
+                            labs end up spending huge amounts of time operating a
+                            pile of tools and Kubernetes rather than working on the
+                            model itself.
+                        </p>
+                        <p>
+                            LanceDB's premise is: use one unified data layer to
+                            support the several key workloads across the AI
+                            development lifecycle (search, scanning and filtering,
+                            training, evaluation) instead of building a silo for
+                            every step. Technically, there are a few core design
+                            choices. First, the same dataset stores both very large
+                            "blobs" (e.g. images, sensor sequences) and fine-grained
+                            fields together, indexed across multiple modalities, so
+                            you can do high-speed slice-and-dice and search jointly
+                            across timestamps, lidar, sensor, and location streams,
+                            even once tables reach tens of billions of rows. Second,
+                            data is immutable and versioned with lineage — every
+                            commit tells you who produced which fields and via what
+                            pipeline, making it easy to trace back and debug when
+                            data goes wrong. Third, they implement what they call
+                            "zero-cost schema/feature evolution": adding a feature
+                            to a 50PB-scale table doesn't require rewriting the
+                            whole table or building a separate silo — every AI
+                            engineer can incrementally add columns to the same table
+                            and have them immediately indexed and queryable.
+                        </p>
+                        <p>
+                            The speaker also emphasizes how modern workloads differ
+                            from traditional big data: previously the focus was
+                            large-scale scan-and-aggregate, whereas now it's much
+                            more interactive, complex-conditional querying —
+                            especially for things like self-driving and robotics,
+                            which need cross-modal, time-aligned queries. On top of
+                            that, customers are now throwing "thousands of agents
+                            running 24/7" at datasets to search, debug, and
+                            evaluate, so the system has to support highly elastic
+                            query traffic and cost efficiency while storage itself
+                            stays relatively stable (immutable, with a large volume
+                            of historical data).
+                        </p>
+                        <p>
+                            In the lessons-and-recommendations section, they raise
+                            several key points: you need to balance dataset
+                            correctness (via immutable, replayable versions) with
+                            flexibility for feature engineering (schema evolution,
+                            multi-person collaboration); the system has to handle
+                            concurrent queries that differ by orders of magnitude
+                            between "a handful of human researchers" and "thousands
+                            of AI agents"; data flows through a giant "funnel" —
+                            from scraping the entire web or raw sensor data, through
+                            layers of filtering and deduplication, down to a small,
+                            curated training set — and every layer needs good
+                            primitives (create, filter, dedupe) rather than ad-hoc
+                            scripts. Even at top labs, he's observed that
+                            researchers still spend more than 80% of their time
+                            building tools and infrastructure rather than working on
+                            the model itself, so improving the data and tooling
+                            layer remains a critically important investment.
+                        </p>
+                        <p>
+                            Finally, he wraps up with a "data management maturity
+                            ladder": L0 is just dumping data into S3/GCS with no
+                            clear idea of what's even in there; further up you start
+                            to have schema and statistics, and use tools like
+                            DuckDB/Trino/Spark to explore; and further still you get
+                            clear data lineage, governance, and management
+                            standards. He encourages AI labs to think about which
+                            level they're currently at, and LanceDB's goal is to
+                            help teams climb all the way from L0 to L5, building the
+                            unified data layer that can carry trillion-scale,
+                            multimodal AI data.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/z01r8DYsY0I?si=_qT0ZmfWWnHsiJO6" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

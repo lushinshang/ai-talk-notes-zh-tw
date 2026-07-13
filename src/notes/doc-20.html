@@ -1,0 +1,267 @@
+<div class="lightbox" id="doc-20" role="dialog" aria-modal="true" aria-label="Build Trustworthy LLM Apps Powered by Agentic Evals">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Build Trustworthy LLM Apps Powered by Agentic Evals
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        打造高信任度 AI 代理：基於 Agentic Evals 的自動化評測與治理實戰
+                    </small>
+                </h3>
+                <p class="lb-sc">Meta</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片解釋了如何利用「Agentic Evals（代理評測）」來建構值得信賴的 LLM Agent (代理) 系統。其核心觀點是：僅依賴「看起來不錯（Looks good to me, LGTM）」的直覺判斷，在實際生產環境 (Production) 中是遠遠不夠的 —— 你需要一套嚴格且可重複的評估與監控框架。
+                </p>
+                <p>
+                    演講開場指出，傳統將評測比喻為「單元測試/整合測試」的概念已不再適用。Agent 是非確定性（Non-deterministic）、概率性的系統，擁有極其龐大的行為空間，且會呼叫各種外部工具與 API。因此，評測的角色更像是一個「可觀測性與控制層（Observability and Control Layer）」，同時測量系統的能力、可靠性、安全性與成本。
+                </p>
+                <p>他列出了當 Agent 真正上線後，你必然會遇到的幾個關鍵問題：</p>
+                <ul>
+                    <li><strong>非確定性 (Non-determinism)</strong>：相同的輸入會產生不同的輸出。</li>
+                    <li><strong>幻覺 (Hallucination)</strong>：憑空捏造事實或答案。</li>
+                    <li><strong>工具呼叫錯誤與邊緣案例</strong>：Agent 傳遞錯誤參數或在不當時間點呼叫工具。</li>
+                    <li><strong>長鏈任務的錯誤累積 (Error accumulation)</strong>：在漫長的步驟中，前期的微小錯誤會在後期被無限放大。</li>
+                    <li><strong>記憶污染</strong>：記憶系統中存在過期或衝突的資訊。</li>
+                    <li><strong>爆炸半徑 (Blast radius)</strong>：一旦 Agent 出錯，對資金、資料或安全所能造成的實質破壞程度。</li>
+                </ul>
+                <p>針對這些問題，他分享了一套「工程實用」的緩解策略：</p>
+                <ul>
+                    <li><strong>應對非確定性</strong>：在可行處錨定 Seed (種子值)、調降 Temperature (溫度值)，並使用結構化輸出（JSON Schema、Typed Objects）使部分行為變得可預測。</li>
+                    <li><strong>應對幻覺</strong>：訓練 Agent 在不知道時大方承認「我不知道」，並強制要求提供來源引註（Citations），同時結合 RAG 與對抗性資料集（Adversarial Datasets，即故意設計不存在的協定或指標，以測試模型是否會胡謅）。</li>
+                    <li><strong>應對工具呼叫</strong>：借鑑分散式系統的經典教訓 —— 採用等冪設計（Idempotent Design）、引入 Saga 模式來處理補償交易與回滾（Cancel/Rollback），並實施嚴格的參數驗證，以防 Agent 在付款或預訂等高風險任務上「瘋狂重複執行動作」。</li>
+                    <li><strong>應對長鏈錯誤累積</strong>：像對待人類同事一樣對待 Agent。將規劃拆分為多個片段，採用短週期的「計畫-行動-觀察-重新計畫（Plan-Act-Observe-Replan）」循環，而非一開始就規劃一個極長的流程。</li>
+                    <li><strong>應對記憶污染</strong>：建立明確的分層記憶（長期/短期、組織級/個人級），追蹤記憶的來源血緣，並為特定記憶設定存活時間（TTL），防止陳舊資訊污染後續行為。</li>
+                </ul>
+                <p>
+                    在評測流程上，他強調了「科學記錄」的重要性：每次評測都應詳細記錄 System Prompt、模型版本、取樣參數與 API 供應商（即使是同一個模型，經由不同雲端 API 供應商提供，其表現也會有實質差異）。測試情境應圍繞各種不順暢的路徑（Unhappy Paths）進行設計 —— 像是記憶缺失、API 429 速率限制、工具部分斷線或權限不足等。此外，指標不能僅有成功/失敗率，還需要步驟層級的可視性、工具驗證呼叫次數、幻覺率以及「單次成功任務的平均成本」。
+                </p>
+                <p>他將評測的「心臟」放在評分器（Grader）上，並將其分為三類：</p>
+                <ol>
+                    <li><strong>程式化評分器 (Programmatic Graders)</strong>：靜態分析、Lint、字串/正則檢查。成本極低且高度確定，應盡可能多用，以在早期捕捉明顯錯誤。</li>
+                    <li><strong>模型評分器 (Model-based Graders)</strong>：LLM-as-a-judge。處理難以用程式碼規範的維度，如回答是否連貫、簡練，或是否正確引用來源。但這會帶來「用 LLM 評估 LLM」的循環信任問題，需要經過精心的設計與校準。</li>
+                    <li><strong>人工評分器 (Human Graders)</strong>：保留給高度敏感或極度依賴上下文的領域（如醫療、法律、跨司法管轄區的法規差異）。只有透過對照人工標註的結果來微調模型評分器的評分標準（Rubric），才能在規模化時保持系統可靠。</li>
+                </ol>
+                <p>
+                    在後半段，他介紹了 Meta 開源的 <strong>GAIA 2 / ARE (Agent Research Environment)</strong>：這是一套評測基準與框架，旨在你自己的真實電腦環境中模擬「超強能力 Agent」的運行。它建構了約十個不同的模擬宇宙（Universes）—— 包括讀取電子郵件、傳送訊息、購物、叫車、租房等任務 —— 讓你在接近真實的多 App、多工具環境中評估 Agent。
+                </p>
+                <p>
+                    該評測的獨特之處在於，除了傳統的搜尋與執行能力外，還加入了時間感知（Timing）、適應力與模糊性處理等維度。以時間感知為例：要求 Agent 追蹤 Amazon 產品的價格變動，並在特定降價時刻觸發購買動作，以此測試其時間意識與對變動環境的響應。
+                </p>
+                <p>
+                    他展示了這些宇宙中的複雜任務（如幫朋友買禮物）：需要先確認每個人的尺碼與顏色偏好、處理衝突與變動，最後下單。這些場景被建模為 DAG (有向無環圖) 形式的 Agent 運行圖。其中的粉色/紅褐色節點代表 <strong>Oracle Events (預言機事件)</strong> —— 這是一系列的「微型真實標準答案（Mini Ground-truths）」，用於在 Agent 執行過程中，即時檢查其是否偏離了正確的軌跡。
+                </p>
+                <p>
+                    最後的總結指出：讓 Agent 真正值得信賴的，絕非單一模型或某個 Prompt 魔法 —— 而是涵蓋非確定性控制、幻覺防範、工具安全、記憶管理、嚴格評分器與逼真模擬環境的<strong>完整系統化評測與監控框架</strong>。唯有如此，Agent 才能安全地走入醫療、金融與法律等對錯誤零容忍的嚴苛領域。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>從「軟體測試」走向「控制與觀測層」的轉範</strong>：Agent 是一個機率性的黑盒子。傳統的單元測試（Unit Test）只能檢驗 1+1=2 的確定性程式碼，無法評測 Agent 在長鏈任務中的複雜行為。Agentic Evals 的本質不是「抓 Bug」，而是建立一個即時觀測與安全熔斷的控制層，動態監控 Agent 的爆炸半徑（Blast Radius）。</li>
+                    <li><strong>分散式系統工程經驗的借鑑</strong>：講者將 IT 老兵熟悉的經驗套用到 Agent 安全上，這是極具實戰價值的思維。為了解決 Agent 呼叫工具失控的問題，引入等冪設計（Idempotent APIs）確保重複呼叫不產生副作用，並使用 Saga 模式（補償交易）讓 Agent 在失敗時能自動回復（Rollback）資料庫狀態，這才是在實際生產環境運行的架構。</li>
+                    <li><strong>「Oracle Events (預言機事件)」即時軌跡稽核</strong>：Meta GAIA 2 展示的 DAG 運行圖給了我們評測長鏈任務的最佳啟示。在長達數十分鐘的任務鏈中，不能只看最後的 Success Rate。在關鍵節點置入 Oracle Events 作為「檢查哨」，能即時阻斷累積的偏差（Error Accumulation），避免 Agent 偏離軌道後做無效的 Token 虛耗。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>「LLM-as-a-Judge (模型評分器)」的校準難題</strong>：台灣許多企業在實作 LLM Judge 時，常遇到 Judge 模型本身也有幻覺或評分標準不一的問題。我們該如何利用少量（如 100 筆）的人工黃金標註（Human Gold Standard）去對齊（Align）與校準 LLM Judge 的 Rubrics？</li>
+                    <li><strong>時間感知（Time-awareness）Agent 的商業場景</strong>：在台灣的電子商務、供應鏈庫存追蹤或金融高頻監控中，我們如何利用內建 TTL 記憶與時間戳感知的 Agent，在特定市場價格波動時自動觸發 API 操作？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph AgentRuntime["Agent 長鏈任務 DAG 運行圖"]
+                            Start["任務啟動: 買朋友禮物"] --> Act1["步驟 1: 查詢朋友 Preference"]
+                            Act1 --> Check1{{"Oracle Event 1 (確認顏色偏好是否正確?)"}}
+                            
+                            Check1 -->|"對 (Pass)"| Act2["步驟 2: 比價 Amazon / 檢查庫存"]
+                            Check1 -->|"錯 (Fail)"| Fail1["熔斷/修正軌跡 (Replan)"]
+                            
+                            Act2 --> Check2{{"Oracle Event 2 (確認是否在降價時段?)"}}
+                            
+                            Check2 -->|"對 (Pass)"| Act3["步驟 3: 調用支付 API (等冪與 Saga 模式)"]
+                            Check2 -->|"錯 (Fail)"| Fail2["等待價格觸發 / 回退"]
+                            
+                            Act3 --> Success["任務成功下單"]
+                        end
+                        
+                        style Check1 fill:#fdf2f8,stroke:#db2777,stroke-width:2px
+                        style Check2 fill:#fdf2f8,stroke:#db2777,stroke-width:2px
+                        style Fail1 fill:#fffbeb,stroke:#d97706,stroke-width:1px
+                        style Fail2 fill:#fffbeb,stroke:#d97706,stroke-width:1px
+                        style Act3 fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A DAG diagram showing an agent runtime execution flow for a complex task like buying gifts. It illustrates active steps (querying preferences, checking prices, calling payment API) interspersed with pink Oracle Events that act as checkpoints to verify trajectory and replan on failure. The payment step is highlighted as using idempotent and Saga design patterns. Flat layout, clean purple, pink, and green colors.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video explains how to use "agentic evals" to build
+                            trustworthy LLM agent systems. The key point: relying on
+                            a gut feeling of "looks good to me (LGTM)" is nowhere
+                            near enough — you need a rigorous, repeatable evaluation
+                            and monitoring framework.
+                        </p>
+                        <p>
+                            The talk opens by explaining that the traditional
+                            analogy of eval as "unit tests / integration tests"
+                            isn't enough. Agents are non-deterministic,
+                            probabilistic systems with a huge behavior space, and
+                            they call all kinds of external tools and APIs — so
+                            eval's role is really more like a whole "observability
+                            and control layer" that simultaneously measures
+                            capability, reliability, safety, and cost.
+                        </p>
+                        <p>
+                            He then lists several key problems you're bound to hit
+                            once agents actually go into production:<br />
+                            non-determinism (the same input yields different
+                            results), hallucination (making up answers), tool-call
+                            mistakes and edge cases, error accumulation over long
+                            task chains, stale or conflicting information in memory
+                            systems, and "blast radius" (how much real damage an
+                            agent can do to money, data, or safety once it goes
+                            wrong).
+                        </p>
+                        <p>
+                            Mapped against these problems, he shares a set of
+                            "engineering-practical" mitigations.<br />
+                            For non-determinism, for example, pin the seed where
+                            feasible, lower the temperature, and use structured
+                            outputs (JSON schema, typed objects) to make part of the
+                            behavior predictable.<br />
+                            For hallucination, he stresses teaching the agent to say
+                            "I don't know," and requiring citations wherever
+                            possible, paired with RAG and adversarial datasets
+                            (designing protocols that don't actually exist, to test
+                            whether the model will make things up).<br />
+                            For tool use, borrow classic distributed-systems
+                            lessons: idempotent design, bringing in the saga pattern
+                            to handle "cancel/rollback," and strict argument
+                            validation, so the agent doesn't go "wildly repeating
+                            actions" on high-risk tasks like payments or booking.<br />
+                            For error accumulation over long tasks, he suggests
+                            treating the agent like a collaborating colleague: plan
+                            in segments, iterate in the short term (a
+                            plan-act-observe-replan loop), rather than planning one
+                            extremely long process up front.<br />
+                            For memory, clearly layer it (long-term/short-term,
+                            org-level/individual-level), track provenance/lineage,
+                            and set a TTL on certain memories, so stale information
+                            doesn't contaminate behavior over the long haul.
+                        </p>
+                        <p>
+                            On the eval process, he stresses how important
+                            "scientific record-keeping" is: every evaluation should
+                            log the system prompt, model version, sampling
+                            parameters, and provider (the same model served through
+                            different cloud API providers can genuinely perform
+                            differently), and test scenarios should be designed
+                            around all kinds of unhappy paths — missing or
+                            conflicting memory, a tool partially down, an API 429,
+                            insufficient permissions, and so on.<br />
+                            Beyond that, metrics can't just be success/failure rate
+                            — you need visibility at the step level, plus the number
+                            of tool-verification calls, the hallucination rate, and
+                            ultimately "cost per successful task."
+                        </p>
+                        <p>
+                            He then places the "beating heart" of eval on the
+                            grader, of which there are three kinds: programmatic,
+                            model-based, and human.<br />
+                            Programmatic graders (static analysis, linting,
+                            string/regex checks) are cheap and highly deterministic,
+                            and should be used as much as possible to catch obvious
+                            mistakes early.<br />
+                            Model-based graders (LLM-as-a-judge) handle the
+                            dimensions that are hard to formalize in code, such as
+                            how coherent or concise a response is, or whether it
+                            cites sources correctly. But this creates a
+                            circular-trust problem of "using an LLM to grade an
+                            LLM," so it needs careful design and calibration.<br />
+                            Human graders are reserved for highly sensitive or
+                            highly context-dependent domains (medicine, law,
+                            differences in regulation across jurisdictions); only by
+                            tuning the model grader's rubric against human-labeled
+                            results can you keep things reliable at scale.
+                        </p>
+                        <p>
+                            In the second half he introduces Meta's open-sourced
+                            GAIA 2 / ARE (Agent Research Environment): a set of
+                            benchmarks and a framework that simulates a
+                            "super-capable agent" in the real environment of your
+                            own computer. It's built with around ten different
+                            universes — tasks like reading email, messaging,
+                            shopping, hailing rides, renting housing — letting you
+                            evaluate an agent in a setting that approximates real,
+                            multi-app, multi-tool use.<br />
+                            This benchmark's distinguishing feature is that, beyond
+                            traditional search/execution ability, it also adds
+                            dimensions like timing, adaptability, and handling
+                            ambiguity — timing especially: for example, having the
+                            agent track price changes on an Amazon product and
+                            trigger an action at a specific moment, testing its
+                            time-awareness and its response to a changing
+                            environment.
+                        </p>
+                        <p>
+                            He also demonstrates a complex task inside these
+                            universes: something like buying gifts for friends,
+                            where you first have to confirm everyone's size and
+                            color preferences, handle conflicts and changes, and
+                            then place the order. These scenarios are modeled as a
+                            DAG-like agent runtime graph, where the pink/maroon
+                            nodes are "oracle events" — a series of "mini
+                            ground-truths" used, as the agent executes, to check
+                            whether it's staying on the right trajectory.
+                        </p>
+                        <p>
+                            In his closing summary, he stresses: what makes an agent
+                            genuinely trustworthy isn't any single model or any one
+                            prompt hack — it's an entire systematic eval and
+                            monitoring framework, covering non-determinism control,
+                            hallucination prevention, tool safety, memory
+                            management, rigorous graders, and benchmark environments
+                            that approximate the real world. Only then can agents
+                            safely move into zero-error-tolerance domains like
+                            healthcare, finance, and law.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/XZwbeuwZxSk?si=0HWAVCgPYm9Np6OV" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

@@ -1,0 +1,248 @@
+<div class="lightbox" id="doc-55" role="dialog" aria-modal="true" aria-label="Let's Teach Claude Code Semantic Code Search With turbopuffer">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #059669">E · Context Engineering & Memory</span>
+                <h3>
+                    Let's Teach Claude Code Semantic Code Search With turbopuffer
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        教導 Claude Code 使用 turbopuffer 進行語意程式碼搜尋
+                    </small>
+                </h3>
+                <p class="lb-sc">turbopuffer</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講介紹了如何為 Claude Code 配備語意程式碼搜尋系統，使用 turbopuffer 作為「向量+全文檢索」資料庫進行實作，並量化其帶來的改善效果。
+                </p>
+                <p>
+                    講者首先釐清了幾個概念：人們常把 RAG (檢索增強生成) 窄化為「純向量搜尋」，但他強調檢索（Retrieval）實際上可以是向量搜尋、全文檢索或單純的過濾（Filtering）；同理，Agent 的搜尋方式也不該只是盲目地執行 grep，而是要給予 Agent 多元化的工具箱，使其在找不到目標時能切換工具、修改查詢，並反覆縮小範圍。
+                </p>
+                <p>
+                    接著，他對比了 Cursor 與 Claude Code。Cursor 會將每個程式碼庫（包括分支）倒入 turbopuffer，並以「語意搜尋 + grep」來進行程式碼搜尋，甚至設計了類似 Merkle 樹的結構，使得只有分支上被修改的檔案才會重新計算嵌入向量（Embeddings），以避免不必要的算力浪費。根據 Cursor 內部的實驗，加入語意搜尋平均能提升回答準確度約 12.5%，而在他們針對語意搜尋優化的 Composer 模型上，準確度提升高達 23.5%。實際的 A/B 測試也顯示，在大型程式碼庫中，程式碼留存率（Code Retention）更高，且未被滿足的請求更少。相較之下，Claude Code 目前僅依賴類似 grep 的工具，不具備向量搜尋能力。
+                </p>
+                <p>
+                    他提出一個核心觀點：「Embedding (嵌入向量) 就是快取下來的計算（Cached Computation）」。如果每次會話（Session）與每個 Agent 每次都要從頭執行 grep 並讀取檔案，重複的理解工作與 Token 成本將會不斷發生；但若先將程式碼進行分塊（Chunking）、計算 Embedding 並建立索引至 turbopuffer，Agent 後續就能透過極低成本的查詢快速取得相關的上下文。
+                </p>
+                <p>
+                    在實作方面，他們建立了一個簡單的 CLI：對程式碼進行分塊，使用 Voyage 的 code2 模型計算嵌入向量，並寫入 turbopuffer。接著提供 Claude 一個搜尋工具，使其能回答如「密碼重設是如何處理的」等自然語言問題，並回傳對應的程式碼片段。講者特別強調，分塊策略（Chunking Strategy）其實是最難的部分：理想情況下，「一位不熟悉此專案但優秀的工程師，在只看這一個分塊的情況下，就能說出它是做什麼的、為什麼要做以及如何做」。出於這個原因，有些公司在進行向量化之前，會先使用 LLM 自動為沒有註釋的函數生成文件，以提升語意搜尋的品質。
+                </p>
+                <p>
+                    為評估將此工具連接至 Claude Code 是否真的帶來改善，他使用了公開的 ContextBench 評測基準。此基準不看任務最終是否被解決，而是檢查 Agent 在解決問題的過程中，是否讀取了人類標記的「黃金檔案/黃金程式碼行」。他挑選了 50 個沒有直接提到檔案名稱或函數名稱的問題，並比較了三種設定：原生 Claude Code、原生 Claude Code 加上視窗型 grep（一次最多讀取 50 行），以及視窗型 grep 加上語意搜尋工具。
+                </p>
+                <p>
+                    在此過程中，他發現了一個有趣的現象：Claude 其實不喜歡使用新工具。即使他加入了說明文件以及何時使用語意搜尋的提示，Claude 仍直覺地進行瘋狂的 grep 並讀取整份檔案。若在系統提示詞中強迫它「一律優先使用語意搜尋」，反而會導致效能變差，因為語意搜尋並非所有查詢的最佳工具——關鍵問題在於何時該使用哪種工具。
+                </p>
+                <p>
+                    在數據方面，由於視窗型 grep 與語意搜尋的加入，「精確度（Precision，即讀取的內容中有多少比例是黃金檔案/行）」顯著提升：原生 Claude Code 的精確度約為 65%，而加入視窗型 grep 與語意搜尋後提升至接近 90%。直觀來看，這意味著原生 Claude 在大約三分之一的時間裡，都在浪費 Token 讀取無關的檔案；加入視窗型 grep 將此浪費降至五分之一；再加上語意搜尋後，讀取「不必要上下文」的比例降至約八分之一。
+                </p>
+                <p>
+                    然而，「召回率（Recall，即應該被讀取的黃金檔案/行中，實際讀取了多少）」在平均表現上卻沒有那麼驚豔：原生 Claude 因為讀取了太多內容，其檔案層級的召回率其實不差，但一旦精確到程式碼行或符號（Symbol）層級，召回率就會急劇下降；而視窗型 grep 以及「視窗型 grep + 語意搜尋」的整體召回率大致相當，語意搜尋版本在某些指標上甚至略低。講者進一步將任務拆分為「語意搜尋表現較佳」與「單純 grep 表現較佳」兩類，發現了清晰的分工：當你需要尋找「行為相似但名稱不同的模組/檔案」時，語意搜尋完勝；而當你需要精確沿著匯入（Imports）與函數名稱追蹤時，grep 其實是更好的工具。這表明兩者擅長不同類型的任務，而難點在於如何訓練 Agent 做出正確的選擇。
+                </p>
+                <p>
+                    最終結論：語意搜尋確實能提高精確度並減少無謂的檔案讀取，但真正的威力在於工具的組合——grep 與語意搜尋各自能找到不同且互補的程式碼片段。長期的獲勝條件是給予 Agent 多元化的搜尋工具（向量、全文檢索、正則表達式、屬性過濾等）來尋找上下文，並像 Cursor 一樣，使用強化學習（RL）等方法訓練模型，讓它學會在何種情況下選擇哪種工具，而非單純透過 Prompt 強迫其使用單一方法。他最後提到，此實驗的簡單 CLI 與範例程式碼已在 Turbo Grep 專案中開源，後續還會發布更完整的「如何在 turbopuffer 上進行程式碼搜尋」指南。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「Embedding 即 Cached Computation」的成本概念</strong>：在台灣企業導入 LLM 輔助開發（如企業內部 AI 程式助理）時，常因為 Agent 瘋狂對整份檔案執行 Grep 或全讀，導致 Token 費用暴增。講者點出，預先將程式碼庫 Chunk 並計算 Embedding 寫入 Turbopuffer，本質上是把 LLM 讀取程式碼的「理解成本」快取下來，從而以極低成本的向量查詢（Vector Query）提供高精確度 context。</li>
+                    <li><strong>語意搜尋與傳統 Grep 的互補本質</strong>：許多開發者誤以為向量搜尋（Vector Search）能完全取代傳統正則或文字搜尋。評測數據表明，當涉及「跨模組、功能相似但命名稱呼不同」的查詢時，語意搜尋完勝；但當涉及「精確的 Import 引用鏈與 Function 名稱追蹤」時，傳統 Grep 或文字比對更加精準。兩者是互補而非替代關係。</li>
+                    <li><strong>工具選擇（Tool Selection）是 Agent 的核心瓶頸</strong>：僅在 Prompt 中強迫 Claude「一律先用向量搜尋」會適得其反。模型往往有自己的工具使用慣性（例如 Claude 習慣 Grep）。要發揮最大價值，必須依賴類似 Cursor 的做法：利用 RL（強化學習）或專門的 Fine-tuning，訓練 Agent 在面對不同意圖的 Query 時，自主決策最佳的工具組合（如 Hybrid Search）。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>舊代碼預處理策略</strong>：對於擁有大量遺留代碼（Legacy Code）且缺乏註解與文件的台灣企業，該如何實行講者提到的「先用大模型自動產出 Doc 再做 Embedding」的預處理策略？這樣的 Token 投資在長期來看是否划算？</li>
+                    <li><strong>開源替代方案評估</strong>：在設計適合企業內網、離線部署的程式碼搜尋系統時，除了 Turbopuffer 這種雲端原生向量資料庫，還有哪些開源且輕量的 Vector/Full-text 混合資料庫（如 pgvector、Qdrant）適合做為替代方案？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Compilation[1. 代碼預處理 (Embedding = Cached Computation)]"
+                                Code["原始程式碼庫"] -->|LLM 輔助| DocGen["自動產生程式碼註釋/文件"]
+                                DocGen -->|分塊策略 Chunking| Chunks["程式碼片段 Chunks (Voyage code2)"]
+                                Chunks -->|寫入向量資料庫| TP["turbopuffer (向量 + 全文)"]
+                            end
+
+                            subgraph "QueryExecution[2. 代理搜尋決策與執行 (Tool Switching)]"
+                                Query["用戶自然語言查詢 / 開發任務"] -->|輸入| Claude["Claude Code 決策層"]
+                                
+                                Claude -->|場景 A: 尋找相似行為但名稱不同模組| SemSearch["工具: 語意搜尋 (Semantic Search)"]
+                                Claude -->|場景 B: 追蹤精確引用鏈或函數名| GrepSearch["工具: 傳統 Grep / Regex"]
+                                
+                                SemSearch -->|查詢| TP
+                                GrepSearch -->|查詢| Code
+                                
+                                TP -->|"精準 Context (85%+ Precision)"| Context["黃金檔案 / 黃金代碼行"]
+                                Code -->|"精準 Context (85%+ Precision)"| Context
+                                
+                                Context -->|餵入| ClaudeAnswer["精確且高代碼留存率解答"]
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A highly detailed flowchart of a code retrieval-augmented generation (RAG) system for AI programming assistants. On the left side, the compilation pipeline showing code chunking, metadata generation, and database ingestion into turbopuffer. On the right, the runtime decision loop where the agent dynamically switches between semantic search and regex grep based on query intent. Palette features steel blue, glowing gold, and charcoal.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk explains how to equip Claude Code with a
+                            semantic code search system, implementing it with
+                            turbopuffer as a vector-plus-full-text search database
+                            and measuring the effect.
+                        </p>
+                        <p>
+                            The speaker starts by clarifying a few terms: people
+                            often treat RAG as meaning "vector search only," but he
+                            stresses retrieval can actually be vector search,
+                            full-text search, or plain filtering; agentic search,
+                            likewise, isn't just grepping wildly — it means giving
+                            the agent a diverse toolkit so it can switch tools,
+                            change queries, and repeatedly narrow the scope when it
+                            can't find something.
+                        </p>
+                        <p>
+                            He then contrasts Cursor and Claude Code. Cursor dumps
+                            every codebase (branch) into turbopuffer and does code
+                            search with "semantic search + grep," even designing a
+                            Merkle-tree-like structure so embeddings are only
+                            recomputed for files that changed on a branch, avoiding
+                            redundant cost. According to Cursor's internal
+                            experiments, adding semantic search lifts answer
+                            accuracy by about 12.5% on average, and by about 23.5%
+                            on their Composer model, which is specifically tuned for
+                            semantic search; real A/B tests also showed higher code
+                            retention and fewer unsatisfied requests on large
+                            codebases. By contrast, Claude Code currently relies
+                            only on grep-style tools, with no vector search.
+                        </p>
+                        <p>
+                            He puts forward the idea that "embeddings = cached
+                            computation." If every session and every agent has to
+                            grep and read files from scratch each time, the same
+                            understanding work and token cost get repeated over and
+                            over; but if you first chunk, embed, and index the code
+                            into turbopuffer, an agent can afterward get relevant
+                            context quickly through a very cheap query.
+                        </p>
+                        <p>
+                            On the implementation side, they built a simple CLI: it
+                            chunks the code, embeds it with Voyage's code2 model,
+                            and writes it into turbopuffer, then gives Claude a
+                            search tool that can answer natural-language questions
+                            like "how is password reset handled," returning the
+                            corresponding code snippet. The speaker specifically
+                            stresses that the chunking strategy is actually the hard
+                            part: ideally, "an unfamiliar but skilled engineer
+                            looking at just this one chunk could tell what it does,
+                            why, and how" — for that reason, some companies use an
+                            LLM to auto-generate documentation for uncommented
+                            functions before embedding them, to improve semantic
+                            quality.
+                        </p>
+                        <p>
+                            To evaluate whether wiring this into Claude Code
+                            actually made things better, he used the public
+                            ContextBench benchmark. Rather than looking at whether
+                            the task ultimately gets solved, this benchmark checks
+                            whether the agent reads the human-annotated "golden
+                            files/golden lines" while solving the problem. He picked
+                            50 questions that don't directly mention file names or
+                            function names, and compared three setups: vanilla
+                            Claude Code; Claude Code plus windowed grep (reading at
+                            most 50 lines at a time); and windowed grep plus a
+                            semantic search tool.
+                        </p>
+                        <p>
+                            Along the way he found something interesting: Claude
+                            really doesn't like using new tools. Even after he added
+                            documentation and hints for when to use semantic search,
+                            Claude still instinctively grepped wildly and read whole
+                            files. Forcing it in the system prompt to "always use
+                            semantic search first" actually made performance worse,
+                            because semantic search isn't the best tool for every
+                            query — the key question becomes when to use which tool.
+                        </p>
+                        <p>
+                            In the data, precision — how much of what gets read is
+                            golden files/lines — did improve markedly thanks to
+                            windowed grep and semantic search: vanilla Claude sits
+                            at about 65% precision, and adding windowed grep plus
+                            semantic search brings it close to 90%. Intuitively,
+                            that means vanilla Claude wastes tokens reading
+                            irrelevant files about a third of the time; adding
+                            windowed grep brings that down to a fifth; adding
+                            semantic search on top brings the share of "unnecessary
+                            context" read down to about one-eighth.
+                        </p>
+                        <p>
+                            But recall — how much of the golden files/lines that
+                            should be seen actually get seen — isn't nearly as
+                            impressive on average: vanilla Claude reads so much that
+                            its file-level recall isn't too bad, but it drops off
+                            sharply once you get down to the line/symbol level;
+                            windowed grep and "windowed grep + semantic search" show
+                            roughly similar overall recall, with the semantic
+                            version even slightly lower on some metrics. The speaker
+                            further splits tasks into "semantic search does better"
+                            and "grep alone does better" and finds a clear division
+                            of labor: when you need to find "modules/files with
+                            similar behavior but different names," semantic search
+                            wins decisively; when you need to trace precisely along
+                            imports and function names, grep is actually the better
+                            tool. This shows the two excel at different types of
+                            tasks, and the hard part is training an agent to pick
+                            the right one.
+                        </p>
+                        <p>
+                            The final takeaway: semantic search does improve
+                            precision and reduce needless file reads, but the real
+                            power is in the combination of tools — grep and semantic
+                            search each find different, complementary pieces of
+                            code. The long-term winning condition is giving the
+                            agent a diverse set of search tools (vector, full-text,
+                            regex, attribute filters, etc.) for finding context,
+                            and, like Cursor, using methods like RL to train the
+                            model to learn which tool to pick in which situation,
+                            instead of forcing a single approach through prompting
+                            alone. He closes by noting that the simple CLI and
+                            example code from this experiment are open-sourced in
+                            the Turbo Grep project, and that a more complete guide
+                            on "how to do code search on turbopuffer" is coming
+                            later.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/6t29UHJQpvA?si=9ucQlZvLJRJIhZDf" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

@@ -1,0 +1,596 @@
+<div class="lightbox" id="doc-13" role="dialog" aria-modal="true" aria-label="Agents Building Agents">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    Agents Building Agents
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        AI 代理進化論：如何透過代理自動化調校代理系統
+                    </small>
+                </h3>
+                <p class="lb-sc">Alfonso Graziano, Nearform</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片展示了 Nearform 的 Alfonso Graziano 如何透過一種系統化方法打造高可靠度的 AI Agent (代理)，也就是讓「Agent 自行升級其他 Agent」。
+                </p>
+                <p><strong>主旨：AI Agent 不是 Prompt 的問題，而是系統工程問題</strong></p>
+                <p>
+                    Alfonso 開場指出，現在每個人都想使用 AI Agent 來進行工作流自動化、搜尋等，但 Agent 也帶來了一連串令人頭痛的問題：非確定性（Non-determinism）、幻覺、延遲、成本以及各種失效模式（Failure Modes）。因此，重點不在於寫出一個完美的 Prompt，而是以工程化的方式持續進行疊代與監控。
+                </p>
+                <p>
+                    他將 Agent 拆解為：LLM（大腦）+ 工具（用於呼叫 API、搜尋、存取資料）+ 上下文 (Context) + 持續運作的「Agentic Loop (代理循環)」。除此之外，你還需要可觀測性（Observability）、評測（Evals）與回饋機制。
+                </p>
+                <p><strong>核心概念一：Golden Dataset 與 Evals (評測工程)</strong></p>
+                <p>為了量化 Agent 的表現，Nearform 與領域專家共同建構了「Golden Dataset（黃金資料集）」：</p>
+                <ul>
+                    <li>每一筆資料代表一項任務：包含輸入（使用者請求）與預期的輸出。</li>
+                    <li>「預期輸出」不只是一個簡單的答案字串，還可以包含：應該呼叫哪個工具、工具的參數，以及工具呼叫的順序（例如先檢索資料，再進行更新...）。</li>
+                </ul>
+                <p>
+                    由於 LLM 的輸出是非確定性的，你需要一個評分器（Scorer）來進行評分，而不是單純的字面精準匹配。執行整個 Golden Dataset 並評分後，就能得到一個精準度基準線（Accuracy Baseline），藉此觀察任何程式碼或 Prompt 的改動是讓系統變好還是變壞。
+                </p>
+                <p>
+                    他以一個「極簡的 Hello World Agent」為例：起初僅依賴模型的權限與內建知識，在沒有接入任何工具的情況下運行評測，通過率僅為 18%，因為只有最簡單的算術問題能直接靠 LLM 的訓練資料回答。他從中歸納出幾種常見的失敗原因：
+                </p>
+                <ul>
+                    <li>缺少必要的工具（例如預期能從網路抓取資料，卻沒有配置網頁抓取工具）。</li>
+                    <li>系統提示詞（System Prompt）不完整，未明確說明預期行為。</li>
+                    <li>上下文檢索（Context Retrieval）做得不夠好 —— Agent 不知道去哪裡尋找資料，或者使用了錯誤的工具。</li>
+                </ul>
+                <p><strong>核心概念二：AutoAgent —— 用 Coding Agent 自動調校產品 Agent</strong></p>
+                <p>他接著提出：能否讓一個 AI Agent 自動修改另一個 AI 系統，使其變得越來越好？</p>
+                <p>
+                    他引用了 Andrej Karpathy 的「Auto Research」實驗：利用 Coding Agent 自動修改深度學習程式碼與超參數，經過多輪實驗後效能穩步提升且損失值（Loss）不斷降低。這啟發了他的 AutoAgent 架構：
+                </p>
+                <ul>
+                    <li><strong>Coding Agent（開發代理，例如 Claude Code）負責</strong>：閱讀目標 Agent 的程式碼、設定與執行軌跡（Traces）；修改系統提示詞、新增/變更工具、調整邏輯；執行評測並比較結果。</li>
+                    <li>被修改的 Agent 稱為<strong>目標/產品代理 (Product Agent)</strong> —— 也就是真正部署上線給真實使用者使用的 Agent。</li>
+                </ul>
+                <p>AutoAgent 的流程大致如下：</p>
+                <ol>
+                    <li><strong>產生基準線 (Baseline)</strong>：執行評測，撰寫基準線報告，記錄目前的通過率與失敗案例。</li>
+                    <li><strong>每次疊代</strong>：
+                        <ul>
+                            <li>開啟一個新 Git 分支。</li>
+                            <li>Coding Agent 閱讀報告與記憶（Memory），提出「假設」（例如新增某個工具，或修改 Prompt 的某部分）。</li>
+                            <li>執行假設：修改程式碼或 Prompt。</li>
+                            <li>重新執行評測並產生報告。</li>
+                            <li>更新記憶檔案，記錄本輪進行的操作與結果。</li>
+                            <li>若指標提升，保留此分支，並以此為基礎開啟新分支繼續實驗。</li>
+                            <li>若指標退步或出錯，則回滾（Rollback）到上一個良好的分支。</li>
+                        </ul>
+                    </li>
+                </ol>
+                <p>
+                    經過約 10 輪疊代後，上述極簡範例的通過率從 18% 提升到 83%。在一款已經過人工優化的真實生產環境 Agent 上，他們使用相同的方法，透過以下方式將評測分數再度壓榨出約 10% 的提升：
+                </p>
+                <ul>
+                    <li>找出人類未曾注意到的邊緣案例（Edge Cases）。</li>
+                    <li>優化系統提示詞與工具的描述。</li>
+                    <li>修正部分的工具邏輯。</li>
+                </ul>
+                <p>每一輪都會留下完整的變更日誌（Changelog）與報告，因此人類可以回頭檢視那些「看起來有希望但未成功」的假設，並在需要時介入微調。</p>
+                <p><strong>核心概念三：利用真實使用者的線上資料進行優化</strong></p>
+                <p>第二個大主題是：如何利用真實線上使用者的資料與回饋來改進 Agent，而非僅依賴離線評測？其整體流程為：</p>
+                <ol>
+                    <li>使用者或測試人員實際使用系統（例如詢問「我該如何優化這個 React 組件？」）。</li>
+                    <li>系統完整捕獲執行軌跡（Trace）：包括使用者輸入與輸出、工具呼叫順序與結果、延遲、Token 使用量等。</li>
+                    <li>使用者或領域專家給予回饋：
+                        <ul>
+                            <li>簡單版：按讚/倒讚，加上關於「哪裡好/哪裡不好/預期是什麼」的文字說明。</li>
+                            <li>進階版：專家在 Trace 平台上標註每一步驟，指出具體出錯的位置與應有行為。</li>
+                        </ul>
+                    </li>
+                    <li>當累積了足夠的回饋軌跡（例如超過 100 條）後，將其匯出為 JSON。</li>
+                    <li>執行專門的「分析技能」：讓 Coding Agent 讀取所有軌跡與回饋；將失敗模式進行分群（Clustering），識別出 5 到 7 個主要錯誤類別；進行初步的根本原因分析（Root-cause Analysis），推測問題是出在 Prompt 設計、工具描述或參數，還是特定的程式碼邏輯；為每個錯誤群組產出修復建議。</li>
+                    <li>輸出詳細的 Markdown 報告，內含正負回饋統計、各錯誤群組的描述與對應 Trace ID，以及可能的根本原因與修復建議。</li>
+                </ol>
+                <p>接著進入人類決策階段：與領域專家進行分流評估（Triage），決定哪些問題需要立即修復，哪些可以等待，哪些其實是預期行為或使用者誤解。對於需要修復的錯誤群組，將相關軌跡與上下文交給 Coding Agent 以產出修復方案，或由人類協助修改。最後，<strong>將這些真實世界的失敗案例加回 Golden Dataset 與評測套件中</strong>，以確保未來的變動不會再次引入此 Bug。</p>
+                <p><strong>核心概念四：Harness Engineering —— 給予 Coding Agent 安全可靠的「工作場所」</strong></p>
+                <p>
+                    Alfonso 將支援這一切的底層架構稱為 <strong>Harness Engineering (封裝工程)</strong>。核心概念是：若要讓 Coding Agent 自主修改程式碼且保持可靠，必須為其建構嚴格的「工作場所」，包含：
+                </p>
+                <ul>
+                    <li><strong>規格先行環境 (Spec-first environment)</strong>：每個失效模式都寫成「預期行為規格」，並依此進行實現。</li>
+                    <li><strong>品質閘口 (Quality gates)</strong>：包括 Lint、單元測試、評測套件、LLM 程式碼審查。</li>
+                    <li><strong>上下文工程 (Context engineering)</strong>：嚴格控制 Coding Agent 能看見哪些檔案與文件，並限制不允許的操作（例如禁止修改 Golden Dataset 和 Scorer 以防「作弊」）。</li>
+                    <li><strong>可觀測性 (Observability)</strong>：完整捕獲 Trace、指標與失敗案例。否則系統壞掉時，所有人都是瞎子摸象，Coding Agent 也無從改進。</li>
+                </ul>
+                <p>這套封裝工程使 Coding Agent 能夠：修改程式碼 ➔ 透過評測與迴歸測試檢查變動 ➔ 若結果不佳則回滾並嘗試新假設。</p>
+                <p><strong>總結</strong></p>
+                <p>
+                    這部影片傳達了一個核心觀點：讓 AI Agent 在真實團隊與產品中發揮作用，絕非尋找一個「魔法 Prompt」，而是需要：
+                </p>
+                <ul>
+                    <li>擁有 Golden Dataset + Eval + Scorer 來量化品質。</li>
+                    <li>使用 Coding Agent (開發代理) 系統化優化產品代理。</li>
+                    <li>將真實使用者的 Trace 與回饋轉化為失敗群組，並反饋回評測與程式碼中。</li>
+                    <li>透過 Harness Engineering 建立規格、測試、治理與可觀測性的完整環境，使這套「代理升級代理」的閉環能夠持續、安全且受控地運行。</li>
+                </ul>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>AI Agent 開發的點石成金：系統工程化</strong>：講者一針見血地指出，過度依賴單一「神級 Prompt」只會帶來難以預測的非確定性災難。將 Agent 視為一個系統工程，透過 Golden Dataset 定義行為，並引入 Scorer 作為回歸測試（Regression Evals），是實現 Agent Production 可靠性的唯一途徑。</li>
+                    <li><strong>AutoAgent 實現自我進化閉環</strong>：使用「Agent 調校 Agent」（如用 Claude Code 調整 Product Agent 的 Prompt 與 Tool Logic）展示了軟體開發的新典範。利用 Git Branching 搭配 Evals 數據進行自動決策（Metrics 進步則 Merge，退步則 Rollback），大幅減少了人工調試 Prompt 的高昂時間成本。</li>
+                    <li><strong>「Harness Engineering」是防止 Agent 作弊的防撬門</strong>：讓 AI Agent 擁有修改自己程式碼的權利是極其危險的。講者提出的 Harness Engineering 概念至關重要 —— 必須限制 Agent 的存取上下文，嚴禁其修改 Eval 評分邏輯（Scorer）或測試案例，避免 Agent 透過「捷徑作弊」來刷高通過率，確保程式碼修改的真實質量。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>離線 Evals 與線上 Live Feedbacks 的對齊</strong>：在台灣企業的實際應用中，使用者的真實輸入千奇百怪。如何建立自動化管線，篩選出真正有價值的 Live Traces 並將其「自動標籤化」以擴充 Golden Dataset，而不會讓噪訊（Noise）破壞原本的評測基準？</li>
+                    <li><strong>Coding Agent 修改 production 程式碼的信任度</strong>：對於金融、醫療等高規管產業，是否能完全信任 AutoAgent 的自動 PR 合併？如何設計「人機協同（Human-in-the-loop）」的審查關卡，在不阻礙迭代速度的前提下確保程式碼的安全性？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph AutoAgentLoop["AutoAgent 自動優化迴圈"]
+                            A1["讀取 Baseline 評測報告與 Trace"] --> A2["Coding Agent (如 Claude Code)"]
+                            A2 --> A3["提出修改假設"]
+                            A3 --> A4["建立新 Git 分支並修改 Code / Prompt"]
+                            A4 --> A5["重新執行 Eval Suite (Golden Dataset)"]
+                            A5 --> A6{"評測指標是否提升?"}
+                            A6 -->|"是 (Improvement)"| A7["合併分支並更新 Memory"]
+                            A6 -->|"否 (Regression)"| A8["放棄修改並回滾 Git 分支"]
+                            A7 --> A1
+                            A8 --> A1
+                        end
+
+                        subgraph FeedbackLoop["真實使用者反饋閉環"]
+                            U1["真實使用者 Live 使用"] --> U2["完整捕獲 Trace (工具呼叫、延遲)"]
+                            U2 --> U3["專家/使用者標註與反饋 (讚/踩/備註)"]
+                            U3 --> U4["Coding Agent 分群 (Clustering) 與根因分析"]
+                            U4 --> U5["將新失效案例加回 Golden Dataset"]
+                            U5 --> A5
+                        end
+
+                        style AutoAgentLoop fill:#eff6ff,stroke:#bfdbfe,stroke-width:2px
+                        style FeedbackLoop fill:#ecfdf5,stroke:#a7f3d0,stroke-width:2px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture diagram showing the "Agents Building Agents" double-loop optimization system. The left loop is the "AutoAgent Loop" where a coding agent reads baseline reports, formulates a hypothesis, creates a git branch to modify code/prompts, runs evaluations against a Golden Dataset, and either merges or rolls back based on score changes. The right loop is the "User Feedback Loop" where real-world user traces and expert annotations are clustered for root causes, and fed directly back into the Golden Dataset to prevent regression. Clear flat design with blue and green group boxes.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video shows how Nearform's Alfonso Graziano builds
+                            reliable AI agents using a systematic method where
+                            "agents upgrade other agents."
+                        </p>
+                        <p>
+                            Main theme: an AI agent isn't a prompting problem, it's
+                            a systems-engineering problem
+                        </p>
+                        <p>
+                            Alfonso opens by noting that everyone wants to use AI
+                            agents for workflow automation, search, and more these
+                            days, but agents come with a whole set of headaches:
+                            non-determinism, hallucination, latency, cost, and all
+                            kinds of failure modes. So the point isn't to write one
+                            perfect prompt — it's to keep iterating and monitoring,
+                            in an engineered way.
+                        </p>
+                        <p>
+                            He breaks an agent down into: an LLM (the brain) + tools
+                            (that can call APIs, search, access data) + context + a
+                            continuously running "agentic loop." On top of that, you
+                            also need observability, evaluation (evals), and a
+                            feedback mechanism.
+                        </p>
+                        <p>Core concept one: the golden dataset and evals</p>
+                        <p>
+                            To quantify how well an agent performs, Nearform builds
+                            a golden dataset together with domain experts:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Each entry represents one task: an input (a user
+                                    request) plus the expected output.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The "expected output" isn't just an answer
+                                    string — it can also be:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ which tool should be called</p>
+                        <p>▫ the tool's parameters</p>
+                        <p>
+                            ▫ the sequence of tool calls (retrieve first, then
+                            update…)
+                        </p>
+                        <p>
+                            Because LLM output is non-deterministic, you need a
+                            scorer to grade it, rather than doing plain literal
+                            matching. Running the whole golden dataset and scoring
+                            it gives you an accuracy baseline you can use to see
+                            whether a change made the system better or worse.
+                        </p>
+                        <p>
+                            He uses a "super-simple Hello World agent" as an
+                            example: at first, relying purely on the model's weights
+                            with no tools wired in, running the eval only gets an
+                            18% pass rate, because only the simplest arithmetic-type
+                            questions can be answered directly from the LLM's
+                            training data.
+                        </p>
+                        <p>From this he distills a few common causes of failure:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A tool that should be there is missing (e.g.
+                                    expecting the ability to fetch data from the
+                                    web, but there's no web-fetch tool).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The system prompt is incomplete and doesn't
+                                    clearly state the expected behavior.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Context retrieval isn't done well — the agent
+                                    doesn't know where to look for data, or uses the
+                                    wrong tool.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Core concept two: AutoAgent – using a coding agent to
+                            automatically tune a product agent
+                        </p>
+                        <p>
+                            He then asks: could you get one AI agent to modify
+                            another AI system on its own, making it better and
+                            better?
+                        </p>
+                        <p>
+                            He cites Andrej Karpathy's "auto research" experiment:
+                            using a coding agent to automatically modify
+                            deep-learning code and hyperparameters, with performance
+                            steadily improving and loss dropping over many rounds of
+                            experimentation. This inspired his AutoAgent:
+                        </p>
+                        <ul>
+                            <li>
+                                A coding agent (e.g. Claude Code) is responsible
+                                for:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Reading the target agent's code, configuration, and
+                            traces
+                        </p>
+                        <p>
+                            ▫ Modifying the system prompt, adding/changing tools,
+                            adjusting logic
+                        </p>
+                        <p>▫ Running evals and comparing the results</p>
+                        <ul>
+                            <li>
+                                The agent being modified is called the target /
+                                product agent — the one that actually goes into
+                                production for real users.
+                            </li>
+                        </ul>
+                        <p>The AutoAgent process roughly goes like this:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Generate a baseline: run the eval once and write
+                                    a baseline report recording the current pass
+                                    rate and which cases fail.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Each iteration:</p>
+                            </li>
+                        </ol>
+                        <p>▫ Open a new branch.</p>
+                        <p>
+                            ▫ The coding agent reads the report and memory, and
+                            proposes a "hypothesis" (e.g. add some tool, change some
+                            part of the prompt).
+                        </p>
+                        <p>
+                            ▫ Implement the hypothesis: change the code or the
+                            prompt.
+                        </p>
+                        <p>▫ Rerun the eval and produce a report.</p>
+                        <p>
+                            ▫ Update the memory file, recording what was done this
+                            round and what the result was.
+                        </p>
+                        <p>
+                            ▫ If the metric improves, keep this branch and start a
+                            new one from it to keep experimenting.
+                        </p>
+                        <p>
+                            ▫ If it regresses or something breaks, roll back to the
+                            last good branch.
+                        </p>
+                        <p>
+                            After about 10 rounds, the simple example went from 18%
+                            up to 83%. On a real-world production agent that had
+                            already been optimized by humans, they used this same
+                            method to squeeze out roughly another 10% on the eval
+                            score, by:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Finding edge cases nobody had noticed.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Improving the system prompt and tool
+                                    descriptions.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Fixing parts of the tool logic.</p>
+                            </li>
+                        </ul>
+                        <p>
+                            Every round leaves behind a complete changelog and
+                            report, so a human can go back and look at a hypothesis
+                            that seemed "promising but didn't quite pan out," and
+                            step in to refine it further if needed.
+                        </p>
+                        <p>
+                            Core concept three: using real users' live data to
+                            improve the agent
+                        </p>
+                        <p>
+                            The second big theme is: how do you use real online user
+                            data and feedback to improve an agent, instead of
+                            relying only on offline evals?
+                        </p>
+                        <p>The overall flow:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    A user or tester actually uses the system, for
+                                    something like "how should I optimize this React
+                                    component?"
+                                </p>
+                            </li>
+                            <li>
+                                <p>The system fully captures the trace:</p>
+                            </li>
+                        </ol>
+                        <p>▫ The user's input and the output</p>
+                        <p>▫ Tool calls, their order, and their results</p>
+                        <p>▫ Latency, token usage, etc.</p>
+                        <ol start="3">
+                            <li>
+                                The user or a subject-matter expert gives feedback:
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Simple version: thumbs up/down plus a text note on
+                            "what was good / what wasn't / what was expected."
+                        </p>
+                        <p>
+                            ▫ Advanced version: an expert annotates each step on a
+                            trace platform, pointing out exactly where it went wrong
+                            and what it should have been.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                <p>
+                                    Once enough traces with feedback have piled up
+                                    (say, over 100), download them as JSON or a
+                                    similar format.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Run a dedicated "analysis skill":</p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Have a coding agent read all the traces plus feedback.
+                        </p>
+                        <p>
+                            ▫ Cluster failure modes: identify the 5-7 main
+                            categories of error.
+                        </p>
+                        <p>
+                            ▫ Do a preliminary root-cause analysis: since the coding
+                            agent can read the target agent's code and also see the
+                            traces, it can guess whether the fault lies in:
+                        </p>
+                        <p>⁃ the prompt design</p>
+                        <p>⁃ the tool's description or parameters</p>
+                        <p>⁃ some specific piece of code logic</p>
+                        <p>▫ Produce fix proposals for each cluster.</p>
+                        <ol start="6">
+                            <li>Output a detailed markdown report containing:</li>
+                        </ol>
+                        <p>
+                            ▫ Statistics on positive/negative feedback, and the
+                            negative-feedback rate.
+                        </p>
+                        <p>
+                            ▫ A description of each failure cluster, with its
+                            corresponding trace IDs.
+                        </p>
+                        <p>▫ Likely root causes and suggested fixes.</p>
+                        <p>Then comes the human decision-making stage:</p>
+                        <ul>
+                            <li>Triage together with domain experts:</li>
+                        </ul>
+                        <p>
+                            ▫ Which issues need fixing right away, which can wait,
+                            and which are actually expected behavior or a user
+                            misunderstanding that doesn't need fixing at all.
+                        </p>
+                        <ul>
+                            <li>For the failure clusters that do need fixing:</li>
+                        </ul>
+                        <p>
+                            ▫ Hand the relevant traces and context to the coding
+                            agent so it can produce a fix — changing the prompt, the
+                            tools, or the logic.
+                        </p>
+                        <p>▫ Or make the change with a human's help.</p>
+                        <p>
+                            A crucial step is folding these real-world failure cases
+                            back into the golden dataset and eval suite discussed
+                            earlier. That way, if a future change reintroduces this
+                            bug, the eval will catch it right away.
+                        </p>
+                        <p>
+                            How often reports get generated depends on data volume
+                            and product cadence; in practice, a common pattern for
+                            them is generating one report per sprint as a recurring
+                            input for improvement.
+                        </p>
+                        <p>
+                            In some cases, once a coding agent has enough context
+                            plus a regression suite (regs), it can fix a whole group
+                            of similar issues with a single prompt. For more complex
+                            situations, they combine this with AutoAgent: treating
+                            specific failure clusters as an optimization target for
+                            AutoAgent, and having it help produce a draft PR.
+                        </p>
+                        <p>
+                            Core concept four: Harness Engineering – giving the
+                            coding agent a safe, reliable "workplace"
+                        </p>
+                        <p>
+                            Alfonso calls the underlying architecture that supports
+                            all of this Harness Engineering. The key idea: if you
+                            want a coding agent to modify code on its own and still
+                            be reliable, you have to build it a rigorous
+                            "workplace," including:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A spec-first environment: every failure mode
+                                    gets written up as an "expected-behavior spec,"
+                                    and the implementation is built from that.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Quality gates:</p>
+                            </li>
+                        </ul>
+                        <p>▫ Lint, unit tests</p>
+                        <p>▫ The eval suite</p>
+                        <p>▫ LLM code review</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Context engineering: controlling which files and
+                                    documentation the coding agent can see, and
+                                    restricting what it's not allowed to do (e.g. it
+                                    must not modify the golden dataset and the
+                                    scorer in order to "cheat").
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Observability: fully capturing traces, metrics,
+                                    and failure cases — otherwise, when the system
+                                    breaks, everyone's fumbling in the dark, and the
+                                    coding agent has nothing to improve from either.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Put all together, this lets the coding agent:</p>
+                        <ul>
+                            <li>
+                                <p>Change code.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Check its own changes with evals and regression
+                                    tests.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Revert and try a new hypothesis if the result
+                                    isn't good.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Closing</p>
+                        <p>
+                            Overall, this video is making one point: getting AI
+                            agents to work in real teams and products isn't about
+                            finding a "magic prompt" — it's about:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Having a golden dataset + eval + scorer to
+                                    quantify quality.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Using a coding agent (the builder) to
+                                    systematically optimize the product agent.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Turning real user traces and feedback into
+                                    failure clusters, and feeding them back into the
+                                    evals and the code.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Using Harness Engineering to build a complete
+                                    environment of spec, tests, governance, and
+                                    observability, so this "agents upgrading agents"
+                                    loop can run sustainably, safely, and under
+                                    control.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=aHhB3sjGjkI" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

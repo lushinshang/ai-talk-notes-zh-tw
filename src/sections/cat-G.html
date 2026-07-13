@@ -1,0 +1,515 @@
+            <section class="catsec" id="cat-G" style="--c: #64748b">
+                <div class="catsec-h">
+                    <span class="catletter">G</span>
+                    <div>
+                        <h2>
+                            Model Training &amp; Inference
+                            <span class="cnt">15 talks</span>
+                        </h2>
+                        <p class="catdesc">
+                            訓練、RL/RLVR、MoE、量化、推理基礎設施——多為底層背景技術，與產品應用層間接相關。
+                        </p>
+                    </div>
+                </div>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="[G] 類別演講關聯圖">
+                    <div class="mermaid">
+                        graph TD
+                        classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
+                        classDef highlight fill:#f1f5f9,stroke:#64748b,stroke-width:2px;
+
+                        G1["前沿與開源模型訓練 (#47, #60, #88)"] -->|如何以更低成本啟動| G2["MoE 混合專家架構與訓練優化 (#47, #60, #88)"]
+                        G3["強化學習與 RLVR 演算法 (#65, #85)"] -->|提供模型自主探索能力| G4["輕量級專業小模型 (Specialist Models) (#49, #86)"]
+                        G4 -->|解決大模型幻覺與工具調用問題| G5["可靠的財務/資料代理實踐 (#86)"]
+                        G6["硬體極限與模型壓縮 (Quantization/Pruning) (#57, #59, #93)"] -->|為低延遲即時推理提供可能| G7["高效推理基礎設施 (High-throughput Inference) (#17, #43, #52, #83)"]
+                        G2 -->|降低模型執行階段成本| G7
+                        G7 -->|為背景自主 Agent 提供高吞吐算力| G8["非同步背景 Agent 平台 (#43, #52)"]
+
+                        class G7 highlight;
+                    </div>
+                </div>
+                <figure class="codex-figure">
+                    <img src="assets/images/cat-G.png" alt="安全性與企業認證分類架構資訊圖" loading="lazy" />
+                </figure>
+                <div class="grid">
+                    <article class="card" id="t6" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#06</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-6"
+                                >AI: too good to be true, too bad to be useful<br><small style="font-size: 0.85em; color: var(--text-muted)">AI：好到不像是真的，差到派不上用場</small></a
+                            >
+                        </h4>
+                        <p class="sc">Diogo (ex-OpenAI), TypeSafe AI</p>
+                        <p class="sm">
+                            主張當前的大型語言模型（LLM）經過 RLHF（人類回饋強化學習）優化後，更傾向於成為「討好人類的助理」，而非「可靠的自主執行者」——這就是為什麼當人類在旁監督時，它們看起來很驚艷，但在無人看管的情況下卻不夠可靠，這正是「看似強大卻未能帶來經濟革命」背後的差距。講者認為，助理行為與自主性是相互衝突的優化目標，而解決之道在於走向類型安全（Type-safe）的語言模型，將模型與類型系統 and 結構化資料進行深度整合。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-6"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/o-y1HJ6buGQ?si=OfBInUIza5EnO0QG"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t17" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#17</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-17"
+                                >Beyond the API: Modern Inference for Modern Workloads<br><small style="font-size: 0.85em; color: var(--text-muted)">超越 API：現代工作負載的現代推理技術</small></a
+                            >
+                        </h4>
+                        <p class="sc">Panel: NVIDIA, Together AI, Modal</p>
+                        <p class="sm">
+                            核心觀點是微調（Fine-tuning）並未過時——它正以 RL/「模型塑造（model shaping）」的形式回歸，且將智能壓縮到更小、更專業的模型中可以同時改善體驗與延遲，而模型路由（Model routing）則是應用程式開發者的護城河。另外指出 Token 使用量每年成長約 10 倍，算力供給在未來幾年內仍無法趕上需求，因此節省 Token 是應用程式開發者與算力供應商的共同責任，且長期來看推理終將從純雲端走向本地與邊緣端。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-17"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/B3axq9qPOVw?si=07Ix9vFeqJcFh0RB"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t43" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#43</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-43"
+                                >Great Infra for Background Agents<br><small style="font-size: 0.85em; color: var(--text-muted)">為背景自主 Agent 打造的強大基礎設施</small></a
+                            >
+                        </h4>
+                        <p class="sc">Sail</p>
+                        <p class="sm">
+                            主張隨著 Agent 在背景長時間自主運行，推理基礎設施的設計需要從「為人類設計的低延遲回覆」轉向「為機器設計的高吞吐量」，這能使成本降至主流供應商的 1/5 到 1/6。強調「並行智能」（多個 Agent 並行運行）的成效優於單一模型的 IQ，並倡導雲端沙箱應具備自動休眠機制以利計費。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-43"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/Gpjr-PlehnQ?si=vZMyVeLeKeBrNjsO"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t47" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#47</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-47"
+                                >How Open Frontier Labs Actually Train Their Models<br><small style="font-size: 0.85em; color: var(--text-muted)">前沿開源實驗室實際上是如何訓練模型的</small></a
+                            >
+                        </h4>
+                        <p class="sc">Sami, Prime Intellect</p>
+                        <p class="sm">
+                            解釋由於前沿開源實驗室有超過 70% 的成本花在推理上，因此他們在設計模型架構時，是圍繞著「推理成本與延遲」而非基準測試（Benchmark）的準確性。兩大核心主題：高效注意力機制（GQA/MLA、滑動窗口、稀疏注意力）以減少長序列的 KV 快取（KV cache）消耗；以及 MoE（混合專家模型）稀疏化，這能在不增加單個 Token 運算量（FLOPs）的情況下，擴大總參數規模。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-47"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/JEoG1v62APM?si=OA-yhaQQRsws71Ww"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t49" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#49</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-49"
+                                >How to Unlock Enterprise Value by Training Your Own Language Models<br><small style="font-size: 0.85em; color: var(--text-muted)">如何透過訓練自有語言模型釋放企業價值</small></a
+                            >
+                        </h4>
+                        <p class="sc">Snowflake</p>
+                        <p class="sm">
+                            以 Arctic Embed（企業檢索嵌入模型）與 Arctic Text-to-SQL 作為案例，分享企業何時該訓練自有模型的原則：僅在擁有防禦優勢的領域進行訓練、解決客戶痛點勝過追求基準測試、資料比演算法更重要，以及知道何時該適可而止。指出由於 RAG 加上 Agent 可以進行多次檢索，排名前一（Top-1）的邊際效益會遞減；同時坦承 Text-to-SQL 模型雖然在技術上取得成功，但產品整合上面臨了不少瓶頸。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-49"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/_pk8IhWq9zw?si=DJRZde5Cp1Zq31pR"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t52" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#52</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-52"
+                                >Inference for Async Agents in Production<br><small style="font-size: 0.85em; color: var(--text-muted)">生產環境中非同步 Agent 的推理實務</small></a
+                            >
+                        </h4>
+                        <p class="sc">Meryem, Doubleword</p>
+                        <p class="sm">
+                            將長時間運行的非同步 Agent 面臨的挑戰抽象化為「Token 問題」（Token 數量 × 單個 Token 成本），並提出三大槓桿：上下文管理（壓縮、修剪無用的工具執行結果、外部記憶、快取——約可節省 80% 消耗）以降低 Token 數量；切換到足夠好且便宜的開源模型；以及為「高吞吐量、對延遲不敏感」的工作負載重新設計推理架構。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-52"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/kfn0khygHYQ?si=bSZS3TSaHRZSfbDo"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t57" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#57</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-57"
+                                >Making Neural Networks Smaller: Quantization and Pruning<br><small style="font-size: 0.85em; color: var(--text-muted)">讓類神經網路更小：量化與修剪技術</small></a
+                            >
+                        </h4>
+                        <p class="sc">PrismML</p>
+                        <p class="sm">
+                            介紹如何透過量化（Quantization）與修剪（Pruning）使大型模型變得更小、更快且更省電：解釋異常值（Outliers）以及在長序列中 KV 快取超出權重大小是兩大瓶頸，並以分組量化、哈達瑪旋轉（Hadamard rotation）、混合精度和 SVD-Quant 等技術來應對。展示完全的 1-bit/三值模型（Ternary models）在記憶體減少約一個數量級的同時，仍能保有大約 90-95% 的效能。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-57"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/2qeEal55TEw?si=Qf7-0V3yklWUsJKf"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t59" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#59</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-59"
+                                >No Dropped Frames: designing a VLM around a latency budget<br><small style="font-size: 0.85em; color: var(--text-muted)">絕不掉影格：圍繞延遲預算設計即時 VLM</small></a
+                            >
+                        </h4>
+                        <p class="sc">Moondream</p>
+                        <p class="sm">
+                            解釋如何圍繞「延慢預算」在三個層面重新設計即時視覺語言模型（VLM）：將模型架構切換為約 9B 的 MoE 以加速解碼；使用 SuperBPE 和專用的定位 Token（grounding tokens）來大幅減少輸出 Token 數量；以及構建自訂推理引擎（自訂 CUDA 核心，並讓排程與解碼並行）。在 B200 上能以每影格約 30ms 運行，支持多路 30 FPS 的即時串流。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-59"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/ZTYxdekag-k?si=xCiUgUtJgUAf_Swn"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t60" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#60</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-60"
+                                >Optimizing Model Training End-to-End: A Tiny MoE Case Study<br><small style="font-size: 0.85em; color: var(--text-muted)">端到端優化模型訓練：微型 MoE 案例研究</small></a
+                            >
+                        </h4>
+                        <p class="sc">Zach Mueller, Lambda</p>
+                        <p class="sm">
+                            以一個約 5 億參數的微型 MoE 為例，展示如何將家用多 GPU 平台上的預訓練時間從約 61 小時縮短至約 13.2 小時。優化來自於一連串的細節調整：2 的冪次方批次大小（batch sizes）、Flex Attention、預標記化（pre-tokenization）、融合 AdamW，以及使用梯度累積將通訊頻率降低至 1/10。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-60"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/s_hSPBYQ3BA?si=vklbX1odpYA7SmS0"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t65" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#65</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-65"
+                                >RLVR in Practice: From Synthetic Data to GRPO<br><small style="font-size: 0.85em; color: var(--text-muted)">RLVR 實務：從合成資料到 GRPO</small></a
+                            >
+                        </h4>
+                        <p class="sc">Chris, NVIDIA</p>
+                        <p class="sm">
+                            剖析用於訓練 Nemotron 的主流管線：以少量高質量的合成資料進行 SFT（監督式微調）奠定基礎，使用具備程式化可驗證獎勵的跨環境 RLVR，再加入 RLHF/GenRM。重點包括資料混合比例如何揭示模型定位、使用 GRPO 讓一組樣本進行互相排序，以及僅在「變困難的步驟」之後執行 Rollout 的 Pivot RL 以節省算力。該訓練框架已大部分開源。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-65"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/sVyZVtnygD8?si=6LttdnyVCJdd4JGr"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t83" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#83</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-83"
+                                >The Open Layer: How Open Models, Routing, and Inference Reshaping Agentic Engineering<br><small style="font-size: 0.85em; color: var(--text-muted)">開放層：開源模型、路由與推理如何重塑 Agent 工程</small></a
+                            >
+                        </h4>
+                        <p class="sc">Panel: OpenRouter, Fireworks, Arcee</p>
+                        <p class="sm">
+                            探討開源權重模型、模型路由和推理基礎設施在 Agent 工程中的角色。重點包括：「開放」意味著控制權與選擇權；對於大多數商業任務，開源權重模型已經「足夠好且便宜了一個數量級」；品質、成本與速度的權衡三角關係；以及 Token 計價模式帶來的「里程焦慮（range anxiety）」與訂閱制設計。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-83"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/jXyDdSTg7Qo?si=ZxjPPVCdJZPlM_Mo"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t85" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#85</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-85"
+                                >The World Is Not Enough: RL's Environment Problem<br><small style="font-size: 0.85em; color: var(--text-muted)">世界還不夠大：強化學習的環境困境</small></a
+                            >
+                        </h4>
+                        <p class="sc">Panel: Fleet, Prime Intellect, Taste</p>
+                        <p class="sm">
+                            主張強化學習與 Agent 進步的瓶頸已從算力轉向「高質量的環境」，而其中最困難的是「驗證與評分」——特別是如果在設計與美學等主觀領域中避免獎勵 hacking。強調評測與環境高度耦合，需要頂尖人類專家來設定標準，並提出「產品資料飛輪」：每家公司都應重新設計產品以捕捉偏好與行為信號，形成專有的強化學習資料與模型改進閉環。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-85"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/WDDwOsY9rw8?si=OoC76MEYNWUNFJrk"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t86" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#86</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-86"
+                                >Towards Reliable Financial Agents: How a 4B Model Outsmarted a 235B Giant<br><small style="font-size: 0.85em; color: var(--text-muted)">邁向可靠的金融 Agent：4B 模型如何擊敗 235B 巨獸</small></a
+                            >
+                        </h4>
+                        <p class="sc">Snorkel AI (with UC Berkeley)</p>
+                        <p class="sm">
+                            一個經過強化學習微調的 4B 專業化小模型，在自訂的 FinQA 基準測試（包含 SEC 10-K 申報文件、約 6,900 張 SQL 資料表）中，以約 60% 的 pass@1 擊敗了 235B 的通用大模型（約 51%）。關鍵不在於推理能力，而是「調用工具的紀律」：大模型常會幻覺資料表名稱、過度使用 SELECT *，且在出錯時無法自行修正；而小模型學會了 Schema 探索、正確的 SQL 語法與錯誤恢復。消融實驗顯示最簡單的 0/1 正確性獎勵優於複雜評分表，且推理成本僅約 1/10。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-86"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/s3P2d6DfHxA?si=sa0uV8OUkoswkl8f"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t88" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#88</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-88"
+                                >Trinity: Training a 400B MoE from Scratch Without Losing Your Mind<br><small style="font-size: 0.85em; color: var(--text-muted)">Trinity：如何在預算與時間極限下從頭訓練 400B MoE</small></a
+                            >
+                        </h4>
+                        <p class="sc">Lucas (CTO), Arcee AI</p>
+                        <p class="sm">
+                            分享在約 5,000 萬美元融資與 30 天算力租用窗口內，從頭開始預訓練一個 400B MoE 模型（每個 Token 僅激活 13B）的過程。在訓練至 1,000 億個 Token 附近時遇到了嚴重的路由失衡，最終透過同時部署六項調整來穩定訓練。涵蓋除錯哲學（縮小搜尋空間）、MoE 稀疏性帶來的低推理成本，以及在高壓環境下團隊的心理安全感。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-88"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/_GXUlM5DCL4?si=RnOvfnrop14h-uTB"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t93" style="--c: #64748b">
+                        <div class="card-top">
+                            <span class="idnum">#93</span>
+                            <span class="chip" style="--c: #64748b"
+                                >G · Model Training &amp; Inference</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-93"
+                                >What comes after Deep Learning?<br><small style="font-size: 0.85em; color: var(--text-muted)">深度學習之後是什麼？</small></a
+                            >
+                        </h4>
+                        <p class="sc">Incept Labs</p>
+                        <p class="sm">
+                            利用「路徑依賴（Path dependence）」探討今日大模型設計所帶來的歷史包袱：分層網路、序列反向傳播、同步大規模訓練以及黑盒優化器，大多是 1980 年代硬體和應用假設下的產物，而在「算力便宜、記憶體昂貴」的今日已成為瓶頸。預測未來趨勢將走向演算法重構、消除抽象邊界（mega-kernels）、貼合硬體的 DSL 以及任務專用的優化器。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-93"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/jGy_GBkBj20?si=m1zcAudJyolT7TZk"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                </div>
+            </section>

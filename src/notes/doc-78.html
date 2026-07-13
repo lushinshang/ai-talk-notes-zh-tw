@@ -1,0 +1,1050 @@
+<div class="lightbox" id="doc-78" role="dialog" aria-modal="true" aria-label="The Deconstructed Database at Datadog">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    The Deconstructed Database at Datadog
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        Datadog 的解構式資料庫：以開放標準拼裝的現代資料基礎設施
+                    </small>
+                </h3>
+                <p class="lb-sc">Julien and Pierre, Datadog</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場 Datadog 的演講聚焦於一個核心主題：他們如何將一堆孤島式的資料庫與查詢系統，重構為「可組合、基於開放標準組裝」的解構式資料庫 (Deconstructed Database)，以支撐其目前的龐大規模並滿足未來 AI 的需求。
+                </p>
+                <p>
+                    前半部分：從「勉強維持運作」走向雲端原生的規模化重構
+                </p>
+                <p>Julien 首先介紹了 Datadog 的背景與增長。</p>
+                <p>
+                    Datadog 最初僅做基礎設施監控，務實地基於開源解決方案逐步構建：指標 (Metrics) 採用類似關聯式資料庫 (Postgres) 的資料表設計加上時間序列 (Time Series)；事件與日誌 (Logs) 則先進行緩衝，然後寫入 Elasticsearch 以進行全文檢索。
+                </p>
+                <p>當時只有兩種核心資料類型：</p>
+                <p>
+                    ▫ 事件 (Events)：結構化、帶有時間戳記的事件資料。<br>
+                    ▫ 指標 (Metrics)：單一「現象」隨時間變化的數值軌跡（本質上是事件的「預先聚合」）。
+                </p>
+                <p>
+                    但隨著資料量增長到數兆個事件/指標、擁有龐大用戶群以及多個共享平台的產品時，早期架構中的幾個痛點開始被放大：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            像 Elasticsearch 這種「儲存與計算綁在同一個節點」的叢集，很容易因為單一熱分片 (Hot shard) 拖垮整個叢集。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            查詢量越多，節點就越忙碌，這會直接影響資料寫入 (Ingestion)，導致延遲與資料遺漏。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在多租戶 (Multi-tenant) 環境中，在不同客戶之間的隔離性與資源共享 (Mutualization) 之間取得平衡，是可用性與成本之間難以權衡的難題。
+                        </p>
+                    </li>
+                </ol>
+                <p>他們首先進行了兩層「分離」：</p>
+                <ul>
+                    <li>
+                        <p>
+                            將控制平面（決定資料去向）與數據平面（實際儲存資料的節點）分離，以減少單一過載點造成的「連鎖反應」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            更進一步，在雲端原生環境中，充分利用「便宜、快速的物件儲存（如 S3）+ 高速網路」來完全實現儲存與計算的分離。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    新一代的事件與歷史指標系統大致如下所示：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            寫入器集 (Writer Pool)：接收資料、進行富化，並快速將「大量小檔案」寫入物件儲存中（針對寫入吞吐量與持久性進行優化）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            壓縮器集 (Compactor Pool)：在背景清理這些小檔案，將它們轉換為適合查詢的大型已排序檔案。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            查詢器集 (Query Pool)：完全獨立的查詢叢集，僅負責讀取物件儲存並計算查詢。不論查詢負載多重，都不會直接拖慢資料寫入速度。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    對於指標，他們也將其拆分為兩條管線：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            一條用於近期資料，供「即時監控/告警/儀表板」使用，這需要極高的速度。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            另一條更偏向 OLAP 風格的歷史查詢，用於容量規劃與長期趨勢分析。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    核心概念是：將具有不同服務水準協定 (SLA) 的使用場景分開，並針對各自進行優化，而不是將所有功能強塞進一個通用的系統中。
+                </p>
+                <p>
+                    後半部分：多產品、多平台與聯邦查詢帶來的困境
+                </p>
+                <p>
+                    Pierre 隨後接手，討論了 Datadog 產品線爆發後出現的新問題。
+                </p>
+                <p>
+                    隨著雲端安全、產品分析 (BI) 以及各種 AI/Agent 產品的出現，原本「專為觀測性而建」的少數平台很快就顯露出了局限性：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            每個寫入/處理/查詢引擎都是獨立構建的，各有其語意、API 和功能邊界。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            許多產品需求實際上跨越了多個平台——例如需要將指標 + 日誌 + 追蹤 (Traces) 結合起來進行複雜分析。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他們當時的解決方案是「在前方包裝一個聯邦查詢層 (Federation Layer)」：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            所有產品都通過同一個統一的查詢入口，該入口將查詢拆解為對各個後端平台的查詢，然後在上一層進行 Join 和聚合。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            表面上看像是「一個系統」，但底層其實是一堆資料孤島。
+                        </p>
+                    </li>
+                </ul>
+                <p>但這很快就遇到了幾個實際問題：</p>
+                <ul>
+                    <li>
+                        <p>
+                            許多 Join（例如對兩個後端的前 K 個結果進行連接）無法下推 (Push down) 到各自的平台，因此必須在最上層「拉取」大量資料進行計算，導致成本高昂並帶來正確性風險。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            各平台之間的語意並未真正對齊，因此聯邦層往往不敢下推過濾與聚合（擔心語意不一致），只得在最上層計算，效能更低。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            支援新功能意味著必須同時修改聯邦層和每個後端的查詢系統，開發與維護成本隨之爆表。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    此外，越來越多的「離線資料轉換」與 AI 需求開始直接從儲存層拉取資料，完全繞過了原本設計的查詢 API，讓整體的複雜度暴露無遺。
+                </p>
+                <p>
+                    轉折：從「完全自主研發 vs 直接購買現成」走向「使用開源標準積木組裝」
+                </p>
+                <p>Pierre 回顧了他們經歷過的兩個極端：</p>
+                <ul>
+                    <li>
+                        <p>
+                            早期：使用 Postgres 和 Elasticsearch 等現成系統開發速度快，但意味著必須不斷與其內建的設計理念（交易語意、一致性模型、Schema 規範等）對抗。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            後期：他們走向另一個極端，完全從頭撰寫自己的指標與事件平台；雖然起初擁有完全的靈活性，但隨著時間推移，任何新功能都會導致各平台語意分歧、技術債累積，且維運成本驚人。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他們現在決定的定位是折衷方案：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            盡可能使用開放標準與可組合的開源組件（如同樂高積木）——例如：Arrow、Substrait、Calcite、DataFusion、Parquet、Iceberg 等。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將系統拆分為許多小組件，透過「標準化合約」連接，每個組件都可以替換為現成的版本或自訂的特製優化版本。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這就是他們所說的「解構式資料庫」思維：不再是單一龐大的資料庫，而是由查詢引擎 + 後設資料 (Metadata) + 儲存 + 傳輸標準組成的可組合集合。
+                </p>
+                <p>
+                    深探：具體架構——從 DSL 到執行引擎、檔案格式與後設資料
+                </p>
+                <p>
+                    在查詢路徑上，他們將系統拆分為幾個層次，並為每一層選擇了對應的開源專案：
+                </p>
+                <ol>
+                    <li>多種 DSL → 統一的中間表示法 (Substrait)</li>
+                </ol>
+                <p>
+                    Datadog 擁有許多不同的查詢語言/DSL（SQL、類似 Dataframe 的 API、指標查詢語法等）。這些語言能讓不同角色以自然的方式表達意圖，但後端並不想為每種 DSL 撰寫完全獨立的查詢引擎。他們的方法是：將所有 DSL 首先「翻譯」為 Substrait 的邏輯計畫 (Logical Plan)。Substrait 定義了一套標準的類型、關係運算子和函數，並允許透過自訂運算子進行擴充。如此一來，不論上層原本是 SQL 還是指標 DSL，底層都會變成相同類型的邏輯計畫（例如：掃描 → 過濾 → 部分聚合 → 重新聚合的流程）。有了統一的語意，他們現在只需針對 Substrait 計畫進行優化，而不需要為每種 DSL 重新發明輪子。
+                </p>
+                <ol start="2">
+                    <li>邏輯計畫優化 (Calcite) → 實體計畫 (DataFusion)</li>
+                </ol>
+                <p>
+                    一旦邏輯計畫建立完成，他們便使用 Calcite 進行基於規則與統計資訊的優化，例如：適當地將過濾條件上推或下推，並調整其相對於聚合操作的順序；使用資料統計資訊來決定 Join 的順序等。接著，「意圖」需要轉換為「實際運行方式」的實體計畫：他們使用 DataFusion 的實體計畫 (Physical Plan) 作為執行規範。實體計畫比邏輯計畫詳細得多，包含分區策略、如何 Shuffle（洗牌）、在哪裡進行聚合、如何合併結果等。實體階段可以針對實際的儲存能力進行另一輪優化——例如，確認底層支援過濾條件下推，便將條件下推至掃描節點以節省 I/O。
+                </p>
+                <ol start="3">
+                    <li>執行引擎與分散式執行 (DataFusion + 內部擴充)</li>
+                </ol>
+                <p>
+                    DataFusion 本身是一個單節點查詢引擎框架：它擁有一套豐富的內建運算子（掃描、過濾、投影、連接、聚合...），皆透過公開 API 實作，這也允許你使用相同的 API 撰寫自己的擴充功能。它採用 Apache Arrow 的欄位式記憶體格式 (Columnar format)，優先考量隨機存取效率與低序列化成本。在此基礎上，Datadog 開源了「分散式 DataFusion」擴充套件，增加了用於 Shuffle、廣播連接 (Broadcast Join)、分散-聚集 (Scatter-gather) 和合併 (Coalesce) 的分散式節點，並將「如何進行分散式執行」明確編碼到實體計畫的特殊節點中，使任何使用 DataFusion 的人都能在不修改核心的前提下獲得分散式能力。
+                </p>
+                <ol start="4">
+                    <li>後設資料與檔案格式 (Iceberg, Arrow, Parquet)</li>
+                </ol>
+                <p>
+                    在後設資料與儲存層，他們正朝向開放格式邁進：
+                </p>
+                <ul>
+                    <li>後設資料 (Metadata)：</li>
+                </ul>
+                <p>
+                    ▫ 對於高度串流、高變動的資料，他們仍大量使用自訂的後設資料系統，因為開源社群目前還不太適合這種即時邊緣、持續寫入的場景。
+                </p>
+                <p>
+                    ▫ 但對於「靜態或緩慢變化」的資料，他們傾向採用 Apache Iceberg，統一管理分區、快照和統計資訊，供查詢引擎進行剪枝 (Pruning) 與規劃。
+                </p>
+                <ul>
+                    <li>記憶體格式：</li>
+                </ul>
+                <p>
+                    ▫ 全面採用 Arrow 欄位式格式，以實現高效的隨機存取，並在節點間與系統間以低序列化成本交換資料。在其上一層，還包含了 Arrow Flight（傳輸協定）、Flight SQL（查詢協定）和 ADBC（類似欄位式版本的 JDBC）。
+                </p>
+                <ul>
+                    <li>儲存格式：</li>
+                </ul>
+                <p>
+                    ▫ 歷史上曾有相當多內部格式，但他們正逐漸將更多資料集（甚至遺留產品）收斂至 Parquet。標準儲存格式使得未來未曾預期的系統、工具和模型更容易重複使用這些資料。
+                </p>
+                <p>
+                    整體而言，他們將這些組件分為兩大類：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            合約 (Contracts)：Substrait、Arrow、Parquet、Iceberg 等，用於「定義邊界」，使不同組件可以替換。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            組件 (Components)：DataFusion、Calcite 等，提供可擴充的預設實作，並搭配他們自己的專用實作。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    成果與目前進展
+                </p>
+                <p>
+                    這個解構式架構仍在「遷移中」，但已經可以看到一些明顯的成效：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            平台間的語意現在保持一致，語意 Bug 顯著減少。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            擁有統一的查詢/Schema/後設資料表達方式，讓在公司層級建構真正的「語意層 (Semantic Layer)」成為可能——這對於 AI 和 Agent 尤其關鍵。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            使用開源引擎與格式提升了資源效率，並在「商品化」功能（如通用運算子、掃描器等）上節省了大量時間。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            一旦系統被更精細地拆分為水平層，你就可以在每一層混合搭配開源與專利組件，進行更精細的調整，並以更小、更快的步伐前進。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            對於新進人員，學習成本大幅降低：只需熟悉 Arrow、Parquet、DataFusion、Iceberg 等，就能開始著手，而不需要先去理解一堆神祕的內部自訂系統。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    未來工作以及與 AI/Agent 的關聯
+                </p>
+                <p>
+                    最後，Julien 提出了他們接下來的幾個關鍵方向，基本上都與 AI 和更高層級的資料產品緊密相連：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            從純粹的壓縮演進到更通用的具體化檢視表 (Materialized Views)：不只是將小檔案合併為大檔案，還要建立智慧聚合、抽樣和剪枝結構，以支援更廣泛、更複雜的查詢模式。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            互動式查詢與 ETL 的更深層整合：目標是讓互動引擎與批次 ETL 層共享相同的語意與邏輯（例如皆建構在 Substrait + 相同的語意層上），減少「線上查詢」與「離線 ETL」世界之間的分裂。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            統一資料表格式與更強的互通性：隨著更多產品走向批次/分析導向，他們需要其串流優先的 DNA 能平滑地對接「回顧過去幾天/幾週以進行大規模分析」的需求。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            語意層與資料血統 (Data Lineage)：當你擁有一疊轉換層與衍生資料集時，你需要完整追蹤資料的來源、如何被轉換，以及其敏感性與保留規則，並將這些語意資訊隨資料一同攜帶。對於 AI Agent 而言，僅看到 Schema 是不夠的——它們還需要知道識別碼的語意、何為標準 ID、許可的用途等。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            支援 AI 模型訓練與推理/Agent：
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    ▫ 訓練：需要為「所有資料」提供一致、可控且成本合理的存取管道；這需要減少資料破碎化。
+                </p>
+                <p>
+                    ▫ 推理/Agent：讓 Agent 安全地在生產系統上進行讀取、寫入與操作——執行自動化調試、部署、回滾等——這需要資料平台在語意和治理上都足夠完備。
+                </p>
+                <p>
+                    總結來說，這場演講介紹了：Datadog 在龐大的多租戶雲端環境中，如何從傳統的單體式資料庫，演進到自訂的內部引擎，再到如今利用開放標準與可組合的開源組件來建構「解構式」資料庫。其目標是：在不放棄對平台細節控制的前提下，使系統更容易演進，並能更好地支援新型態的分析與 AI/Agent 工作負載。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>從 Monolithic 到「解構式（Deconstructed）」資料庫</strong>：傳統資料庫將查詢解析、計畫優化、物理執行、後設資料與磁碟儲存緊密耦合。Datadog 為了支撐兆級監控數據與打破產品孤島，推動了資料庫的解構。將各個元件拆分為獨立水平層，並以開源標準合約（如 Substrait, Arrow, Iceberg）做為組件替換的邊界。</li>
+                    <li><strong>統一中間表示法（Substrait）消弭跨平台語意分歧</strong>：面對 SQL、DataFrame 等多種 DSL 查詢語法，Datadog 選擇將所有 DSL 先編譯為 Substrait 邏輯計畫，再由 Calcite 進行優化與 DataFusion 執行實體計畫。這不僅極大地簡化了引擎開發，更消除了因聯邦查詢層與後端語意不一致導致無法「條件下推（Push down）」的效能硬傷。</li>
+                    <li><strong>語意層與資料血統（Lineage）是 AI Agent 落地的前提</strong>：Datadog 團隊強調，AI Agent 要在生產環境自主操作、調試與分析，單純看到資料庫 Schema 是不夠的。Agent 必須掌握資料血統與精確的語意層（如識別碼的真實含意、合法用途等）。這表示，解構式資料庫不只解決了資料規模化問題，更是為 AI Agent 構建了一個可信賴的語意操作平台。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣企業大型資料中台的架構參考價值</strong>：許多台灣金融控股公司或大型製造業在過去幾年建立了基於 Hadoop 或 Snowflake 的資料中台，但內部各業務單位仍存在極嚴重的資料庫孤島（如日誌、CRM、交易數據分散）。Datadog 這種以開源積木（DataFusion + Iceberg + Parquet）「拼裝解構式資料庫」的折衷方案，能否作為企業擺脫昂貴專利資料庫綁定（Vendor Lock-in）的實踐藍圖？</li>
+                    <li><strong>實時流數據與 Iceberg 檔案湖的對接挑戰</strong>：由於 Iceberg 等湖倉格式本身對高頻、高變動的即時串流資料寫入（如遙測數據）支援仍不完美，Datadog 因而保留了自訂的寫入與後設資料處理。我們在規劃混合架構時，該如何界定「自研即時緩衝區」與「開源 Iceberg 靜態歸檔區」的切換界線？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "Query_Entry[1. 查詢入口 (多種 DSL)]"
+                            SQL[SQL 查詢]
+                            Dataframe[DataFrame API]
+                            MetricsDSL[指標 DSL]
+                        end
+
+                        subgraph "Logical_Layer[2. 邏輯計畫與優化 (Calcite)]"
+                            SQL & Dataframe & MetricsDSL -->|翻譯| Substrait[Substrait 統一中間表示]
+                            Substrait -->|規則與統計優化| Calcite[Apache Calcite]
+                        end
+
+                        subgraph "Physical_Layer[3. 實體計畫與分散式執行 (DataFusion)]"
+                            Calcite -->|生成實體計畫| DFPhysical[DataFusion 實體計畫]
+                            DFPhysical -->|下推過濾與聚合| ScanNode[Scan 節點]
+                            DFPhysical -->|執行分散式編碼| DistDF[Distributed DataFusion]
+                            DistDF -->|Shuffle / Broadcast Join| ExecNodes[計算節點叢集]
+                        end
+
+                        subgraph Storage_Layer["4. 後設資料與開放儲存格式"]
+                            ExecNodes -->|Arrow Columnar 記憶體傳輸| Metadata[(後設資料層: Iceberg / 自訂)]
+                            ExecNodes -->|批次寫入與背景 Compaction| Parquet[(Parquet 檔案儲存 / S3 物件儲存)]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture diagram showing Datadog's 'Deconstructed Database' query processing pipeline. The pipeline starts with multiple DSLs (SQL, Dataframe API, Metrics DSL) translated into Substrait's unified logical plan. The logical plan undergoes optimization by Apache Calcite, then converts into DataFusion's physical plan for distributed execution (shuffle, broadcast join). The bottom layer shows memory transmission using Arrow Columnar format and persistent storage using Apache Iceberg metadata and Parquet files.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This Datadog talk is about one thing: how they
+                            refactored a pile of siloed databases/query systems into
+                            a "composable, open-standards-assembled" deconstructed
+                            database, so it can sustain their current scale and
+                            future demands like AI.
+                        </p>
+                        <p>
+                            First half: from "just keep it standing" to a
+                            cloud-native, large-scale rethink
+                        </p>
+                        <p>Julien starts with Datadog's background and growth.</p>
+                        <p>
+                            Datadog started out as just infrastructure monitoring,
+                            bootstrapped pragmatically on open-source solutions:<br />
+                            metrics used relational-database-like (Postgres) table
+                            design plus time series;<br />
+                            events/logs were buffered and then dumped into
+                            Elasticsearch for full-text search.
+                        </p>
+                        <p>There were only two core data types:</p>
+                        <p>
+                            events: structured, timestamped event data<br />metrics:
+                            the numeric trajectory of a single "phenomenon" over
+                            time (essentially a "pre-aggregation" of events)
+                        </p>
+                        <p>
+                            But as they grew to "trillions of events/metrics, huge
+                            numbers of customers, multiple products sharing the
+                            platform," several pain points in the early architecture
+                            got amplified:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    A cluster like Elasticsearch, where "storage and
+                                    compute are bound to the same node," can easily
+                                    have a single hot shard drag down the entire
+                                    quorum.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The more queries there are, the busier the nodes
+                                    get, which directly affects ingestion, causing
+                                    latency and data gaps.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In a multi-tenant environment, balancing
+                                    isolation between different customers against
+                                    pooling resources (mutualization) is a hard
+                                    trade-off between availability and cost.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>They first did two layers of "separation":</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Splitting the control plane (deciding where data
+                                    goes) from the data plane (the nodes that
+                                    actually store the data), reducing the "chain
+                                    reaction" from a single overloaded point.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Going further, in a cloud-native environment,
+                                    making good use of "cheap, fast object storage
+                                    (like S3) + high-speed networking" to fully
+                                    decouple storage from compute.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The new generation of the event/historical-metrics
+                            system looks roughly like this:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    writer pool: takes in data, does enrichment, and
+                                    quickly writes "lots of small files" into blob
+                                    storage (optimized for write throughput and
+                                    durability).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    compactor pool: cleans up these small files in
+                                    the background, turning them into large, sorted
+                                    files that are query-friendly.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    query pool: a completely independent query fleet
+                                    responsible only for reading blob storage and
+                                    computing queries. No matter how heavy the
+                                    queries get, they don't directly slow down
+                                    ingestion.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            For metrics, they also split things into two pipelines:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    one for recent data used for "real-time
+                                    monitoring/alerting/dashboards," which needs to
+                                    be extremely fast.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    one leaning more toward OLAP-style historical
+                                    queries, for capacity planning and long-term
+                                    trend analysis.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The key idea is: separate use cases with different SLAs
+                            and optimize each on its own, rather than cramming
+                            everything into one do-everything system.
+                        </p>
+                        <p>
+                            Midway: the trouble with multiple products, multiple
+                            platforms, and federated queries
+                        </p>
+                        <p>
+                            Pierre then takes over, discussing the new problems that
+                            emerged after Datadog's product line exploded.
+                        </p>
+                        <p>
+                            As cloud security, product analytics (BI), and various
+                            AI/agent products emerged, the handful of platforms
+                            originally "built for observability" quickly showed
+                            their limits:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Every ingestion/processing/query engine was
+                                    built independently, each with its own
+                                    semantics, API, and capability boundaries.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Many product requirements actually span
+                                    platforms — for example, needing metrics + logs
+                                    + traces together for complex analysis.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Their solution at the time was to "wrap a federation
+                            layer in front":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    All products go through the same unified query
+                                    entry point, which breaks the query down into
+                                    queries against each backend platform and then
+                                    joins/aggregates at the layer above.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On the surface it looks like "one system," but
+                                    underneath it's really a pile of silos.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>But this quickly ran into several practical problems:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Many joins (e.g. joining the top-k results from
+                                    two backends) couldn't be pushed down to each
+                                    platform, so large amounts of data had to be
+                                    "pulled up" and computed at the top layer
+                                    instead, making costs high and introducing
+                                    correctness risk.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The semantics across platforms weren't truly
+                                    aligned, so the federation layer often didn't
+                                    dare push filters and aggregations down (fearing
+                                    semantic inconsistency), and had to compute them
+                                    at the top layer instead, which was even less
+                                    efficient.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Supporting a new feature meant changing both the
+                                    federation layer and every backend query system,
+                                    and development and maintenance costs exploded.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            On top of that, a growing volume of "offline transforms"
+                            and AI needs started pulling data directly from the
+                            storage layer, completely bypassing the originally
+                            designed query API, laying the overall complexity bare.
+                        </p>
+                        <p>
+                            Pivot: from "build everything in-house vs. buy
+                            off-the-shelf" to "assemble with open-source building
+                            blocks"
+                        </p>
+                        <p>Pierre reviews the two extremes they went through:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Early on, using off-the-shelf systems like
+                                    Postgres and Elasticsearch was fast to develop
+                                    with, but meant constantly fighting their
+                                    built-in opinions (transactional semantics,
+                                    consistency models, schema conventions, etc.).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Later, they swung the other way and wrote their
+                                    own metrics platform and event platform entirely
+                                    from scratch; while this gave full flexibility
+                                    at first, over time any new capability caused
+                                    the platforms' semantics to diverge, technical
+                                    debt piled up, and operational cost became
+                                    staggering.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The position they've now settled on is a middle ground:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Use open standards and composable open-source
+                                    components as much as possible (like Lego
+                                    bricks) — for example: Arrow, Substrait,
+                                    Calcite, DataFusion, Parquet, Iceberg, and so
+                                    on.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Break the system into many small components,
+                                    connected via "standardized contracts," where
+                                    each component can be swapped for an
+                                    off-the-shelf version or a custom, specially
+                                    optimized one.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This is what they call the "deconstructed database"
+                            mindset:<br />
+                            no longer a single giant database, but a composable set
+                            of query engine + metadata + storage + transport
+                            standards.
+                        </p>
+                        <p>
+                            Second half: the concrete architecture — from DSL to
+                            execution engine, formats, and metadata
+                        </p>
+                        <p>
+                            On the query path, they split the system into several
+                            layers and picked a corresponding open-source project
+                            for each:
+                        </p>
+                        <ol>
+                            <li>
+                                Multiple DSLs → a unified intermediate
+                                representation (Substrait)
+                            </li>
+                        </ol>
+                        <p>
+                            Datadog has many different query languages/DSLs (SQL,
+                            dataframe-like APIs, metrics query syntax, etc.).<br />
+                            These languages let different personas express intent in
+                            a natural way, but the backend doesn't want to write a
+                            completely separate query engine for every DSL.
+                        </p>
+                        <p>The approach:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    All DSLs are first "translated" into a Substrait
+                                    logical plan.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Substrait defines a standard set of types,
+                                    relational operators, and functions, and allows
+                                    extension with custom operators.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This way, whether the layer above was originally
+                                    SQL or a metrics DSL, underneath it all becomes
+                                    the same kind of logical plan, for example:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ a flow like scan → filter → partial aggregation →
+                            re-aggregation.
+                        </p>
+                        <p>
+                            With unified semantics in place, they can now optimize
+                            only against the Substrait plan, without reinventing the
+                            wheel for every DSL.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Logical plan optimization (Calcite) → physical plan
+                                (DataFusion)
+                            </li>
+                        </ol>
+                        <p>
+                            Once the logical plan is built, they use Calcite to do
+                            rule- and statistics-driven optimization, for example:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    pushing filters up or down as appropriate, and
+                                    reordering them relative to aggregates.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    using data statistics to decide join order, and
+                                    so on.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Next, "intent" needs to become the physical plan for
+                            "how it will actually run":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    They use DataFusion's physical plan as the
+                                    execution specification.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The physical plan is much more detailed than the
+                                    logical plan, including the partitioning
+                                    strategy, how to shuffle, where aggregation
+                                    happens, how to coalesce results, and so on.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The physical stage can do another round of
+                                    optimization tailored to actual storage
+                                    capabilities — for example, confirming the
+                                    underlying layer supports filter pushdown, and
+                                    pushing the condition down to the scan node to
+                                    save on I/O.
+                                </p>
+                            </li>
+                        </ul>
+                        <ol start="3">
+                            <li>
+                                Execution engine and distributed execution
+                                (DataFusion + in-house extensions)
+                            </li>
+                        </ol>
+                        <p>
+                            DataFusion itself is a single-node query engine
+                            framework:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    it has a large set of built-in operators (scan,
+                                    filter, projection, join, aggregate...), all
+                                    implemented through a public API, which also
+                                    lets you write your own extensions using that
+                                    same API.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    It uses Apache Arrow's columnar in-memory
+                                    format, prioritizing random-access efficiency
+                                    and low serialization cost.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Building on top of this, Datadog:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    open-sourced a "distributed DataFusion"
+                                    extension, adding distributed nodes for shuffle,
+                                    broadcast join, scatter-gather, coalesce, and so
+                                    on.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    explicitly encodes "how to execute in a
+                                    distributed way" into special nodes of the
+                                    physical plan, so anyone using DataFusion can
+                                    gain distributed capability without modifying
+                                    the core.
+                                </p>
+                            </li>
+                        </ul>
+                        <ol start="4">
+                            <li>
+                                Metadata and file formats (Iceberg, Arrow, Parquet)
+                            </li>
+                        </ol>
+                        <p>
+                            At the metadata and storage layer, they're moving toward
+                            open formats:
+                        </p>
+                        <ul>
+                            <li>Metadata:</li>
+                        </ul>
+                        <p>
+                            ▫ for highly streaming, high-churn data, they still
+                            heavily use their own custom metadata system, because
+                            the open-source world isn't yet well-suited to this kind
+                            of live-edge, continuously-written scenario.
+                        </p>
+                        <p>
+                            ▫ but for "static or slowly-changing" data, they lean
+                            toward adopting Apache Iceberg, uniformly managing
+                            partitions, snapshots, and statistics for the query
+                            engine to use for pruning and planning.
+                        </p>
+                        <ul>
+                            <li>In-memory format:</li>
+                        </ul>
+                        <p>
+                            ▫ using the Arrow columnar format across the board, so
+                            as to enable:
+                        </p>
+                        <p>⁃ efficient random access;</p>
+                        <p>
+                            ▫ exchanging data between nodes and between systems at
+                            low serialization cost.
+                        </p>
+                        <p>
+                            ▫ one layer up from that, there's also Arrow Flight
+                            (transport protocol), Flight SQL (query protocol), and
+                            ADBC (something like a columnar version of JDBC).
+                        </p>
+                        <ul>
+                            <li>Storage format:</li>
+                        </ul>
+                        <p>
+                            ▫ historically there were quite a few in-house formats,
+                            but they're gradually converging more datasets, and even
+                            legacy products, toward Parquet.
+                        </p>
+                        <p>
+                            ▫ a standard storage format makes it much easier for
+                            future, unanticipated systems, tools, and models to
+                            reuse this data.
+                        </p>
+                        <p>
+                            Overall, they divide the various components into two
+                            broad categories:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Contracts: Substrait, Arrow, Parquet, Iceberg,
+                                    etc., used to "define boundaries" so different
+                                    components can be swapped in and out.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Components: DataFusion, Calcite, etc., providing
+                                    extensible default implementations, paired with
+                                    their own specialized implementations.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Results and current progress</p>
+                        <p>
+                            This deconstructed stack is still "migration in
+                            progress," but some clear wins are already visible:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Semantics are now consistent across platforms,
+                                    and semantic bugs have dropped substantially.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Having a unified way to express
+                                    query/schema/metadata is what makes it
+                                    realistically possible to build a genuine
+                                    "semantic layer" at the company-wide level —
+                                    which is especially critical for AI and agents.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Using open-source engines and formats improves
+                                    resource efficiency, and also saves a lot of
+                                    time on "commodity" functionality (like
+                                    general-purpose operators, scanners, etc.).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once the system is broken down more finely into
+                                    horizontal layers, you can mix and match
+                                    open-source and proprietary components at each
+                                    layer, adjusting at a finer granularity and
+                                    moving in smaller, faster steps.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For newcomers, the learning cost drops a lot:
+                                    getting familiar with Arrow, Parquet,
+                                    DataFusion, Iceberg, etc. is enough to get
+                                    started, rather than first having to understand
+                                    a pile of mysterious in-house custom systems.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Future work and the connection to AI/agents</p>
+                        <p>
+                            Finally, Julien lays out several key directions they're
+                            headed next, basically all tied to AI and higher-level
+                            data products:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Evolving from plain compaction to more general
+                                    materialized views:<br />
+                                    not just merging small files into big ones, but
+                                    building smart aggregation, sampling, and
+                                    pruning structures to support a broader range of
+                                    more complex query patterns.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Deeper integration between interactive queries
+                                    and ETL:<br />
+                                    the goal is for the interactive engine and the
+                                    batch ETL layer to share the same semantics and
+                                    logic (e.g. both built on Substrait + the same
+                                    semantic layer), reducing the fragmentation
+                                    between the "online query" and "offline ETL"
+                                    worlds.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Unifying the table format and stronger
+                                    interoperability:<br />
+                                    as more products move toward
+                                    batch/analytics-oriented use, they need their
+                                    streaming-first DNA to smoothly connect with the
+                                    need to "look back over the past several
+                                    days/weeks for large-scale analytics."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Semantic layer and data lineage:<br />
+                                    when you have a stack of transformation layers
+                                    and derived datasets, you need to fully track
+                                    where the data came from, how it was
+                                    transformed, and what its sensitivity and
+                                    retention rules are, and carry this semantic
+                                    information along with the data.<br />
+                                    For AI agents, just seeing the schema isn't
+                                    enough — they also need to know the semantics of
+                                    identifiers, what the canonical id is, permitted
+                                    uses, and so on.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Supporting AI model training and
+                                    inference/agents:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ training: needs to provide consistent, controllable,
+                            cost-reasonable access to "all data"; this requires
+                            reducing data fragmentation.
+                        </p>
+                        <p>
+                            ▫ inference/agents: letting agents safely read, write,
+                            and operate on production systems — doing automated
+                            debugging, deployment, rollbacks, and so on — requires
+                            the data platform to be complete enough in both
+                            semantics and governance.
+                        </p>
+                        <p>
+                            In summary, this talk is about:<br />
+                            Datadog's evolution, within a massive multi-tenant cloud
+                            environment, from a traditional monolithic database, to
+                            custom in-house engines, to now building a
+                            "deconstructed" database using open standards and
+                            composable open-source components.<br />
+                            The goal is: without giving up control over platform
+                            details, to make the system easier to evolve and better
+                            able to support new kinds of analytics and AI/agent
+                            workloads.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/Bh9O20Q1dkE?si=SWoKeEqJ6uv4_BW7" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

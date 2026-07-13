@@ -1,0 +1,311 @@
+<div class="lightbox" id="doc-40" role="dialog" aria-modal="true" aria-label="From Postgres to ClickHouse and Back: Building a Unified OLTP + OLAP Database for AI Workloads">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    From Postgres to ClickHouse and Back: Building a Unified OLTP + OLAP Database for AI Workloads
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        從 Postgres 到 ClickHouse 再回來：為 AI 工作負載構建統一的 OLTP + OLAP 資料庫棧
+                    </small>
+                </h3>
+                <p class="lb-sc">Kaushik, ClickHouse (PeerDB)</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這部影片解釋了為什麼「Postgres 負責交易（Transactions） + ClickHouse 負責分析（Analytics）」正成為一種通用架構，以及 ClickHouse 團隊如何使這條路徑在生產環境中變得可行且易於維運。
+                </p>
+                <p>
+                    講者 Kaushik 首先介紹了他的背景：2023 年他創辦了 PeerDB，旨在簡化「將數據移出 Postgres」的過程，將數據同步到各種隊列、儲存系統和線上分析處理（OLAP）引擎（如 Snowflake、BigQuery、ClickHouse）。2024 年，PeerDB 被 ClickHouse 收購，因為他們看到大量客戶將 Postgres 數據導入 ClickHouse——而且這不是一次性的遷移，而是長期「兩者並用」的模式。
+                </p>
+                <p>
+                    他首先簡要定位了這兩個系統：Postgres 是當今最通用、主流的線上交易處理（OLTP）資料庫，非常適合行式查詢（Row-based queries）和交易，並擁有豐富的擴充套件和強大的 ACID 保證；ClickHouse 則是列式（Columnar）OLAP 系統，用於即時分析、指標聚合（Roll-ups）和海量數據攝入，它犧牲了一些交易一致性來換取極高的吞吐量和查詢速度。兩者都傾向於開源優先，但服務於截然不同的目的。
+                </p>
+                <p>
+                    他描述了自己觀察到的趨勢：從 2024 年 5 月至今，使用「Postgres + ClickHouse」模式的客戶數量成長了約 100 倍，每個月有超過 500 TB 的數據在兩者之間流動——而且這些都不是「遷移後切斷舊系統」，而是長期的共存。這種模式出現在許多不同的行業中，而非單一垂直領域。
+                </p>
+                <p>他歸納了三種典型的企業情境：</p>
+                <ol>
+                    <li>
+                        <strong>AI 原生（AI-native）公司</strong>：AI 是其核心產品本身，而非附加功能。這些公司會產生海量的模型呼叫、工具呼叫和事件追蹤，其數據量增長極快——他對網域中含有「ai」的公司進行了粗略分析，發現他們的數據量在 6 個月內平均增長了 1000%。傳統的 SaaS 公司可能要到 B/C 輪融資、Postgres 數據達到 100-500 GB 時才會遇到分析瓶頸；而 AI 公司在短短 3-6 個月內就會撞牆，迫使他們極早採用 ClickHouse——有時甚至需要從第一天就開始規劃。
+                    </li>
+                    <li>
+                        <strong>安全與合規（Security & Compliance）公司</strong>：需要攝入龐大的事件串流。一方面，他們需要對海量數據進行即時異常檢測與告警；另一方面，他們必須嚴格記錄每一次行級事件（如 IAM 策略變更、IP 變更），這需要強大的交易保證與高吞吐量分析並存。這種日誌/數據模式非常類似點擊流或廣告技術系統，ClickHouse 極其適合進行分析，而 Postgres 則保存關鍵的交易狀態。
+                    </li>
+                    <li>
+                        <strong>需要在自身業務數據上提供分析功能的 B2B 產品公司</strong>：例如餐廳 POS 系統（他引用了 SpotOn 的例子）：Postgres 處理訂單、帳單和交易，而 ClickHouse 處理人流量和顧客計數等分析與報表。這些通常是成長到一定規模的企業，具備「線上交易加上報表/分析」的典型雙重需求。
+                    </li>
+                </ol>
+                <p>
+                    在確定了這一模式的普及程度後，他轉向探討「痛點」：「Postgres + ClickHouse」聽起來很優雅，但實際的架構往往非常複雜。他展示了 Instacart 公開的架構圖：中間有一堆組件，包括 Kafka，維運這些系統本身就需要一個專門的團隊——且任何單一環節出錯，整個數據同步就會崩潰。這裡有兩個難題：第一，在重流量下移動數據並保持兩端同步，必須維持高可靠性；第二，應用程式本身需要重寫才能查詢 ClickHouse，這通常需要花費數月的工程時間。
+                </p>
+                <p>
+                    為了妥善解決這些問題，ClickHouse 推出了自己的託管 Postgres 服務，旨在「同時控制源頭和目的地」——這是實現高品質、低延遲雙向整合的唯一途徑。參考架構大致如下：Postgres 運行在 NVMe 上，優化低尾端延遲（Tail Latency）；ClickHouse 將數據存儲在 S3/GCS 等物件儲存上，優化高吞吐量；在兩者之間，透過變更資料擷取（CDC）機制保持高效同步，而不依賴一堆第三方組件，並搭配一層簡化應用程式遷移的工具（PG ClickHouse）。
+                </p>
+                <p>
+                    在 CDC 方面，他表示自己基本上「過去三年都在做這件事」，並總結了幾項關鍵能力：
+                </p>
+                <ul>
+                    <li><strong>大規模歷史數據回填（Backfill）</strong>：當 Aurora/RDS 中有 10-100 TB 的歷史數據需要搬移到 ClickHouse 時，使用 <code>pg_dump/pg_restore</code> 會慢到令人痛苦。因此他們採用「一致性並行快照（Consistent Parallel Snapshotting）」——將快照拆分並並行移動，使百 TB 級的回填在幾天內完成，而非數月。</li>
+                    <li><strong>控制複製插槽（Replication Slot）的負載</strong>：CDC 很容易使源頭 Postgres 變得脆弱，因此他們持續消費插槽以保持極低延遲，甚至在事務提交前就解碼進行中的（In-flight）交易，並搭配狀態機確保 ClickHouse 端在需要時可以回滾，從而減輕 OLTP 系統的壓力。</li>
+                    <li><strong>將 WAL（預寫日誌）解碼移至旁路</strong>：WAL 解碼本身會消耗大量 CPU/IO。因此，他們先將 WAL 發送到 S3 或其他物件儲存，然後使用外部行程進行解碼與攝入，讓運行中的 Postgres 能專注於交易處理。整體的目標是端到端延遲低於 1 秒（從寫入 Postgres 到可在 ClickHouse 中被查詢）。</li>
+                </ul>
+                <p>
+                    第二個大問題是「應用程式遷移」。即使後端有了 ClickHouse 負責分析，讓每個服務手動重寫其 SQL 查詢以連接 ClickHouse，對大公司而言仍是一項漫長的專案。為此，他們構建了一個採用 Apache 2 授權的開源 Postgres 擴充套件，稱為 <strong>PG ClickHouse</strong>。該擴充套件攔截針對 Postgres 的查詢，分析哪些部分可以下推（Push-down）給 ClickHouse，並充當外部資料包裝器（FDW），將昂貴的計算推送到 ClickHouse 執行。他提到，它目前可以下推 22 個 TPC-H 查詢中的 18 個——它不一定支援每一個查詢，但大多數查詢和 Join 已經可以使用，甚至可以下推子計畫（Sub-plans）。從應用程式的角度來看，體驗變成了「只需將對應的資料表 schema 替換為 PG ClickHouse schema，查詢就會自動下推到 ClickHouse」——最終，你可以將 ClickHouse 視為座落在 Postgres 之上、專門處理分析查詢的「唯讀副本（Read Replica）」。
+                </p>
+                <p>
+                    總結來說，他認為如果業界對「HTAP / 統一的 OLTP + OLAP」的追求意味著從頭構建一個全新的資料庫，這不可避免地會帶來新的妥協——且你通常只會在遷移到一半時才發現這些問題。相比之下，將 Postgres（代表交易的最佳實踐）與 ClickHouse（代表分析的最佳實踐）進行配對，然後將「數據同步」與「應用程式遷移」這兩個難題轉化為產品級的體驗，能讓你更有機會在交易與分析兩端同時維持世界級的效能。在影片最後，他將這種方法框定為「統一資料庫棧（Unified Database Stack）」的藍圖：開發者在應用層獲得單一、易用的體驗，而不需要自己拼湊一堆系統。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「Postgres + ClickHouse」漸進式 HTAP 戰術</strong>：與其冒險採用全新 HTAP 架構（這通常會在寫入吞吐量或讀取一致性上有所折衷），不如將兩大領域的黃金標準（OLTP 霸主 Postgres 與 OLAP 效能怪獸 ClickHouse）進行聯姻。這一模式在 AI 時代的爆發性成長（流量半年成長 100 倍），證實了「解耦且協調」的實用性。</li>
+                    <li><strong>AI 原生公司的「數據牆」與架構超前部署</strong>：傳統軟體通常在 Series B 輪、資料量達數百 GB 時才會遇到分析瓶頸。AI 原生企業因為要追蹤大量 Model calls 與 Telemetry events，資料量常在 6 個月內成長 10 倍，這逼得架構師必須在「第一天」就將 ClickHouse 納入規劃，而不是等 Postgres 垮掉才動手。</li>
+                    <li><strong>旁路 WAL 解碼（Offloaded WAL Decoding）解決 CDC 效能雪崩</strong>：傳統 Debezium 等工具在解碼 Postgres WAL 時會搶奪核心 OLTP 的 CPU/IO 資源。ClickHouse 的解法是直接將 WAL 寫入 S3/Object Storage 後進行異地解碼，並在 Commit 前預先處理 In-flight 交易，是確保 OLTP 穩定性的卓越工程設計。</li>
+                    <li><strong>PG ClickHouse 突破應用程式改寫瓶頸</strong>：企業導入 OLAP 最痛苦的是重寫大量業務 SQL。PG ClickHouse FDW 擴充套件通過在核心層攔截 SQL 並自動執行下推（Push-down），將分析查詢重定向至 ClickHouse。這讓 ClickHouse 在開發者視角中宛如一個 Postgres 的「分析型唯讀副本」，實現無縫遷移。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>即時同步下的 Schema 動態演進（Schema Evolution）</strong>：在 CDC 將 Postgres 資料即時同步到 ClickHouse 時，若 AI 研發團隊動態修改了 Postgres 表結構（例如新增 JSONB 欄位），ClickHouse 的 CDC 機制應如何保證 Schema 的平滑升級與欄位對齊，而不造成同步中斷？</li>
+                    <li><strong>下推失效（Push-down Fallback）的降級威脅</strong>：當使用 PG ClickHouse 進行 FDW 查詢下推時，若業務 SQL 包含 ClickHouse 不支援的 Postgres 特有自訂函式（UDF），導致計算被迫回退（Fallback）至 Postgres 執行，該如何防範 Postgres 記憶體被大範圍 Scan 撐爆的災難？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph Client / Application Layer
+                            App["Application Services (SQL Queries)"]
+                        end
+                        
+                        subgraph Unified Database Stack
+                            PG["Postgres (OLTP Engine on NVMe)"]
+                            CH["ClickHouse (OLAP Engine on Object Storage)"]
+                            
+                            App -->|Write Transactions| PG
+                            App -.->|Analytical Queries| PGCH["PG ClickHouse FDW Extension"]
+                            PGCH -->|Intercept & Push-down| CH
+                        end
+                        
+                        subgraph "Sidecar CDC Pipeline (Latency < 1s)"
+                            PG -->|WAL Stream| S3["WAL Backup on S3/Object Store"]
+                            S3 -->|Offloaded Decoding Process| CDC["PeerDB CDC Engine"]
+                            CDC -->|Batch Ingestion| CH
+                        end
+                        
+                        style PG fill:#bbf,stroke:#333,stroke-width:1px
+                        style CH fill:#fbf,stroke:#333,stroke-width:1px
+                        style PGCH fill:#f9f,stroke:#333,stroke-width:2px
+                        style CDC fill:#bfb,stroke:#333,stroke-width:1px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An architecture diagram illustrating the unified Postgres and ClickHouse database stack. The client application writes to Postgres (OLTP) and reads via the PG ClickHouse FDW extension, which pushes analytical queries down to ClickHouse (OLAP). In the background, a low-latency CDC pipeline offloads WAL logs to S3 before ingestion into ClickHouse. Clean modern colors, technology design.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video explains why "Postgres for transactions +
+                            ClickHouse for analytics" is becoming a general-purpose
+                            architecture, and how the ClickHouse team is making this
+                            path viable and operable.
+                        </p>
+                        <p>
+                            Speaker Kaushik starts with his own background: in 2023
+                            he built PeerDB, aiming to make "moving data out of
+                            Postgres" simple, syncing data to various queues,
+                            storage systems, and OLAP engines (Snowflake, BigQuery,
+                            ClickHouse). In 2024, PeerDB was acquired by ClickHouse,
+                            because they were seeing so many customers piping
+                            Postgres data into ClickHouse — and not as a one-time
+                            migration, but as a long-term "use both together"
+                            pattern.
+                        </p>
+                        <p>
+                            He first positions the two systems briefly: Postgres is
+                            today's most general-purpose, mainstream OLTP database,
+                            well-suited to row-based queries and transactions, with
+                            extensions and strong ACID guarantees; ClickHouse is a
+                            columnar OLAP system, used for real-time analytics,
+                            roll‑ups, and high-volume ingestion, trading off some
+                            transactional consistency for high throughput and query
+                            speed. Both lean open-source-first, but they serve
+                            clearly different purposes.
+                        </p>
+                        <p>
+                            He then describes the pattern he's observed: from May
+                            2024 to now, the number of customers using the "Postgres
+                            + ClickHouse" pattern has grown roughly 100x, with over
+                            500 TB of data flowing between the two every month — and
+                            none of this is "migrate and cut over," it's long-term
+                            coexistence. This pattern shows up across many different
+                            industries, not just a single vertical.
+                        </p>
+                        <p>
+                            He identifies three typical company scenarios. The first
+                            is "AI-native companies," where AI is the core product
+                            itself, not just a bolt-on feature. These companies
+                            generate huge volumes of model calls, tool calls, and
+                            event tracking, and their data grows extremely fast — he
+                            did a rough analysis of companies with "ai" in their
+                            domain name and found their data volume grows by an
+                            average of 1000% within 6 months. A traditional SaaS
+                            company might not hit an analytics bottleneck until it
+                            reaches Series B/C with Postgres data in the 100–500 GB
+                            range; AI companies hit the wall in just 3–6 months,
+                            forcing them to adopt ClickHouse very early — sometimes
+                            needing to plan for it from day one.
+                        </p>
+                        <p>
+                            The second is "security and compliance" companies, which
+                            need to ingest huge event streams. On one hand, they
+                            need real-time anomaly detection and alerting over
+                            massive amounts of data; on the other, they must
+                            strictly log every row‑level event (e.g., IAM policy
+                            changes, IP changes), requiring strong transactional
+                            guarantees and high-throughput analytics side by side.
+                            This log/data pattern closely resembles
+                            clickstream/ad-tech systems, where ClickHouse is
+                            especially well-suited for analytics while Postgres
+                            holds the critical transactional state.
+                        </p>
+                        <p>
+                            The third is B2B product companies that "need to provide
+                            analytics on top of their own business data" — for
+                            example, restaurant POS systems (he cites SpotOn):
+                            Postgres handles orders, billing, and transactions,
+                            while ClickHouse handles analytics and reporting like
+                            foot traffic and customer counts. These are typically
+                            companies that have grown to a certain scale, with the
+                            classic dual need of "online transactions plus
+                            reporting/analytics."
+                        </p>
+                        <p>
+                            Having established how widespread this pattern already
+                            is, he turns to the "pain points": Postgres + ClickHouse
+                            sounds elegant, but the actual architecture is often
+                            very complex. He shows Instacart's public architecture
+                            diagram: there's a pile of components in the middle,
+                            including Kafka, and operating these systems requires a
+                            dedicated team on its own — and if any single link
+                            breaks, the whole data sync goes wrong. There are two
+                            hard problems: first, moving data and keeping both sides
+                            in sync needs to stay reliable under heavy traffic;
+                            second, the application itself needs to be rewritten to
+                            query ClickHouse, which is typically months of
+                            engineering work on its own.
+                        </p>
+                        <p>
+                            To solve these problems, ClickHouse launched its own
+                            managed Postgres service, aiming to "control both the
+                            source and the destination" — which is the only way to
+                            achieve a high-quality, low-latency two-way integration.
+                            The reference architecture roughly looks like this:
+                            Postgres runs on NVMe, optimizing for low tail latency;
+                            ClickHouse stores data on object storage like S3/GCS,
+                            optimizing for high throughput; in between, a CDC
+                            mechanism keeps the two sides efficiently in sync
+                            without depending on a pile of third-party components,
+                            paired with a layer that makes application migration
+                            easier (PG ClickHouse).
+                        </p>
+                        <p>
+                            On the CDC (Change Data Capture) side, he says he's
+                            "spent basically the last three years doing exactly
+                            this," and summarizes a few key capabilities. First,
+                            large-scale backfill: when you have 10–100 TB of
+                            historical data sitting in Aurora/RDS that needs to move
+                            to ClickHouse, using ‎⁠pg_dump/pg_restore⁠ would be
+                            painfully slow, so instead they do "consistent parallel
+                            snapshotting" — splitting the snapshot up and moving it
+                            in parallel, so a backfill at the hundred-TB scale can
+                            finish in days instead of months. Second, controlling
+                            the load on the replication slot: CDC can easily make
+                            the source Postgres fragile, so they continuously
+                            consume the slot to keep lag very low, even decoding
+                            in‑flight transactions before they commit, paired with a
+                            state machine that ensures the ClickHouse side can roll
+                            back when needed, reducing pressure on the OLTP system.
+                            Third, moving WAL decoding off to the side: WAL decoding
+                            itself is heavy on CPU/IO, so they ship the WAL to S3 or
+                            another object store first, then use an external process
+                            to decode and ingest it, leaving the live Postgres free
+                            to focus on transactions. The overall goal is end‑to‑end
+                            latency of under 1 second, from an event being written
+                            to Postgres to being queryable in ClickHouse.
+                        </p>
+                        <p>
+                            The second big problem is "application migration." Even
+                            once the backend has ClickHouse for analytics, having
+                            every service manually rewrite its queries to hit
+                            ClickHouse is still a long project for a large company.
+                            To address this, they built an Apache 2-licensed
+                            open-source Postgres extension called PG ClickHouse.
+                            This extension intercepts queries against Postgres,
+                            analyzes which parts can be pushed down to ClickHouse,
+                            and acts as an FDW (foreign data wrapper), pushing
+                            expensive computation over to ClickHouse for execution.
+                            He mentions that it can currently push down 18 of the 22
+                            TPCH queries — it won't necessarily support every query,
+                            but most queries and joins already work, and it can even
+                            push down sub-plans. From the application's perspective,
+                            the experience becomes "just swap the schema for the
+                            corresponding PG ClickHouse schema, and queries
+                            automatically get pushed to ClickHouse" — ultimately,
+                            you can treat ClickHouse as a "read replica" sitting on
+                            top of Postgres, dedicated to handling analytical
+                            queries.
+                        </p>
+                        <p>
+                            In summary, he argues that if the industry's pursuit of
+                            "HTAP / unified OLTP + OLAP" means building a brand-new
+                            database from scratch, it inevitably comes with new
+                            trade‑offs — and you usually only discover those
+                            problems once you're halfway through migrating. By
+                            contrast, pairing Postgres (which already represents
+                            transactional best practice) with ClickHouse (which
+                            represents analytical best practice), and then turning
+                            the two hard problems — data sync and application
+                            migration — into a product-grade experience, gives you a
+                            much better shot at maintaining world-class performance
+                            on both the transactional and analytical sides at once.
+                            At the end of the video, he frames this whole approach
+                            as a blueprint for a "unified database stack":
+                            developers get a single, easy-to-use experience at the
+                            application layer, instead of having to cobble together
+                            a pile of systems themselves.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/A2M6gWYBuYU?si=WbSPZOjDx1vB9nPs" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

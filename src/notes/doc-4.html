@@ -1,0 +1,250 @@
+<div class="lightbox" id="doc-4" role="dialog" aria-modal="true" aria-label="AI Needs a New Kind of OLTP: Lakebase &amp; Serverless Postgres in the Agent Era">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    AI Needs a New Kind of OLTP: Lakebase &amp; Serverless Postgres in the Agent Era
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        AI 時代需要新型 OLTP：Agent 浪潮下的 Lakebase 與 Serverless Postgres
+                    </small>
+                </h3>
+                <p class="lb-sc">Databricks (Lakebase/Neon)</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本場演講解釋了為什麼傳統的 OLTP（線上交易處理）資料庫（特別是 Postgres 的傳統部署方式）已不再適用於 AI Agent（代理）驅動的新一代應用程式，以及 Databricks 的 Lakebase/Neon 如何透過將 Postgres 拆分為運算與儲存分離的雲端原生架構來解決此問題。
+                </p>
+                <p>
+                    講者首先說明了為什麼 Lakebase/Neon 在「程式開發 AI Agent」之間如此受歡迎：像 Replit Agent 或 Vercel v0 這類平台在為使用者「自動產生應用程式」時，會自動建立資料庫。如今，超過 80% 的這類資料庫是由 Agent 自動建立，而非人類手動建立。這產生了與傳統 SaaS 完全不同的流量模式：大量短生命週期的資料庫、極度爆發性的流量，以及環境的快速啟動與銷毀。
+                </p>
+                <p>
+                    接著，他回顧了 Postgres 成為最受歡迎資料庫的原因：它功能豐富，為開發人員提供了極佳的「第一天（Day 0）」體驗，且內建了空間資料、向量、JSON 等功能——不論你一開始如何設計 Schema，它幾乎都能應對。這使得工程師在開始撰寫應用程式時，幾乎預設會選擇它。然而，Postgres 本身是一個有 40 年歷史的設計；雖然它的一些架構決策在擴充性上表現優異，但從雲端維運的角度來看，它的設計其實相當過時且難以管理，特別是在高可用性（High Availability）和儲存管理方面。
+                </p>
+                <p>
+                    他追溯了資料庫架構的歷史演進：最早是「安裝在單一機器上的軟體」，容量固定，當遇到大量資料但運算需求低（歸檔工作負載）或高運算需求但資料量小的情境時，很難彈性調整。接著演進為運算與儲存分離的分散式架構，允許運算和儲存使用不同的節點類型並進行獨立擴展，而不是全部擠在同一台機器上。然而，如果這種方法依賴封閉、專有的儲存系統，就會演變成資料孤島，你仍然必須自己處理硬碟損壞、糾刪碼（Erasure Coding）等複雜問題——這本質上與物件儲存工程師（如建構 S3）要解決的是同一個問題，只是規模較小，無異於重複造輪子。
+                </p>
+                <p>
+                    因此，「下一步」是將資料直接放在物件儲存上，讓每個系統共享同一份資料副本，並將長期耐久性的責任交給物件儲存。但物件儲存有一個致命缺點：延遲過高（平均在數百毫秒等級），這遠遠無法滿足交易型資料庫所需的次毫秒級（Sub-millisecond）讀寫。因此，他們的設計是：在邏輯上將 Postgres 包裝在一個可移動的無狀態虛擬機器（Stateless VM）中，將實際資料寫入本機 SSD 層（Safe-keeper 節點），然後批次轉換為其他格式並寫入 S3。在讀取時，由 Page Server 層快取所需的頁面——這既「平滑化」了物件儲存的高延遲，又能在物件儲存出現異常時，依靠快取維持系統運作，從而實現比雲端儲存 API 本身更高的高可用性。
+                </p>
+                <p>
+                    在此架構中，對 Postgres 本身的修改盡可能地少，以保留其原始的交易語意和相容性，而所有高可用性、儲存和多租戶管理都由外部的 Rust 服務處理。Postgres 運行在類似 Lambda 的 VM 中，是無狀態的，可以自由移動並在 CPU 和記憶體上進行垂直擴展，同時作為安全邊界（因為 Postgres 有許多擴充套件並帶有實際的安全風險）。這種方法使他們能夠提供對 Agent 來說極其重要的幾項雲端原生功能：真正的縮減至零（Scale-to-Zero，無流量時將運算資源降為 0）、細粒度的自動垂直擴展（直接對 VM 增加 CPU/記憶體並即時線上遷移），以及在儲存層進行「分支（Branching）」的能力。
+                </p>
+                <p>
+                    最後一部分重點介紹了這種「資料庫分支」能力。因為他們掌控了儲存層，所以能讓使用者或 Agent 以極低的成本從現有資料庫切出一個分支，在上面運行 Schema 遷移或進行實驗，並隨時回滾（Rollback）。在傳統的預覽部署中，所有預覽通常共享同一個資料庫，這使得資料庫遷移（Migration）變得極其痛苦；而透過分支，你可以為每個 PR 或每次實驗開立一個獨立的分支，對真實資料進行測試，且絕不污染主資料庫。例如，Replit Agent 會為每一次的「交談輪次（Turn）」開立一個資料庫分支，以便在執行結束後輕鬆回滾——這也是他們最初如何達到「一千個分支限制」，後來不得不將上限提高到五千個的原因。
+                </p>
+                <p>
+                    總結來說，這場演講指出：AI Agent 帶來了大量短壽命、高爆發性且需要快速實驗與回滾的資料庫工作負載，這些是傳統 Postgres 部署模型無法承受的。我們需要的是一種全新的雲端原生 OLTP架構，將 Postgres 轉變為可自由啟閉、自動垂直擴展且運算與儲存分離的系統，並在物件儲存之上建立高可用性、高效能的儲存層——只有這樣，才能真正服務這一代由 Agent 驅動的應用程式。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>Agent 爆發性流量顛覆傳統資料庫部署</strong>：Replit Agent 或 Vercel v0 使得資料庫的建立從「人類手動建立」轉向「Agent 自動生成」，高達 80% 的資料庫執行個體是由 AI 建立的。這種流量極短命、高爆發，要求資料庫必須具備「縮減至零（Scale-to-Zero）」與「次秒級啟動」的雲端原生能力，傳統的 OLTP 資料庫架構已無法應付。</li>
+                    <li><strong>利用物件儲存打破計算與儲存的綁定</strong>：Neon 將 Postgres 拆解，將無狀態運算層置於可彈性伸縮的虛擬機器中，將資料基準保存在便宜且具備無限耐用性的雲端物件儲存（S3）中。透過 Safe-keeper 與 Page Server 的快取層，平滑了物件儲存的數百毫秒延遲，實現了次毫秒級的事務處理與超低儲存成本的平衡。</li>
+                    <li><strong>儲存層分支（Branching）成為 AI 容錯的防護網</strong>：AI Agent 在運行時常需要嘗試多種 Schema 遷移或大膽的程式碼變更。傳統的資料庫備份與還原太慢，而 Neon 支援在儲存層「秒級切出資料庫分支（Branch）」，讓 Agent 能在與生產環境相同的資料副本上進行實驗，出錯時一秒回滾，甚至能為每一次 API 呼叫（Turn）開立獨立分支，極大地提高了 Agent 的容錯能力。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>在您的開發流程中，是否遇過因為測試環境資料不一致而導致 Previews / PR 測試失敗？</strong> 如果能用 Neon 儲存層分支，為每個 PR 秒級複製一個包含真實資料的獨立資料庫，將對您的 CI/CD 流程帶來什麼改變？</li>
+                    <li><strong>當 AI Agent 開始具備自動修改資料庫結構（Schema Migration）的能力時，團隊該如何設計審查與回滾策略</strong>，以避免 AI 在生產環境造成災難性的資料結構損壞？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph Client ["應用程式與 Agent 層"]
+                                Agent["AI Agent (如 Replit Agent)"]
+                            end
+
+                            subgraph "Compute [無狀態運算層 (Stateless Postgres VM)]"
+                                PG["Modified Postgres Engine<br>(Stateless / Scale-to-Zero)"]
+                            end
+
+                            subgraph WritePath ["寫入路徑"]
+                                Safe["Safe-keeper Nodes (Rust)<br>(本機 SSD 寫入日誌快取)"]
+                            end
+
+                            subgraph ReadPath ["讀取路徑"]
+                                Page["Page Server (Rust)<br>(快取頁面 / 支援次毫秒級讀取)"]
+                            end
+
+                            subgraph Storage ["耐久儲存層"]
+                                S3["Cloud Object Storage (S3 / GCS)<br>(儲存基準檔案 / 支援低成本分支)"]
+                            end
+
+                            Agent -->|1. 發起 SQL 請求| PG
+                            PG -->|2. WAL 寫入| Safe
+                            Safe -->|3. 批次歸檔| S3
+                            PG -->|4. 讀取未命中時請求頁面| Page
+                            Page -->|5. 從快取或 S3 載入頁面| S3
+                            
+                            subgraph "Feature [核心優勢 (Branching & Scale)]"
+                                Branch["儲存層 Branching<br>(無痛 PR/實驗回滾)"]
+                                Zero["Scale to Zero<br>(無流量時運算資源為 0)"]
+                            end
+                            
+                            S3 --- Branch
+                            PG --- Zero
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A serverless database architecture diagram showing AI Agent connecting to Stateless Postgres VMs, which write WAL to Rust Safe-keeper nodes before archiving to S3, and read pages from Rust Page Servers caching S3 pages. It highlights features like Scale-to-Zero and Storage-level Branching.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk explains why traditional OLTP databases
+                            (especially the typical way Postgres is deployed) are no
+                            longer a good fit for the new wave of applications
+                            driven by AI agents, and how Databricks' Lakebase/Neon
+                            solves this by splitting Postgres into a cloud-native
+                            architecture with storage and compute separated.
+                        </p>
+                        <p>
+                            The speaker first explains why Lakebase/Neon is so
+                            popular among "coding AI agents": platforms like the
+                            Replit agent or Vercel v0 automatically create a
+                            database when they "auto-generate an app" for a user,
+                            and today over 80% of such databases are created
+                            automatically by agents rather than by a human manually.
+                            This produces a traffic pattern completely unlike
+                            traditional SaaS: huge numbers of short-lived databases,
+                            extremely bursty, environments spun up and torn down
+                            very quickly.
+                        </p>
+                        <p>
+                            He then reviews why Postgres became the most popular
+                            database: it's packed with features, gives developers a
+                            great "day 0" experience, and has spatial data, vectors,
+                            JSON, and other features built in — it holds up almost
+                            no matter how you design your schema at the start. That
+                            makes it the database engineers reach for almost by
+                            default when they start writing an app. But Postgres
+                            itself is a 40-year-old design; while some of its
+                            architectural decisions have "aged like fine wine" in
+                            terms of extensibility, they're actually quite dated and
+                            hard to manage from a cloud operations and maintenance
+                            standpoint — especially around high availability and
+                            storage management.
+                        </p>
+                        <p>
+                            He traces database architecture through its historical
+                            evolution: it started with "software installed on a
+                            single machine" of fixed size, which made it hard to
+                            adapt when you had lots of data but little compute
+                            (archival workloads) or lots of compute but little data.
+                            It then evolved into disaggregated architectures with
+                            storage and compute split apart, letting compute and
+                            storage use different node types and scale independently
+                            instead of being crammed onto the same machine. But if
+                            this approach relies on a closed, proprietary storage
+                            system, it turns into a data silo, and you still have to
+                            handle disk failures, erasure coding, and other
+                            complexity yourself — essentially the same problem
+                            object-storage engineers (building something like S3)
+                            are solving, just at a smaller scale, which amounts to
+                            reinventing the wheel.
+                        </p>
+                        <p>
+                            So the "next step" is to put data directly on object
+                            storage, letting every system share the same copy of
+                            data and handing responsibility for long-term durability
+                            to object storage. But object storage has one fatal
+                            flaw: latency is too high (on the order of hundreds of
+                            milliseconds on average), which is nowhere near good
+                            enough for the sub-millisecond reads and writes a
+                            transactional database wants. So their design is:
+                            logically wrap Postgres inside a movable, stateless VM,
+                            write the actual data to a layer of local SSDs
+                            (safe-keeper nodes), then batch-convert it into another
+                            format and write it to S3. On reads, a page-server layer
+                            caches whatever pages are needed — this both "smooths
+                            out" object storage's high latency and lets the cache
+                            carry the system through whenever object storage has a
+                            hiccup, achieving higher availability than the cloud
+                            storage API itself.
+                        </p>
+                        <p>
+                            In this architecture, Postgres itself is modified as
+                            little as possible, preserving its original transaction
+                            semantics and compatibility, while all
+                            high-availability, storage, and multi-tenancy management
+                            is handled by external Rust services. Postgres runs
+                            inside a Lambda-like VM, is stateless, and can be freely
+                            moved around and scaled vertically up or down in CPU and
+                            memory, also serving as a security boundary (since
+                            Postgres has a lot of extensions and carries real
+                            security risk). This approach lets them deliver several
+                            cloud-native capabilities that matter enormously for
+                            agents: true scale-to-zero (dropping compute to 0 when
+                            there's no traffic), fine-grained automatic vertical
+                            scaling (adding CPU/memory to a VM directly and
+                            live-migrating it in real time), and "branching" at the
+                            storage layer.
+                        </p>
+                        <p>
+                            The final section focuses on this "database branching"
+                            capability. Because they control storage, they can let a
+                            user or agent cheaply cut a branch off an existing
+                            database, run a schema migration or an experiment on it,
+                            and roll it back at any time. In traditional preview
+                            deployments, all previews typically share one database,
+                            which makes migrations extremely painful; with
+                            branching, you can open an independent branch for every
+                            PR or every experiment, test against real data, and
+                            never pollute the primary database. The Replit agent,
+                            for instance, opens a database branch for every single
+                            "turn" so it can roll back easily once execution
+                            finishes — which is also how they first hit their
+                            "thousand-branch limit," and later had to raise the cap
+                            to five thousand.
+                        </p>
+                        <p>
+                            Overall, this talk is making the point that AI agents
+                            bring database workloads that are massively short-lived
+                            and bursty and demand rapid experimentation and rollback
+                            — workloads that traditional Postgres deployment models
+                            can't withstand. What's needed instead is a new
+                            cloud-native OLTP architecture that turns Postgres into
+                            something that can be started and stopped freely,
+                            auto-scaled vertically, and split into separate storage
+                            and compute, with a high-availability, high-performance
+                            storage layer built on top of object storage — only then
+                            can it truly serve this generation of agent-driven
+                            applications.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/b1ND5zxrmWU?si=bZ_jzquBcc7k5-bA" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

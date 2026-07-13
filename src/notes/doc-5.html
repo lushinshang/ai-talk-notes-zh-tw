@@ -1,0 +1,1322 @@
+<div class="lightbox" id="doc-5" role="dialog" aria-modal="true" aria-label="AI System Design: From Idea to Production">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    AI System Design: From Idea to Production
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        AI 系統設計實戰：從概念到實際生產環境的完整框架
+                    </small>
+                </h3>
+                <p class="lb-sc">Apoorva Joshi, MongoDB</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本場演講介紹了 AI 系統設計從概念到部署上線的完整框架，並以「醫療保險理賠審查系統」為例，逐步解析整個設計流程。
+                </p>
+                <p><strong>1. 為什麼想清楚要建構什麼，比撰寫程式碼更重要</strong></p>
+                <p>
+                    Apoorva 首先指出，在 AI 能代勞寫程式碼的時代，最難的部分已不再是「寫程式碼」——而是如何想清楚要打造什麼，以及系統最初該如何設計。<br />
+                    對於側邊專案（Side Project），隨意寫寫就上線並無大礙；但一旦系統涉及真實商業利益且他人極度依賴時，純粹靠試錯（Trial and Error）來開發就會變得非常危險。
+                </p>
+                <p>
+                    她也引用了 Anthropic 和 OpenAI 的觀點：當前的核心技術門檻在於定義產品需求、系統設計和評測指標，而非具體的實作細節。
+                </p>
+                <p><strong>2. 整體框架：四大階段</strong></p>
+                <p>
+                    她提出了一個適用於任何 AI 系統的四階段框架：
+                </p>
+                <ol>
+                    <li>
+                        <p>產品需求（Product Requirements）</p>
+                    </li>
+                    <li>
+                        <p>
+                            系統設計（System Design，涵蓋資料、架構與設計模式）
+                        </p>
+                    </li>
+                    <li>
+                        <p>評測與監控（Evaluation &amp; Monitoring）</p>
+                    </li>
+                    <li>
+                        <p>
+                            最終優化（Final Optimization，涵蓋成本、延遲與可靠性）
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    這四個步驟是循序漸進且不斷疊代的：首先確定要解決什麼問題，接著設計資料與架構，然後量化評測結果並在發布後持續監控，最後——在準確度達到可接受水平後——才著手壓縮成本和延遲並提高穩定性。
+                </p>
+                <p><strong>3. 實戰案例：醫療保險理賠審查系統</strong></p>
+                <p>
+                    她以「醫療保險理賠審查」為端到端案例，展示了每個步驟的決策如何互相影響。
+                </p>
+                <ol>
+                    <li>
+                        產品需求：要解決什麼問題，為誰解決？
+                    </li>
+                </ol>
+                <p>
+                    首先，使用「商業問題聲明書」來定義範圍：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            使用者：保險公司的醫療理賠審查員
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            現狀：審查單一理賠案件平均需要 2 天，遠低於業界標準（常規理賠慢了 4 倍，緊急理賠慢了 12 倍）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            影響：延誤了病患接受關鍵治療的時間
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            不要預設解決方案：在此階段，不要說出「我們需要多 Agent 架構」或「我們需要聊天機器人」等話語
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    接著，收集商業與合規限制：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            病患資料必須保留在經核准的雲端環境內
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Only 只能使用該雲端環境內核准的模型
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            某些複雜案例，以及所有拒賠的決策，都必須由人類醫生或資深審查員確認（不允許完全自動化）
+                        </p>
+                    </li>
+                </ul>
+                <p>然後是效能要求：</p>
+                <ul>
+                    <li>
+                        <p>
+                            延遲要求（是否需要達到次秒級？）
+                        </p>
+                    </li>
+                    <li>
+                        <p>每月推論成本上限</p>
+                    </li>
+                    <li>
+                        <p>系統運作時間（Uptime）/ SLA 要求</p>
+                    </li>
+                </ul>
+                <p>
+                    最後，定義 AI 在產品中的角色：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            是「關鍵」還是「輔助」？在此例中是輔助，因為反正都有人類進行審查
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            系統是「被動觸發」還是「主動觸發」？此案例是被動的（只有在收到理賠申請時才觸發）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            自動化程度：由於必須引入人類審查，因此上限是「半自主（Semi-autonomous）」
+                        </p>
+                    </li>
+                </ul>
+                <p>並設定 1-2 個成功指標：</p>
+                <p>
+                    例如：<br />
+                    上線後 90 天內，將「緊急理賠案件」的平均處理時間從 2 貼縮短至 1 小時。<br />
+                    這個指標具體、可衡量、有時間限制，且直接與最初的商業痛點掛鉤。
+                </p>
+                <p><strong>4. 系統設計：資料策略與架構模式</strong></p>
+                <ol>
+                    <li>
+                        資料策略：資料來源、更新頻率與預處理
+                    </li>
+                </ol>
+                <p>她首先提出幾個核心問題：</p>
+                <ul>
+                    <li>
+                        <p>此應用程式需要什麼資料？</p>
+                    </li>
+                    <li>
+                        <p>我們是否有權限存取/能否真正取得這些資料？</p>
+                    </li>
+                    <li>
+                        <p>
+                            資料儲存在哪裡，格式如何？
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            原始格式可以直接使用嗎？需要什麼預處理？
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    對於理賠審查系統，需要三大資料來源：
+                </p>
+                <ul>
+                    <li>
+                        <p>臨床診斷指南</p>
+                    </li>
+                    <li>
+                        <p>保險公司的承保條款</p>
+                    </li>
+                    <li>
+                        <p>病患的理賠歷史紀錄</p>
+                    </li>
+                </ul>
+                <p>
+                    假設前兩者儲存在 Confluence / PDF 中，而理賠歷史紀錄儲存在 MongoDB 中。
+                </p>
+                <p>
+                    接著，定義資料更新頻率，以防系統基於過期資訊運作：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            臨床診斷指南：大約每年更新一次
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            承保條款：大約每季調整一次
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            病患理賠歷史紀錄：每次理賠審查時都會更新；若承諾在「1 小時內處理緊急理賠」，則至少需要每小時同步一次
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    接下來，思考資料處理與檢索：
+                </p>
+                <ul>
+                    <li>指南和條款是長文件：</li>
+                </ul>
+                <p>▫ 需要進行分塊（Chunking）與向量嵌入（Embedding）</p>
+                <p>
+                    ▫ 提取後設資料（Metadata，如手術名稱、診斷代碼、發布日期）
+                </p>
+                <p>▫ 以支援下游的向量搜尋或混合搜尋</p>
+                <ul>
+                    <li>
+                        病患歷史紀錄在 MongoDB 中已是結構化資料：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 在送入模型前，可能只需要進行 PII 去識別化
+                </p>
+                <p>檢索策略：</p>
+                <ul>
+                    <li>指南和條款：</li>
+                </ul>
+                <p>▫ 非常適合向量搜尋</p>
+                <p>
+                    ▫ 但由於涉及醫學術語與診斷代碼，需要搭配後設資料過濾或關鍵字搜尋 → 演變為「向量 + 結構化過濾」的混合搜尋
+                </p>
+                <ul>
+                    <li>
+                        病患紀錄：透過病患 ID / 姓名進行精確比對查詢即可
+                    </li>
+                </ul>
+                <ol start="2">
+                    <li>系統流程與 AI 設計模式</li>
+                </ol>
+                <p>她首先勾勒出端到端的流程：</p>
+                <ul>
+                    <li>
+                        <p>
+                            接收理賠申請與醫生的臨床筆記
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            檢索相關的臨床指南、承保條款與病患的歷史紀錄
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將這些內容連同 Prompt 指令一起送入 LLM
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            LLM 產生「審查建議：核准/拒賠 + 理由說明」
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            若為複雜案例或建議拒賠：進行強制性的人類審查（資深醫生/審查員）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            最終決定與理由寫回 MongoDB
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    接著，她將此流程對應到常見的 AI 架構模式：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            此系統顯然包含 RAG（檢索增強生成）組件：用外部知識（指南、條款）來增強 LLM
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            整個審查流程是一個「預設的控制流（Control Flow）」，而不是完全交給 Agent 自行判斷
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            部分行為也類似於「LLM 作為路由器 (LLM as Router)」：決定案例是否需要升級給人類（這也可以由另一個 LLM 來判定）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            明確引入人類在環（Human-in-the-Loop）：人類對複雜案例與拒賠決策擁有最終決定權
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    她強調：一開始不要直接採用複雜的多 Agent 架構——先設計「最簡單可行」的架構，進行評測後再逐步疊代。
+                </p>
+                <ol start="3">
+                    <li>使用者體驗與回饋管道</li>
+                </ol>
+                <p>
+                    在設計階段，也必須思考 UX 與回饋機制：
+                </p>
+                <p>她列出了一系列檢視問題：</p>
+                <ul>
+                    <li>
+                        <p>
+                            輸入是什麼？<br />
+                            → 理賠申請表/表單
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            輸出是什麼？<br />
+                            → 核准/拒賠決定 + 書面解釋
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            系統部署在哪裡？<br />
+                            → 可能嵌入在保險公司的內部網站中
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            觸發條件是什麼？<br />
+                            → 理賠案提交
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            人類的角色是什麼？<br />
+                            → 在指定情況下審查 AI 的建議並做出最終決策
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            系統如何解釋自己？<br />
+                            → 透過引用連結，指出參考了哪項臨床指南或承保條款
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            如何收集使用者回饋？<br />
+                            → 審查員可以覆寫 AI 的判定並記錄原因，也可以標記不正確/不相關的引用，這有助於發現幻覺（Hallucination）
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    此步驟確保系統不僅僅是個模型 API，而是真正融入了既有工作流，並具備明確的改進管道。
+                </p>
+                <p><strong>5. 評測與監控：不只是準確度</strong></p>
+                <p>
+                    她將評測劃分為「上線前」與「上線後」：
+                </p>
+                <ul>
+                    <li>
+                        <p>評測（Evaluation）：離線 / 上線前</p>
+                    </li>
+                    <li>
+                        <p>監控（Monitoring）：線上 / 上線後</p>
+                    </li>
+                </ul>
+                <ol>
+                    <li>
+                        護欄（Guardrails）：為什麼 LLM 時代特別需要護欄
+                    </li>
+                </ol>
+                <p>
+                    因為 LLM 是一個機率系統，可能會出錯、捏造事實甚至產生有害內容，因此需要明確定義「可接受行為的邊界」並偵測違規行為。
+                </p>
+                <ul>
+                    <li>輸入護欄：</li>
+                </ul>
+                <p>
+                    ▫ 偵測無效、不相關或有害的輸入
+                </p>
+                <p>
+                    ▫ 例如，輸入「寫一首詩」與理賠系統無關，應直接拒絕
+                </p>
+                <ul>
+                    <li>輸出護欄：</li>
+                </ul>
+                <p>
+                    ▫ 偵測無效、錯誤、幻覺或有害的輸出
+                </p>
+                <p>
+                    ▫ 在理賠範例中，沒有附帶引用來源的審查決定即視為無效（缺失引用）
+                </p>
+                <ol start="2">
+                    <li>設計評測指標</li>
+                </ol>
+                <p>
+                    她將指標分類如下：
+                </p>
+                <ul>
+                    <li>護欄相關：</li>
+                </ul>
+                <p>
+                    ▫ 輸入端：理賠拒絕率（因違反輸入規則而被阻擋的比例）
+                </p>
+                <p>
+                    ▫ 輸出端：缺失引用率（沒有附帶引用的輸出比例）
+                </p>
+                <ul>
+                    <li>回答品質：</li>
+                </ul>
+                <p>
+                    ▫ 真實度（Faithfulness）：核准/拒賠判斷是否確實基於檢索到的指南和條款，而非模型憑空猜測
+                </p>
+                <ul>
+                    <li>
+                        領域/應用特定指標：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 理賠系統的核心是「處理時間」，因此將其納入評測
+                </p>
+                <ul>
+                    <li>系統健康指標：</li>
+                </ul>
+                <p>
+                    ▫ Token 成本、Token 使用量、對話輪次，或「每次審查建議的成本」等
+                </p>
+                <ol start="3">
+                    <li>監控：上線後要觀察什麼</li>
+                </ol>
+                <p>
+                    實際進入生產環境後，除了繼續追蹤上述指標外，還可以觀察一些隱性訊號來判斷產品是否真正發揮作用：
+                </p>
+                <ul>
+                    <li>
+                        人工覆寫率（Override Rate）：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 人類推翻 AI 建議的頻率。覆寫率過高代表系統品質不佳，需要調查
+                </p>
+                <ul>
+                    <li>
+                        人類審查 AI 建議所花費的時間：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 如果時間持續增加，可能代表輸出過於冗長、混亂或難以信任
+                </p>
+                <p>
+                    這些都是評估產品實際健康狀況的代理指標（Proxy Metrics）。
+                </p>
+                <p><strong>6. 優化：從「能跑」到「跑得好」</strong></p>
+                <p>
+                    即便準確度看起來可接受，仍然不能立刻部署上線：<br />
+                    在真實世界中，成本、延遲與可靠性都是硬約束。
+                </p>
+                <p>她依序討論了三個優化領域。</p>
+                <ol>
+                    <li>
+                        準確度優化：將最關鍵的資訊塞入 Context
+                    </li>
+                </ol>
+                <p>
+                    核心思想是優化真正進入 LLM 的上下文內容。
+                </p>
+                <p>適用於理賠系統的技術包括：</p>
+                <ul>
+                    <li>
+                        <p>
+                            Prompt 工程：設計清晰、具體且可測試的 Prompt
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            重排（Reranking）：重新調整檢索文件的順序，讓最相關的內容排在最前面，讓 LLM 先看到關鍵點
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            記憶（Memory）：病患歷史紀錄已存在 MongoDB 中，可進一步考慮跨 Session 需要持久化哪些資料
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    如果是模型行為出錯而非資料/編排問題，也可以考慮微調（Fine-tuning）。
+                </p>
+                <ol start="2">
+                    <li>成本與延遲優化</li>
+                </ol>
+                <p>
+                    她列出了一些常用技術，並指出對理賠系統特別有用的幾項：
+                </p>
+                <ul>
+                    <li>語意快取（Semantic Caching）：</li>
+                </ul>
+                <p>
+                    ▫ 當類似案例進來時，使用語意相近的歷史結果來加速決策
+                </p>
+                <ul>
+                    <li>批次處理（Batch Processing）：</li>
+                </ul>
+                <p>
+                    ▫ 一次處理多筆理賠，以減少 API 開銷和排隊時間
+                </p>
+                <ol start="3">
+                    <li>可靠性優化</li>
+                </ol>
+                <p>
+                    大多數技術圍繞在處理 API 失敗與模型不穩定，如重試策略與降級路徑（Fallback Paths）。
+                </p>
+                <p>
+                    她特別提及結構化輸出（Structured Outputs）：<br />
+                    強迫模型輸出固定的 Schema（如 JSON），內含決策結果與引用清單，以確保下游系統能穩定解析並儲存。
+                </p>
+                <p><strong>7. 最終核心結論</strong></p>
+                <p>
+                    最後，她總結了幾點她認為最重要的觀念：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            在 AI 幫忙寫程式碼之前，產品需求的思考必須先行。現在最難的是「產品規格（Product Spec）」，而不是程式碼。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            你的延遲預算、成本上限，以及合規與商業限制，將決定後續的所有架構與工具選擇，因此在最一開始就要定案。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            設計能滿足需求的最簡單系統，先建立並評測它，然後根據實際出錯的地方進行優化——而不是從第一天就過度設計（Over-engineering）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            從第一天起就將評測設計進去；你無法改進你沒有測量的東西。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            她提供了《GenAI Cookbook》作為延伸閱讀，內含更多檢索技術、Agentic 模式，以及評測與優化的實戰範例。
+                        </p>
+                    </li>
+                </ol>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「定義規格與評測」成為新時代工程師的核心門檻</strong>：隨著 AI 在撰寫程式碼（Implementation）上變得極其廉價，軟體工程的難點已轉移到前期的系統規格定義（Product Spec）與系統架構設計。如果沒有想清楚商業合規限制與效能預算，直接盲目撰寫程式碼或堆疊 Prompt，只會產生無法在實際生產環境運行的危險系統。</li>
+                    <li><strong>混合式檢索架構是醫療等嚴謹領域的標配</strong>：在保險或醫療等高度受監管的領域，單純的向量搜尋（Vector Search）容易因為專有名詞或診斷代碼而失準。必須結合「結構化過濾（Structured Filtering）」與「關鍵字搜尋」進行混合搜尋（Hybrid Search），並透過 PII 去識別化後再送入模型，以兼顧隱私與精確度。</li>
+                    <li><strong>以代理指標（Proxy Metrics）監控真實人機協作效率</strong>：在有「人類在環（Human-in-the-Loop）」的半自主系統中，離線準確度並不代表全部。我們必須監控上線後的兩個關鍵隱性指標：人工覆寫率（Override Rate）與人類審查耗時。覆寫率過高代表 AI 生成品質不佳，審查耗時過長則代表 AI 解釋不夠清晰或難以信任，這兩者是衡量系統真實價值的關鍵。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>如果要在您的企業中為特定業務（如授信審查或法務合規審查）設計一套類似的人機協作系統，您會如何定義「輸入與輸出護欄（Guardrails）」？</strong> 哪些不相關或高風險的輸入必須在第一時間被阻擋？</li>
+                    <li><strong>當 AI 系統的回答品質（Faithfulness）達到瓶頸時，您的團隊會優先選擇 Prompt 工程、重排（Reranking），還是微調（Fine-tuning）？</strong> 該如何評估這些手段的成本效益比？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            User["病患/醫院 (Claim Submission)"] -->|1. 提交理賠案| Trigger["系統觸發器 (Reactive Trigger)"]
+                            
+                            subgraph DataRetrieval ["資料檢索與去識別化"]
+                                Trigger -->|2. 檢索| DB["MongoDB (病患紀錄)"]
+                                Trigger -->|2. 檢索| KB["Confluence / PDF (臨床指南/承保條款)"]
+                                DB -->|PII 去識別化| Context["LLM Context 建立"]
+                                KB -->|向量 & 結構化混合搜尋| Context
+                            end
+
+                            subgraph LLMEval ["LLM 推理與路由護欄"]
+                                Context -->|3. Prompt + Context| LLM["LLM (理賠判定)"]
+                                LLM -->|4. 結構化輸出 JSON| Guard["輸出護欄 (Guardrails)<br>檢查決策與引用"]
+                                Guard -->|5. 路由決策| Route{"是否拒賠或為複雜案例？"}
+                            end
+
+                            subgraph DecisionFlow ["決策與儲存"]
+                                Route -->|Yes| Human["人類審查員 (Human-in-the-Loop)<br>資深理賠人員/醫生"]
+                                Route -->|No| Auto["自動核准"]
+                                Human -->|最終決定| Write["寫回資料庫 MongoDB"]
+                                Auto -->|最終決定| Write
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A system architecture diagram for a health-insurance claims review system. The flow shows Claim Submission triggering retrieval from MongoDB (patient records with PII anonymization) and PDFs (guidelines/policies using hybrid search) into LLM Context. The LLM outputs JSON, goes through output guardrails, and routes complex/denial cases to a human-in-the-loop reviewer before writing the final decision back to MongoDB.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk covers a framework for AI system design from
+                            idea to production, walking through the whole process
+                            using a "health-insurance claims review system" as the
+                            example.
+                        </p>
+                        <p>
+                            1. Why thinking clearly about what to build matters more
+                            than writing code
+                        </p>
+                        <p>
+                            Apoorva starts by pointing out that in the age of AI
+                            writing code, the hard part is no longer "writing the
+                            code" — it's figuring out what to build and how to
+                            design the system in the first place.<br />
+                            A casual "wipe code &amp; ship" approach is fine for
+                            messing around on a side project, but once a system
+                            carries real stakes and other people depend on it,
+                            relying purely on trial and error becomes dangerous.
+                            [0:57–1:19]
+                        </p>
+                        <p>
+                            She also cites a view from Anthropic / OpenAI:<br />
+                            The real technical bar now lies in defining product
+                            requirements, system design, and evaluation criteria —
+                            not implementation details. [1:30–1:41]
+                        </p>
+                        <p>2. The overall framework: 4 stages</p>
+                        <p>
+                            She lays out a four-stage framework for thinking about
+                            any AI system: [1:49–2:24]
+                        </p>
+                        <ol>
+                            <li>
+                                <p>Product Requirements</p>
+                            </li>
+                            <li>
+                                <p>
+                                    System Design (data, architecture, design
+                                    patterns)
+                                </p>
+                            </li>
+                            <li>
+                                <p>Evaluation &amp; Monitoring</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Final Optimization (cost, latency, reliability)
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            These four steps are sequential yet iterative: first
+                            nail down what problem you're solving, then design the
+                            data and architecture, then quantify results and keep
+                            monitoring after launch, and finally — once accuracy is
+                            acceptable — squeeze down cost and latency and improve
+                            stability.
+                        </p>
+                        <p>
+                            3. Worked example: the health-insurance claims review
+                            system
+                        </p>
+                        <p>
+                            She uses "health-insurance claims review" as an
+                            end-to-end example, to show how the decisions at each
+                            step affect one another. [2:42–3:06]
+                        </p>
+                        <ol>
+                            <li>
+                                Product requirements: what's the problem, and who
+                                are we solving it for
+                            </li>
+                        </ol>
+                        <p>
+                            First, scope things with a "business problem statement":
+                            [3:45–5:06]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Users: the insurance company's medical claims
+                                    reviewers
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Current state: reviewing a single claim takes 2
+                                    days on average, far slower than the industry
+                                    standard (4x slower for routine claims, 12x for
+                                    urgent ones)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Impact: delays patients from receiving critical
+                                    treatment
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Don't presuppose the solution: at this stage,
+                                    you don't say things like "we need multi-agent"
+                                    or "we need a chatbot"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Next, gather business and compliance constraints:
+                            [5:10–6:06]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Patient data must stay within an approved cloud
+                                    environment
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Only models approved for that cloud environment
+                                    may be used
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Certain complex cases, and every denial
+                                    decision, must be confirmed by a human physician
+                                    or senior reviewer (full automation is not
+                                    allowed)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Next come performance requirements: [6:14–6:26]</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Latency requirements (does it need to be
+                                    sub-second?)
+                                </p>
+                            </li>
+                            <li>
+                                <p>A monthly inference cost cap</p>
+                            </li>
+                            <li>
+                                <p>Uptime / SLA requirements</p>
+                            </li>
+                        </ul>
+                        <p>
+                            Finally, define AI's "role" in the product: [6:31–7:23]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Is it "critical" or "assistive"? Here it's
+                                    assistive, since a human is already reviewing
+                                    anyway
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Is the system "reactive" or "proactive"? This
+                                    example is reactive (it only triggers once a
+                                    claim comes in)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Degree of automation: because mandatory human
+                                    review is in place, the ceiling here is
+                                    "semi-autonomous"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>And set 1-2 success metrics: [7:28–8:03]</p>
+                        <p>
+                            Example:<br />
+                            Within 90 days of launch, cut the average processing
+                            time for "urgent claims" from 2 days to 1 hour.<br />
+                            This metric is concrete, measurable, time-bound, and
+                            maps directly back to the original business pain point.
+                        </p>
+                        <p>
+                            4. System design: data strategy and architecture
+                            patterns
+                        </p>
+                        <ol>
+                            <li>
+                                Data strategy: sources, update frequency,
+                                preprocessing
+                            </li>
+                        </ol>
+                        <p>She starts with a few core questions: [8:41–8:58]</p>
+                        <ul>
+                            <li>
+                                <p>What data does this application need?</p>
+                            </li>
+                            <li>
+                                <p>Do we have access / can we actually get it?</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Where does the data live, and what does it look
+                                    like?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Can the raw format be used directly? What
+                                    processing does it need?
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            For the claims system, three major data sources are
+                            needed: [8:58–9:29]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Clinical guidelines</p>
+                            </li>
+                            <li>
+                                <p>The insurer's coverage policies</p>
+                            </li>
+                            <li>
+                                <p>The patient's claims history</p>
+                            </li>
+                        </ul>
+                        <p>
+                            Assume the first two live in Confluence / PDFs, while
+                            claims history is stored in MongoDB.
+                        </p>
+                        <p>
+                            Next, define update frequency, so the system doesn't end
+                            up working off stale information: [10:11–10:36]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Clinical guidelines: updated roughly once a year
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Coverage policies: adjusted roughly once a
+                                    quarter
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Patient claims history: updated every time a
+                                    claim is reviewed; if you've promised to
+                                    "process urgent claims within 1 hour," you need
+                                    at least hourly syncing
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Next, think through data processing and retrieval:
+                            [10:42–12:07]
+                        </p>
+                        <ul>
+                            <li>Guidelines and policies are long documents:</li>
+                        </ul>
+                        <p>▫ Need to be chunked and embedded</p>
+                        <p>
+                            ▫ Extract metadata (e.g., procedure name, diagnosis
+                            code, publication date)
+                        </p>
+                        <p>▫ To support vector search / hybrid search downstream</p>
+                        <ul>
+                            <li>
+                                Patient claims history is already structured in
+                                MongoDB:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Probably just needs PII removed before being fed to
+                            the model
+                        </p>
+                        <p>On retrieval strategy: [11:20–12:07]</p>
+                        <ul>
+                            <li>Guidelines and policies:</li>
+                        </ul>
+                        <p>▫ Very well suited to vector search</p>
+                        <p>
+                            ▫ But because of medical terminology / diagnosis codes,
+                            it needs to be paired with metadata filters or keyword
+                            search → this evolves into a "vector + structured
+                            filtering" hybrid search
+                        </p>
+                        <ul>
+                            <li>
+                                Patient records: an exact-match query on patient ID
+                                / name is enough
+                            </li>
+                        </ul>
+                        <ol start="2">
+                            <li>System flow and AI design patterns</li>
+                        </ol>
+                        <p>She first sketches an end‑to‑end flow: [12:42–13:34]</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Receive the claim application and the
+                                    physician's clinical notes
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Retrieve the relevant clinical guidelines,
+                                    coverage policies, and the patient's past
+                                    records
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Send that content plus prompt instructions into
+                                    the LLM together
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The LLM produces a "recommendation: approve/deny
+                                    + rationale"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If it's a complex case or the recommendation is
+                                    denial: mandatory human review (senior physician
+                                    / reviewer)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The final decision and rationale are written
+                                    back to MongoDB
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She then maps this flow against common AI architecture
+                            patterns: [14:10–17:27]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    This system definitely has a RAG component:
+                                    augmenting the LLM with external knowledge
+                                    (guidelines, policies)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The whole review process is a "pre-designed
+                                    control flow," not something left entirely to an
+                                    agent's own judgment
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Part of the behavior also resembles "LLM as
+                                    router": deciding whether a case needs to be
+                                    escalated to a human (which can itself be judged
+                                    by another LLM)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    There's clearly a human in the loop: humans own
+                                    the decisions on complex cases and all denials
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She stresses: don't jump straight to a multi-agent setup
+                            at the start — design the "simplest workable"
+                            architecture first, evaluate it, and iterate from there.
+                            [12:16–12:37]
+                        </p>
+                        <ol start="3">
+                            <li>User experience and feedback channels</li>
+                        </ol>
+                        <p>
+                            During the design phase, you also need to think about UX
+                            and feedback: [17:30–19:30]
+                        </p>
+                        <p>She runs through a series of checklist questions:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    What's the input?<br />
+                                    → A claim application / form
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    What's the output?<br />
+                                    → An approve/deny decision + a written
+                                    explanation
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Where does the system live?<br />
+                                    → Possibly embedded in the insurer's internal
+                                    website
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    What's the trigger condition?<br />
+                                    → A claim is submitted
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    What's the human's role?<br />
+                                    → Review the AI's recommendation and make the
+                                    final call in specified situations
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    How does the system explain itself?<br />
+                                    → Through citations pointing to which clinical
+                                    guideline / coverage policy was referenced
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    How is user feedback collected?<br />
+                                    → Reviewers can override the AI's verdict and
+                                    record a reason, and can also flag
+                                    incorrect/irrelevant citations, which helps
+                                    surface hallucination
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This step ensures the system isn't just a "model API,"
+                            but is genuinely woven into the existing workflow, with
+                            a clear channel for improvement.
+                        </p>
+                        <p>5. Evaluation and monitoring: more than just accuracy</p>
+                        <p>
+                            She splits things into "before launch" and "after
+                            launch": [20:56–21:08]
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Evaluation: offline / pre‑launch</p>
+                            </li>
+                            <li>
+                                <p>Monitoring: online / post‑launch</p>
+                            </li>
+                        </ul>
+                        <ol>
+                            <li>
+                                Guardrails: why the LLM era needs them especially
+                            </li>
+                        </ol>
+                        <p>
+                            Because an LLM is a probabilistic system that can
+                            produce errors, make things up, or even generate harmful
+                            content, you need to clearly define the "boundary of
+                            acceptable behavior" and detect violations.
+                            [21:12–21:41]
+                        </p>
+                        <ul>
+                            <li>Guardrails on input: [21:43–22:00]</li>
+                        </ul>
+                        <p>
+                            ▫ The goal is to detect invalid, irrelevant, or harmful
+                            input
+                        </p>
+                        <p>
+                            ▫ For example, "write me a poem" is irrelevant input for
+                            a claims system and should be rejected outright
+                        </p>
+                        <ul>
+                            <li>Guardrails on output: [22:00–22:20]</li>
+                        </ul>
+                        <p>
+                            ▫ Detect invalid, incorrect, hallucinated, or harmful
+                            output
+                        </p>
+                        <p>
+                            ▫ In the claims example, a decision with no cited source
+                            counts as invalid (missing citation)
+                        </p>
+                        <ol start="2">
+                            <li>Designing evaluation metrics</li>
+                        </ol>
+                        <p>
+                            She breaks metrics into a few categories: [22:20–23:24]
+                        </p>
+                        <ul>
+                            <li>Guardrail-related:</li>
+                        </ul>
+                        <p>
+                            ▫ Input: claim rejection rate (the share blocked for
+                            violating input rules)
+                        </p>
+                        <p>
+                            ▫ Output: missing citation rate (the share of output
+                            with no citation attached)
+                        </p>
+                        <ul>
+                            <li>Answer quality:</li>
+                        </ul>
+                        <p>
+                            ▫ Faithfulness: whether the approve/deny call is
+                            actually grounded in the retrieved guidelines and
+                            policies, rather than the model just guessing
+                        </p>
+                        <ul>
+                            <li>
+                                Domain-/application-specific metrics: [23:24–23:36]
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ The core of a claims system is "processing time," so
+                            it's folded into evaluation
+                        </p>
+                        <ul>
+                            <li>System health metrics: [23:36–23:56]</li>
+                        </ul>
+                        <p>
+                            ▫ Token cost, token usage, number of conversation turns,
+                            or "cost per recommendation," etc.
+                        </p>
+                        <ol start="3">
+                            <li>Monitoring: what to watch after launch</li>
+                        </ol>
+                        <p>
+                            Once actually in production, besides continuing to track
+                            the metrics above, you can also watch some implicit
+                            signals to judge whether the product is really helping:
+                            [24:00–25:08]
+                        </p>
+                        <ul>
+                            <li>
+                                How often humans override the AI's recommendation
+                                (override rate):
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Too high indicates the system's quality isn't good
+                            enough and needs investigating
+                        </p>
+                        <ul>
+                            <li>
+                                How long humans spend reviewing the AI's
+                                recommendation:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ If it keeps growing, the output may be too long, too
+                            messy, or hard to trust
+                        </p>
+                        <p>
+                            These all serve as proxies for the real health of the
+                            product.
+                        </p>
+                        <p>6. Optimization: from "it works" to "it works well"</p>
+                        <p>
+                            Even once accuracy looks acceptable, you still can't
+                            immediately say "ship to production": [25:12–25:37]<br />
+                            In the real world, cost, latency, and reliability become
+                            hard constraints.
+                        </p>
+                        <p>She discusses three areas of optimization in turn.</p>
+                        <ol>
+                            <li>
+                                Accuracy optimization: packing the most critical
+                                information into context
+                            </li>
+                        </ol>
+                        <p>
+                            The core idea: optimize whatever content actually makes
+                            it into the LLM's context. [25:40–26:20]
+                        </p>
+                        <p>Techniques that apply in the claims example include:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Prompt engineering: designing clear, specific,
+                                    testable prompts
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Reranking: reordering retrieved documents so the
+                                    most relevant content comes first, letting the
+                                    LLM see the key points first
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    "Memory": patient history is already stored in
+                                    MongoDB, so you can further consider what other
+                                    cross-session data needs to be persisted
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            If the problem is "model behavior" rather than
+                            data/orchestration, fine‑tuning is also worth
+                            considering (she only touches on this briefly, back in
+                            the patterns section). [15:42–15:58]
+                        </p>
+                        <ol start="2">
+                            <li>Cost &amp; Latency optimization</li>
+                        </ol>
+                        <p>
+                            She lists some common techniques and points out a few
+                            that are especially useful for the claims system:
+                            [26:36–26:54]
+                        </p>
+                        <ul>
+                            <li>Semantic caching:</li>
+                        </ul>
+                        <p>
+                            ▫ When a similar case comes in, use "semantically close"
+                            past results to speed up the decision
+                        </p>
+                        <ul>
+                            <li>Batch processing:</li>
+                        </ul>
+                        <p>
+                            ▫ Process multiple claims at once, reducing API overhead
+                            and queueing time
+                        </p>
+                        <ol start="3">
+                            <li>Reliability optimization</li>
+                        </ol>
+                        <p>
+                            Most techniques revolve around handling API failures /
+                            model instability, such as retry strategies and fallback
+                            paths. [26:54–27:13]
+                        </p>
+                        <p>
+                            She specifically calls out structured outputs:<br />
+                            Force the model to output a fixed schema (e.g., JSON)
+                            containing the decision result and a list of citations,
+                            ensuring downstream systems can parse and store it
+                            reliably.
+                        </p>
+                        <p>7. A few final key conclusions</p>
+                        <p>
+                            In closing, she sums up a few ideas she considers most
+                            important: [27:17–28:34]
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Thinking through product requirements has to
+                                    happen before AI writes any code at all. What's
+                                    hard now is the "product spec," not the code.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Your latency budget, cost ceiling, and
+                                    regulatory and business constraints will shape
+                                    every architecture and tooling choice that
+                                    follows, so nail them down at the very start.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Design the simplest system that meets the
+                                    requirements, build it and evaluate it first,
+                                    then optimize based on where it's actually
+                                    failing — rather than over‑engineering from day
+                                    one.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Design evaluation in from day one; you can't
+                                    improve what you don't measure.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    She offers a GenAI Cookbook as further reading,
+                                    containing more retrieval techniques, agentic
+                                    patterns, and worked examples of evaluation and
+                                    optimization.
+                                </p>
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=T0HhO4YtTfE" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

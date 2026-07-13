@@ -1,0 +1,1087 @@
+<div class="lightbox" id="doc-3" role="dialog" aria-modal="true" aria-label="AI Attribution: Measuring What AI Actually Did">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    AI Attribution: Measuring What AI Actually Did
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        AI 歸因工程：量化 AI 在產品中的實質貢獻
+                    </small>
+                </h3>
+                <p class="lb-sc">Shopify</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場來自 Shopify 的演講主要探討：不要只看使用者是否使用了 AI，而要量化 AI 產生的內容有多少被保留下來並創造了真實價值，以及如何在產品內實作這套評估機制。
+                </p>
+                <p><strong>為什麼「AI 的實質貢獻」如此難以量化？</strong></p>
+                <p>
+                    講者在 Shopify 負責商家商店建立與引導（Onboarding）流程。過去，他們使用「里程碑」來衡量成功——例如新增第一個商品、首次更換佈景主題或首次公開商店。
+                </p>
+                <p>
+                    但現在有了 AI 助理 Sidekick，AI 協助了許多事情——自動創建商品、修改佈景主題、設定支付方式。因此，每當商家達成一個里程碑，新問題就隨之而來：這到底是 AI 促成的，還是沒有 AI 也一樣會發生？
+                </p>
+                <p>大多數團隊只測量了兩個層面：</p>
+                <ul>
+                    <li>
+                        <p>
+                            使用率（Usage）：AI 是否被開啟、發送了多少訊息、進行了多少次 Session。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            採納率（Acceptance Rate）：是否點擊了「套用建議」。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    問題在於，這些指標只發生在「使用 AI 的當下」，無法告訴你 AI 產生的內容事後是否真正保留在產品中，更不用說它是否帶來了好的業務成效。
+                </p>
+                <p>
+                    因此，她提出了一個稱為「證據階梯（Evidence Ladder）」的概念：
+                </p>
+                <ol>
+                    <li>
+                        <p>使用（Usage）：開啟與互動。</p>
+                    </li>
+                    <li>
+                        <p>採納（Acceptance）：點擊接受/套用。</p>
+                    </li>
+                    <li>
+                        <p>
+                            留存（Retention）：AI 生成的內容在長期內是否被保留。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            成效（Outcomes）：留存的內容是否帶來更好的業務成果（如銷量增加）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            增量效應（Incrementality）：如果沒有 AI，這些成果是否依然會發生。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    階梯爬得越高，就越接近 AI 的真正價值，但同時也越難量化與測量。
+                </p>
+                <p><strong>歸因工程：將「AI 輸出」與「最終成果」相連結</strong></p>
+                <p>
+                    她提出了一個 AI 歸因框架，核心概念是：將「AI 所產生的內容」與「使用者最終儲存的內容」進行一對一比對與分類。
+                </p>
+                <p>首先，區分兩種任務類型：</p>
+                <ul>
+                    <li>
+                        <p>
+                            確定性任務（Deterministic）：例如開關設定或啟用某個欄位，有明確的對錯之分。這類任務適合評估「完全歸因」（AI 做了或沒做）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            非確定性/創意任務（Non-deterministic / Creative）：如文案、版面配置、配色等，沒有唯一正確答案。這類任務更適合以「部分歸因」來理解（AI 提供草稿，使用者編輯後保留）。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    針對創意任務，她將結果分為四種狀態：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            完全歸因（Attributed）：最終儲存的內容與 AI 推薦的完全一致。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            輔劇生成（Assisted）：最終內容是在 AI 輸出的基礎上進行編輯修改。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            放棄使用（Abandoned）：AI 給出建議，但最終被丟棄不用。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            手動輸入（Manual）：整個欄位的填寫完全與 AI 無關。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    她特別強調：「輔助生成（Assisted）的意義非常重大」。對許多人來說，AI 的價值在於消除對著空白頁的焦慮，而不是完全自動化。使用者可能對品牌語調或產品特色已有自己的想法，只是需要一個起點來進行修改。
+                </p>
+                <p>
+                    因此，如果你把「完全自動化」當作成功的唯一標準，你將會遺漏 AI 提供的真實「鷹架（Scaffolding）」效應：協助使用者跨出第一步，然後讓他們自己完成剩下工作。
+                </p>
+                <p><strong>這在真實產品中要如何實作？</strong></p>
+                <p>
+                    以 Sidekick 輔助「新增商品」為例：AI 生成了三個欄位——標題、描述、圖片。<br />
+                    你必須在「欄位層級」進行歸因分析，而不是只看 Sidekick 會話是否被打開。
+                </p>
+                <p>例如：</p>
+                <ul>
+                    <li>
+                        <p>
+                            標題被原封不動接受 → 完全歸因（Attributed）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            描述被編輯與儲存 → 輔助生成（Assisted）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            圖片被直接拒絕、未使用 → 放棄使用（Abandoned）
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    一旦將其拆解到欄位層級，就能在大規模數據中看清 AI 的真實表現：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            AI 在哪些欄位表現優異（大多被直接保留或微調）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            哪些欄位常被捨棄（高放棄率，代表優化的優先權）
+                        </p>
+                    </li>
+                </ul>
+                <p>她發現：</p>
+                <ul>
+                    <li>
+                        <p>
+                            SEO 類型的欄位（如網頁描述 Meta Description）通常會被直接採納，因為商家對此沒有強烈的個人主觀意見。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            像價格和供應商等欄位幾乎都是手動輸入，因為商家非常清楚要填入什麼——不需要勉強 AI 介入。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            創意欄位（如標題和商品描述）的完全歸因率不一定高，但「輔助生成率（Assisted Rate）」非常高——這意味著 AI 非常適合作為「草稿產生器」。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>技術細節：如何判定「相似到足以算作 AI 的實質協助」</strong>
+                </p>
+                <p>
+                    關鍵挑戰在於：什麼算作「編輯（Edit）」，而非「重新撰寫（Rewrite）」？<br />
+                    她以商品標題為例：
+                </p>
+                <ul>
+                    <li>
+                        <p>AI 產生：Handcrafted Ceramic Mug Ocean Blue 12 oz.</p>
+                    </li>
+                    <li>
+                        <p>實際儲存：Ocean Blue Ceramic Mug</p>
+                    </li>
+                </ul>
+                <p>
+                    使用不同的相似度演算法會得出完全不同的結論：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            文字編輯距離（Levenshtein）：可能判定為 64% 重新撰寫 → 接近手動輸入
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Token 重疊度（Token Overlap）：7 個字中保留了 4 個 → 更像是輔助生成
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            向量嵌入相似度（Vector Embedding Similarity）：語意上幾乎完全一致 → 可視為完全歸因
+                        </p>
+                    </li>
+                </ul>
+                <p>她的結論是：</p>
+                <ul>
+                    <li>
+                        <p>沒有「單一正確答案」</p>
+                    </li>
+                    <li>
+                        <p>
+                            結構化欄位可以使用簡單的 Token 重疊度
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            自由文字欄位則更適合使用向量嵌入相似度
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            核心在於：在你的產品情境中，「選擇哪種評估方法與設定門檻值」正是你定義「多相似才算 AI 做出貢獻」的依據
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>冰山隱喻：一張乾淨的歸因表，背後是堆積如山的工程挑戰</strong>
+                </p>
+                <p>
+                    從資料工程的角度出發，她強調歸因表只是「冰山一角」，底層有大量繁瑣的工作：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            拼接分散在不同系統中的事件：AI 推薦、管理後台操作、後端儲存事件，每個事件都有自己的 ID、Schema 與延遲。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            決定測量粒度：評估單位應該是 Session、整個欄位，還是單次的建議？太粗糙會失去細節，太細微則只是在計算「編輯中的編輯」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            決定評估的時間窗口：現在看起來被採納的內容，可能在 7 天後被修改並拋棄。你選擇的觀察窗口實際上就定義了你的指標。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            權限指派/功勞歸屬（Credit Assignment）：如果同一個欄位與 AI 進行了多次互動，該算最後一次，還是第一次幫忙破冰的建議？
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            去重處理（Deduplication）：同一個動作可能會在多個事件流中重複出現，如果不處理，AI 的貢獻將被重複計算很多次。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    她補充道，這些資料管道與設計決策是資料工程師工作中非常重要但並不耀眼的部分，但它們是做好歸因的必要前提。
+                </p>
+                <p>
+                    <strong>完全自動化 vs. 部分自動化：目標不一定是完全取代人類</strong>
+                </p>
+                <p>
+                    許多人的直覺是「自動化程度越高越好」。<br />
+                    但她引用了一項關於 AI 自動化經濟學的研究，指出：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            AI 的成本曲線是「凸的（Convex）」：從平庸做到相當不錯相對容易且便宜；但從相當不錯提升到近乎完美，成本會呈指數級暴增。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            對於許多複雜的多步驟任務，終局實際上是「人機協作」，而非 AI 完全接管。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            低複雜度的任務更容易走向完全自動化；而高複雜度的任務在未來很長一段時間內仍會保留 Human-in-the-Loop（人類在環）。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    因此，對於像商品描述這樣的工作，明智的策略是：<br />
+                    由 AI 提供一個符合品牌調性的草稿，並讓有自己想法的商家進行編輯——而不是盲目追求每次都一步到位產生完美內容。
+                </p>
+                <p>
+                    在她看來，輔助生成（Assisted）不是二等狀態——它很可能就是長期的最終平衡狀態。
+                </p>
+                <p><strong>指標陷阱：古德哈特定律與防護網指標</strong></p>
+                <p>
+                    一旦將歸因率變成 KPI，產品團隊自然會尋找方法來「灌水」：
+                </p>
+                <ul>
+                    <li>
+                        <p>預設直接顯示 AI 生成的內容</p>
+                    </li>
+                    <li>
+                        <p>將手動輸入的路徑深埋在 UI 中</p>
+                    </li>
+                    <li>
+                        <p>
+                            在介面中強烈推送 AI 的輸出
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這些做法雖然會讓「歸因於 AI 的比例」看起來很棒，但實際的使用體驗可能會變差。
+                </p>
+                <p>
+                    她引用了古德哈特定律（Goodhart's Law）：當指標變成目標時，它就不再是一個好指標。
+                </p>
+                <p>
+                    因此，你需要一組「防護網指標（Guardrail Metrics）」來共同監控，例如：
+                </p>
+                <ul>
+                    <li>
+                        <p>編輯率</p>
+                    </li>
+                    <li>
+                        <p>還原率</p>
+                    </li>
+                    <li>
+                        <p>留存率</p>
+                    </li>
+                </ul>
+                <p>
+                    如果歸因率上升但留存率下降，這代表商家當時只是在 UI 的引導下被動接受，事後又改了回去——這意味著實際的生成品質並不佳。
+                </p>
+                <p>
+                    除此之外，還需要看最終的業務成效：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            保留了 AI 內容的商家是否能更快達成關鍵里程碑？
+                        </p>
+                    </li>
+                    <li>
+                        <p>他們的銷量真的有變更好嗎？</p>
+                    </li>
+                </ul>
+                <p>
+                    真正的問題不是「AI 做出貢獻了嗎？」——而是「這個貢獻是否產生了實質價值？」
+                </p>
+                <p>
+                    <strong>歸因無法解決的問題：必須與實驗（A/B Testing）相結合</strong>
+                </p>
+                <p>
+                    她最後討論了歸因與實驗的關係。
+                </p>
+                <p>
+                    假設你看到：<br />
+                    使用 AI 產生商品描述的商家，其轉化率比完全手動輸入的高出 15%。<br />
+                    這很容易讓人得出結論：「AI 提升了轉化率。」
+                </p>
+                <p>但這裡存在嚴重的選擇性偏差（Selection Bias）：</p>
+                <ul>
+                    <li>
+                        <p>
+                            使用 Sidekick 的商家本來就可能更積極、對技術更敏感。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            他們銷售的商品類型本來就可能更依賴文案。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            他們甚至本來就更擅長撰寫優質內容。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    因此，不論歸因指標看起來多好，它都無法回答核心問題：如果沒有 AI，這些好成果是否依然會發生？
+                </p>
+                <p>她的結論是：</p>
+                <ul>
+                    <li>
+                        <p>
+                            歸因適合「發現模式（Discovering Patterns）」：了解 AI 在哪些欄位常被保留、哪些情境下輔助使用率高。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            實驗（增量測試 Incrementality Tests）則是為了「證明提升（Proving Lift）」：驗證沒有 AI 的對照組，表現到底差了多少。
+                        </p>
+                    </li>
+                </ul>
+                <p>更好的做法是：</p>
+                <ul>
+                    <li>
+                        <p>
+                            先使用歸因工程找出高潛力的情境（例如輔助率極高的商品描述欄位）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            再針對這些特定情境設計 A/B 測試，而不是去問一個模糊的問題：「AI 全體上是否有幫忙？」
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    最終總結：要了解 AI 究竟創造了多少價值，你既需要歸因，也需要實驗。
+                </p>
+                <p><strong>演講結語的四大核心重點</strong></p>
+                <ol>
+                    <li>
+                        <p>
+                            對於創意任務，「輔助生成（Assisted）」本身就是一個核心 KPI——不要盲目追求完全取代人類，應優化為「消除空白頁焦慮」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            歸因指標必須與防護網指標（編輯率、還原率、留存率等）結合，以免為了衝高 AI 指標而損害整體商家體驗。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            歸因是用來發現模式，實驗是用來證明增量價值——兩者相輔相成，缺一不可。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            不要只測量「使用率」和「接受率」，要測量「最終保留的內容」——即 AI 輸出在產品最終狀態中的真實留存與影響。
+                        </p>
+                    </li>
+                </ol>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>擺脫二分法，重視「輔助生成（Assisted）」的價值</strong>：許多企業評估 AI 產品時，只將「完全無人介入的自動化（Attributed）」視為成功。然而在創意或商業決策（如寫商品文案、定價）中，AI 的最大價值往往在於協助克服「空白頁焦慮」。將「Assisted」（AI 起草，人類修改保留）視為核心指標，更能真實反映 AI 的生產力價值。</li>
+                    <li><strong>歸因指標與防護網指標的制衡</strong>：古德哈特定律指出，指標一旦成為目標即失去其準確性。若產品經理為衝高 AI 採納率，而在介面中強硬推送 AI 建議，可能損害使用者體驗。必須搭配「編輯率」、「還原率」與長期「留存率」作為防護網指標，確保 AI 產生的是優質內容而非介面霸凌。</li>
+                    <li><strong>歸因工程（發現模式）與實驗設計（證明提升）的相輔相成</strong>：僅靠歸因無法排除選擇性偏差（例如本就優秀的商家更愛用 AI 助理）。必須先以「歸因工程」精確找出高輔助、高留存的細分場景（如商品 SEO 描述），再對這些場景進行「增量 A/B 測試（Incrementality Test）」，才能科學化地證明 AI 帶來的實質轉化率提升。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>在您開發的 AI 產品中，如何決定「相似度演算法與門檻值」以判定是否為輔助生成（Assisted）？</strong> 您會偏好文字編輯距離（Levenshtein），還是基於語意相似度的向量嵌入（Vector Embedding）？</li>
+                    <li><strong>您的團隊在實作 AI 歸因時，如何克服「冰山底下的資料工程挑戰」？</strong> 例如，如何將前端對話 Session 與後端資料庫的 Save 動作跨系統拼接，並妥善處理功勞歸屬（Credit Assignment）？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Ladder [Shopify 證據階梯 (Evidence Ladder)]"
+                                L5["5. 增量效應 (Incrementality)<br>沒有 AI 會發生嗎？ (A/B Test)"]
+                                L4["4. 業務成效 (Outcomes)<br>留存內容是否帶來更多銷量？"]
+                                L3["3. 內容留存 (Retention)<br>AI 內容在長期內是否被保留？"]
+                                L2["2. 採納接受 (Acceptance)<br>使用者是否點擊『套用建議』？"]
+                                L1["1. 使用互動 (Usage)<br>AI 被開啟或點擊的頻率？"]
+                                
+                                L1 --> L2
+                                L2 --> L3
+                                L3 --> L4
+                                L4 --> L5
+                            end
+
+                            subgraph "States [創意任務 4 種歸因狀態 (Attribution States)]"
+                                S1["完全歸因 (Attributed)<br>最終內容 == AI 推薦"]
+                                S2["輔助生成 (Assisted)<br>最終內容是由 AI 建議修改而來"]
+                                S3["放棄使用 (Abandoned)<br>AI 給出建議，最終被捨棄"]
+                                S4["完全手動 (Manual)<br>欄位內容與 AI 完全無關"]
+                            end
+                            
+                            L3 -.->|欄位層級細分比對| States
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A dual-concept diagram displaying Shopify's Evidence Ladder on the left (Usage, Acceptance, Retention, Outcomes, Incrementality) and the 4 Attribution States on the right (Attributed, Assisted, Abandoned, Manual), showing how retention links to these field-level states.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk from Shopify is mainly about this: don't just
+                            look at whether AI was used — quantify how much of what
+                            AI produced actually stuck around and created real
+                            value, and how to do that inside a product.
+                        </p>
+                        <p>Why "AI contribution" is so hard to measure</p>
+                        <p>
+                            The speaker works on merchant store-setup onboarding at
+                            Shopify. In the past, they used milestones to measure
+                            success — things like adding your first product,
+                            changing your theme for the first time, or unlocking
+                            your store for the first time.
+                        </p>
+                        <p>
+                            But now there's an AI assistant called Sidekick, and AI
+                            helps out with a lot of things — auto-creating products,
+                            editing themes, setting up payments. So every time a
+                            milestone is hit, a new question comes up:<br />
+                            Did AI cause this, or would it have happened anyway?
+                        </p>
+                        <p>Most teams only measure two layers:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Usage: whether AI was opened, how many messages,
+                                    how many sessions
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Acceptance rate: whether "apply suggestion" was
+                                    clicked
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The problem is, all of this only happens "at the moment
+                            AI is used" — it tells you nothing about whether what AI
+                            produced actually stayed in the product afterward, let
+                            alone whether it led to a good outcome.
+                        </p>
+                        <p>
+                            She proposes a concept she calls the "evidence ladder":
+                        </p>
+                        <ol>
+                            <li>
+                                <p>Usage</p>
+                            </li>
+                            <li>
+                                <p>Acceptance</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Retention: whether AI-generated content gets
+                                    kept over the long term
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Outcomes: whether the retained content leads to
+                                    better results
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Incrementality: whether these things would have
+                                    happened anyway without AI
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            The higher up the ladder, the closer you get to whether
+                            AI is truly useful — but also the harder it is to
+                            measure.
+                        </p>
+                        <p>
+                            Attribution: connecting "AI output" to the "final
+                            artifact"
+                        </p>
+                        <p>
+                            She proposes an AI attribution framework whose core idea
+                            is: map "what AI produced" one-to-one against "what the
+                            user ultimately saved," and classify it.
+                        </p>
+                        <p>First, distinguish between two kinds of tasks:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Deterministic: things like a toggle setting or
+                                    enabling a field, where there's a clear right or
+                                    wrong → suited to looking at "full attribution"
+                                    (AI did it or it didn't)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Non-deterministic / creative: copy, layout,
+                                    color scheme — there's no single right answer →
+                                    better understood through "partial attribution"
+                                    (AI provides a draft, the user edits it, and it
+                                    gets kept)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            For creative tasks, she breaks the outcome into four
+                            states:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Attributed: the final saved content is exactly
+                                    the AI's proposal
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Assisted: the final content was edited starting
+                                    from the AI's output
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Abandoned: AI made a proposal, but it was
+                                    ultimately thrown out
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Manual: the whole field has nothing to do with
+                                    AI
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            She specifically emphasizes: "assisted matters a lot."
+                            For many people, the value of AI is relieving the
+                            pressure of the blank page, not fully automating the
+                            task. Users may already have their own ideas about brand
+                            voice or product features, and just need a starting
+                            point to edit from.
+                        </p>
+                        <p>
+                            So if you treat "full automation" as the only definition
+                            of success, you'll miss the real "scaffolding" effect AI
+                            provides: helping someone get past the first step, and
+                            then letting them finish the rest themselves.
+                        </p>
+                        <p>How do you actually do this in a real product?</p>
+                        <p>
+                            Take Sidekick helping to "create a product" as an
+                            example: AI generates three fields — title, description,
+                            image.<br />
+                            You have to look at attribution at the field level, not
+                            just at whether a Sidekick session was ever opened.
+                        </p>
+                        <p>For example:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The title is accepted exactly as-is → Attributed
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The description is edited and then saved →
+                                    Assisted
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The image is rejected outright and not used →
+                                    Abandoned
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Once you break it down by field, you can see AI's real
+                            performance at scale:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Which fields AI performs well on (mostly kept or
+                                    lightly tweaked)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Which fields get discarded often (high
+                                    abandonment rate, signaling a priority to
+                                    improve)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>She found that:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    SEO-type fields (e.g., meta description) are
+                                    often accepted directly, because merchants don't
+                                    have strong opinions about them
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Fields like price and supplier are almost always
+                                    manual, because merchants know exactly what they
+                                    want to enter → don't force AI in here
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Creative fields like title and product
+                                    description don't necessarily have high full
+                                    attribution, but the "assisted rate" is very
+                                    high → meaning AI works well as a draft machine
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Technical details: how do you decide "similar enough to
+                            count as AI having helped"
+                        </p>
+                        <p>
+                            The key challenge is: what counts as an "edit" rather
+                            than a "rewrite"?<br />
+                            She gives the example of a product title:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>AI: Handcrafted Ceramic Mug Ocean Blue 12 oz.</p>
+                            </li>
+                            <li>
+                                <p>Actually saved: Ocean Blue Ceramic Mug</p>
+                            </li>
+                        </ul>
+                        <p>
+                            Different similarity algorithms produce completely
+                            different conclusions:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Text edit distance (Levenshtein): might be
+                                    judged as 64% rewritten → closer to manual
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Token overlap: 4 of 7 words retained → looks
+                                    more like assisted
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Vector embedding (embedding similarity):
+                                    semantically almost identical → could be treated
+                                    as fully attributed
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Her conclusion is:</p>
+                        <ul>
+                            <li>
+                                <p>There is no "single right answer"</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Structured fields can use simple token overlap
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Free-text fields are better suited to embedding
+                                    similarity
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The key point: in your product's context,
+                                    "choosing a method + choosing a threshold" is
+                                    exactly how you end up defining "how similar
+                                    counts as AI having contributed"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The iceberg metaphor: a clean attribution table hides a
+                            mountain of engineering
+                        </p>
+                        <p>
+                            From a data-engineering standpoint, she stresses that
+                            the attribution table is just "the tip of the iceberg" —
+                            underneath it is a lot of grinding work:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Stitching together events scattered across
+                                    different systems: AI suggestions, admin-panel
+                                    actions, backend save events, each with its own
+                                    ID/schema/latency
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Deciding the measurement granularity: should the
+                                    unit be a session, a field, or a single
+                                    suggestion? Too coarse and you lose the detail;
+                                    too fine and you're just counting "edits within
+                                    edits"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Deciding the scoring time window: something that
+                                    looks attributed right now might get changed and
+                                    become abandoned seven days later → the
+                                    observation window you pick is effectively the
+                                    metric you're defining
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Credit assignment: if the same field sees
+                                    multiple interactions with AI, do you count the
+                                    last one, or the first suggestion that got the
+                                    person unstuck?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Deduplication: the same action can show up
+                                    repeatedly across multiple event streams; if you
+                                    don't handle this, AI's contribution gets
+                                    counted many times over
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She adds that these data-pipeline and design decisions
+                            are an important but unglamorous part of a data
+                            engineer's job — and they're the prerequisite for good
+                            attribution.
+                        </p>
+                        <p>
+                            Full automation vs. partial automation: the goal isn't
+                            necessarily to remove humans entirely
+                        </p>
+                        <p>
+                            A lot of people's first instinct is: "more automation is
+                            always better."<br />
+                            But she cites a study on the economics of AI automation
+                            that points out:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    AI's cost curve is "convex": going from mediocre
+                                    to pretty good is relatively easy and cheap;
+                                    going from pretty good to nearly perfect sees
+                                    costs explode
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For many complex, multi-step tasks, the endgame
+                                    is actually "human-machine collaboration," not
+                                    full AI takeover
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Low-complexity tasks move more easily toward
+                                    full automation; high-complexity tasks will keep
+                                    a human in the loop for the long haul
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            So for work like product descriptions, the sensible
+                            strategy is:<br />
+                            Have AI supply a draft that's roughly on-brand, and let
+                            merchants with their own ideas edit it — rather than
+                            chasing the fantasy of always producing perfect content
+                            in one shot.
+                        </p>
+                        <p>
+                            Her framing is: assisted isn't a second-class state —
+                            it's quite possibly the final long-run equilibrium.
+                        </p>
+                        <p>The metric trap: Goodhart’s Law and guardrail metrics</p>
+                        <p>
+                            Once attribution becomes a KPI, product teams will
+                            naturally look for ways to "inflate" it:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Defaulting to showing AI-generated content</p>
+                            </li>
+                            <li>
+                                <p>Burying the manual path deep in the UI</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Aggressively pushing AI output in the interface
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            All of this makes the "percentage attributed to AI" look
+                            great, while the actual experience can get worse.
+                        </p>
+                        <p>
+                            She cites Goodhart’s Law: once a measure becomes a
+                            target, it stops being a good measure.
+                        </p>
+                        <p>
+                            So you need a set of "guardrail metrics" to watch
+                            alongside it, such as:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Edit rate</p>
+                            </li>
+                            <li>
+                                <p>Revert rate</p>
+                            </li>
+                            <li>
+                                <p>Retention</p>
+                            </li>
+                        </ul>
+                        <p>
+                            If attribution goes up while retention goes down, it
+                            means users were only "talked into accepting it" in the
+                            moment, and later changed it back — the actual quality
+                            wasn't good.
+                        </p>
+                        <p>
+                            Beyond that, you also need to look at the more ultimate
+                            business outcomes:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Do merchants who kept AI content actually hit
+                                    key milestones faster?
+                                </p>
+                            </li>
+                            <li>
+                                <p>Do they actually have better sales?</p>
+                            </li>
+                        </ul>
+                        <p>
+                            The real question isn't "did AI contribute?" — it's "did
+                            that contribution actually mean anything?"
+                        </p>
+                        <p>
+                            What attribution can't solve: you have to pair it with
+                            experimentation
+                        </p>
+                        <p>
+                            She closes by discussing the relationship between
+                            attribution and experiments (A/B tests).
+                        </p>
+                        <p>
+                            Suppose you see:<br />
+                            Products with AI-generated descriptions convert 15%
+                            better than fully manual ones.<br />
+                            It's easy to conclude: "AI raises conversion rate."
+                        </p>
+                        <p>But there's serious selection bias here:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Merchants who use Sidekick might already be more
+                                    proactive and tech-savvy
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The type of products they sell might already be
+                                    more copy-dependent
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They might even already be better at writing
+                                    good content to begin with
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            So no matter how good attribution looks, it can't answer
+                            the key question: would these good results have happened
+                            anyway, without AI?
+                        </p>
+                        <p>Her conclusion:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Attribution is good at "discovering patterns":
+                                    which fields AI is commonly kept in, which
+                                    scenarios have a lot of assisted usage
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Experiments (incrementality tests) are for
+                                    "proving lift": how much worse a control group
+                                    without AI actually performs
+                                </p>
+                            </li>
+                        </ul>
+                        <p>A better approach is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Use attribution first to find high-potential
+                                    scenarios (e.g., a description field with a high
+                                    assisted rate)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Then design experiments for those specific
+                                    scenarios, rather than asking a vague question
+                                    like "does AI help overall?"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The final summary: to understand how much value AI is
+                            really creating, you need both attribution and
+                            experimentation.
+                        </p>
+                        <p>Four key takeaways from the end of the talk</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    For creative tasks, "assisted success" is itself
+                                    a KPI — don't blindly chase fully replacing
+                                    humans; optimize for "unblocking people"
+                                    instead.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Attribution must always be paired with guardrail
+                                    metrics (edit rate, revert rate, retention,
+                                    etc.), to avoid sacrificing the experience just
+                                    to drive up AI metrics.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Attribution is for discovering patterns,
+                                    experimentation is for proving incrementality —
+                                    you need both, and neither can be skipped.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Don't just measure "usage" and "acceptance";
+                                    measure "what ultimately survives" — that is,
+                                    the actual residue and impact of AI output in
+                                    the final state of the product.
+                                </p>
+                            </li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/0FacVWoVKkw?si=Qp7bsUScen6aqwA6" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

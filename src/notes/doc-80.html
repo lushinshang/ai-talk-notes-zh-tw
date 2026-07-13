@@ -1,0 +1,888 @@
+<div class="lightbox" id="doc-80" role="dialog" aria-modal="true" aria-label="The Future Is Domain-Specific Agents">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    The Future Is Domain-Specific Agents
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        AI 的未來在於特定領域 Agent：以組合取代繼承的微服務代理架構
+                    </small>
+                </h3>
+                <p class="lb-sc">Justin Schroeder, StandardAgents</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場影片指出，未來真正實用且可部署的 AI，關鍵在於「組合多個小型、特定領域的專業 Agent (Domain-specialized agents)」，而非使用單一龐大的通用型 Agent。
+                </p>
+                <p>
+                    Justin 首先定義了「Agent」：一段用來引導 LLM 或類似模型產生非確定性輸出、進而達成某些明確定義目標的「確定性程式碼」。
+                </p>
+                <p>
+                    他觀察到，現在幾乎每家公司，甚至是小型的保險經紀行和房地產商，都在嘗試建構自己的「自訂 Agent」——並非因為他們無法使用 AI，而是因為他們希望將自家的數據與業務流程妥善整合到 AI 系統中。
+                </p>
+                <p>
+                    但要自己建構一個 Agent 其實非常困難：你必須處理 Agent 迴圈的編排、模型供應商抽象層、持久執行 (Durable execution)、可觀測性與偵錯、環境差異以及可移植性與可重用性等問題——結果通常是卡在 Demo 原型階段。
+                </p>
+                <p>
+                    目前主流的方法——工具、MCP、Skills——本質上都只是「繼承 (Inheritance)」
+                </p>
+                <p>他回顧了目前常見的整合方式：</p>
+                <ul>
+                    <li>
+                        <p>
+                            MCP：目前它主要演變成向大模型 Agent 提供工具的一種分發機制，在實務上尚未在其他方面帶來太多價值。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Skills：本質上只是一堆 Markdown 文件。少數是有用的，但研究表明，使用過多的 Skill 反而會降低 Agent 的效能。
+                        </p>
+                    </li>
+                </ul>
+                <p>他勾勒出一個典型的 Agent 技術棧：</p>
+                <p>
+                    模型 → 系統提示詞 → 工具 → Skills → MCP → 對話歷史
+                </p>
+                <p>
+                    這些大部分其實都變成了「Context（上下文）」——你不斷將資訊和功能堆疊在同一個 Agent 上。他說，這非常類似於傳統物件導向程式設計 (OOP) 中的繼承：你拿到一個物件，然後不斷在其上疊加屬性與功能，直到它變成一個龐大的怪物。
+                </p>
+                <p>
+                    起初（載入 5 個 Skill 時）這樣做還行，但一旦增加到 100 甚至 1,000 個，邊際效益就會遞減，且系統會變得極難控制與理解。這就是為什麼他用「組合優先於繼承 (Composition over inheritance)」的視角來評判目前 MCP + Skills 的整合方式。
+                </p>
+                <p>
+                    他提出的替代方案：特定領域 Agent（組合式多 Agent 系統）
+                </p>
+                <p>相反地，他主張採用「組合」模式：</p>
+                <p>
+                    不要把所有東西都強塞進一個大 Agent 的 Context 中，而是為每個領域建構一個完整但小巧專業的 Agent，例如：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            Figma Agent：其系統提示詞完全圍繞 Figma 設計，僅包含與 Figma 相關的工具和非常短的對話歷史。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Gmail、Travel、Sheets、GitHub... 每個都是獨立的 Agent，擁有自己的 Agent 迴圈、工具和狀態。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    在這些 Agent 之上設有一個協調器/主 Agent (Coordinator/Primary Agent)，負責：
+                </p>
+                <ul>
+                    <li>
+                        <p>決定何時調用哪一個領域 Agent。</p>
+                    </li>
+                    <li>
+                        <p>
+                            各 Agent 之間僅使用「自然語言」進行溝通（如同人類團隊撰寫 Email 或彼此交談的方式）。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他以阿波羅登月團隊為喻：真正把人類送上月球的是多個專家團隊的協作，每個人僅擅長少數幾種工具與任務，而不是由一個人帶著一大堆工具隻身往前衝。這種「專業小 Agent + 協作」的模式就是他所稱的「特定領域 Agent (Domain-Specific Agents)」。
+                </p>
+                <p>
+                    為什麼這樣更好？（效能、成本、安全性、擴充性）
+                </p>
+                <p>
+                    他分享了他在 StandardAgents 的實作經驗，指出特定領域 Agent 具有幾個明顯優勢：
+                </p>
+                <ol>
+                    <li>Token 效率與成本</li>
+                </ol>
+                <p>因為：</p>
+                <ul>
+                    <li>
+                        <p>
+                            每個小 Agent 的 Context 都非常精簡，僅保留該任務實際所需的系統提示詞、工具與少量對話記錄。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            協調器只需一句話就能啟用領域 Agent——例如「幫我拿 Debbie 最新的一封 Email」——而這就是該次調用的完整 Context。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他們的實際觀測：任務級的 Token 效率提升可超過 80%，且更容易定義清晰的任務範圍。此外，你可以使用更小、更便宜的模型（甚至是擴散或圖像模型等非 LLM）來處理特定的子任務，從而大幅降低成本。
+                </p>
+                <p>
+                    他舉了個例子：某些小模型 (如 DeepSeek V4 Flash) 與頂級模型 (如 Fables 5) 之間的單次任務成本差距可達 137 倍；使用特定領域 Agent，讓小模型僅處理其擅長的事，並搭配極小的 Context，就能在不犧牲品質的前提下獲得如此巨大的成本優勢。
+                </p>
+                <ol start="2">
+                    <li>安全性與權限管控更容易</li>
+                </ol>
+                <p>
+                    目前大家都在用「一個龐大的編碼 Agent」做所有事，這往往會繞過許多安全與權限機制，因為單一 Agent 理論上無所不能。如果改為多個小 Agent：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            Gmail Agent 只能存取你允許的 Gmail 權限與 API。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Travel Agent 只能訂票和查詢行程。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            GDPR Agent 只能檢查歐盟客戶的合規性問題。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    每個 Agent 的原生能力本質上都是受限的，因此即使 LLM「想使壞」，在工具層面也無法越過其邊界。這能讓企業的 IT 與資安人員放心得多。
+                </p>
+                <ol start="3">
+                    <li>更好的擴充性</li>
+                </ol>
+                <p>每個 Agent：</p>
+                <ul>
+                    <li>
+                        <p>
+                            是一個獨立的小型執行環境，可在雲端水平擴展，在全球並行運行數千個實例。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            不需要共享龐大的全域狀態，也不需要巨大的單體式 VPC。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    整個系統最終看起來就像是由微服務 (Microservices) 組成的網路，只是其中的節點是「智慧 Agent」。
+                </p>
+                <p>
+                    他預測的時間軸：2027 年將是「多 Agent 編排之年」
+                </p>
+                <p>
+                    目前這些特定領域 Agent 尚未在公共領域大規模出現，但 StandardAgents 內部已經在大量使用。
+                </p>
+                <p>他做出了幾點時間預測：</p>
+                <ul>
+                    <li>
+                        <p>
+                            2026 年下半年開始：你會明顯看到更多人談論特定領域 Agent，相關框架、工具與生態系也將逐步形成。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            2027 年：將是多 Agent 編排的爆發年，該詞將成為主流流行語。
+                        </p>
+                    </li>
+                </ul>
+                <p>推動這一點的重要背景是：</p>
+                <p>
+                    人們原本相信的「智能成本將持續下降」在 2026 年出現了短暫的逆轉。
+                </p>
+                <p>他在其網站上追蹤 Token 價格：</p>
+                <ul>
+                    <li>
+                        <p>
+                            即使將「每單位 IQ」進行標準化，Token 成本今年仍上漲了約 29%。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            若忽略 IQ 僅看原始 Token 價格，漲幅甚至達到了 76%，而今年還沒過完一半。
+                        </p>
+                    </li>
+                </ul>
+                <p>所以：</p>
+                <ul>
+                    <li>
+                        <p>
+                            長期（10 年）來看每單位智能的成本可能仍會下降；
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            但短期內 Token 成本持續攀升，迫使每個人尋找便宜但夠用的替代方案。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            除非客戶的終身價值 (LTV) 極高，否則你無法讓每個客戶都直接面對昂貴的頂級模型（如 Fables 5）。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    特定領域 Agent 結合小模型，成了唯一既「夠用」又「付得起」的可行架構之一。
+                </p>
+                <p>
+                    他心目中理想的「完整 Agent」長什麼樣子？
+                </p>
+                <p>
+                    後半段他拆解了「理想 Agent」應包含的元件：
+                </p>
+                <ol>
+                    <li>工具層（Tool Layer）：</li>
+                </ol>
+                <p>
+                    ▫ 函數 (Functions)：真正產生外部副作用的操作（如寫入檔案等）。
+                </p>
+                <p>
+                    ▫ 提示詞 (Prompts)：可以是調用另一個 LLM 或模型的子提示詞——例如，主 Agent 使用 GLM5.2，而其工具之一專門調用 Nano Banana 來生成圖像。
+                </p>
+                <p>
+                    ▫ 其他完整 Agent：亦即將另一個特定領域 Agent 直接作為工具調用。
+                </p>
+                <ol start="2">
+                    <li>鉤子 (Hooks)：</li>
+                </ol>
+                <p>
+                    ▫ 允許在 Agent 的流程中注入或修改訊息歷史，或觸發副作用。
+                </p>
+                <p>
+                    ▫ 例如：LLM 本身不知道現在幾點，你可以在歷史記錄中人工插入一條訊息——「有人問時間 → 工具回覆下午 6:45」——讓 LLM 感覺自己知道目前的時間。
+                </p>
+                <ol start="3">
+                    <li>Agent 規則 (Agent rules)：</li>
+                </ol>
+                <p>
+                    ▫ 行為約束，包括 Agent 允許的最大對話輪數 (Turns)、工具使用驗證規則等。
+                </p>
+                <ol start="4">
+                    <li>檔案系統與沙盒執行期 (File system and sandbox runtime)：</li>
+                </ol>
+                <p>
+                    ▫ 每個 Agent 都應該擁有自己沙盒化的檔案系統（類似於目前 ChatGPT/Claude 能幫你生成並儲存檔案）。
+                </p>
+                <p>
+                    ▫ 還應有沙盒化的程式碼執行環境，允許它編寫程式、運行並檢查結果，而不會直接接觸宿主作業系統，以避免洩漏風險。
+                </p>
+                <p>
+                    將所有這些封裝在一起，才算是一個「真正完整」的特定領域 Agent。
+                </p>
+                <p>
+                    多層、遞迴的子 Agent 結構
+                </p>
+                <p>
+                    在這種架構中，「將 Agent 作為工具」意味著你可以：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            讓頂層的協調器控制一個 Salesforce Agent。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            讓 Salesforce Agent 進而調用 Google Workspace Agent 來處理試算表和 Gmail。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            讓 Salesforce Agent 另外調用一個「資產生成 Agent」，該 Agent 本身封裝了多個模型（圖像、SVG 等）並進行自我反思與 QA。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            讓協調器額外維護一個完整的法務團隊 Agent，其下進一步拆分出專注於合規性檢查的子 Agent（如 GDPR Agent 或 OSHA Agent）。
+                        </p>
+                    </li>
+                </ul>
+                <p>結果就是：</p>
+                <ul>
+                    <li>
+                        <p>
+                            每一層僅需關注其切身相關的領域 Context。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            協作透過自然語言與清晰定義的 API/工具邊界來進行。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            整個系統依然保有極小的 Context、高可觀測性與易於修改的特性。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這就是他對多 Agent 編排具體藍圖的設想。
+                </p>
+                <p>
+                    總結：StandardAgents 的定位與邀請
+                </p>
+                <p>最後，他表示 StandardAgents 目前正於內部建構與優化此特定領域 Agent 的生態系，並開始對少數有志於採用小型專業 Agent 的企業開放早期體驗。</p>
+                <p>
+                    他尚未正式推出產品，但提供了網站與聯繫方式。整場演講的核心訊息是：不要再試圖建構一個把所有東西都插上的龐大「上帝 Agent (God agent)」，而是應該像工業革命那樣，將智能拆解為協作的專業機器與小團隊——以組合（Composition）來讓 AI 真正投入生產線並面對客戶。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>以「組合取代繼承（Composition over Inheritance）」的設計革命</strong>：目前主流的 Agent 設計傾向於繼承模式（不斷往單一 Agent 的 Context 塞工具、SSO 權限、對話歷史與 Skills），直到塞成極難控制的 God Agent。講者 Justin 倡導將智能拆解為多個特定領域的專業小 Agent，並以自然語言作為唯一的協作合約，這大幅降低了推理複雜度。</li>
+                    <li><strong>Token 短期暴漲下的成本最優解（137x 成本差距）</strong>：在 2026 年 Token 實質價格暴漲 76% 的逆風背景下，我們無法在第一線盲目使用昂貴的頂級模型（如 Fables 5）。多 Agent 組合架構允許我們將 Context 精簡至極致，並把子任務分配給 DeepSeek 等低成本的小型專用模型，實現任務級 Token 效率提升 80% 的驚人效益。</li>
+                    <li><strong>沙盒隔離與精細權限（Least Privilege）的落地契機</strong>：單一 God Agent 會繞過企業的資安防禦，因為它必須擁有存取所有系統的特權。解構為多 Agent 後，Gmail Agent 只能呼叫 Gmail API，GDPR Agent 只能查詢隱私合規，且每個小 Agent 內部都內建了沙盒化執行期（Sandbox Runtime）與獨立檔案系統。這讓 IT 團隊能以傳統微服務的安全模型來管理 AI。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>多 Agent 協作間的語意偏移與「傳話遊戲」風險</strong>：當 Coordinator 與各 Sub-agents 之間完全使用「自然語言」進行溝通時，如何避免步驟過多導致語意偏差、或是累積的幻覺像傳話遊戲一樣在各節點間被放大？這在評測（Evaluation）上該如何設計邊界指標？</li>
+                    <li><strong>微服務代理（Agent-Microservices）在台灣企業的落地挑戰</strong>：在許多台灣的金融與製造業中，既有的 IT 系統多為老舊的單體式（Monolithic）架構，且 API 接口不完善。在此背景下，我們該如何有效提取特定領域的數據與權限，為這類多 Agent 組合系統提供乾淨的微服務基礎？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        User([使用者]) --> Coordinator["主協調器 (Primary Coordinator)"]
+                        
+                        subgraph "Multi_Agent_Composition[特定領域 Agent 組合 (Composition over Inheritance)]"
+                            Coordinator -->|1. 自然語言溝通| FigmaAgent[Figma 專業 Agent]
+                            Coordinator -->|2. 自然語言溝通| GmailAgent[Gmail 專業 Agent]
+                            Coordinator -->|3. 自然語言溝通| SalesforceAgent[Salesforce 專業 Agent]
+                            
+                            subgraph "Salesforce_Sub_Agents[Salesforce 子代理群 (遞迴調用)]"
+                                SalesforceAgent -->|Agent as a Tool| GoogleWorkspaceAgent[Google Workspace Agent]
+                                SalesforceAgent -->|Agent as a Tool| AssetGenAgent[資產生成 Agent]
+                                
+                                AssetGenAgent -->|呼叫| DiffusionModel[圖像擴散模型]
+                                AssetGenAgent -->|自我反思 QA| QA_Model[QA 檢查模型]
+                            end
+                            
+                            Coordinator -->|4. 自然語言溝通| LegalAgent[法務團隊 Agent]
+                            
+                            subgraph Legal_Sub_Agents["法務子代理群"]
+                                LegalAgent -->|Agent as a Tool| GDPRAgent[GDPR 合規 Agent]
+                                LegalAgent -->|Agent as a Tool| OSHAAgent[OSHA 安全 Agent]
+                            end
+                        end
+
+                        subgraph "Single_Agent_Sandbox[理想小 Agent 內部封裝 (沙盒環境)]"
+                            FigmaAgent & GmailAgent & GoogleWorkspaceAgent & GDPRAgent -.->|內部結構| Sandbox[沙盒執行期 Sandbox Runtime]
+                            Sandbox --> Tools[工具層: 函數/子提示詞]
+                            Sandbox --> Rules[約束規則: Max Turns]
+                            Sandbox --> FileSys[沙盒檔案系統]
+                            Sandbox --> Hooks[脈絡注入 Hooks]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture diagram illustrating 'Composition over Inheritance' in multi-agent systems. The top layer shows a Primary Coordinator communicating via natural language with domain-specific agents (Figma, Gmail, Salesforce, Legal). The Salesforce and Legal agents recursively call their own sub-agents (Google Workspace, Asset Generation, GDPR, OSHA) as tools. A callout details the internal sandbox runtime of a single specialized agent, showing its Scoped Tools, max-turn Rules, Sandboxed File System, and Context Hooks.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video argues that the key to future AI that's
+                            actually useful and deployable lies in "composing
+                            multiple small, domain-specialized agents" rather than
+                            one giant all-purpose agent.
+                        </p>
+                        <p>What does he mean by "domain-specific agents"?</p>
+                        <p>
+                            Justin first defines "agent":<br />
+                            a piece of deterministic code used to steer the
+                            non-deterministic output of an LLM or similar model
+                            toward achieving some clearly defined goal. [2:23]
+                        </p>
+                        <p>
+                            He observes that nearly every company today, even small
+                            insurance agencies and realtors, is trying to build its
+                            own "custom agent" — not because they lack access to AI,
+                            but because they want to properly integrate their own
+                            data and processes into an AI system. [4:34]
+                        </p>
+                        <p>
+                            But building an agent yourself is actually very hard:<br />
+                            you have to handle orchestration of the agentic loop, a
+                            provider abstraction layer, durable execution,
+                            observability and debugging, environment differences,
+                            portability and reusability, and so on — and the result
+                            is usually that you get stuck at the demo stage.
+                            [5:15–7:32]
+                        </p>
+                        <p>
+                            The current mainstream approach — tools, MCP, skills —
+                            is really all just "inheritance"
+                        </p>
+                        <p>He reviews the common integration approaches today:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    MCP: right now it's mainly become a distribution
+                                    mechanism for feeding tools to a large-model
+                                    agent, and in practice hasn't yet delivered much
+                                    value on other fronts. [8:13–8:55]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Skills: essentially just a bunch of markdown
+                                    documentation. A small number are useful, but
+                                    research shows that using too many skills makes
+                                    agent performance worse. [9:24–9:38]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>He sketches out a typical agent stack:</p>
+                        <p>
+                            model → system prompt → tools → skills → MCP →
+                            conversation history [10:08–10:35]
+                        </p>
+                        <p>
+                            Most of this really just turns into "context" — you keep
+                            piling information and capabilities onto the same one
+                            agent. He says this closely resembles inheritance in
+                            traditional OOP:<br />
+                            you take an object and keep bolting on properties and
+                            capabilities until it turns into a giant monster.
+                            [12:11–12:29]
+                        </p>
+                        <p>
+                            This is fine at first (loading up 5 skills), but once
+                            you're up to 100 or 1,000, returns diminish and it
+                            becomes very hard to control and reason about.
+                            [13:04–13:23]
+                        </p>
+                        <p>
+                            This is why he uses "Composition over inheritance" as
+                            the lens for critiquing the current MCP + skills
+                            integration approach.
+                        </p>
+                        <p>
+                            His proposed alternative: domain-specific agents
+                            (composed multi-agent systems)
+                        </p>
+                        <p>Instead, he argues for composition:</p>
+                        <p>
+                            instead of cramming everything into one big agent's
+                            context, build a complete but small and specialized
+                            agent for each domain, for example:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    a Figma agent: its system prompt is designed
+                                    entirely around Figma, containing only
+                                    Figma-related tools and a very small message
+                                    history. [13:35–14:14]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Gmail, Travel, Sheets, GitHub... each is its own
+                                    independent agent, with its own agent loop,
+                                    tools, and state. [14:21–14:38]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Above these sits a coordinator/primary agent,
+                            responsible for:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>deciding when to call which domain agent</p>
+                            </li>
+                            <li>
+                                <p>
+                                    the agents only communicate with each other
+                                    using "natural language" (the way a human team
+                                    writes emails or talks to each other).
+                                    [14:41–15:21]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He uses the Apollo moon-landing team as an analogy:<br />
+                            what actually got people to the moon was many expert
+                            teams collaborating, with each individual skilled at
+                            just a few tools and tasks, not one person charging in
+                            alone with a giant pile of tools. [15:27–16:17]
+                        </p>
+                        <p>
+                            This "specialized small agents + collaboration" pattern
+                            is what he calls domain-specific agents.
+                        </p>
+                        <p>
+                            Why is this better? (performance, cost, security,
+                            scalability)
+                        </p>
+                        <p>
+                            He shares his own implementation experience at
+                            StandardAgents, arguing that domain-specific agents have
+                            several clear advantages:
+                        </p>
+                        <ol>
+                            <li>Token efficiency and cost</li>
+                        </ol>
+                        <p>Because:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    each small agent's context is very lean, keeping
+                                    only the system prompt, tools, and small amount
+                                    of messaging that the task actually needs.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    the coordinator only needs a single sentence to
+                                    invoke a domain agent — for example, "get me
+                                    Debbie's latest email" — and that's the entire
+                                    context for that call. [17:30–18:01]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Their actual observation: task-level token efficiency
+                            can exceed 80%, and it's also easier to define clear
+                            task scope. [16:52–17:10]
+                        </p>
+                        <p>
+                            On top of that, you can use smaller, cheaper models
+                            (even non-LLMs, like diffusion or image models) to
+                            handle specific subtasks, so cost can drop dramatically.
+                            [18:06–19:10]
+                        </p>
+                        <p>
+                            He gives an example: the per-task cost gap between some
+                            small models (DeepSeek V4 Flash) and top-end models
+                            (Fable 5) can reach 137x;<br />
+                            with domain-specific agents, letting the small model
+                            handle only what it's good at, with a minimal context,
+                            gets you a cost advantage of this magnitude without
+                            sacrificing result quality. [18:16–18:37, 18:52–19:10]
+                        </p>
+                        <p>
+                            2. Security and permission control are easier
+                        </p>
+                        <p>
+                            Right now everyone is using "one giant coding agent" to
+                            do everything, which ends up bypassing a lot of security
+                            and permission mechanisms, because a single agent can,
+                            in theory, do anything. [19:30–19:52]
+                        </p>
+                        <p>If you switch to many small agents instead:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    the Gmail agent can only touch the Gmail
+                                    permissions and API you've allowed it to touch.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    the Travel agent can only book tickets and look
+                                    up itineraries.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    the GDPR agent can only check compliance issues
+                                    for EU customers.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Each agent's innate capability is inherently limited, so
+                            even if the LLM "wants to misbehave," it can't do much
+                            beyond its boundary at the tool level. This puts a
+                            company's IT/security staff much more at ease.
+                            [19:58–20:24]
+                        </p>
+                        <p>
+                            3. Better scalability
+                        </p>
+                        <p>Each agent:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    is an independent, small execution environment
+                                    that can scale horizontally in the cloud,
+                                    running thousands of instances in parallel
+                                    around the world. [20:26–20:54]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    doesn't need to share a giant global state, and
+                                    doesn't need a huge monolithic VPC.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The whole system ends up looking like a multi-service
+                            network of microservices, except the nodes are
+                            "intelligent agents."
+                        </p>
+                        <p>
+                            His predicted timeline: 2027 will be "the year of
+                            multi-agent orchestration"
+                        </p>
+                        <p>
+                            Right now these domain-specific agents don't yet exist
+                            at scale in the public domain, but StandardAgents is
+                            already using them heavily internally. [21:00–21:19]
+                        </p>
+                        <p>He makes a few timeline predictions:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Starting in the second half of 2026: you'll
+                                    clearly see more people talking about
+                                    domain-specific agents, along with the
+                                    frameworks, tools, and ecosystem forming around
+                                    them. [21:19–21:52]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    2027: will be the breakout year for multi-agent
+                                    orchestration, and the term will become a
+                                    mainstream buzzword. [21:55–22:03]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>An important backdrop driving this is:</p>
+                        <p>
+                            the belief that "the cost of intelligence keeps falling"
+                            has actually, temporarily, reversed in 2026.
+                            [22:39–22:52]
+                        </p>
+                        <p>He says they track token prices on their website:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    even after normalizing for "per unit of IQ,"
+                                    token cost has still risen about 29% this year.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Ignoring IQ and just looking at raw token price,
+                                    the increase has actually reached 76%, and the
+                                    year isn't even half over. [22:44–23:38]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>So:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    long-term (10-year), cost per unit of
+                                    intelligence will probably still fall;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    but in the short term, token costs keep rising,
+                                    forcing everyone to look for
+                                    cheaper-but-good-enough options.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    You can't just put an expensive model like Fable
+                                    in front of every customer as frontline support,
+                                    unless customer lifetime value is genuinely off
+                                    the charts. [23:54–24:07]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Domain-specific agents plus small models become one of
+                            the only viable architectures that's both "good enough
+                            to use" and "affordable." [24:09–24:16]
+                        </p>
+                        <p>
+                            What does his ideal "complete agent" look like?
+                        </p>
+                        <p>
+                            In the second half he breaks down what an "ideal agent"
+                            should be made of:
+                        </p>
+                        <p>
+                            1. The tool layer, broken down into:
+                        </p>
+                        <p>
+                            ▫ functions: actions that genuinely produce external
+                            side effects (writing a file, etc.). [24:39–24:49]
+                        </p>
+                        <p>
+                            ▫ prompts: can be a sub-prompt that calls another LLM or
+                            model — for example, the main agent uses GLM5.2, while
+                            one of its tools uses Nano Banana specifically for
+                            generating images. [25:01–25:21]
+                        </p>
+                        <p>
+                            ▫ other complete agents: that is, using a
+                            domain-specific agent itself as a tool. [25:23–25:33]
+                        </p>
+                        <p>
+                            2. hooks:
+                        </p>
+                        <p>
+                            ▫ allow injecting or modifying message history, or
+                            triggering side effects, within the agent's flow.
+                        </p>
+                        <p>
+                            ▫ example: the LLM itself doesn't know what time it is,
+                            so you can insert an artificial message into the history
+                            — "someone asks the time → a tool replies it's 6:45pm" —
+                            to make the LLM feel like it knows the current time.
+                            [25:35–26:13]
+                        </p>
+                        <p>
+                            3. agent rules:
+                        </p>
+                        <p>
+                            ▫ behavioral constraints including the agent's maximum
+                            allowed number of turns, tool-use validation rules, and
+                            so on. [26:27–26:53]
+                        </p>
+                        <p>
+                            4. file system and sandbox runtime:
+                        </p>
+                        <p>
+                            ▫ every agent should have its own sandboxed file system,
+                            similar to how ChatGPT/Claude can generate files for you
+                            today and save them. [27:01–27:35]
+                        </p>
+                        <p>
+                            ▫ there should also be sandboxed code execution, letting
+                            it write code, run it, and check the results, without
+                            directly touching the host OS, to avoid leakage.
+                            [27:37–27:54]
+                        </p>
+                        <p>
+                            Wrapping all of this together is, in his view, what
+                            makes a "truly complete" domain-specific agent.
+                            [26:55–27:56]
+                        </p>
+                        <p>
+                            A multi-layered, recursive sub-agent structure
+                        </p>
+                        <p>
+                            In this architecture, "agent as a tool" means you can:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    have the top-level coordinator control a
+                                    Salesforce agent.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    have the Salesforce agent in turn call a Google
+                                    Workspace agent to handle spreadsheets and
+                                    Gmail. [28:20–28:51]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    have the Salesforce agent separately call an
+                                    "asset-generation agent," which itself wraps
+                                    multiple models (image, SVG, etc.) and does its
+                                    own self-reflection and QA. [28:52–29:15]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    have the coordinator additionally maintain an
+                                    entire legal-team agent, which further splits
+                                    out sub-agents dedicated to compliance checks,
+                                    like a GDPR agent or an OSHA agent.
+                                    [29:19–29:47]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>As a result:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    each layer only needs the domain context it
+                                    actually cares about
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    collaboration happens through natural language
+                                    plus clearly defined API/tool boundaries
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    the whole system still keeps a small context,
+                                    high observability, and easy changeability
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This is the concrete picture he has in mind for
+                            multi-agent orchestration. [29:51–30:04]
+                        </p>
+                        <p>
+                            Closing: StandardAgents' position and an invitation
+                        </p>
+                        <p>Finally, he says StandardAgents is currently:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    building and refining this domain-specific agent
+                                    ecosystem internally,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    beginning to open up early access to a small
+                                    number of ambitious enterprises looking to adopt
+                                    small, specialized agents. [30:08–30:27]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He hasn't formally launched a product, but he provides a
+                            website and contact info, inviting teams interested in
+                            "small, specialized agents collaborating" to join.<br />
+                            The core message of the whole talk is: stop thinking in
+                            terms of one giant, everything-plugged-in "god agent,"
+                            and instead, the way the industrial revolution did,
+                            break intelligence apart into collaborating specialized
+                            machines and small teams — using composition to actually
+                            put AI to work on the production line and in front of
+                            customers.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=spNAUEgq_A8" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

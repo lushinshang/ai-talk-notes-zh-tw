@@ -1,0 +1,634 @@
+<div class="lightbox" id="doc-30" role="dialog" aria-modal="true" aria-label="Context Engineering for Video Intelligence: Beyond Model Scale to Real-World Impact">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #059669">E · Context Engineering & Memory</span>
+                <h3>
+                    Context Engineering for Video Intelligence: Beyond Model Scale to Real-World Impact
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        視訊智能上下文工程：跨越模型規模走向真實世界的影響力
+                    </small>
+                </h3>
+                <p class="lb-sc">TwelveLabs</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片指出，要讓「視訊 AI（Video AI）」在真實世界的環境中良好運作，關鍵不在於模型有多大，而在於你是否在「正確的時間、以正確的形式，為模型餵入正確的內容」，換言之，就是將視訊轉化為實用的「上下文管道（Context Pipeline）」。
+                </p>
+                <p><strong>影片核心內容</strong></p>
+                <p>
+                    講者首先解釋，視訊不僅僅是一系列的圖像或文字轉錄（Transcript）——它是一個「時空體積（Spatiotemporal Volume）」，同時包含視覺、音訊、動作、場景轉換以及時間軸。過早將視訊扁平化為純文字字幕或標籤會破壞這種結構，導致：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            模型看到「錯誤的上下文」（噪聲過多或關鍵片段過少）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            記憶設計失效（無法將「當前影格」與「早先的畫面或其他相機鏡頭」聯繫起來）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            推理錯誤（難以處理動作、因果關係、演進過程以及時空關係）
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    因此，視訊 AI 的核心挑戰本質上不是「提示詞工程（Prompt Engineering）」問題——而是「上下文管道」問題。
+                </p>
+                <p>
+                    <strong>四大支柱：如何設計視訊的「上下文管道」</strong>
+                </p>
+                <p>
+                    他提出了四個步驟，將原始視訊轉化為機器可用的證據（Evidence）：
+                </p>
+                <ol>
+                    <li>
+                        <strong>寫入（Write）：產生結構化證據</strong><br />
+                        首先將原始視訊轉化為更具結構化的表徵：描述、摘要、章節、活動片段、時間戳記、結構化輸出等。<br />
+                        TwelveLabs 使用其視訊語言模型 Pegasus，將視訊切分為帶有時間戳記的片段，並標記敘事結構、活動、講者變更等——將視訊轉化為一個「知識庫」，以便後續支援問答、報告、推薦或 Agent 工作流。
+                    </li>
+                    <li>
+                        <strong>選擇（Select）：僅挑選當前任務所需的證據</strong><br />
+                        一旦你擁有一個龐大的視訊庫，下一個問題就是「上下文過多（Too much context）」繁雜。<br />
+                        這正是 Marengo 多模態嵌入（Multimodal Embedding）派上用場的地方：它將視覺、音訊和文本共同編碼到同一個語意空間中，使用語意檢索而非關鍵字來尋找與查詢真正相關的影格/音訊/時間段，而不是讓模型去掃描整個視訊庫。
+                    </li>
+                    <li>
+                        <strong>壓縮（Compress）：在保留意義的前提下進行壓縮</strong><br />
+                        即便只拉取了相關片段，Token 數量依然可能過大、太昂貴且太慢——因此你需要在不遺漏關鍵點的前提下進行壓縮：
+                    </li>
+                </ol>
+                <p>
+                    ▫ 滾動摘要（Rolling summaries）：將長片段濃縮為簡短大綱。
+                </p>
+                <p>
+                    ▫ 抽象化（Abstraction）：將重複、碎片化的低階事件合併為高階事件。
+                </p>
+                <p>▫ 依任務過濾模態（Filter modalities by task）：</p>
+                <p>⁃ 播客/演講：專注於音訊與語言。</p>
+                <p>⁃ 監控監控：專注於位置、人物、動作。</p>
+                <p>
+                    ⁃ 廣告/娛樂：專注於情緒、場景氛圍、品牌和物件。<br />
+                    並設計短期/中期/長期記憶層，使模型既知道「剛剛發生了什麼」，又能掌握當前故事線與整個視訊庫的脈絡。
+                </p>
+                <ol start="4">
+                    <li>
+                        <strong>隔離（Isolate）：分離不同類型與層級的上下文</strong><br />
+                        為了可信度與可控性，來自不同來源、時間範圍和步驟的資訊必須保持隔離：
+                    </li>
+                </ol>
+                <p>
+                    ▫ 按類型/來源隔離：將規則、時間戳記後設資料、模型輸出與使用者偏好彼此分開。
+                </p>
+                <p>
+                    ▫ 按時間隔離：特定章節/場景的局部狀態不應污染整體摘要或跨視訊記憶。
+                </p>
+                <p>
+                    ▫ 按步驟隔離：在 Agent 系統中，每個工具（搜尋、摘要、編輯等）的輸入與輸出必須明確分離，由編排層（Orchestration Layer）決定「呼叫哪個工具、傳入什麼上下文、保留什麼內容」。
+                </p>
+                <p><strong>TwelveLabs 的系統與產品</strong></p>
+                <p>在此框架下，TwelveLabs 提供了：</p>
+                <ul>
+                    <li>
+                        <p>
+                            <strong>Pegasus</strong>：將視訊轉化為時間戳記、章節、摘要和結構化輸出——用於「寫入」上下文。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>Marengo</strong>：用於語意搜尋的多模態嵌入模型——用於「選擇」上下文。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            <strong>Jockey（Jaki）</strong>：一個仍在私測中的「視訊推理/Agent 層」，負責在整個視訊庫中編排攝取、索引、檢索、任務規劃和上下文管理——將視訊從「被動儲存」轉化為「可程式化的智能層」。
+                        </p>
+                    </li>
+                </ul>
+                <p>Jockey's design features include:</p>
+                <p>Jockey 的設計特點包括：</p>
+                <ul>
+                    <li>
+                        <p>
+                            重度攝取、輕量查詢（Ingestion-heavy, query-light）：在預處理階段完成繁重工作，確保查詢時快速且穩定。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            分層表徵（Hierarchical representation）：從高階敘事一路向下細分至細粒度的影格單位。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            規劃工具調用與上下文重寫/壓縮。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            能與非視訊數據（如外部文件、地圖、時間軸和 CSV）進行聯合推理。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>真實世界應用場景</strong></p>
+                <p>
+                    他舉了三個主要行業來說明此管道是如何被重複使用的：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            媒體/娛樂/體育：對龐大的影音庫進行細分、尋找精彩亮點並剪輯故事——為編輯人員提供一個更好的工作起點。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            公共安全與商業安防：在漫長的時間跨度與多個鏡鏡頭中尋找線索、建立事件報告，並連結跨越時間與空間的連續性（Continuity）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            廣告與創作者：理解視訊中的敘事、物件、品牌契合度與受眾相關性，以實現更好的廣告投放與創意生成。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這些表面上是不同的業務，但底層共享相同的「寫入 → 選擇 → 壓縮 → 隔離」上下文工程模式。
+                </p>
+                <p>
+                    <strong>如何衡量「上下文工程」的優劣？</strong>
+                </p>
+                <p>
+                    他主張，上下文應該像任何工程產物一樣進行衡量與版本控制：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            輸入效率（Input efficiency）：每分鐘視訊消耗多少 Token？覆蓋了多少「關鍵證據」？
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            檢索質量（Retrieval quality）：命中率、召回率、精準度——檢索出來的究竟是「正確的證據」，還是僅僅語意相似的內容？
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            壓縮質量（Compression quality）：在準確度開始下滑之前，可以丟棄多少上下文？
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            隔離質量（Isolation quality）：不同工具輸出/服務/使用者偏好與視訊真實事實之間是否會交叉污染？
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            系統指標：延遲、成本、運作率。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            整套上下文管道需要進行版本管理（對嵌入、檢索與壓縮的變更應像程式碼一樣進行版本控制與評估）。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>結論：從展示到真實生產環境</strong></p>
+                <p>
+                    最後，他總結道：<br />
+                    大模型帶來了「能力（Capability）」，但真正將視訊轉化為可部署智能的是上下文工程：
+                </p>
+                <ul>
+                    <li>
+                        <p>首先，將視訊寫入為結構化證據</p>
+                    </li>
+                    <li>
+                        <p>
+                            僅選擇對當前任務有用的片段
+                        </p>
+                    </li>
+                    <li>
+                        <p>在推理前進行壓縮與抽象</p>
+                    </li>
+                    <li>
+                        <p>
+                            在不同角色與時間邊界間嚴格隔離上下文
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這正是「華麗的展示（Demo）」與「可維護的生產系統（Production）」之間的區別，也是 TwelveLabs 想提供給開發者的實作藍圖。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>視訊作為「時空體積 (Spatiotemporal Volume)」的工程挑戰</strong>：視訊 AI 的難點在於其時空連續性。過早將視訊「扁平化 (Flatten)」為文字轉錄或標籤，會徹底丟失視覺、動作與時間軸的因果關係。TwelveLabs 提出的「寫入、選擇、壓縮、隔離 (WSCI)」四支柱，為多模態 RAG (Multimodal RAG) 的資料處理流水線樹立了標準。</li>
+                    <li><strong>「重度攝取、輕量查詢 (Ingestion-heavy, query-light)」的架構取捨</strong>：對於動輒數百 GB 的視訊庫，若在查詢時才讓 LLM 去 scan 畫面，運算延遲與 Token 成本將無法承受。TwelveLabs 的 Jockey 系統堅持在攝取 (Ingestion) 階段進行繁重的時戳分割、章節摘要與多模態嵌入 (Marengo)，將查詢時的計算減至最少，這是視訊 AI 上線 Production 的唯一可行路徑。</li>
+                    <li><strong>動態模態過濾與記憶分層</strong>：針對不同任務進行「模態過濾」（例如安防監控只留「位置、人物、動作」，省略語音；播客只留「語音」），並搭配「短/中/長期記憶分層」，是極為聰明的 Token 節約技術。這避免了無用資訊在 Context Window 中造成干擾（Needle in a haystack 效應）。</li>
+                    <li><strong>上下文管道的版本控制與指標評測</strong>：提出「每分鐘視訊消耗 Token 數」、「壓縮臨界值」與「隔離質量」等可量化指標，並主張將 Context Pipeline（Embedding/Compression 規則）像軟體代碼一樣納入版本控制 (Git-like Version Control)。這將 AI 系統維護從主觀的「感覺」提升到客觀的軟體工程學。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣安防與智慧製造場景中的時空推理落地</strong>：在台灣的工廠智慧安防（監控工安、產線動作分析）或社區監控中，多數攝影機錄影畫面是長時間且低資訊密度的。在這種場景下，Jockey 的「跨相機連續性 (Cross-camera continuity)」推理，在面對大雨、夜間低光源或鏡頭遮蔽時，多模態嵌入 (Marengo) 的 Recall 與 Precision 表現如何？如何避免假陽性 (False Positives) 導致的安防警報過載？</li>
+                    <li><strong>語音、視覺與後設資料的交叉合規 (如 GDPR 與個資法)</strong>：視訊中常包含人臉、聲音與車牌等高度敏感的個人資料。TwelveLabs 強調的「隔離 (Isolate)」支柱中，如何確保在「寫入 (Write)」結構化證據時，自動對敏感個資進行去識別化 (Anonymization)，同時仍能讓 Agent 保留跨畫面的時空推理能力？在台灣法規下，這類 Video-RAG 的隱私邊界應如何界定？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            RawVideo["原始視訊 (時空體積: 畫面/音訊/動作)"] -->|"1. Ingestion-Heavy (預處理)"| PegasusModel["Pegasus 語言模型"]
+                            
+                            subgraph "Pillar1[Pillar 1: Write (寫入/結構化)]"
+                                PegasusModel -->|分割與標記| StructuredEvidences["結構化證據 (章節、時戳、活動、講者)"]
+                            end
+                            
+                            subgraph "Pillar2[Pillar 2: Select (選擇/檢索)]"
+                                StructuredEvidences -->|Marengo 多模態嵌入| MultimodalEmbeddings["多模態向量空間"]
+                                UserQuery["使用者/Agent 查詢"] -->|"語意搜尋 (非關鍵字)"| MultimodalEmbeddings
+                                MultimodalEmbeddings -->|精確篩選| SelectedSegments["特定時間段 / 關鍵影格"]
+                            end
+                            
+                            subgraph "Pillar3[Pillar 3: Compress (壓縮/摘要)]"
+                                SelectedSegments -->|滾動摘要 & 高階抽象| CompressedContext["壓縮上下文"]
+                                CompressedContext -->|"任務過濾 (如安防過濾語音)"| MemoryLayers["分層記憶 (短/中/長期)"]
+                            end
+                            
+                            subgraph "Pillar4[Pillar 4: Isolate (隔離/安全性)]"
+                                MemoryLayers -->|角色/時段/工具| ContextIsolation{"隔離防禦閘門"}
+                                ContextIsolation -->|分流輸入| Orchestrator["Jockey Agent 編排層 (推理)"]
+                            end
+                            
+                            Orchestrator -->|聯合理性分析| NonVideoData[(外部資料庫: CSV/地圖/文件)]
+                            Orchestrator -->|"2. Query-Light (生成回答)"| UserResponse["快速且穩定答覆"]
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An architectural diagram representing TwelveLabs Video Intelligence Context Pipeline. It shows the four-stage framework: 1. Write (using Pegasus for timestamps/chapters), 2. Select (using Marengo for multimodal embedding semantic search), 3. Compress (using rolling summaries and task-specific modal filtering), and 4. Isolate (keeping context separate across tools/time). Jockey Agent orchestrates everything at the end. Dark blue and cyan color palette, clean RWD layout.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video explains that making "video AI" work well in
+                            real-world environments isn't about how large the model
+                            is — it's about whether you feed the model "the right
+                            content, at the right time, in the right form," in other
+                            words turning video into a usable "context pipeline."
+                        </p>
+                        <p>What is the video about?</p>
+                        <p>
+                            The speaker first explains that video isn't just a
+                            sequence of images or a transcript — it's a
+                            "spatiotemporal volume" that simultaneously contains
+                            visuals, audio, motion, scene transitions, and a
+                            timeline. Flattening video too early into plain captions
+                            or tags destroys this structure, leading to:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The model seeing "the wrong context" (too much
+                                    noise or too few key segments)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Faulty memory design (unable to connect "the
+                                    current frame" with "earlier footage or other
+                                    cameras")
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Reasoning errors (difficulty handling actions,
+                                    causality, progression, and spatiotemporal
+                                    relationships)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            So the core challenge of video AI isn't fundamentally a
+                            "prompt engineering" problem — it's a "context pipeline"
+                            problem.
+                        </p>
+                        <p>
+                            Four pillars: how to design a video "context pipeline"
+                        </p>
+                        <p>
+                            He proposes four steps to turn raw video into
+                            machine-usable evidence:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Write (produce structured evidence)<br />
+                                    First convert raw video into a more structured
+                                    representation: descriptions, summaries,
+                                    chapters, activity segments, timestamps,
+                                    structured output, and so on.<br />
+                                    TwelveLabs uses Pegasus, a video language model,
+                                    to split video into time-stamped segments and
+                                    tag narrative structure, activities, speaker
+                                    changes, and more — turning the video into a
+                                    "knowledge base" that later supports Q&A,
+                                    reporting, recommendations, or agent workflows.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Select (choose only the evidence the current
+                                    task needs)<br />
+                                    Once you have an entire large video library, the
+                                    next problem is "too much context."<br />
+                                    This is where Marengo multimodal embedding comes
+                                    in: it encodes visuals, audio, and text together
+                                    into a semantic space, using semantic retrieval
+                                    instead of keywords to find the
+                                    frames/audio/time segments truly relevant to the
+                                    query, rather than making the model scan the
+                                    whole library.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Compress (compress while preserving meaning)<br />
+                                    Even after pulling only the relevant segments,
+                                    the token count can still be too large, too
+                                    expensive, and too slow — so you need to
+                                    compress without losing the key points:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Rolling summaries: condense long segments into a short
+                            synopsis
+                        </p>
+                        <p>
+                            ▫ Abstraction: merge repetitive, fragmented low-level
+                            events into high-level events
+                        </p>
+                        <p>▫ Filter modalities by task:</p>
+                        <p>⁃ Podcasts/lectures: focus on audio and language</p>
+                        <p>⁃ Surveillance: focus on location, people, movement</p>
+                        <p>
+                            ⁃ Advertising/entertainment: focus on emotion, scene
+                            mood, brand, and objects<br />
+                            And design short-term/medium-term/long-term memory
+                            layers so the model both knows "what just happened" and
+                            can grasp the current storyline as well as the overall
+                            library.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                <p>
+                                    Isolate (separate context of different kinds and
+                                    levels)<br />
+                                    For trust and controllability, information from
+                                    different sources, time ranges, and steps must be
+                                    kept separate:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Isolate by type/source: keep rules, timestamp
+                            metadata, model outputs, and user preferences separate
+                            from one another
+                        </p>
+                        <p>
+                            ▫ Isolate by time: local state for a chapter/scene
+                            should not contaminate the overall summary or
+                            cross-video memory
+                        </p>
+                        <p>
+                            ▫ Isolate by step: in an agentic system, the inputs and
+                            outputs of each tool — search, summarization, editing,
+                            etc. — must be clearly separated, with an orchestration
+                            layer deciding "which tool to call, what context to pass
+                            in, and what to retain"
+                        </p>
+                        <p>TwelveLabs's system and products</p>
+                        <p>Within this framework, TwelveLabs provides:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Pegasus: converts video into timestamps,
+                                    chapters, summaries, and structured output —
+                                    used to "write" context.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Marengo: multimodal embedding for semantic
+                                    search — used to "select" context.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Jockey (Jaki): a "video reasoner/agent layer"
+                                    still in private testing, responsible for
+                                    orchestrating ingestion, indexing, retrieval,
+                                    task planning, and context management across the
+                                    entire video library — turning video from
+                                    "passive storage" into a "programmable
+                                    intelligence layer."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Jockey's design features include:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Ingestion-heavy, query-light: heavy lifting up
+                                    front during preprocessing so queries stay fast
+                                    and stable
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Hierarchical representation: from high-level
+                                    narrative down to fine-grained frame units
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Planned tool invocation and context
+                                    rewriting/compression
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Ability to reason jointly with non-video data
+                                    such as external documents, maps, timelines, and
+                                    CSVs
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Real-world application scenarios</p>
+                        <p>
+                            He cites three major industries to illustrate how this
+                            pipeline is reused:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Media/entertainment/sports: segmenting huge
+                                    libraries, finding highlights, and assembling
+                                    stories — giving editors a better starting
+                                    point.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Public safety and commercial security: searching
+                                    for clues across long time spans and multiple
+                                    cameras, building incident reports, and linking
+                                    continuity across time and space.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Advertising and creators: understanding the
+                                    narrative, objects, brand fit, and audience
+                                    relevance within video, for better targeting and
+                                    creative generation.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            These are different businesses on the surface, but
+                            underneath they all share the same "write → select →
+                            compress → isolate" context-engineering pattern.
+                        </p>
+                        <p>
+                            How do you measure whether "context engineering" is any
+                            good?
+                        </p>
+                        <p>
+                            He argues that context should be measured and
+                            version-controlled like any engineering artifact:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Input efficiency: how many tokens per minute of
+                                    video? How much "key evidence" is covered?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Retrieval quality: hit rate, recall, precision —
+                                    is what's actually retrieved "the right
+                                    evidence," or just something semantically
+                                    similar?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Compression quality: how much context can be
+                                    dropped before accuracy starts to suffer?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Isolation quality: do errors or biases
+                                    cross-contaminate between different tool
+                                    outputs/services/user preferences and video
+                                    facts?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    System metrics: latency, cost, operating rate.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    And the entire context pipeline needs version
+                                    management (changes to embedding, retrieval, and
+                                    compression should be versioned and evaluated
+                                    just like code).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Key takeaways from the video</p>
+                        <p>The whole video's key message is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A single Docker Compose command can spin up a
+                                    complete agentic RAG stack: ClickHouse (data
+                                    plus the LangFuse backend), LibreChat
+                                    (multi-agent UI + MCP + skills + artifacts +
+                                    sub-agents), and LangFuse (observability +
+                                    evals).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    MCP lets an agent drive ClickHouse operations
+                                    (listing DBs, querying tables, SELECTs...) using
+                                    natural language, instead of writing SQL
+                                    directly.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Skills and artifacts provide reusable capability
+                                    and visual presentation, so the agent isn't just
+                                    doing text Q&amp;A — it can automatically
+                                    produce interactive dashboards for you.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Sub-agents, together with LangFuse's
+                                    tracing/evals, let you make engineered
+                                    trade-offs between quality, cost, and
+                                    reliability, instead of a "black-box" chat
+                                    experience.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The LibreChat admin panel, RBAC, and audit log
+                                    let all of this actually run in an enterprise
+                                    environment, rather than staying a developer
+                                    toy.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/ODZPMB97DD8?si=KWd9KnPc7hptKa2P" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

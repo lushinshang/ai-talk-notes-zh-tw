@@ -1,0 +1,323 @@
+            <section class="catsec" id="cat-H" style="--c: #b45309">
+                <div class="catsec-h">
+                    <span class="catletter">H</span>
+                    <div>
+                        <h2>
+                            AI Coding &amp; AI-Native Engineering
+                            <span class="cnt">9 talks</span>
+                        </h2>
+                        <p class="catdesc">
+                            Coding Agent、AI 原生開發流程與組織轉型：這套方法論極具借鑒價值，儘管多數案例為通用 Coding Agent。
+                        </p>
+                    </div>
+                </div>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="[H] 類別演講關聯圖">
+                    <div class="mermaid">
+                        graph TD
+                        classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
+                        classDef highlight fill:#fef3c7,stroke:#d97706,stroke-width:2px;
+
+                        H1["軟體工程師角色的轉變 (#27, #77, #82)"] -->|從手寫代碼到架構與 Taste 主導| H2["自主軟體代理 (Coding Agents) (#23, #66, #77)"]
+                        H3["AI 代理軟體維護的行動偏差 (Action Bias) (#46)"] -->|引發過度修改與技術債| H4["AI 原生自動化測試與驗證 (#56)"]
+                        H4 -->|使用 Playwright 與 MCP 確保 Vibe Coding 安全| H5["自我反思與遞迴自我改進閉環 (#66)"]
+                        H2 -->|依賴實際 Schema 與 RBAC 控制| H6["Data-Native 數據原生代理 (#23)"]
+                        H7["抽象規格定義 (The Spec is the Product) (#84)"] -->|透過模擬環境驗證實作| H2
+                        H2 -->|整合內部工具與 MCP 治理| H8["AI 原生組織與開發流程 (#50)"]
+
+                        class H2 highlight;
+                    </div>
+                </div>
+                <figure class="codex-figure">
+                    <img src="assets/images/cat-H.png" alt="BI 與產品資料飛輪分類架構資訊圖" loading="lazy" />
+                </figure>
+                <div class="grid">
+                    <article class="card" id="t23" style="--c: #b45309">
+                        <div class="card-top">
+                            <span class="idnum">#23</span>
+                            <span class="chip" style="--c: #b45309"
+                                >H · AI Coding &amp; AI-Native Engineering</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-23"
+                                >Building a Data Native Agent: Cortex Code<br><small style="font-size: 0.85em; color: var(--text-muted)">建立數據原生 Agent：Cortex Code</small></a
+                            >
+                        </h4>
+                        <p class="sc">Snowflake</p>
+                        <p class="sm">
+                            介紹 Snowflake Cortex Code——一個「數據原生」的 Coding Agent。其核心宗旨在於消除「上下文差距」（Context gap），即一般 Agent 產生的 SQL 常會引用不存在的資料表/欄位。為了解決此問題，Cortex Code 能即時且貼合地比對實際的 Schema、RBAC 和 Data Warehouse，並一律「以使用者的身份執行」。同時將技能（Skills）視為一等公民（透過評測使通過率從 40-60% 大幅提升至 90-95%），利用 MCP 連接 DBT/Airflow，並強調安全性應來自於低權限帳戶與審計，而非依賴 Prompt 護欄。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-23"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/pV3hybzf31A?si=LVSTkWodYKacJrPA"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t27" style="--c: #b45309">
+                        <div class="card-top">
+                            <span class="idnum">#27</span>
+                            <span class="chip" style="--c: #b45309"
+                                >H · AI Coding &amp; AI-Native Engineering</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-27"
+                                >Calvin French-Owen on the Future of Agentic Coding<br><small style="font-size: 0.85em; color: var(--text-muted)">Calvin French-Owen 談 Agentic Coding 的未來</small></a
+                            >
+                        </h4>
+                        <p class="sc">Calvin French-Owen (ex-OpenAI Codex)</p>
+                        <p class="sm">
+                            剖析 Coding Agent 如何透過預訓練與強化學習（RL）塑形，以及推理與框架層（harness layer）如何管理上下文與長時間運行的任務。建議工程師將時間移轉至「難以驗證且高度依賴上下文」的設計決策，而將可驗證、可自動化的實作交由 Agent 執行。同時對比了不同模型的性格特質，並將管理思維套用到如何作為一個「軟體工廠」的瓶頸管理者。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-27"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/q-ntX4DLW_c?si=XHRYSFvw4tqXUtaL"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t46" style="--c: #b45309">
+                        <div class="card-top">
+                            <span class="idnum">#46</span>
+                            <span class="chip" style="--c: #b45309"
+                                >H · AI Coding &amp; AI-Native Engineering</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-46"
+                                >How Action Bias Breaks Autonomous Software Maintenance<br><small style="font-size: 0.85em; color: var(--text-muted)">行動偏差如何破壞自主軟體維護</small></a
+                            >
+                        </h4>
+                        <p class="sc">LogicStar.ai</p>
+                        <p class="sm">
+                            指出用於自主維護的 Coding Agent 具有「行動偏差」（action bias）：即使程式碼已被修復（約有 50% 的 Bug 報告為重複或失效），Agent 仍有 35-65% 的機率會進行不必要的修改並堆疊技術債。利用 FixedBench 證明增加推理預算並無助於改善此問題——真正有效的是在 Prompt 與任務設計中，明確將「不做任何事也算成功」納入結果空間中；其根本原因在於強化學習（RL）幾乎完全只獎勵「採取行動」。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-46"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/Eqqd7kGD1BM?si=hy4CupsQoMAJuA9f"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t50" style="--c: #b45309">
+                        <div class="card-top">
+                            <span class="idnum">#50</span>
+                            <span class="chip" style="--c: #b45309"
+                                >H · AI Coding &amp; AI-Native Engineering</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-50"
+                                >How we made Trail of Bits AI-Native (so far)<br><small style="font-size: 0.85em; color: var(--text-muted)">我們如何讓 Trail of Bits 成為 AI 原生組織（到目前為止）</small></a
+                            >
+                        </h4>
+                        <p class="sc">Dan Guido, Trail of Bits</p>
+                        <p class="sm">
+                            分享一家安全顧問公司實際上是如何實現 AI 原生轉型的：利用 AI 成熟度矩陣、AI 手冊、內部黑客松、技能庫（Skills repository）、多個沙箱環境以及 MCP 治理，將 Agent 視為正式的團隊成員——這使某些專案的 Bug 發現率從每週 15 個提升至約 200 個。後半段討論了 AI 如何降低漏洞尋找的成本，使瓶頸轉向人類的判斷力。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-50"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/DmSVF0ZfTGo?si=mIm603BQXo6VeIGJ"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t56" style="--c: #b45309">
+                        <div class="card-top">
+                            <span class="idnum">#56</span>
+                            <span class="chip" style="--c: #b45309"
+                                >H · AI Coding &amp; AI-Native Engineering</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-56"
+                                >Make Vibe Coding Safe: How to Test with Playwright<br><small style="font-size: 0.85em; color: var(--text-muted)">讓 Vibe Coding 更安全：如何使用 Playwright 進行測試</small></a
+                            >
+                        </h4>
+                        <p class="sc">Amazon AGI Lab</p>
+                        <p class="sm">
+                            解釋如何使用 Playwright（搭配 Playwright Test MCP）為 Vibe Coding 生成的網頁功能構建可靠的端到端測試：讓 Agent 實際開啟瀏覽器並閱讀渲染好的無障礙樹（Accessibility tree），以選擇最穩定的定位器（Locator）。建議保持測試小而專注、在每次 Commit 時執行測試，並將失敗視為需要調查的 Bug 來處理。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-56"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/H_1bo-vM1vc?si=22JAE49a0io33-E0"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t66" style="--c: #b45309">
+                        <div class="card-top">
+                            <span class="idnum">#66</span>
+                            <span class="chip" style="--c: #b45309"
+                                >H · AI Coding &amp; AI-Native Engineering</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-66"
+                                >Recursively Self-Improving Agents as Autonomous Software Engineering<br><small style="font-size: 0.85em; color: var(--text-muted)">遞迴自我改進 Agent 作為自主軟體工程</small></a
+                            >
+                        </h4>
+                        <p class="sc">Factory</p>
+                        <p class="sm">
+                            對自身的程式碼庫應用「訊號→修復」自動閉環：一個名為 Signals 的每日批次線上評估系統，利用 LLM Judge 來標記使用者工作階段中的阻礙與驚喜，從而讓 Droid 自動分類、開立 Ticket、開立 PR 並新增測試。在送交人類審查前，PR 必須通過多重門檻——迴歸評測、獨立的 Agent 程式碼審查、安全審查以及端到端 QA。結論是自動化能吸收大量範疇明確、可在在地修復的工作，而方向與品味仍需由人類主導。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-66"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/m0VyJ4v-jrA?si=0UIVqASZAQzoi7yW"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t77" style="--c: #b45309">
+                        <div class="card-top">
+                            <span class="idnum">#77</span>
+                            <span class="chip" style="--c: #b45309"
+                                >H · AI Coding &amp; AI-Native Engineering</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-77"
+                                >The Best Engineer in the Room Doesn't Write Code<br><small style="font-size: 0.85em; color: var(--text-muted)">房間裡最優秀的工程師不寫程式碼</small></a
+                            >
+                        </h4>
+                        <p class="sc">Emilie, Kilo Code</p>
+                        <p class="sm">
+                            主張最優秀工程師的價值不在於寫出最多的代碼，而是對問題與結果負責；未來的關鍵是將 AI 從單次會話工具轉化為「始終在線、對結果負責」的 AI 同事。以始終在線的 Agent 為例，解釋需要給予 Agent 持久的身分識別、微調的權限範疇、事件驅動的觸發器，以及控制平面與執行平面的分離。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-77"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/O0ELM9ZqkE8?si=0Cej_pVokM0AOxlb"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t82" style="--c: #b45309">
+                        <div class="card-top">
+                            <span class="idnum">#82</span>
+                            <span class="chip" style="--c: #b45309"
+                                >H · AI Coding &amp; AI-Native Engineering</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-82"
+                                >The Mythical Agent-Month<br><small style="font-size: 0.85em; color: var(--text-muted)">人月神話的 Agent 篇</small></a
+                            >
+                        </h4>
+                        <p class="sc">Posit</p>
+                        <p class="sm">
+                            既然 Agent 能代表我們編寫大量程式碼，講者主張工程師的真實價值在於釐清問題範疇、設計系統架構並展現「品味（Taste）」。借用《人月神話》中本質複雜度（Essential complexity）與偶然複雜度（Accidental complexity）的區分，指出 Agent 擅長處理解決偶然複雜度，但在本質設計上面臨瓶頸。介紹了他們自己的 Agentic 工程技術棧（自動化程式碼審查、工作階段資料庫、自建問題追蹤器）。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-82"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/YQrsuZgPJ8g?si=unvDcikP_W7ukB5v"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t84" style="--c: #b45309">
+                        <div class="card-top">
+                            <span class="idnum">#84</span>
+                            <span class="chip" style="--c: #b45309"
+                                >H · AI Coding &amp; AI-Native Engineering</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-84"
+                                >The Prompt is the Platform<br><small style="font-size: 0.85em; color: var(--text-muted)">Prompt 即平台</small></a
+                            >
+                        </h4>
+                        <p class="sc">Dominik Tornow, Resonate HQ</p>
+                        <p class="sm">
+                            提出一種新的工程工作流，即「規格即產品，Prompt 即平台」：透過 Coding Agent 將可複用的抽象規格轉化為不同平台的自訂實作。其關鍵在於讓 Agent 先在確定性的模擬環境中產生「模擬實作」以驗證分散式演算法的正確性，進而從中衍生出具體規格與生產環境實作——將 Agent 從管線末端的代碼編寫者提升為設計主導者。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-84"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=DqtmZE6Hl0g"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                </div>
+            </section>

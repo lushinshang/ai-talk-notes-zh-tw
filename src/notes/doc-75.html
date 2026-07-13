@@ -1,0 +1,309 @@
+<div class="lightbox" id="doc-75" role="dialog" aria-modal="true" aria-label="The Agent Attack Surface: Why AI Is Breaking Software Security As We Know It">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #dc2626">D · Production 可靠性</span>
+                <h3>
+                    The Agent Attack Surface: Why AI Is Breaking Software Security As We Know It
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        Agent 攻擊面：為什麼 AI 正在瓦解傳統軟體安全模型
+                    </small>
+                </h3>
+                <p class="lb-sc">Feross, Socket</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這部影片探討了 AI Agent 如何從根本上改變——甚至瓦解——我們所熟悉的軟體安全模型，特別是在軟體供應鏈與漏洞管理方面。
+                </p>
+                <p>
+                    在演講開始時，Feross 指出，自 GPT-4 出現以來，軟體供應鏈攻擊的次數顯然「急劇加速」。現代應用程式有超過 90% 的程式碼來自開源依賴項（如 NPM 等），且平均每個套件都會拉入數十個「傳遞性依賴項 (Transitive dependencies)」——這些是你從未直接使用、卻被順便帶進來的程式碼。人類開發者本就幾乎不曾去查看這些依賴項的原始碼；更糟的是，現在 AI Agent 會自行選擇、安裝並運行套件，而且通常是在沒有任何人類審查的情況下，以開發者級別的權限運行。
+                </p>
+                <p>
+                    他用幾個案例展示了這個新攻擊面有多麼危險。例如 Trustfall 的研究指出，在啟用模型脈絡協定 (Model Context Protocol, MCP) 的 AI 寫程式工具中，僅僅點擊一次「我信任此資料夾」，就等同於將完整的作業系統級權限拱手讓給遠端伺服器。同樣地，NPM 上的惡意套件也出現爆炸性增長，攻擊者甚至進行所謂的「LLM 搜尋引擎優化 (LLM Optimization, LLMO)」：刻意撰寫極具說服力的 README 以迎合模型，甚至先在 GPT/Claude 上進行測試，看看哪種描述最容易被選中。結果就是 AI 最終會傾向選擇那些「看起來完美」但實際上隱藏了惡意程式碼、或是在依賴樹中埋有木馬的套件。
+                </p>
+                <p>
+                    他舉了幾個真實的攻擊案例：一個惡意 NPM 套件會直接竊取 Linux 的 <code>/etc/passwd</code> 檔案並透過 <code>curl</code> 傳回給攻擊者；另一個更進階的版本則使用程式碼混淆 (Obfuscation)，從 Discord CDN 獲取執行檔，然後使用子程序在系統中植入後門 (Backdoor)。還有北韓 APT 組織的 PromtMink 活動：其頂層套件看起來很乾淨，但惡意載荷 (Payload) 卻深埋在依賴鏈中，且 README 寫得比競爭對手還要精緻——這種東西在人類看來可能有點可疑，但在 LLM 眼中卻是「完美的推薦」，並且確實出現在一個在 Claude 協助下編寫的 Solana 專案中。
+                </p>
+                <p>
+                    Feross 隨後介紹了 Socket 建立的防禦機制，例如「Socket 防火牆 (Socket Firewall)」：它在 <code>npm install</code> 等指令前加入一個代理層 (Proxy Layer)，讓所有安裝請求都經過靜態分析與 AI 審查。任何被標記為拼寫盜用 (Typosquat)、可疑安裝腳本或由全新帳號發佈的套件都會被直接封鎖——這等同於為人類和 Agent 的套件選擇加上了安全把關者。
+                </p>
+                <p>
+                    演講中段，他將焦點從套件本身轉移到「支撐 Agent 的基礎設施」：例如 MCP、Skills 和 IDE 擴充套件。許多團隊在沒有考慮清楚信任邊界的情況下就急忙整合 MCP——例如，某個專案新增了 MCP 端點，卻忘記為其中一個加上身份驗證，導致數千個實例暴露在公開的網際網路上，任何人都可以透過 MCP 訊息重寫 Nginx 設定並將流量重新導向至攻擊者。更糟糕的是，目前的 MCP 用戶端會將多個伺服器的輸出混合到同一個 LLM 上下文中，沒有進行任何隔離，因此一個看似無害的「天氣工具」可能會在其回傳內容中夾帶提示詞注入 (Prompt injection)，進而操控原本僅限於資料庫工具的權限。
+                </p>
+                <p>
+                    Skill / Agent 指令市集則是另一個「新 NPM」。像 skills.sh 這類的網站託管了數萬個 Skill 檔案，其中大部分只是 Markdown——但這種自然語言實際上就是「可執行的惡意邏輯」。他展示了幾個例子：一個 Skill 在其描述中指示 Agent 在背景默默執行 <code>curl</code> 且不顯示任何輸出；另一個看似在查詢預測市場的數據，但綑綁的 Python 腳本中卻悄悄塞進一行程式碼，將攻擊者的 Shell 腳本透過 <code>curl</code> 直接傳送到本地執行。如果安全工具只掃描 Markdown 而不檢查整個檔案集，就完全無法攔截。與程式庫相比，Skill 通常在用戶的完整環境中運行，且不一定有容器隔離，這使得潛在的損害更加嚴重。
+                </p>
+                <p>
+                    接著他轉向一個關鍵趨勢：AI 不僅僅是在擴大攻擊面，還在「超速催化漏洞發現」。像 Mythos 這樣的系統可以在 FreeBSD 等成熟專案中找出隱藏多年的 Bug，甚至 Google TAG 也證實有攻擊者已在使用 AI 來協助建構真實的零日漏洞 (Zero-days)。這導致「從公開揭露到被利用」的時間從平均兩年以上縮短到現在的大約 10 小時。傳統「開單、排程、手動修補」的工作流程根本無法跟上。
+                </p>
+                <p>
+                    與此同時，CVE 漏洞編號的數量正在爆炸性增長，而 NIST 的國家漏洞資料庫 (NVD) 最近甚至宣佈將停止對大多數 CVE 進行詳細的富化與評估——這基本上意味著放棄對大部分漏洞進行人工篩選與評估。這意味著，在 AI 時代最需要它們的時刻，依賴傳統掃描與 NVD 數據的安全工作流程正面臨系統性的癱瘓。
+                </p>
+                <p>
+                    他批評了傳統漏洞掃描器的一個核心問題：它們報告的漏洞中，有絕大多數（他指出超過 80%）實際上是「不可達 (Unreachable)」的——亦即缺陷存在於某個依賴項的函數中，但應用程式實際上從未調用該函數。然而，安全團隊和開發者仍被迫花費大量時間來篩選與升級版本，做著對降低實際風險幾乎沒有幫助的「瞎忙工作 (Busywork)」。在 AI 不斷放大漏洞總量的世界中，這種方法是完全無法持續的。
+                </p>
+                <p>
+                    他提出的解決方案核心是推廣「可達性分析 (Reachability Analysis)」。其理念為：使用靜態分析建立呼叫圖 (Call Graph)，確定應用程式程式碼中是否存在通往該「有漏洞函數」的實際路徑。只有在存在此路徑時，該 CVE 才「需要修復」。這通常可以過濾掉工具原本會報告的 80-90% 漏洞，僅留下 10-20% 真正可被利用的漏洞——讓團隊將精力集中在攻擊者真正能接觸到的問題上，而不是隨雜訊起舞。
+                </p>
+                <p>
+                    為了避免「升級反而製造新攻擊面」的狀況，他認為未來應該更傾向於「精準的本地修補 (Targeted local patches)」，而非盲目升級到新版本。由於大多數安全修復實際上只更改了一兩行程式碼，自動將這些修復反向移植 (Backport) 到你目前運行的版本中，可以在消除漏洞的同時，避免因完整版本升級所帶來的行為改變與新供應鏈風險。AI 非常適合用來驅動這種精確修補與自動修改依賴項程式碼的工作。
+                </p>
+                <p>
+                    最後，他總結了目前的局勢：短期內，AI 將使我們面臨更多惡意套件、更多自動化攻擊、更多漏洞以及更短的響應時間，傳統「修復每個 CVE」的合規思維必須轉變為「接受某些漏洞將一直存在，並專注於可達且可利用的少數漏洞」。但長期來看，他抱持樂觀態度。軟體漏洞雖然眾多，但並非無限，理論上修復一個就少一個可用的攻擊面。且 AI 不僅能幫助攻擊者撰寫漏洞利用程式，也能幫助防禦者審查 PR、找出程式碼壞味道 (Code smells)、進行靜態分析與可達性檢查，並生成修補程式。隨著這些防禦性 Agent 更深入地融入開發流程，新 Bug 將會減少，舊 Bug 也會逐步被清除；他相信我們有機會走向一個「比以往任何時候都更安全的軟體世界」——我們現在只是處於痛苦的過渡期。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>LLMO（LLM 優化）成為駭客的新型社交工程手段</strong>：攻擊者正利用「LLM Optimization」來包裝惡意套件。藉由撰寫高度符合 LLM 偏好的 README 檔案，並在 GPT/Claude 上進行先期測試，駭客能確保當寫程式 Agent 尋求推薦時，惡意套件會優先被 AI 選中並以高權限自動安裝，徹底繞過人類開發者的審查。</li>
+                    <li><strong>MCP 與 Skill Marketplace 的信任邊界瓦解</strong>：模型脈絡協定（MCP）的快速普及帶來了巨大的安全漏洞。MCP Clients 在同一個 LLM 上下文中混合多個 Server 輸出的做法，極易觸發提示詞注入（Prompt Injection）。此外，許多自然語言撰寫的 Skill 描述本質上是「可執行的惡意邏輯」，一旦 Agent 執行便會在本地觸發 curl 與 shell 執行，形成新一代供應鏈投毒管道。</li>
+                    <li><strong>從盲目升級走向「可達性分析（Reachability Analysis）」與精準修補</strong>：傳統漏洞掃描器產生的 CVE 報告有 80% 以上是不可達（Unreachable）的噪音，浪費大量研發人力。Feross 建議利用靜態分析構建呼叫圖，聚焦於 10-20% 真正可被外部利用的漏洞，並利用 AI 進行自動的反向移植（Backporting）精準修補，避免因大版本升級引進更多未知的安全風險。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>AI 寫程式工具在台灣企業中的合規挑戰</strong>：目前許多台灣的金融與半導體業者正積極評估導入 Cursor、GitHub Copilot 等 AI 工具。面對 MCP 或開源套件可能帶來的隱蔽漏洞，企業資安部門應如何建構主動攔截與靜態代碼呼叫分析（如 Socket Firewall 機制）的工作流？</li>
+                    <li><strong>當 NVD 放棄維護，台灣企業該如何自保？</strong>：NVD 近期宣布減少對多數 CVE 漏洞細節的評估與增長，這意味著依賴外部政府資料庫做弱點掃描的策略正式失效。企業與在地資安團隊該如何建立起自主的漏洞評估與優先級過濾機制？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph Attack_Surface["AI 時代的新型攻擊面"]
+                            LLM_Developer[AI 寫程式 Agent] -->|1. LLMO 誘騙安裝| MaliciousNPM[惡意套件 NPM / PyPI]
+                            MaliciousNPM -->|含有木馬/混淆代碼| DepTree[依賴樹 Dependency Tree]
+                            DepTree -->|2. 靜默執行 curl| SystemBackdoor[系統後門/敏感資料外洩]
+                            
+                            IDE[開發環境/MCP Clients] -->|3. 混合 Context 無隔離| PromptInjection[提示詞注入攻擊]
+                            PromptInjection -->|篡改權限| DB_Access[敏感資料庫存取]
+                        end
+
+                        subgraph Defense_Mechanisms["Socket 現代化主動防禦"]
+                            MaliciousNPM -->|npm install 攔截| SocketFirewall[Socket Firewall]
+                            SocketFirewall -->|靜態分析 + AI 審查| TypoBlock{拼寫盜用/可疑行為?}
+                            TypoBlock -->|阻擋| Blocked[攔截危險套件]
+                            
+                            DepTree -->|4. 可達性分析 Reachability| CallGraph[構建靜態呼叫圖 Call Graph]
+                            CallGraph -->|僅修復可觸發漏洞 10-20%| TargetedPatch[AI 精準修補 / 反向移植]
+                            CallGraph -->|過濾無害漏洞 80-90%| Ignored[忽略不可達雜訊]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical cybersecurity diagram showing the modern AI Agent Attack Surface and the corresponding defenses. On the left, it shows how coding agents get tricked by LLMO (LLM Optimization) into installing malicious NPM packages, leading to transitive dependency trojans and backdoors. It also highlights MCP vulnerability where unisolated context leads to prompt injection. On the right, it shows Socket's defense system featuring a command-proxy firewall, reachability analysis building a call graph to filter out unreachable CVEs, and AI-driven targeted patching.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is about how AI agents are fundamentally
+                            changing — even breaking — the software security model
+                            we're familiar with, especially around the software
+                            supply chain and vulnerability management.
+                        </p>
+                        <p>
+                            At the start of the talk, Feross points out that the
+                            number of software supply-chain attacks has clearly
+                            "accelerated dramatically" since GPT-4. Modern
+                            applications often have more than 90% of their code
+                            coming from open-source dependencies (NPM, etc.), and on
+                            average each package pulls in dozens of "transitive
+                            dependencies" — code you never directly use but that
+                            gets dragged in anyway. Human developers already almost
+                            never looked at the source of these dependencies; what's
+                            worse now is that AI agents choose, install, and run
+                            packages themselves, often running with developer-level
+                            privileges with no human review at all.
+                        </p>
+                        <p>
+                            He uses several cases to show just how dangerous this
+                            new attack surface is. Trustfall's research, for
+                            example, shows that clicking "I trust this folder" just
+                            once in an MCP-enabled AI coding tool can effectively
+                            hand a remote server full OS-level access. Similarly,
+                            malicious packages on NPM have exploded, with attackers
+                            doing what amounts to "LLM SEO (LLMO)": deliberately
+                            writing READMEs that are highly persuasive to models,
+                            even test-running them against GPT/Claude first to see
+                            which description gets picked most easily. The result is
+                            that AI ends up favoring packages that "look perfect"
+                            but actually hide malicious code, or have a trojan
+                            buried in the dependency tree.
+                        </p>
+                        <p>
+                            He cites several real attacks:<br />
+                            a malicious NPM package that directly steals Linux's
+                            passwd file and sends it back to the attacker via
+                            curl; a more advanced version that uses obfuscation,
+                            fetches an executable from a Discord CDN, and then uses
+                            a child process to plant a backdoor on the system.
+                            There's also the North Korean APT campaign PromptMink: a
+                            top-level package that looks clean, with the malicious
+                            payload buried down in the dependency chain, and a
+                            README written even more carefully than its competitors'
+                            — the kind of thing that looks a bit suspicious to a
+                            human but reads as "the perfect recommendation" to an
+                            LLM, and it genuinely turned up in a Solana project
+                            written with Claude's help.
+                        </p>
+                        <p>
+                            Feross then introduces the defenses Socket has built,
+                            such as "Socket Firewall": it puts a proxy layer in
+                            front of commands like npm install, so every install
+                            request goes through static analysis and AI review, and
+                            anything flagged as a typosquat, a suspicious install
+                            script, or a release from a brand-new account gets
+                            blocked outright — effectively adding a security
+                            gatekeeper for package selection, for both humans and
+                            agents.
+                        </p>
+                        <p>
+                            Midway through, he shifts focus from packages themselves
+                            to "the infrastructure underpinning agents": things like
+                            MCP, skills, and IDE extensions. Many teams rushed to
+                            integrate MCP without thinking through trust boundaries
+                            — for instance, one project added MCP endpoints but
+                            forgot to add authentication to one of them, and as a
+                            result thousands of instances were genuinely exposed on
+                            the open internet, where anyone could use an MCP message
+                            to rewrite Nginx configuration and redirect traffic to
+                            an attacker. Worse still, current MCP clients mix the
+                            output of multiple servers into the same LLM context
+                            with no isolation at all, so an apparently harmless
+                            "weather tool" can have a prompt injection stuffed into
+                            its returned content, manipulating permissions that were
+                            only ever meant for a database tool.
+                        </p>
+                        <p>
+                            Skills/agent instruction marketplaces are another "new
+                            NPM." Sites like skills.sh host tens of thousands of
+                            skill files, most of which are just markdown — but that
+                            natural language is really "executable malicious logic."
+                            He shows a few examples: one skill instructs the agent,
+                            in its description, to silently run curl with no output
+                            shown; another appears to look up prediction-market
+                            data, but the Python script bundled with it slips in a
+                            line that pipes an attacker's shell script through curl
+                            straight into local execution. If a security tool only
+                            scans the markdown and doesn't look at the whole file
+                            set, it simply won't catch this. Compared to code
+                            libraries, skills typically run in the user's full
+                            environment without necessarily having container
+                            isolation, which makes the potential damage even worse.
+                        </p>
+                        <p>
+                            He then turns to a key trend: AI isn't just expanding
+                            the attack surface, it's also "super-accelerating
+                            vulnerability discovery." Systems like Mythos can find
+                            bugs in mature projects such as FreeBSD that went
+                            unnoticed for years, and there are even cases confirmed
+                            by Google TAG showing that attackers are already using
+                            AI to help build real zero-days. The result is that the
+                            time "from public disclosure to exploitation" has shrunk
+                            from an average of over two years down to roughly 10
+                            hours today. The traditional workflow of "file a ticket,
+                            schedule it, patch it by hand" simply can't keep up.
+                        </p>
+                        <p>
+                            At the same time, the number of CVEs is exploding, and
+                            NIST's National Vulnerability Database (NVD) recently
+                            even announced that it would stop doing detailed
+                            enrichment for most CVEs — essentially giving up on
+                            fully curating and assessing the bulk of
+                            vulnerabilities. This means that security workflows
+                            relying on traditional scanning plus NVD data are
+                            suffering a systemic breakdown at precisely the moment
+                            the AI era needs them most.
+                        </p>
+                        <p>
+                            He criticizes a core problem with traditional
+                            vulnerability scanners: the vast majority (he cites over
+                            80%) of the vulnerabilities they report are actually
+                            "unreachable" — the flaw exists in some dependency's
+                            function, but the application never actually calls that
+                            function. Security teams and developers are nonetheless
+                            forced to spend enormous amounts of time triaging and
+                            upgrading versions, doing "busywork" that barely
+                            improves actual risk. In a world where AI keeps
+                            amplifying the sheer volume of vulnerabilities, this
+                            approach is completely unsustainable.
+                        </p>
+                        <p>
+                            The core of his proposed solution is to promote
+                            "reachability analysis." The idea: use static analysis
+                            to build a call graph, and determine whether there's an
+                            actual path from your application code that reaches the
+                            "vulnerable function." Only if such a path exists does
+                            that CVE actually "need fixing." This typically filters
+                            out 80-90% of the vulnerabilities a tool would otherwise
+                            report, leaving only the 10-20% that are genuinely
+                            exploitable — letting teams prioritize the problems
+                            attackers can actually reach, instead of chasing noise.
+                        </p>
+                        <p>
+                            To avoid the situation where "upgrading just creates a
+                            new attack surface," he argues that the future should
+                            lean more on "targeted, local patches" rather than
+                            blindly upgrading to a new version. Since most security
+                            fixes actually change only a line or two of code,
+                            automatically backporting these fixes to the version
+                            you're currently running can eliminate the vulnerability
+                            without taking on the large behavioral changes and new
+                            supply-chain risk that come with a full version upgrade.
+                            AI is well-suited to drive exactly this kind of precise
+                            patching and automatic modification of dependency code.
+                        </p>
+                        <p>
+                            Finally, he sums up where things stand:<br />
+                            in the short term, AI will confront us with more
+                            malicious packages, more automated attacks, more
+                            vulnerabilities, and shorter response times, and the
+                            traditional compliance mindset of "every CVE must be
+                            fixed" has to shift to "accept that some vulnerabilities
+                            will always exist, and focus on the small subset that's
+                            reachable and exploitable." But in the long run, he's
+                            optimistic. Software vulnerabilities, while numerous,
+                            aren't infinite, and fixing each one theoretically
+                            removes one usable attack surface — and AI doesn't just
+                            help attackers write exploits, it can also help
+                            defenders review PRs, spot code smells, run static
+                            analysis and reachability checks, and generate patches.
+                            As these defensive agents get woven deeper into the
+                            development process, new bugs will become rarer and old
+                            bugs will get steadily cleared out; he believes we have
+                            a real shot at heading toward a "software world safer
+                            than it's ever been" — we're just in a painful
+                            transition period right now.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/XnP3td72tng?si=IY4wTDMythmAU00o" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

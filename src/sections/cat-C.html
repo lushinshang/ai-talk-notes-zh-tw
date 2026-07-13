@@ -1,0 +1,434 @@
+            <section class="catsec" id="cat-C" style="--c: #0891b2">
+                <div class="catsec-h">
+                    <span class="catletter">C</span>
+                    <div>
+                        <h2>
+                            Agent Architecture, Reliability &amp;
+                            Productionization <span class="cnt">12 talks</span>
+                        </h2>
+                        <p class="catdesc">
+                            Architectural choices on the road from PoC to
+                            production: durability, long-running execution,
+                            coordination / state / control, and progressive
+                            autonomy.
+                        </p>
+                    </div>
+                </div>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="[C] 類別演講關聯圖">
+                    <div class="mermaid">
+                        graph TD
+                        classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
+                        classDef highlight fill:#fffbeb,stroke:#d97706,stroke-width:2px;
+
+                        C1["從原型與 PoC 邁向生產線 (#19)"] -->|面臨可靠性挑戰| C2["AI 系統設計與架構 (#05, #16, #92)"]
+                        C2 -->|支持複雜流程| C3["長期運行與持久化代理 (#22, #72, #95)"]
+                        C2 -->|安全與隔離需求| C4["安全執行模型與微沙盒 (#67, #68)"]
+                        C2 -->|任務拆解與自動構建| C5["特定領域與多代理架構 (#13, #80)"]
+                        C3 & C4 & C5 -->|需要從 RL 系統汲取教訓| C6["生產環境監控與除錯 (#54)"]
+
+                        class C2 highlight;
+                    </div>
+                </div>
+                <figure class="codex-figure">
+                    <img src="assets/images/cat-C.png" alt="Evaluation 評測工程分類架構資訊圖" loading="lazy" />
+                </figure>
+                <div class="grid">
+                    <article class="card" id="t5" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#05</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-5"
+                                >AI System Design: From Idea to Production<br><small style="font-size: 0.85em; color: var(--text-muted)">AI 系統設計：從概念到生產環境</small></a
+                            >
+                        </h4>
+                        <p class="sc">Apoorva Joshi, MongoDB</p>
+                        <p class="sm">
+                            MongoDB 團隊分享 AI 應用程式的系統設計心法。涵蓋了從一開始的架構設計、資料庫選擇（如向量檢索與傳統查詢的整合），到上線後的效能優化與成本控制，提供一套結構化的軟體工程實踐指南，幫助開發者避免常見的設計陷阱。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-5"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=T0HhO4YtTfE"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t13" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#13</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-13"
+                                >Agents Building Agents<br><small style="font-size: 0.85em; color: var(--text-muted)">代理構建代理</small></a
+                            >
+                        </h4>
+                        <p class="sc">Alfonso Graziano, Nearform</p>
+                        <p class="sm">
+                            Nearform 探討「元代理（meta-agents）」的架構，即由一個主代理去動態生成、配置並部署子代理來完成複雜任務。詳細介紹了這種層級化架構的控制權轉移、通信協議，以及如何防止子代理失控或產生無窮遞迴的調用循環。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-13"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=aHhB3sjGjkI"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t16" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#16</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-16"
+                                >Beyond the AI Pilot: A Framework for Building Systems That Actually Deliver<br><small style="font-size: 0.85em; color: var(--text-muted)">超越 AI 試點：建構真正交付價值的系統框架</small></a
+                            >
+                        </h4>
+                        <p class="sc">InterSystems</p>
+                        <p class="sm">
+                            InterSystems 提出一個系統化框架，引導企業如何跨越單純的 PoC 試點階段，建構能與現有企業資源規劃（ERP）、客戶關係管理（CRM）等核心系統無縫整合的生產級 AI 應用。強調資料一致性、系統集成與可持續營運的關鍵性。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-16"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/rM32jnj7Wjk?si=O4UCTFRaIjpfZvPI"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t19" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#19</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-19"
+                                >Breaking the Proof-of-Concept Cycle: Stop Prototyping and Get Into Production<br><small style="font-size: 0.85em; color: var(--text-muted)">打破 PoC 循環：停止原型開發，邁向生產環境</small></a
+                            >
+                        </h4>
+                        <p class="sc">Neha, GitLab</p>
+                        <p class="sm">
+                            GitLab 團隊分享如何克服「原型開發地獄（prototype purgatory）」。指出大部分專案卡在 PoC 階段是因為缺乏邊界案例處理、缺乏對隨機性輸出的容錯機制。分享了 GitLab 內部如何透過嚴格的測試防護欄、自動化降級策略（fallback strategies）來確保 AI 代理具備生產環境所需的可靠度。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-19"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/Wkpt2MDCaxI?si=5XD4Ok5GS9FRYY8I"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t22" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#22</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-22"
+                                >Building Durable, Long-Running Autonomous Agents<br><small style="font-size: 0.85em; color: var(--text-muted)">建構持久且長期運行的自主代理</small></a
+                            >
+                        </h4>
+                        <p class="sc">RedScope AI</p>
+                        <p class="sm">
+                            RedScope AI 探討如何設計需要執行數天甚至數週的自主代理架構。這類系統不能單純依賴記憶體狀態，必須具備狀態持久化（state persistence）、任務中斷與恢復（checkpointing）、錯誤自癒以及非同步執行機制，並提供具體的事務處理（transactional）設計模式。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-22"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/aYSl1hbuPfs?si=L8MPE5E5RMG3Se4t"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t54" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#54</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-54"
+                                >Lessons From RL Systems That Looked Fine Until They Didn&#x27;t<br><small style="font-size: 0.85em; color: var(--text-muted)">來自強化學習系統的教訓：看似完美，直到崩潰那一刻</small></a
+                            >
+                        </h4>
+                        <p class="sc">Aethon</p>
+                        <p class="sm">
+                            Aethon 團隊分享其在運行大型強化學習（RL）系統時所遭遇的隱蔽故障。指出 RL 和代理系統常有「無聲失敗（silent failure）」的特性——指標看似正常，但決策已產生偏差。分享了如何建立動態健康檢查、異常決策阻斷器，以及如何在設計階段就導入失效安全（fail-safe）機制。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-54"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/-EEYh1Twefs?si=ENDky1ElxtWJ_xym"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t67" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#67</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-67"
+                                >Running Enterprise Agents in Production: Architecture and Secure Execution Models<br><small style="font-size: 0.85em; color: var(--text-muted)">在生產環境運行企業級代理：架構與安全執行模型</small></a
+                            >
+                        </h4>
+                        <p class="sc">Salesforce</p>
+                        <p class="sm">
+                            Salesforce 介紹其為企業級 AI 代理設計的安全執行架構。當代理需要代表使用者執行動作（如讀寫資料庫、調用 API）時，如何透過嚴格的最小權限原則、動態憑證管理、沙盒化程式碼執行，以及完整的審計日誌（audit log）來防範越權存取與資料洩漏。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-67"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/LthkAkIQhgc?si=n4jvdJackttUNW-5"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t68" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#68</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-68"
+                                >Running Millions of (Millisecond) AI Sandboxes without Breaking the Piggy Bank<br><small style="font-size: 0.85em; color: var(--text-muted)">以極低成本運行數百萬個毫秒級 AI 沙盒</small></a
+                            >
+                        </h4>
+                        <p class="sc">Felipe, Unikraft</p>
+                        <p class="sm">
+                            Unikraft 介紹如何利用微核心（Unikernels）技術在毫秒級內啟動隔離的安全沙盒。在 AI 代理頻繁需要執行由 LLM 生成的程式碼（例如 Python/JS）的背景下，傳統容器（Docker）啟動太慢且資源消耗過大，而 Unikraft 提供了極致輕量、安全且廉價的微虛擬化方案。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-68"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/wB5GPUtue74?si=twWiTrwI5kCaiThn"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t72" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#72</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-72"
+                                >Should agents be durable?<br><small style="font-size: 0.85em; color: var(--text-muted)">AI 代理是否應該具備持久性？</small></a
+                            >
+                        </h4>
+                        <p class="sc">Joey Baker, Render</p>
+                        <p class="sm">
+                            Render 創辦人探討 AI 代理在基礎設施層面的持久性（durability）需求。分析了「無狀態（stateless）」與「有狀態（stateful）」代理的架構優劣，並提出在面對網路中斷、伺服器重啟或模型超時等真實環境挑戰時，如何透過底層調度器來自動保障代理的執行進度不丟失。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-72"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/v8G8vWbD_bs?si=R028E4zHGNVUuRVp"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t80" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#80</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-80"
+                                >The Future Is Domain-Specific Agents<br><small style="font-size: 0.85em; color: var(--text-muted)">未來屬於特定領域代理</small></a
+                            >
+                        </h4>
+                        <p class="sc">Justin Schroeder, StandardAgents</p>
+                        <p class="sm">
+                            StandardAgents 認為通用型代理（general-purpose agents）由於上下文過大且容易分心，很難在複雜的垂直領域中達到生產級要求。未來的趨勢是建構「特定領域代理（Domain-Specific Agents）」，其具備專屬的工具集、高度優化的本體知識結構，並透過精簡的控制流實現極高的執行成功率。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-80"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=spNAUEgq_A8"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t92" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#92</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-92"
+                                >What It Takes to Build Reliable AI Systems for Production Operations<br><small style="font-size: 0.85em; color: var(--text-muted)">在生產運營中建構可靠 AI 系統的必要條件</small></a
+                            >
+                        </h4>
+                        <p class="sc">Steven, Resolve AI</p>
+                        <p class="sm">
+                            Resolve AI 分享其在自動化運營（Ops）領域部署 AI 的經驗。指出要達到 99.9% 的可靠度，系統必須具備多重防禦架構：輸入驗證、雙重確認機制（human-in-the-loop）、預期行為檢測，以及在 LLM 輸出偏離時的即時回退與報警機制。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-92"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/USe4fZk1mag?si=-CkhGDJh3zcVHhsj"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t95" style="--c: #0891b2">
+                        <div class="card-top">
+                            <span class="idnum">#95</span>
+                            <span class="chip" style="--c: #0891b2"
+                                >C · Agent Architecture, Reliability &amp;
+                                Productionization</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-95"
+                                >When Your AI Agent Runs for 16 Days Straight<br><small style="font-size: 0.85em; color: var(--text-muted)">當你的 AI 代理連續運行 16 天</small></a
+                            >
+                        </h4>
+                        <p class="sc">Factory</p>
+                        <p class="sm">
+                            Factory 分享一個極端的真實案例：一個自主代理專案在生產環境中不間斷運行了 16 天以完成大型軟體遷移。探討了在此過程中如何管理日漸膨脹的上下文窗口、如何防止記憶體洩漏、如何處理間歇性的外部服務失效，以及如何對這種超長週期的任務進行進度監控與成本管控。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-95"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/UKDE2_IBk7A?si=WE9Welq-Zpki0a_O"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                </div>
+            </section>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

@@ -1,0 +1,522 @@
+            <section class="catsec" id="cat-B" style="--c: #7c3aed">
+                <div class="catsec-h">
+                    <span class="catletter">B</span>
+                    <div>
+                        <h2>
+                            Agent Evaluation &amp; Observability
+                            <span class="cnt">15 talks</span>
+                        </h2>
+                        <p class="catdesc">
+                            Evals, LLM-as-judge, trace/trajectory observability,
+                            benchmarks: turning agent quality from "gut feeling"
+                            into data-driven engineering.
+                        </p>
+                    </div>
+                </div>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="[B] 類別演講關聯圖">
+                    <div class="mermaid">
+                        graph TD
+                        classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
+                        classDef highlight fill:#ecfdf5,stroke:#059669,stroke-width:2px;
+
+                        B1["代理開發與運行 (Agent Development)"] -->|產生執行軌跡| B2["軌跡可觀測性與追蹤 (#42, #98)"]
+                        B2 -->|反饋至| B3["系統性評估架構 (Evaluations) (#01, #36, #37, #58, #70, #71)"]
+                        B3 -->|需要評估可靠性| B4["LLM 裁判與評估優化 (#10, #20, #53)"]
+                        B4 -->|自動化優化| B5["提示詞與參數優化 (#08, #74)"]
+                        B5 -->|更新與調優| B1
+                        B2 -->|計算實際貢獻| B6["AI 歸因與價值衡量 (#03)"]
+
+                        class B3,B4 highlight;
+                    </div>
+                </div>
+                <figure class="codex-figure">
+                    <img src="assets/images/cat-B.png" alt="Text-to-SQL/語意查詢分類架構資訊圖" loading="lazy" />
+                </figure>
+                <div class="grid">
+                    <article class="card" id="t1" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#01</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-1"
+                                >5 Lessons from the Classroom for Evaluating Agents<br><small style="font-size: 0.85em; color: var(--text-muted)">來自課堂的 5 個 AI 代理評估啟示</small></a
+                            >
+                        </h4>
+                        <p class="sc">Andrew Zigler, Dev Interrupted</p>
+                        <p class="sm">
+                            將軟體代理的評估與教育界的學生評估進行類比，提出 5 個關鍵見解：評估必須考量環境（不要在沒有工具的空白處測試）、不要依賴單一期末考（建立持續的基準測試）、評估本身是主觀的（但可以透過 Rubrics 評分規準使其結構化）、對代理的行為進行定性評估（觀察除錯過程，而非僅看輸出），以及教師本身也需要被評分（評估評估器本身）。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-1"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/mkuwepBWKsU?si=UBsBmdiS587lHYcH"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t3" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#03</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-3"
+                                >AI Attribution: Measuring What AI Actually Did<br><small style="font-size: 0.85em; color: var(--text-muted)">AI 歸因：衡量 AI 到底做了什麼</small></a
+                            >
+                        </h4>
+                        <p class="sc">Shopify</p>
+                        <p class="sm">
+                            Shopify 分享其如何衡量 AI 在客服和自動化任務中產生的真實業務價值。提出「AI 歸因（AI Attribution）」框架：不僅追蹤 AI 的成功率，還分析其對後續人類工作流的影響（例如 AI 是否幫忙簡化了問題，還是反而增加了顧客重複發問的機率），藉此建立更精準的投資報酬率（ROI）估算模型。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-3"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/0FacVWoVKkw?si=Qp7bsUScen6aqwA6"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t8" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#08</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-8"
+                                >Agent Optimization with Pydantic AI: GEPA, Evals, Feedback Loops<br><small style="font-size: 0.85em; color: var(--text-muted)">使用 Pydantic AI 進行代理優化：GEPA、評估與回饋循環</small></a
+                            >
+                        </h4>
+                        <p class="sc">Samuel Colvin, Pydantic</p>
+                        <p class="sm">
+                            Pydantic 創辦人介紹如何利用 Pydantic AI 框架來進行代理優化。核心是 GEPA（Generator-Evaluator-Optimizer 結構），結合強型別驗證、結構化評估（Evals）與自動化回饋循環（Feedback Loops），動態修正代理的提示詞與參數，以提升代理在複雜資料驗證與多步驟推理任務中的穩定性。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-8"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=A48uhxfxbsM"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t10" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#10</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-10"
+                                >Agentic Evaluations at Scale, For Everybody<br><small style="font-size: 0.85em; color: var(--text-muted)">規模化的代理導向評估：人人適用</small></a
+                            >
+                        </h4>
+                        <p class="sc">
+                            Nicholas Kang &amp; Michael Aaron, Google DeepMind (Kaggle)
+                        </p>
+                        <p class="sm">
+                            Google DeepMind（Kaggle 團隊）分享如何在 Kaggle 平台上對數千個 AI 代理進行規模化評估。針對不可預測的代理行為，設計了基於沙盒環境的自動化测试，透過模擬真實世界的對抗場景來對代理進行動態評分，為開發者提供一套標準化、具備高重現性且能平民化使用的評估架構。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-10"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=Ubwb6NzegyA"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t20" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#20</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-20"
+                                >Build Trustworthy LLM Apps Powered by Agentic Evals<br><small style="font-size: 0.85em; color: var(--text-muted)">藉由代理導向評估建構值得信賴的 LLM 應用程式</small></a
+                            >
+                        </h4>
+                        <p class="sc">Meta</p>
+                        <p class="sm">
+                            Meta 團隊介紹如何利用代理導向評估（Agentic Evals）來確保 LLM 應用程式的安全性與可靠性。不同於靜態測試集，此框架使用獨立的評估代理（evaluator agents）來模擬使用者互動，主動探索受測系統的邊界案例，自動發掘潛在的幻覺（hallucination）或安全性漏洞。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-20"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/XZwbeuwZxSk?si=0HWAVCgPYm9Np6OV"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t36" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#36</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-36"
+                                >Evals 101: Intro to Evals for Engineers<br><small style="font-size: 0.85em; color: var(--text-muted)">評估入門：工程師的評估指南</small></a
+                            >
+                        </h4>
+                        <p class="sc">Braintrust</p>
+                        <p class="sm">
+                            Braintrust 提供的工程師 Evals 入門教學。內容涵蓋如何設計第一個測試案例、如何定義合適的評估指標（如準確性、相關性與有害性），以及如何將評估機制無縫整合至 CI/CD 流程中，協助開發者跳脫「手動人工檢查（vibe check）」的隨機開發模式。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-36"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/Dn3_H2zcvPI?si=QGvlGCuRypbCRlAg"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t37" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#37</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-37"
+                                >Evals Are Broken, Use Them Anyway<br><small style="font-size: 0.85em; color: var(--text-muted)">評估機制已然失靈，但仍得使用它</small></a
+                            >
+                        </h4>
+                        <p class="sc">Ara Khan, Cline</p>
+                        <p class="sm">
+                            Cline 團隊（熱門 AI 編輯器）直言不諱地指出當前 AI 評估機制的缺陷：靜態評估集很容易隨著模型升級或 prompt 微調而失效，且合成數據評估與真實使用情境存在巨大落差。然而，建立基準測試依然是迭代開發的唯一科學方法，提倡使用動態、具狀態且緊貼使用者真實軌跡的「非完美評估」。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-37"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=QuuIywMG4s8"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t42" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#42</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-42"
+                                >From Spans to Trajectories: Observability for Long-Running Agents<br><small style="font-size: 0.85em; color: var(--text-muted)">從跨度到軌跡：長期運行代理的可觀測性</small></a
+                            >
+                        </h4>
+                        <p class="sc">HoneyHive</p>
+                        <p class="sm">
+                            HoneyHive 探討長期運行代理（long-running agents）的可觀測性挑戰。傳統基於分佈式追蹤的 Spans（跨度）已無法滿足需求，因為一個任務可能持續數小時並包含成百上千次 API 調用。他們倡導以「軌跡（Trajectories）」為核心的觀測模型，將代理的狀態轉移、決策樹和記憶狀態視覺化，幫助工程師定位是在哪一個決策步驟開始偏離目標。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-42"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/5XFRr4xkMQk?si=s29ISh3gFvTgIrAS"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t53" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#53</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-53"
+                                >Judge the Judge: Building LLM Evaluators That Actually Work with GEPA<br><small style="font-size: 0.85em; color: var(--text-muted)">評估裁判：利用 GEPA 建構真正有用的 LLM 評估器</small></a
+                            >
+                        </h4>
+                        <p class="sc">Mahmoud Mabrouk, Agenta AI</p>
+                        <p class="sm">
+                            Agenta AI 探討如何評估「LLM 作為裁判（LLM-as-a-judge）」的準確度。透過 GEPA 結構，系統地比較 LLM 裁判的評分與人類專家標註的差距，自動優化裁判代理的提示詞與評分規準，以解決 LLM 裁判常見的偏差（如偏愛長回答、自我偏見等問題）。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-53"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=X4dEHRzBLmc"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t58" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#58</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-58"
+                                >Malleable Evals: Why Are We Evaluating Adaptive Systems with Static Tests?<br><small style="font-size: 0.85em; color: var(--text-muted)">可塑性評估：為什麼我們用靜態測試來評估自適應系統？</small></a
+                            >
+                        </h4>
+                        <p class="sc">Vincent Koc, OpenClaw</p>
+                        <p class="sm">
+                            OpenClaw 創辦人提出「可塑性評估（Malleable Evals）」的概念。他指出，具備自我適應能力的 AI 系統（adaptive systems）在運行中會調整自身策略，因此用靜態的死板測試集去衡量它們是不合理的。評估系統應該也是「可塑的」，能夠動態生成測試場景，根據代理的實時反應調整測試難度與方向。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-58"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=4VhbYlfC7Gs"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t70" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#70</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-70"
+                                >Ship Real Agents: Hands-On Evals for Agentic Applications<br><small style="font-size: 0.85em; color: var(--text-muted)">交付真實的 AI 代理：代理應用程式的實戰評估</small></a
+                            >
+                        </h4>
+                        <p class="sc">Laurie Voss, Arize</p>
+                        <p class="sm">
+                            Arize 團隊分享將 AI 代理推向生產環境的實務評估經驗。重點在於如何克服代理生成路徑不確定性的挑戰，建立涵蓋防護欄（guardrails）檢測、幻覺評估以及對工具調用（tool calling）準確性監控的端到端評估工作流。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-70"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=Xfl50508LZM"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t71" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#71</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-71"
+                                >Shipping AI That Works: An Evaluation Framework for PMs<br><small style="font-size: 0.85em; color: var(--text-muted)">交付行得通的 AI：產品經理的評估框架</small></a
+                            >
+                        </h4>
+                        <p class="sc">Aman Khan, Arize</p>
+                        <p class="sm">
+                            Arize 專為產品經理（PM）設計的 AI 評估框架。說明 PM 如何定義 AI 產品的成功指標、如何與工程團隊協作建立黃金數據集（golden datasets），以及如何在業務需求與模型不確定性之間找到平衡，推動 AI 產品順利落地。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-71"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=2HNSG990Ew8"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t74" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#74</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-74"
+                                >Systematic LLM Prompt Optimization with DSPy and Databricks<br><small style="font-size: 0.85em; color: var(--text-muted)">使用 DSPy 與 Databricks 進行系統化 LLM 提示詞優化</small></a
+                            >
+                        </h4>
+                        <p class="sc">Databricks</p>
+                        <p class="sm">
+                            Databricks 團隊展示如何結合 DSPy 宣告式編程與 Databricks 平台來進行系統化的提示詞優化。透過將 prompt 視為可編譯的程式碼，並利用評估指標自動進行權重與提示詞引導，免去手動調整 prompt 的繁瑣過程，大幅提升企業級應用的穩定度。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-74"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/1EGh_ShqWHc?si=MkclB12uV1tsX8--"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t76" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#76</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-76"
+                                >The Agentic AI Engineer<br><small style="font-size: 0.85em; color: var(--text-muted)">代理導向 AI 工程師</small></a
+                            >
+                        </h4>
+                        <p class="sc">Benedikt Sanftl, Mutagent</p>
+                        <p class="sm">
+                            Mutagent 探討 AI 工程師的下一階段演進。隨著代理系統日益複雜，工程師的角色正從單純的 prompt engineering 轉化為「架構設計師」，需要專注於設計代理的控制流、動態測試環境、自動化評估管道（eval pipelines），以及確保系統的容錯能力。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-76"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=pSto5YaNGUo"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t98" style="--c: #7c3aed">
+                        <div class="card-top">
+                            <span class="idnum">#98</span>
+                            <span class="chip" style="--c: #7c3aed"
+                                >B · Agent Evaluation &amp; Observability</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-98"
+                                >Your Agent Failed in Prod. Good Luck Reproducing It.<br><small style="font-size: 0.85em; color: var(--text-muted)">你的代理在生產環境崩潰了，祝你重現成功</small></a
+                            >
+                        </h4>
+                        <p class="sc">
+                            Tisha Chawla &amp; Susheem Koul, Microsoft
+                        </p>
+                        <p class="sm">
+                            Microsoft 團隊探討在生產環境中 AI 代理失敗時的「重現性危機」。由於 LLM 的隨機性以及複雜的外部 API 交互，單純的日誌記錄已不足以重現錯誤。他們提出了一套錄製與回放（record & replay）機制，能夠完整捕捉代理運行時的完整上下文與狀態變更，實現確定性的錯誤重現。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-98"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=Lc8zRh9muoY"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                </div>
+            </section>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

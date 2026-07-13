@@ -1,0 +1,609 @@
+<div class="lightbox" id="doc-23" role="dialog" aria-modal="true" aria-label="Building a Data Native Agent: Cortex Code">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #16a34a">H · BI 與產品資料飛輪</span>
+                <h3>
+                    Building a Data Native Agent: Cortex Code
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        構建數據原生代理系統：Cortex Code
+                    </small>
+                </h3>
+                <p class="lb-sc">Snowflake</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片介紹了 Snowflake 的 Cortex Code，這是一個「數據原生（Data-native）」的 AI 開發代理（Coding Agent），並解釋了其構建原因、工作原理、以及在安全性與可擴充性上的設計。
+                </p>
+                <p><strong>為什麼我們需要 Cortex Code？</strong></p>
+                <p>
+                    講者首先描述了通用 AI 開發代理常見的一個問題：儘管它們能生成 SQL，但經常會引用不存在的資料表或資料行（Columns）。這是因為模型只擁有「世界知識（World Knowledge）」，並不瞭解你實際 Snowflake 環境中的 Schema（綱要）、權限或具體部署細節。這產生了他所說的「上下文差距（Context Gap）」。傳統的解決方法是開發人員不斷手動加入 Markdown 說明、進行除錯與重試——這既緩慢、消耗 Token，又難以帶入真實的生產環境。
+                </p>
+                <p>
+                    Snowflake 的想法是讓 Agent 成為數據平台本身的一部分，而不是一個外部訪客。換句話說，Agent 必須能夠直接且即時地理解 Snowflake 的 Metadata（後設資料）、運算資源和安全規則，從而真正加速數據工程與機器學習（ML）的工作流。
+                </p>
+                <p><strong>什麼是 Cortex Code，如何使用？</strong></p>
+                <p>
+                    Cortex Code 的目標是直接從自然語言生成可部署的生產級程式碼，涵蓋整個數據棧（Data Stack）而不僅僅是 Snowflake SQL。它可以連接到 Snowflake、本地程式碼、dbt、Airflow 以及其他雲端平台（如 AWS, Databricks, GCP 等），協助構建 ETL Pipeline（數據管道）、儀表板甚至是應用程式。
+                </p>
+                <p>它提供多種使用形式：</p>
+                <ul>
+                    <li>
+                        <p>
+                            直接內建於 Snowflake UI（SnowSight 管理主控台）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            可嵌入現有自動化工作流中的 CLI 工具。
+                        </p>
+                    </li>
+                    <li>
+                        <p>VS Code / Cursor 擴充功能。</p>
+                    </li>
+                    <li>
+                        <p>
+                            Cloud Code（例如 Claude Code）插件：透過 MCP（Model Context Protocol），通用的開發代理可以將任何所需的 Snowflake 操作交由 Cortex Code 執行。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    根據實際使用它的 Snowflake 客戶反饋，許多過去需要數週且多人協作的數據工作流，現在一個下午就能搞定；每天有數千家客戶和十幾萬名開發人員在使用它。
+                </p>
+                <p><strong>架構設計與效能優勢</strong></p>
+                <p>
+                    在模型層，Cortex Code 目前主要支援 Anthropic 的模型以及 GPT 5.2 以上的模型，且其設計是「模型無關（Model-agnostic）」的：同一個 Agent 框架可以抽換不同的 LLM。它最初主要基於 Anthropic 模型構建，但當觀察到 GPT 5.5 等模型在程式碼生成能力上迎頭趕上時，他們迅速加入了支援。
+                </p>
+                <p>
+                    他分享了一些內部基準測試（Benchmarks）：在相同的模型（例如 Claude Opus 4.6）下，僅僅透過更好的系統 Prompt（提示詞）、內建工具和技能設計， Cortex Code 的測試通過率就比「裸模型加上通用 Agent」高出大約 15%——同時減少了工具調用次數與長期的來回對話，縮減了開發人員手動操作的步驟，消耗更少 Token，運行速度也自然更快。
+                </p>
+                <p>
+                    <strong>關鍵技術一：即時 Grounding 與 Metadata 感知</strong>
+                </p>
+                <p>
+                    Cortex Code 的核心是一個「數據代理框架（Agent Harness）」。在每次對話中，它實際上會查詢 Snowflake 的真實 Schema、RBAC 角色、倉儲（Warehouses）以及運算限制，而非依賴單一靜態描述。
+                </p>
+                <p>
+                    在啟動時，它會拉取你最近最常使用的前 100 個資料庫的 Metadata 快取；接著，在對話的每個回合中，它會根據需要再次查詢 Snowflake，並將結果作為 Prompt 的一部分提供給 LLM。由於現在模型的上下文視窗（Context Window）已達到百萬 Token 級別，結合適度的壓縮，即使是長時間的對話也能保留足夠的歷史與環境狀態。
+                </p>
+                <p>
+                    另一個重要的設計選擇是「Agent 始終以你的身份運行」。也就是說，它繼承了你在 Snowflake 中的角色與權限，任何 DROP、寫入或變更操作都會記錄在你的個人稽核日誌中——沒有任何神秘、難以管控且擁有超大權限的「AI 帳號」。這極大緩解了企業對權限與合規性的擔憂。
+                </p>
+                <p>
+                    <strong>關鍵技術二：將技能（Skills）作為產品功能</strong>
+                </p>
+                <p>
+                    Snowflake 將「Agent 技能（Skills）」視為一等公民。技能本質上是結構化的文字檔案（包含 Front Matter、使用指南等），用來教導 LLM 「如何操作」特定的工作流或產品功能。加載時，系統最初只會讀取 Front Matter，以減輕上下文的壓力。
+                </p>
+                <p>
+                    在內部，每當 Snowflake 的任何團隊發布新功能時，除了撰寫文件外，他們也必須編寫對應的技能與評測測試（Evals）。流程大致為：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            團隊首先編寫一組 Evals，以檢查模型在「沒有 Skills、僅依賴世界知識」的情況下，是否能完成該任務。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            如果通過率僅有 40-60%，他們會寫一個大約 100 行的 Skill 來填補關鍵的領域上下文（Domain Context）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            重新執行 Eval，直到通過率攀升至 90-95% 時，才判定為可上線使用。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    隨著未來的基礎模型變得更聰明、文件訓練得更完整，某些技能最終可能會被停用；但就目前而言，這種機制能快速消除世界知識與實際產品操作之間的差距。
+                </p>
+                <p>
+                    Skills 也被用來承載企業自身的業務邏輯。客戶可以編寫特定於其組織的 Skills，Snowflake 未來也將提供一個 Skills 市集/目錄，以便在組織內部進行分享。許多公司甚至將整個業務流程（如內部控制規則或標準報告生成程序）編碼為 Skills，讓全公司以相同的方式運作，並由 Agent 自動執行。
+                </p>
+                <p>
+                    <strong>關鍵技術三：工具、MCP 與擴充性</strong>
+                </p>
+                <p>
+                    在 Agent 運行環境中，除了核心的 SQL 執行外，Cortex Code 還攜帶了大量針對特定場景的工具，例如：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            生成並驗證 Snowflake SQL 的工具（LLM 先生成，再對照 Snowflake 語法進行檢查）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            專門用於與 dbt、Airflow 和儀表板工具互動的工具。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            與其他外部系統（如 Databricks, AWS Glue 等）互動的工具。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這些工具大多透過 MCP（Model Context Protocol）連接。MCP 提供了一個統一介面，讓 Agent 可以「插拔」GitHub、Jira、Slack、PDF 生成器等。講者提到了一個內部已實現的自動化管道範例：監控 Slack 投訴頻道 → 自動建立 Jira 工作票 → 生成 Pull Request → 指派給開發人員——整條鏈路完全由 Cortex Code 加上 MCP 串聯。
+                </p>
+                <p>
+                    對於一般開發人員，任何支援 Cloud Code skills / MCP 的公開技能或服務，原則上都可以直接與 Cortex Code 協同使用。
+                </p>
+                <p><strong>安全策略與治理</strong></p>
+                <p>
+                    在安全性方面，團隊的結論是：don't over-rely on "prompt guardrails," because as models get smarter they'll always find a way around the rules — 不要過度依賴「提示詞護欄（Prompt Guardrails）」，因為隨著模型變得更聰明，它們總能找到繞過規則的方法——相反地，應該回歸基本面：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            所有操作皆在低權限帳號下運行，完全符合現有的 Snowflake RBAC；沒有獨立的高權限 Agent 帳號。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            每項操作皆有日誌記錄並可追溯，可由內部控制/安全團隊進行稽核。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            涉及破壞性操作（如 DROP TABLE、刪除檔案）的工具預設需要用戶重新確認，IT 人員也可以停用任何「跳過保護」的模式。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            停用 Agent 預設存取任意外部網頁內容的權限，以避免高風險行為（例如：「幫我上網找某個文件，然後在我的 Production 環境中執行其中的 SQL」）。啟用外部存取需要明確的授權。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>演示與進階能力</strong></p>
+                <p>
+                    在後半段，他進行了 CLI 演示，重點在於實際體驗工作流程的加速：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            在一個空的 Snowflake 帳號中，他要求 Cortex Code 生成 2,000 列的電子零售交易模擬數據。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Agent 利用世界知識推導出合理的欄位與結構，生成 CSV，建立 Stage 和資料表，並載入到 Snowflake 中。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            根據之前的對話與「本地記憶」（寫入本地 Markdown 檔案的歷史操作），它會預測你下一步可能想做什麼——例如構建 dbt 模型或 Streamlit 儀表板—並主動詢問是否替你執行。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    他展示了「Agent 團隊」的概念：你可以要求它「同時」為此數據集構建 dbt 暫存模型和 Streamlit 儀表板，Cortex Code 將會啟動兩個子代理並行處理不同的任務，最後整合結果並回報。
+                </p>
+                <p>
+                    此外，在 CLI 中，你可以查看當前可用的技能清單（包含官方與自訂技能）、切換模型，並查看已安裝的插件（如 Databricks, Iceberg / Glue 等）。
+                </p>
+                <p><strong>模型選擇與成本</strong></p>
+                <p>
+                    目前，模型選擇中的「Auto（自動）」選項只會「選擇最頂級的模型」——它還無法真正根據任務動態路由到不同的模型，這是他們收到許多需求並計劃改進的方向。企業也希望能夠設定組織級的預設模型（例如強制使用較便宜的 Sonnet），這已列入治理功能的路線圖中。
+                </p>
+                <p>
+                    在定價方面，Snowflake 將 Cortex Code 定位為「幫助客戶在 Snowflake 上更快構建應用的工具」，而非獨立的獲利產品。因此，對客戶而言，它主要是 Anthropic 或 OpenAI 模型成本的直接轉嫁（無額外加價），旨在使成本與直接使用這些模型的數量級保持一致。
+                </p>
+                <p>
+                    總結來說，本影片展示了 Snowflake 如何將開發代理深度整合到其數據平台中——利用即時 Metadata、Skills、Tools 和 MCP，將「AI 幫我寫 SQL / Pipeline」從 Demo 轉化為能在真實、受控的企業環境中安全運作的產品。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「數據原生（Data-Native）」打通上下文差距（Context Gap）</strong>：傳統 LLM 生成 SQL 時最常發生的 hallucination（幻覺）就是引用不存在的 Schema。Cortex Code 透過即時 Grounding 與 Metadata 感知（Metadata Cache），直接將企業真實的 Snowflake 數據架構作為 Prompt 的核心脈絡，這是數據庫 AI 助理走向實用化的唯一正確道路。</li>
+                    <li><strong>「Agent 始終以你的身份運行」的安全哲學</strong>：在台灣企業（尤其是金融與高科技製造業）對 AI 安全高度敏感的背景下，引入一個擁有全域權限的「AI 神秘帳號」通常會被合規部門否決。Cortex Code 堅持 Agent 完全繼承當前登入使用者的 Snowflake RBAC 權限，並將操作忠實記錄於該使用者的 Audit Log 中，這種設計徹底解決了權限越界與合規稽核的痛點。</li>
+                    <li><strong>將技能（Skills）作為軟體工程的標準產物</strong>：Snowflake 內部開發新功能時「必須同時編寫 Skill 與 Eval，且 Eval 通過率需達 90-95% 才能發布」的流程，非常值得台灣企業在構建內部 AI Agent 時借鏡。Skill 不僅是給 AI 的 Prompt，它本身就是一種代碼化的「操作說明書（Runbook）」，成為軟體交付的標準規格。</li>
+                    <li><strong>企業專屬的 Skills 業務流程封裝</strong>：將組織內部的控制規則（Internal-control Rules）或標準報表產出流程（SOP）封裝為 Skills，意味著企業可以「程式化」地定義 AI 的工作方式。這將推動企業知識管理（KM）從靜態的 Wiki 頁面轉型為可被 Agent 執行的「動態技能庫」。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>地端（On-Premise）與多雲（Multi-Cloud）環境下的 Metadata 感知挑戰</strong>：雖然 Cortex Code 在 Snowflake 雲端環境中運作良好，但對於許多在台灣擁有混合雲（Hybrid Cloud）或大量地端資料庫（如 Oracle, MS SQL）的企業而言，如何跨越網絡邊界，安全且即時地將地端 Metadata 同步給雲端 Agent？在這種場景下，MCP（Model Context Protocol）的安全通道應如何規劃？</li>
+                    <li><strong>技能（Skills）的版本控制與 CI/CD 流程</strong>：當企業內部累積了數百個 custom skills 時，這類以文字或 JSON/YAML 定義的「AI 技能檔案」應如何進行版本控制？如何設計 CI/CD 流程，確保當底層數據架構（Schema）變更時，對應的 Skills 能夠自動更新並通過 Eval 測試，避免 Agent 在執行時因舊技能而產生錯誤？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            User["使用者 (VS Code / CLI / SnowSight)"] -->|繼承權限| AgentHarness["Cortex Code Agent Harness"]
+                            
+                            subgraph SnowflakePlatform["Snowflake 數據平台"]
+                                AgentHarness -->|1. 即時查詢| Metadata[(Metadata Cache / Schema)]
+                                AgentHarness -->|2. 安全驗證| RBAC["RBAC 角色與權限控制"]
+                                AgentHarness -->|3. 執行引擎| SnowCompute["Snowflake Compute (SQL/Python)"]
+                                RBAC -->|稽核記錄| AuditLog[(Audit Log)]
+                            end
+                            
+                            subgraph AgentKnowledge["Agent 知識與配置"]
+                                AgentHarness -->|讀取| Skills["技能庫 (Skills: SOP / Business Logic)"]
+                                AgentHarness -->|依任務切換| LLMs["LLM 引擎 (Anthropic / OpenAI)"]
+                            end
+                            
+                            subgraph "MultiCloudBridge[多雲與外部整合 (MCP)]"
+                                AgentHarness -->|MCP 協定| MCPGateway["MCP Gateway"]
+                                MCPGateway -->|協同操作| DBT["dbt"]
+                                MCPGateway -->|調度任務| Airflow["Apache Airflow"]
+                                MCPGateway -->|數據湖| Databricks["Databricks / Iceberg"]
+                                MCPGateway -->|工作流| JiraSlack["Jira / Slack"]
+                            end
+                            
+                            SnowCompute -->|輸出結果| User
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An architectural diagram showcasing the Snowflake Cortex Code system. It details the interaction between the User (via VS Code, CLI, or SnowSight) and the Cortex Code Agent Harness. The Harness queries Snowflake's Metadata Cache, respects RBAC permissions (logging to Audit Log), loads custom Skills, runs model-agnostic LLMs, and connects via MCP to external systems like dbt, Airflow, Databricks, and Jira/Slack. Modern clean enterprise design with green and blue color palette.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video introduces Snowflake's Cortex Code, a
+                            "data-native" AI coding agent, explaining why it was
+                            built, how it works, and its security and extensibility
+                            design.
+                        </p>
+                        <p>Why do we need Cortex Code?</p>
+                        <p>
+                            The speaker starts by describing a common problem with
+                            general-purpose AI coding agents: although they can
+                            generate SQL, they often reference tables or columns
+                            that don't exist, because the model only knows "world
+                            knowledge" and doesn't understand the schema,
+                            permissions, or deployment specifics of your actual
+                            Snowflake environment. This produces what he calls a
+                            "context gap." The traditional fix is for developers to
+                            keep adding markdown explanations, debug, and retry —
+                            slow, token-hungry, and hard to carry into a real
+                            production environment.
+                        </p>
+                        <p>
+                            Snowflake's idea is to make the agent part of the data
+                            platform itself, rather than an outside visitor. In
+                            other words, the agent must directly and instantly
+                            understand Snowflake's metadata, compute resources, and
+                            security rules in order to truly accelerate
+                            data-engineering and ML workflows.
+                        </p>
+                        <p>What is Cortex Code, and how can you use it?</p>
+                        <p>
+                            Cortex Code's goal is to go straight from natural
+                            language to production-ready code, covering the entire
+                            data stack rather than just Snowflake SQL. It can
+                            connect to Snowflake, local code, DBT, Airflow, and
+                            other clouds (AWS, Databricks, GCP, etc.), helping build
+                            ETL pipelines, dashboards, and even apps.
+                        </p>
+                        <p>It's offered in several forms:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Built directly into the Snowflake UI (the
+                                    "SnowSight" management console).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A CLI tool that can be embedded into existing
+                                    automation workflows.
+                                </p>
+                            </li>
+                            <li>
+                                <p>A VS Code / Cursor extension.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    A Cloud Code (e.g. Claude Code) plugin: via MCP,
+                                    a general-purpose coding agent hands off any
+                                    needed Snowflake operations to Cortex Code.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Feedback from Snowflake customers using it in practice
+                            is that many data workflows that used to take weeks and
+                            multiple people can now be wrapped up in an afternoon;
+                            thousands of customers and well over a hundred thousand
+                            developers use it daily.
+                        </p>
+                        <p>Architecture design and performance advantages</p>
+                        <p>
+                            At the model layer, Cortex Code currently mainly
+                            supports Anthropic models and models at GPT 5.2 and
+                            above, and it is "model-agnostic": the same agent
+                            framework can swap in different LLMs. It was originally
+                            built mostly on top of Anthropic models, but once they
+                            observed that models like GPT 5.5 had caught up on
+                            coding, they quickly added support.
+                        </p>
+                        <p>
+                            He shared some internal benchmarks: on the same model
+                            (e.g. Claude Opus 4.6), simply through a better system
+                            prompt, built-in tools, and skill design, Cortex Code
+                            achieves roughly a 15% higher pass rate than "a bare
+                            model plus a generic agent" — while also reducing the
+                            number of tool calls and long back-and-forth loops,
+                            cutting the manual steps developers need to take, using
+                            fewer tokens, and naturally running faster.
+                        </p>
+                        <p>
+                            Key technique one: real-time grounding and metadata
+                            awareness
+                        </p>
+                        <p>
+                            At the center of Cortex Code is a "data agent framework"
+                            (agent harness). In every conversation, it actually
+                            queries Snowflake's real schema, RBAC roles, warehouses,
+                            and compute limits, rather than working off a single
+                            static description.
+                        </p>
+                        <p>
+                            On startup, it pulls a metadata cache from up to the 100
+                            databases you've used most recently; then, in each turn
+                            of the conversation, it queries Snowflake again as
+                            needed and feeds the results back to the LLM as part of
+                            the prompt. Since model context windows can now reach
+                            the million-token range, combined with moderate
+                            compression, even long conversations can retain enough
+                            history and environment state.
+                        </p>
+                        <p>
+                            Another important design choice is that "the agent
+                            always runs as you." That is, it inherits your role and
+                            permissions in Snowflake, and any DROP, write, or change
+                            gets recorded in your own audit log — there's no
+                            mysterious, hard-to-govern "AI account" holding sweeping
+                            privileges. This greatly eases enterprise concerns
+                            around permissions and compliance.
+                        </p>
+                        <p>Key technique two: Skills as a product feature</p>
+                        <p>
+                            Snowflake treats "agent skills" as first-class citizens.
+                            Skills are essentially structured text files (front
+                            matter, usage instructions, etc.) that teach the LLM
+                            "how to operate" a specific workflow or product feature,
+                            and when loaded, only the front matter is read at first,
+                            reducing pressure on context.
+                        </p>
+                        <p>
+                            Internally, whenever any Snowflake team ships a new
+                            feature, besides writing documentation, they also write
+                            a corresponding skill along with eval tests. The process
+                            roughly goes:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    The team first writes a set of evals to check
+                                    whether the model can complete the task "without
+                                    a skill, relying only on world knowledge."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If the pass rate is only 40-60%, they write a
+                                    roughly 100-line skill to fill in the key domain
+                                    context.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They rerun the eval, and only consider it usable
+                                    once the pass rate climbs to 90-95%.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            As foundation models get smarter down the line and
+                            documentation gets better trained in, some skills may
+                            eventually be retired; but for now, this mechanism
+                            quickly closes the gap between world knowledge and
+                            actual product operation.
+                        </p>
+                        <p>
+                            Skills are also used to carry an enterprise's own
+                            business logic. Customers can write skills specific to
+                            their organization, and Snowflake will eventually offer
+                            a skills marketplace/catalog to make sharing within an
+                            organization easier. Many companies even encode entire
+                            business processes (such as internal-control rules or
+                            standard report-generation procedures) as skills, so the
+                            whole company operates the same way, with agents able to
+                            execute them automatically.
+                        </p>
+                        <p>Key technique three: tools, MCP, and extensibility</p>
+                        <p>
+                            Within the agent runtime, besides core SQL execution,
+                            Cortex Code carries a large number of tools for specific
+                            scenarios, such as:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A tool that generates and validates Snowflake
+                                    SQL (the LLM generates it first, then it's
+                                    checked against Snowflake syntax).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Tools dedicated to interacting with DBT,
+                                    Airflow, and dashboard tools.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Other external systems, such as Databricks, AWS
+                                    Glue, and so on.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Most of these are wired together via MCP (Model Context
+                            Protocol). MCP provides a unified interface that lets
+                            the agent "plug into" GitHub, Jira, Slack, PDF
+                            generators, and more. As an example, the speaker
+                            mentions an internal automation pipeline that already
+                            exists: watch a Slack complaints channel → automatically
+                            open a Jira ticket → generate a pull request → assign it
+                            to a developer — the whole chain strung together with
+                            Cortex Code plus MCP.
+                        </p>
+                        <p>
+                            For an ordinary developer, any public skill or service
+                            that supports Cloud Code skills / MCP can, in principle,
+                            be used directly alongside Cortex Code as well.
+                        </p>
+                        <p>Security strategy and governance</p>
+                        <p>
+                            On the security side, the team's conclusion is: don't
+                            over-rely on "prompt guardrails," because as models get
+                            smarter they'll always find a way around the rules —
+                            instead, go back to fundamentals:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Everything runs under a low-privilege account,
+                                    fully complying with existing Snowflake RBAC;
+                                    there is no separate high-privilege agent
+                                    account.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Every action is logged and traceable, auditable
+                                    by internal-controls / security teams.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Tools for destructive operations (DROP TABLE,
+                                    deleting files) require the user to reconfirm by
+                                    default, and IT can also disable any "skip
+                                    protection" mode.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Disable the agent's default access to arbitrary
+                                    external web content, to avoid high-risk
+                                    behavior like "go find some document online for
+                                    me, then run the SQL inside it against my
+                                    production." Enabling external access requires
+                                    explicit consent.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Demo and advanced capabilities</p>
+                        <p>
+                            In the second half, he runs a CLI demo, focused on
+                            actually experiencing the workflow acceleration:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    In an empty Snowflake account, he asks Cortex
+                                    Code to generate 2,000 rows of synthetic
+                                    electronics-retail transaction data.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The agent draws on world knowledge to infer
+                                    reasonable columns and structure, generates a
+                                    CSV, creates a stage and table, and loads it
+                                    into Snowflake.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Based on the prior conversation and "local
+                                    memory" (past actions written to a local
+                                    markdown file), it predicts what you might want
+                                    to do next — such as building a DBT model or a
+                                    Streamlit dashboard — and proactively asks
+                                    whether it should do that for you.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            He demonstrates an "agent team" concept: you can ask it
+                            to build a DBT staging model and a Streamlit dashboard
+                            for this dataset "at the same time," and Cortex Code
+                            will spin up two sub-agents, each handling a different
+                            task in parallel, then consolidate the results and
+                            report back.
+                        </p>
+                        <p>
+                            Also in the CLI, you can view the list of currently
+                            available skills (both official and your own custom
+                            ones), switch models, and view installed plugins (such
+                            as Databricks, Iceberg / Glue, etc.).
+                        </p>
+                        <p>Model selection and cost</p>
+                        <p>
+                            Right now the "Auto" model option just "picks the
+                            top-tier model" — it doesn't yet truly route dynamically
+                            to different models based on the task, an area they've
+                            received a lot of requests about and plan to improve.
+                            Enterprises also want to be able to set an
+                            organization-level default model (for instance, forcing
+                            the use of a cheaper Sonnet), which is also on the
+                            governance-feature roadmap.
+                        </p>
+                        <p>
+                            On pricing, Snowflake positions Cortex Code as "a tool
+                            that helps customers build things faster on Snowflake,"
+                            rather than a standalone revenue product. So for
+                            customers, it's mainly a pass-through of Anthropic's or
+                            OpenAI's model costs with no added markup, aiming to
+                            keep the cost at roughly the same order of magnitude as
+                            using those models directly.
+                        </p>
+                        <p>
+                            In summary, this video is about how Snowflake deeply
+                            integrates a coding agent into its own data platform —
+                            using real-time metadata, skills, tools, and MCP to turn
+                            "AI writing my SQL / pipeline for me" from a demo into a
+                            product that can run safely inside a real, governed
+                            enterprise environment.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/pV3hybzf31A?si=LVSTkWodYKacJrPA" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

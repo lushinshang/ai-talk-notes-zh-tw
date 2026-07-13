@@ -1,0 +1,489 @@
+<div class="lightbox" id="doc-76" role="dialog" aria-modal="true" aria-label="The Agentic AI Engineer">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    The Agentic AI Engineer
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        Agentic AI 工程師：全面自動化的 Agent 開發與優化雙迴圈
+                    </small>
+                </h3>
+                <p class="lb-sc">Benedikt Sanftl, Mutagent</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場影片展示了如何使用「Agentic AI 工程師」來建構與優化 AI Agent 的完整工作流——核心理念是將人類工程師平常進行的迭代工作，轉化為一組協作的 AI Agent 與自動化迴圈。
+                </p>
+                <p>影片的核心內容：</p>
+                <p>
+                    影片開頭解釋道，目前許多團隊運行著一個「Agentic 迴圈」：在線下，人類工程師反覆修改 Agent 行為、進行測試、審查 Trace（執行軌跡）並運行 A/B 測試；一旦上線，他們則依賴觀測生產環境的 Trace 和用戶回饋來發現並修復問題。但這整個循環主要依賴人類手動閱讀日誌和 Trace——這不僅緩慢，且隨著 Agent 和 AI 功能數量的增長，非常難以擴展。
+                </p>
+                <p>
+                    Mutagent 的「Agentic AI 工程師」將此過程轉化為一個 Agent 系統：多個子 Agent 加上一個編排器 (Orchestrator)，負責處理規格定義、建構、評估、診斷、監控和優化等階段，形成一個由評測驅動的開發迴圈 (Eval-driven development loop)。
+                </p>
+                <p>
+                    雙迴圈與生命週期。他們將 Agent 開發拆分為兩個迴圈：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            離線迴圈 (Offline loop)：從零開始或基於既有功能，首先撰寫清晰的規格書 (Spec)（職責、可用工具、決策標準、邊界與限制），然後讓編碼 Agent 根據該規格在所選的測試架構/框架上進行實作。接著，建立評測套件 (Eval suite)：包含量化指標/評估標準以及案例資料集。評測套件起初可以由領域專家設計的規則或歷史/合成資料建構，但真正完善的評測套件是隨時間推移，從生產環境的失敗案例與用戶回饋中「發現」並擴展而來的。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            線上迴圈 (Online loop)：Agent 上線後，持續收集 Trace、監控失敗並進行根本原因分析 (RCA)，將問題歸類為不同的「失敗模式 (Failure modes)」——例如提示詞特定部分的錯誤、缺少工具、工具回傳錯誤結果，或特定的工具調用序列導致崩潰。接著，從這些失敗模式反推，衍生出新的評測標準與測試案例，將其加入評測套件中，設計修復方案（變異/改進），並回到離線迴圈用評測進行驗證。如果評測結果全部通過 (All green)，系統便會自動重新部署。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    整個生命週期為：定義規格 → 建構實作 → 用評測驗證 → 部署 → 監控與診斷 → 產生新的評測與優化方案 → 再次評測 → 再次部署，如此循環往復。
+                </p>
+                <p>
+                    評測與「評估器 Agent (Evaluator Agent)」。影片特別強調了關於評測的幾個關鍵點：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            評測不單只吐出一個「LLM 作為裁判的分數」——它需要提供「具體且可執行的回饋」，理想上是接近二元通過/失敗 (Pass/Fail) 的評判，以便每個失敗都能明確對應到「應該修復什麼」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            評測不應該只看最終輸出——還應該審查整個 Agent 的執行軌跡 (Trajectory)：上下文是否足夠？每個工具的輸出是否合理？不同測試架構/框架對 Agent 行為的影響也需要納入考量。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            當 LLM 擔任裁判時，你必須處理隨機性與評分雜訊，否則很難嚴格對比變更「前與後」的效能差異。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    因此，他們配備了一個專門的評估器 Agent，協助你建立評測資料集與評分邏輯，以便自動評估大量案例，而不是讓人一個一個去審查 Trace。
+                </p>
+                <p>
+                    診斷與「診斷 Agent (Diagnose Agent)」。上線後，龐大的 Trace 數量意味著手動逐一審查的成本甚至高於運行 Agent 本身。他們提出的診斷 Agent 將會：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            從你的 Trace 來源（如 LangFuse、本地/雲端日誌、匯出的 JSONL 等）進行抽樣與分層，首先使用 LLM 掃描一小部分 Trace 以尋找可能的失敗訊號，然後聚焦於具代表性的失敗模式。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            同時允許人類提供「已經觀測到的具體問題」，引導 Agent 在所有 Trace 中進行定向搜尋，找出該類型問題的所有發生實例。
+                        </p>
+                    </li>
+                    <li>
+                        <p>輸出 HTML 報告，列出：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ Agent 本身、其工具清單以及所使用的測試架構/框架的資訊
+                </p>
+                <p>
+                    ▫ 各種失敗模式、其發生頻率及每個問題的描述
+                </p>
+                <p>
+                    ▫ 對應的根本原因分析（以一連串的「為什麼」進行解釋）
+                </p>
+                <p>▫ 建議的修正/補救措施</p>
+                <p>
+                    ▫ 以及「假設」區塊，標記 LLM 在診斷過程中做出的假設，以便用戶核對與修正。
+                </p>
+                <p>
+                    最後，診斷流程會產生一個整潔的 Markdown 任務定義，可以直接輸入給你的編碼 Agent 來執行修復（例如自動建立 PR、編輯提示詞、更新設定等）。
+                </p>
+                <p>
+                    冷啟動 vs. 優化既有功能。講者區分了兩條典型路徑：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            冷啟動（從零開始）：從規格定義/概念化開始，設計 Agent 的任務邊界、上下文需求和整體行為，然後進入建構與評測的循環。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            優化既有功能：Agent 已經在運行，只是品質或覆蓋率不夠好。此時的重點轉向：使用診斷工具收集失敗模式，將這些模式轉化為新的評測案例，然後在評測驅動的迴圈中持續進行優化。
+                        </p>
+                    </li>
+                </ul>
+                <p>為什麼要將規格與實作解耦？</p>
+                <p>
+                    這部影片凝聚了 3 年開發 Agent 的經驗：框架和測試架構的演進極快，你常常會遇到某個框架的限制，而被卡住等待底層平台更新。這就是為什麼他們推廣「規格驅動開發 (Spec-driven development)」：將規格與實作細節盡可能解耦。如此一來，一年後當你更換到更好的 Agent 框架時，你不需要重寫需求——只需將規格交給新的編碼 Agent，讓它重新生成實作即可。
+                </p>
+                <p>
+                    產品型態與 Demo。最後一部分是 Mutagent 產品的介紹與示範（以代碼生成環境為例）：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            整個系統運行在您自己的環境中（不論是本地或雲端），未來也將提供託管服務。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            編排器運行在您的開發環境中，負責調配評估器 Agent 和診斷 Agent 等子 Agent。
+                        </p>
+                    </li>
+                    <li>
+                        <p>您只需提供：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 連接到您的 Trace 與事件來源（觀測平台、工單系統、Slack 報告等）
+                </p>
+                <p>
+                    ▫ 以及目標平台（例如自動建立 GitHub PR、更新 Markdown 提示詞檔案，或直接在某些託管服務上修改 Agent 設定）。
+                </p>
+                <ul>
+                    <li>
+                        在使用時，您可以在終端機/IDE 中執行類似 <code>diagnose</code> 的指令，指定要檢查的 Agent 或 Skill，系統便會抓取 Trace、進行自動診斷，最後產出報告與可執行的修復任務。
+                    </li>
+                </ul>
+                <p>
+                    整體而言，這部影片的重點在於：將整個 Agent 開發生命週期（定義規格 → 建構 → 評測 → 部署 → 監控 → 診斷 → 優化）從以人類為中心的手動過程，轉變為由多個 AI Agent 組成的「Agentic AI 工程師」。如此一來，一旦人類定義好目標與護欄（規格書、評測套件），AI 本身就能透過離線與線上雙迴圈，自行持續改善與運行 AI Agent。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>邁向「Agent 開發自動化」的終極型態</strong>：Benedikt Sanftl 指出，現行手動檢視 Trace 並迭代 prompt 的模式已面臨規模化瓶頸。Mutagent 提出將整個開發生命週期轉化為一個「Agentic 系統」，由多個子 Agent（如評估器與診斷 Agent）配合編排器來自動執行規格比對、根因分析（RCA）與代碼修補，完成研發流程的自我閉環。</li>
+                    <li><strong>雙迴圈（Offline & Online Loops）的數據飛輪</strong>：Agent 系統的開發不應止步於發佈。透過離線開發與線上監控的雙向互動，線上發生的「失敗模式」（如工具序列崩潰、提示詞歧義）能自動被轉化為離線評測套件（Eval Suite）中的新測試案例。如此一來，評測集不再是靜態的，而是隨著真實流量動態增長的「防退化盾牌」。</li>
+                    <li><strong>規格與實作解耦：對抗快速迭代的框架磨損</strong>：影片提出了一個極具洞察力的經驗心法：Agent 底層框架（如 LangGraph, CrewAI, AutoGen）更迭極快，直接在特定框架上撰寫邏輯會導致技術債。推行「規格驅動開發」，以解耦的 Markdown 定義任務邊界，能讓團隊在未來切換框架時，只需將規格輸入給 Coding Agent 就能秒級重新生成實作。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>如何防範自動化修復（Self-patching）引進的安全隱患？</strong>：當系統允許「Diagnose Agent」定位根因並交給「Coding Agent」直接生成 PR 甚至自動部署時，我們應如何建立人類把關（Human-in-the-loop）的阻尼機制？對於敏感系統，如何在自動迭代效率與安全性（如防範 Prompt Injection 被自動編寫進程式碼）之間取得平衡？</li>
+                    <li><strong>台灣企業既有監控體系與 Trace 的整合成本</strong>：在台灣許多已導入微服務架構的企業中，普遍採用 OpenTelemetry, Datadog 或 Dynatrace 作為監控平台。Mutagent 提出的 Trace 抽樣與診斷機制，如何與企業現有的維運（AIOps）架構無縫介接，避免形成另一個數據孤島？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "Offline_Loop[離線開發迴圈 (Offline Loop)]"
+                            Spec[1. 定義規格書 Spec] --> Build[2. 程式碼/提示詞建構]
+                            Build --> Eval[3. 評測套件驗證 Eval Suite]
+                            Eval -->|不通過| Build
+                            Eval -->|全綠通過| Deploy[4. 自動部署上線]
+                        end
+
+                        subgraph "Online_Loop[線上運行與優化迴圈 (Online Loop)]"
+                            Deploy --> Monitor[5. 生產環境 Trace 收集]
+                            Monitor --> Diagnose["6. 診斷 Agent (自動分層抽樣)"]
+                            Diagnose --> RCA[7. 根本原因分析 RCA / 失敗模式歸類]
+                            RCA -->|產生修正 Task / 提取新測試案例| Spec
+                        end
+
+                        subgraph Sub_Agents["Mutagent 專屬子 Agent 群"]
+                            Orchestrator[編排器 Orchestrator] --> EvaluatorAgent[評估器 Agent]
+                            Orchestrator --> DiagnoseAgent[診斷 Agent]
+                            EvaluatorAgent -.->|自動建構評分邏輯| Eval
+                            DiagnoseAgent -.->|掃描軌跡與 RCA| Diagnose
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A software lifecycle flowchart demonstrating Mutagent's dual-loop architecture (Offline Loop and Online Loop) for AI Agents. The Offline Loop covers Spec definition, Code/Prompt Build, and Eval verification leading to Deploy. The Online Loop covers Monitor, Auto-Diagnosis, and Root Cause Analysis (RCA) extracting new test cases back to the Spec. A dedicated orchestrator coordinates sub-agents like the Evaluator Agent and Diagnose Agent supporting these loops.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video presents a complete workflow for building and
+                            optimizing AI agents using an "Agentic AI engineer" —
+                            the core idea is to turn the iterative work human
+                            engineers normally do into a set of cooperating AI
+                            agents and automated loops.
+                        </p>
+                        <p>What is the video about?</p>
+                        <p>
+                            The video opens by explaining that many teams today run
+                            an "agentic loop":<br />
+                            offline, human engineers repeatedly modify agent
+                            behavior, test it, review traces, and run A/B tests;
+                            once live, they rely on observing production traces and
+                            user feedback to find and fix problems. But this whole
+                            cycle mostly depends on people reading logs and traces
+                            by hand — it's slow and doesn't scale well as the number
+                            of agents and AI features grows.
+                        </p>
+                        <p>
+                            Mutagent's "Agentic AI engineer" turns this very process
+                            into an agent system: multiple sub-agents plus an
+                            orchestrator handle the spec, build, evaluate, diagnose,
+                            monitor, and optimize stages, forming an eval‑driven
+                            development loop.
+                        </p>
+                        <p>Dual loops and lifecycle</p>
+                        <p>They split agent development into two loops:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Offline loop:<br />
+                                    starting from zero or from an existing feature,
+                                    first write a clear spec (responsibilities,
+                                    available tools, decision criteria, boundaries
+                                    and constraints), then have a coding agent
+                                    implement it against that spec on whatever
+                                    framework/harness you've chosen. Next, build an
+                                    eval suite: metrics/criteria plus a dataset of
+                                    cases.<br />
+                                    The eval suite can initially be built from rules
+                                    designed by a domain expert, or from
+                                    historical/synthetic data, but a truly complete
+                                    eval suite is "discovered" and expanded over
+                                    time from production failure cases and user
+                                    feedback.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Online loop:<br />
+                                    once the agent is live, keep collecting traces,
+                                    watching for failures, and doing root cause
+                                    analysis, sorting problems into "failure modes"
+                                    — for example, a problem in one part of the
+                                    prompt, a missing tool, a tool returning bad
+                                    output, or a particular tool-call sequence that
+                                    breaks.<br />
+                                    Then, work backward from these failure modes to
+                                    derive new eval criteria and test cases, add
+                                    them to the eval suite, design fixes
+                                    (mutations/improvements), and go back to the
+                                    offline loop to validate with eval. If eval
+                                    comes back all green, it redeploys
+                                    automatically.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The whole lifecycle is: define spec → build the
+                            implementation → validate with eval → deploy → monitor
+                            &amp; diagnose → generate new evals and optimizations →
+                            eval again → deploy again, repeating over and over.
+                        </p>
+                        <p>Evals and the "Evaluator Agent"</p>
+                        <p>
+                            The video especially emphasizes a few key points about
+                            eval:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Eval shouldn't just spit out an "LLM-as-a-judge
+                                    score" — it needs to provide "concrete,
+                                    actionable feedback," ideally criteria close to
+                                    a binary pass/fail judgment, so that every
+                                    failure maps clearly to "what should be fixed."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Eval shouldn't just look at the final output —
+                                    it should look at the entire agent
+                                    trajectory:<br />
+                                    was the context sufficient? was every tool
+                                    output reasonable? the effect of different
+                                    harnesses/frameworks on agent behavior also
+                                    needs to be factored in.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    When an LLM acts as the judge, you need to
+                                    handle randomness and scoring noise, otherwise
+                                    it's hard to rigorously compare performance
+                                    "before vs. after" a change.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            So they have an evaluator agent dedicated to helping you
+                            build the eval dataset and scoring logic, so that
+                            evaluating large numbers of cases can be done
+                            automatically, instead of a person reviewing traces one
+                            by one.
+                        </p>
+                        <p>Diagnostics and the "Diagnose Agent"</p>
+                        <p>
+                            Once live, the sheer volume of traces means manually
+                            reviewing them one by one costs more than running the
+                            agent itself. Their proposed diagnostics agent will:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Sample and stratify from your trace sources
+                                    (e.g. LangFuse, local/cloud logs, exported
+                                    JSONL, etc.), first using an LLM to scan a small
+                                    subset of traces to find possible failure
+                                    signals, then focus on representative failure
+                                    modes.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Also let a human provide a "specific issue
+                                    already observed," letting the agent run a
+                                    guided search across all traces to find every
+                                    occurrence of that same type of problem.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Output an HTML report listing:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ information about the agent itself, its tool list, and
+                            the harness/framework used
+                        </p>
+                        <p>
+                            ▫ the various failure modes, their frequency, and a
+                            description of each problem
+                        </p>
+                        <p>
+                            ▫ the corresponding root-cause analysis (explained as a
+                            chain of "why")
+                        </p>
+                        <p>▫ suggested remedies/fixes</p>
+                        <p>
+                            ▫ and an "assumptions" section marking which assumptions
+                            the LLM made during diagnosis, so the user can check and
+                            correct them.
+                        </p>
+                        <p>
+                            Finally, the diagnostics flow produces a tidy markdown
+                            task definition that can be fed straight to your coding
+                            agent to implement the fix (e.g. automatically opening a
+                            PR, editing a prompt, updating config, etc.).
+                        </p>
+                        <p>Cold start vs. existing features</p>
+                        <p>The speaker also distinguishes two typical paths:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Cold start (starting from zero):<br />
+                                    begin with spec/conceptualization, designing the
+                                    agent's task boundaries, context requirements,
+                                    and overall behavior, then move into the
+                                    build-and-eval loop.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Optimizing an existing feature:<br />
+                                    the agent is already running, just not good
+                                    enough in quality or coverage. Here the focus
+                                    becomes: use diagnostics to collect failure
+                                    modes, turn those modes into new eval cases, and
+                                    then keep optimizing within the eval‑driven
+                                    loop.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Why separate the spec from the implementation?</p>
+                        <p>
+                            The video draws on 3 years of experience building
+                            agents: frameworks and harnesses evolve so fast that you
+                            often hit a framework's limitations and get stuck
+                            waiting for the underlying platform to update.<br />
+                            That's why they push spec‑driven development: keeping
+                            the spec as decoupled as possible from implementation
+                            details, so that a year later, when you switch to a
+                            better agent framework, you don't have to rewrite the
+                            requirements — you just hand the spec to the new coding
+                            agent and let it regenerate the implementation.
+                        </p>
+                        <p>Product form and demo</p>
+                        <p>
+                            The final section is an introduction to and demo of the
+                            Mutagent product (using a "code code" environment as an
+                            example):
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The whole system runs in your own environment,
+                                    whether local or cloud, and a managed/hosted
+                                    service will also be offered.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    An orchestrator runs in your coding environment,
+                                    responsible for dispatching sub-agents such as
+                                    the evaluator agent and diagnostics agent.
+                                </p>
+                            </li>
+                            <li>
+                                <p>You just need to provide:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ connections to your trace and incident sources
+                            (observability platforms, ticketing systems, Slack
+                            reports, etc.)
+                        </p>
+                        <p>
+                            ▫ and the target platform (e.g. automatically opening a
+                            GitHub PR, updating an MD prompt file, or directly
+                            modifying an agent config on some managed service).
+                        </p>
+                        <ul>
+                            <li>
+                                In use, you can run a command like diagnose in
+                                the terminal/IDE, specify the agent or skill to
+                                check, and the system will pull traces, run
+                                automatic diagnosis, and finally produce a report
+                                along with an actionable fix task.
+                            </li>
+                        </ul>
+                        <p>
+                            Overall, the key point of this video is: turning the
+                            entire agent development lifecycle — write spec → build
+                            → eval → deploy → monitor → diagnose → optimize — from a
+                            human-centered manual process into an "Agentic AI
+                            engineer" made up of multiple AI agents, so that once
+                            humans have defined the goals and guardrails (the spec,
+                            the eval suite), the AI itself can keep improving and
+                            operating AI agents through the offline and online
+                            loops.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=pSto5YaNGUo" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

@@ -1,0 +1,721 @@
+<div class="lightbox" id="doc-49" role="dialog" aria-modal="true" aria-label="How to Unlock Enterprise Value by Training Your Own Language Models">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    How to Unlock Enterprise Value by Training Your Own Language Models
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        如何透過訓練自有語言模型解鎖企業價值：Snowflake 的實戰啟示
+                    </small>
+                </h3>
+                <p class="lb-sc">Snowflake</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>這場來自 Snowflake 的演講探討了企業何時應該訓練自己的語言/嵌入模型（Embedding Models）、具體實作方法、何時該適時止步，以及他們在研發 Arctic Embed 與 Text-to-SQL 模型過程中的實戰經驗與教訓。</p>
+                <p><strong>Snowflake 關於「我們是否該訓練自有模型」的思考</strong></p>
+                <p>講者首先介紹了他在 Snowflake 的職責：三年來橫跨產品工程與模型訓練，經歷了 RAG、聊天助手到如今的 Agent 系統開發。核心問題在於：什麼時候應該訓練自己的模型，什麼時候直接用開源模型或前沿大廠（Frontier Labs）的模型即可？</p>
+                <p>他提出了幾項原則：</p>
+                <ol>
+                    <li><strong>只在擁有優勢的領域進行訓練</strong>：這種優勢可以來自特定領域（如 Snowflake 在 SQL 上的強項）、私有數據（Proprietary Data）、產品反饋飛輪（持續收集用戶互動數據），或是法規與合約限制（例如客戶需要對訓練數據進行可追溯的來源稽核）。若沒有可防禦的優勢，你很容易就被大廠的通用型模型超越。</li>
+                    <li><strong>首要任務是「解決客戶痛點」，而非「贏得公開基準測試」</strong>：許多企業的模型團隊過於執著於公開排行榜與指標，但真實客戶的使用場景往往與基準測試涵蓋的內容脫節。Snowflake 寧願放棄爭奪某些檢索排行榜的名次，也要優先優化真實企業工作流的體驗。</li>
+                    <li><strong>「品質（Quality）」是前提，延遲與成本次之</strong>：如今的企業客戶比以往更願意接受更高的成本與更高的延遲，前提是模型能力能有顯著提升。首先要問：這個模型能否帶來真正高價值、具防禦性的能力？在此之後，才開始優化延遲，最後才是成本。</li>
+                    <li><strong>最大的提升通常來自數據，而非算法技巧</strong>：他們嘗試了多種算法與訓練策略的微調，但真正驅動大幅改善的關鍵主要是：挖掘更好的數據、設計更完善的數據處理與過濾管道，以及設計更貼近目標任務的合成數據（Synthetic Data）。</li>
+                    <li><strong>知道何時該停手</strong>：模型訓練不是一次性的專案——如果你的應用場景對品質極度敏感，這意味著你需要做好長期、持續疊代模型的準備。相反地，如果邊際改善已無法為客戶帶來實質改變，你就應該適時停手，將資源轉投至其他方向。</li>
+                </ol>
+                <p><strong>Arctic Embed V1：為 Snowflake 量身打造的企業級檢索嵌入模型</strong></p>
+                <p>第一個案例研究是 Arctic Embed V1，它驅動了 Snowflake 內部的搜尋與 RAG 功能。</p>
+                <p>為什麼要自己訓練，而不是直接使用現成模型？</p>
+                <ul>
+                    <li>Snowflake 希望建構一個「數據絕不離開安全信託區（Enclave）」的內部搜尋與 RAG 產品，以符合其長期以來對數據留存（Data Residency）的承諾。</li>
+                    <li>收購 Neeva 後，他們擁有了大量的私有搜尋數據與搜尋領域知識——這是一項實質優勢。</li>
+                    <li>雖有開源嵌入模型，但許多模型存在授權許可（Licensing）問題，讓企業客戶感到不安。</li>
+                    <li>現有的基準模型（如 E5）在技術與數據上已顯落後，這讓他們有機會在相同或更小的參數規模下做得更好。</li>
+                    <li>必須考量延遲與伺服成本，因此目標是打造「小而快、但品質極高」的模型，而非龐大的嵌入模型。</li>
+                </ul>
+                <p>在技術層面，他強調真正的關鍵在於<strong>「數據配方 (Data Recipe)」</strong>：</p>
+                <ul>
+                    <li>在預訓練期間精心設計負樣本（如來源分層、同源聚類等），以教導模型「錯誤」的文檔長什麼樣。</li>
+                    <li>將 LLM 訓練中的網頁級過濾方法引入嵌入模型訓練，實現更精細的數據清洗。</li>
+                    <li>利用較小的模型來協助清理並提升訓練數據的品質。</li>
+                    <li>在微調（Fine-tuning）階段，使用針對特定檢索任務量身定制的合成數據，並結合從易到難（Easy to Hard Negatives）的漸進式學習（Curriculum Learning）。</li>
+                    <li>根據伺服器端部署需求，提供多種模型尺寸供選擇。</li>
+                </ul>
+                <p><strong>結果</strong>：它在所有參數規模下都擊敗了同類型的開源模型，甚至在品質上超越了 Google Gecko 與 OpenAI 的嵌入模型，儘管後兩者的參數規模要大得多。</p>
+                <p><strong>Arctic Embed V2：擴展至多語言並保持英文品質</strong></p>
+                <p>第二個案例是 Arctic Embed V2。</p>
+                <p>研發目標不只是「稍微提升一點」，而是源於清晰的客戶需求：<strong>多語言檢索</strong>。</p>
+                <ul>
+                    <li>V1 僅支援英文，而客戶希望能在多種語言間進行檢索。</li>
+                    <li>開源的多語言嵌入模型通常分為「一個英文版 + 一個多語言版」，這增加了使用與部署的複雜度（客戶必須做出選擇，系統也需維護多個版本）。</li>
+                    <li>Snowflake 希望提供「單一模型即能處理英文及客戶群的主要語言」——不追求涵蓋全球上百種語言，而是精準鎖定對其客戶群最重要的核心語言。</li>
+                    <li>此外，他們擴大了嵌入模型的參數規模，使模型能很好地處理多語言泛化（Generalization）。</li>
+                </ul>
+                <p>在技術上，V2 延續並強化了 V1 的數據與訓練技術：</p>
+                <ul>
+                    <li>重用 V1 的數據處理與訓練流水線，並加入大規模多語言數據。</li>
+                    <li>引入新的聚類方法以去除多語言數據中的離群值，改善整體數據品質。</li>
+                    <li>在預訓練與微調階段皆引入 MRL（Matryoshka Representation Learning，可壓縮嵌入向量同時保留品質的技術），比業界僅在微調時使用 MRL 的做法更進一步。</li>
+                    <li>借鑒 NVIDIA Retriever 等最新研究，優化強負樣本（Hard Negatives）的挖掘策略。</li>
+                </ul>
+                <p><strong>結果</strong>：它在英文與多語言檢索品質上均超越了其他模型，且並未因多語言的加入而犧牲英文效能——兩者皆獲得了提升。</p>
+                <p><strong>為什麼沒有 Arctic Embed V3？</strong></p>
+                <p>一個有趣的點在於：在 V1 與 V2 取得成功後，他們選擇不繼續開發 V3。</p>
+                <p>原因有二：</p>
+                <ol>
+                    <li><strong>客戶能感受到的改善幅度變得有限</strong>：
+                        <br>▫ 從 E5 升級到 Arctic V1，客戶主觀上能感受到「巨大的品質躍升」——這是明確的企業價值。
+                        <br>▫ 此後，即使基準測試顯示更大的模型能帶來些微提升，但在實際應用中，客戶幾乎「感覺不到差異」；特別是將延遲與伺服成本考慮進來後，他們更不願意為了那一點點品質提升去換取一個更慢、更貴的系統。
+                    </li>
+                    <li><strong>RAG 與 Agent 的使用模式改變了品質需求曲線</strong>：
+                        <br>▫ 伴隨著「RAG + Agent」架構的普及，Agent 可以在背景中進行多次檢索，並將 10 個、20 個甚至更多檢索結果塞進龐大的上下文窗口中。
+                        <br>▫ 這意味著「追求完美的 Top-1 / Top-3 檢索排名」的重要性下降了——只要關鍵資訊出現在前幾十個結果中的某個位置，整個任務就能成功完成。
+                        <br>▫ 因此，繼續砸錢去微調提升「首位檢索準確度」，帶來的企業邊際價值微乎其微。
+                    </li>
+                </ol>
+                <p>在此背景下，他們判定 V3 對企業而言缺乏足夠的立論基礎，因此決定適時收手，將資源轉向其他更高影響力的方向。</p>
+                <p><strong>Arctic Text-to-SQL：透過專用 SQL 模型解鎖新能力</strong></p>
+                <p>第三個案例是 Arctic Text-to-SQL（特別是 V2，當時尚未正式完全發布，本演講僅為預告）。</p>
+                <p>為什麼要訓練自有的 Text-to-SQL 模型？</p>
+                <p>Snowflake 有兩條產品線需要 Text-to-SQL 能力：</p>
+                <ul>
+                    <li><strong>Cortex Analyst</strong>：原生的 Text-to-SQL 介面。</li>
+                    <li><strong>Snowflake Intelligence</strong>：一個可以與數據對話並產生洞察的 Data Agent，部分運作依賴 SQL 查詢。</li>
+                </ul>
+                <p>起初，與行業其他公司一樣，他們依賴前沿大模型來進行 Text-to-SQL。但他們遇到了幾個問題：</p>
+                <ul>
+                    <li>Snowflake 的 SQL 方言（Dialect）擁有許多獨有的專有特性，在公開的網頁語料庫中幾乎沒有這些語法的範例。</li>
+                    <li>Snowflake 持續推出新的 SQL 功能，在公開網絡上是「零足跡」的，因此通用大模型永遠無法自發學會使用它們。</li>
+                    <li>Snowflake 擁有豐富的真實世界 SQL 執行環境與數據，這使他們能進行大規模的強化學習（RL）與評測——這是一項實質優勢。</li>
+                </ul>
+                <p>因此他們決定：專門針對 Snowflake 的 SQL 生態系，訓練一個專用的 Text-to-SQL 模型。</p>
+                <p><strong>訓練過程與核心關鍵</strong></p>
+                <p>在技術路徑上，他們經歷了：</p>
+                <ol>
+                    <li><strong>第一做監督式微調 (SFT) 與 RL</strong>：
+                        <br>他們起初遵循典型路徑：在標註好的 Text-to-SQL 問答與對應 SQL 查詢數據上進行 SFT，再結合 RL。然而，實驗表明，效果並未達到預期。
+                    </li>
+                    <li><strong>轉向「領域預訓練 (Mid-training)」與更具針對性的數據</strong>：
+                        <br>他再次回到了先前的觀點：真正有用的是數據，而不是反覆更換 RL 演算法。
+                        <br>▫ 他們嘗試了多種 RL 演算法（如 SFT、GRPO 等）並微調了許多超參數，但收效甚微。
+                        <br>▫ 真正帶來突破的，是針對 Snowflake SQL 特有模式的合成查詢與教科書式的 SQL 教學素材，讓模型進行了一輪額外的「領域預訓練 (Mid-training，或稱二次預訓練)」——這使模型對目標領域的熟悉度大幅提升。
+                        <br>▫ 在 Mid-training 的基礎上，再疊加 SFT 與 RL，才終於達到了預期的性能飛躍。
+                    </li>
+                </ol>
+                <p><strong>結果</strong>：在內部基準測試中，他們同時實現了更高的精準度與更低的延遲，且能更有效、更頻繁地調用 Snowflake 最新的 SQL 語法特性——這完全符合他們最初設定的企業價值。</p>
+                <p><strong>模型成功了，但產品整合並不順利</strong></p>
+                <p>有趣的是，儘管 Text-to-SQL 模型本身達到了預期指標，但在產品端的整合卻遇到了阻礙。</p>
+                <ul>
+                    <li>Snowflake Intelligence 的 Agent 架構從原先的「兩個 Agent（Text-to-SQL Agent + Data Agent）互相呼叫」，演進為「單一長期運行、自主管理上下文與行動的大型 Agent」。</li>
+                    <li>這一架構轉變意味著，他們無法在不重構整個系統的情況下，直接將新的 Text-to-SQL 模型投入到所有線上流量中。</li>
+                    <li>回首過去，他認為當初如果能從一開始就進行「系統級建模（System-level Modeling）」會更好——例如將兩個 Agent 之間的協作互動納入訓練目標，而非孤立地去優化 Text-to-SQL 這項子任務。</li>
+                </ul>
+                <p>不過，為 Text-to-SQL 建立的數據與訓練基礎仍可複用於其他 SQL 相關任務與模型，因此這筆投資並未白費。</p>
+                <p><strong>總結：給考慮訓練自有模型的企業的幾點建議</strong></p>
+                <p>最後，他將整場演講濃縮為以下幾點啟示：</p>
+                <ul>
+                    <li><strong>僅在擁有「可防禦優勢」的領域進行訓練</strong>：例如獨特的私有數據、特定的領域/方言（如 Snowflake SQL）、明確的法規/授權優勢，或是產品反饋飛輪。不要為了學術炫技或行銷噱頭而訓練模型。</li>
+                    <li><strong>公開基準測試固然重要，但它們永遠只是代理指標</strong>：真正、終極的評估標準，應該是模型在客戶實際工作流中的表現與回饋。</li>
+                    <li><strong>依循「品質 → 延遲 → 成本」的順序思考</strong>：企業客戶願意為清晰的品質提升支付更高的等待時間與費用，但不會為他們幾乎感受不到的微小進步買單。</li>
+                    <li><strong>將大部分研發精力投入於數據與評測</strong>：尋找更好、更具代表性的數據，進行嚴格的數據清洗與構建，而不是在算法細節上進行無休止的微調。</li>
+                    <li><strong>當感受不到顯著的邊際企業價值時，甘於停止開發新版本</strong>：模型版本不是越多越好，真正的目標在於客戶的問題是否得到了更好的解決。</li>
+                </ul>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「防禦性優勢」決定訓練的成敗</strong>：企業不應為了行銷噱頭盲目訓練自己的基礎大模型。Snowflake 自主研發 Arctic 系列的底氣，來自於 Neeva 的搜尋專家經驗、獨特且在公開網絡上是「零足跡」的 Snowflake SQL 專有方言，以及其隔離數據庫的合規承諾。如果沒有這種獨佔優勢，企業訓練的模型很快會被 OpenAI 或 Anthropic 的通用模型直接輾壓。</li>
+                    <li><strong>Text-to-SQL 的「領域預訓練（Mid-training）」突破</strong>：許多團隊在訓練專用 Text-to-SQL 模型時，一上來就做 SFT 和 RL，效果往往不彰。Snowflake 的經驗顯示，真正帶來突破的是引入針對專有方言的「教科書式 SQL 合成數據」進行領域二次預訓練（Mid-training），讓模型在進行微調前，先對特定的語意語料產生深層理解。這表明「數據配方」的價值遠高於 RL 算法的細節微調。</li>
+                    <li><strong>長上下文與 Agent 時代，拉低了檢索精準度天花板</strong>：為什麼 Snowflake 選擇不開發 Arctic Embed V3？因為隨著 LLM 上下文窗口暴增至 100K 甚至百萬級，Agent 可以在背景檢索幾十個文檔並打包塞入上下文。這使得「將關鍵答案排在 Top-1 或 Top-3」的邊際價值大幅下降——只要答案在前 20 個檢索結果中，Agent 就能解答。這改變了評測品質的需求曲線。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣特定行業的「方言」與 Mid-training 機會</strong>：如同 Snowflake 擁有專有 SQL 語法，台灣的特定行業（如醫療健保申報碼、半導體製程術語，或是傳統製造業的專有 ERP 欄位名稱）也充斥著在公開網絡上是「零足跡」的內部知識。我們該如何利用合成數據進行「Mid-training」，來訓練台灣本土企業的專有資料 Agent？</li>
+                    <li><strong>系統級建模（System-level Modeling）的整合痛點</strong>：講者提到，Text-to-SQL 模型雖然在單一子任務上達標，但當 Snowflake Intelligence 的架構從「多代理協作」演進為「單一長期 Agent」時，該模型卻無法直接落地。這給我們什麼啟示？在企業研發 AI 系統時，如何避免「過度優化局部子任務（如 Text-to-SQL）而忽略整體系統架構變化」的窘境？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        Start["企業模型研發決策"] --> Defensible{"是否具備可防禦優勢?<br>(私有數據/特有領域方言/法規限制/反饋飛輪)"}
+                        
+                        Defensible --> |"❌ 否"| UseAPI["直接調用通用前沿模型/開源基礎模型"]
+                        Defensible --> |"✅ 是"| Train["啟動自有模型訓練"]
+                        
+                        Train --> Phase1{"訓練策略優先順序"}
+                        Phase1 --> |"最關鍵"| DataRecipe["數據配方 (Data Recipe):<br>負樣本挖掘 / 數據清洗聚類 / 合成數據"]
+                        Phase1 --> |"次要"| AlgoTweak["演算法微調 (SFT / GRPO 等 RL)"]
+                        
+                        DataRecipe --> TrainFlow["訓練流程:<br>1. Mid-training (領域預訓練)<br>2. SFT (監督微調)<br>3. RL (強化學習)"]
+                        
+                        TrainFlow --> Deploy["產品部署與評測 (品質 -> 延遲 -> 成本)"]
+                        Deploy --> StopCheck{"邊際企業價值是否顯著?<br>(客戶是否能感知到品質提升?)"}
+                        
+                        StopCheck --> |"✅ 是"| Iteration["持續疊代下一個版本 (如 V1 -> V2)"]
+                        StopCheck --> |"❌ 否"| CallStop["適時停手 (如放棄開發 V3)<br>轉移資源至其他方向"]
+                        
+                        StopCheck -.-> |"RAG & Agent 長上下文普及<br>降低了 Top-1 精準度需求"| CallStop
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A flowchart explaining Snowflake's decision tree and training lifecycle for training enterprise language models. It starts with checking 'Defensible Advantage', moves to 'Training Sequence' (emphasizing Mid-training, SFT, RL), evaluates based on the 'Quality -> Latency -> Cost' priority, and decides whether to continue iterations or call a stop based on marginal enterprise value under the RAG & Agent long-context regime. Flat technical graphic style.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This Snowflake talk covers when enterprises should train
+                            their own language/embedding models, how to go about it,
+                            when to stop, and their hands-on lessons from Arctic
+                            Embed and Text-to-SQL.
+                        </p>
+                        <p>
+                            Snowflake's thinking on \"should we train our own models\"
+                        </p>
+                        <p>
+                            The speaker starts by describing his role at Snowflake:
+                            three years spanning product engineering and model
+                            training, having worked on RAG, chat assistants, and now
+                            agents. The core question has become: when should you
+                            train your own models, and when is it fine to just use
+                            open-source or frontier lab models?
+                        </p>
+                        <p>He lays out a few principles:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Only train where you have an advantage<br />
+                                    That advantage can be a domain (e.g.,
+                                    Snowflake's strength in SQL), proprietary data,
+                                    a product feedback loop (continuously collecting
+                                    user interaction data), or
+                                    regulatory/contractual constraints (customers
+                                    need traceable provenance for training data).
+                                    Without a defensible advantage, you'll easily
+                                    get overtaken by a frontier lab's
+                                    general-purpose model.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The top priority is \"solving customer pain
+                                    points,\" not \"winning public benchmarks\"<br />
+                                    Many enterprise model teams get obsessed with
+                                    public leaderboards and metrics, but real
+                                    customer usage doesn't always match what
+                                    benchmarks cover. Snowflake would rather give up
+                                    climbing certain retrieval-benchmark
+                                    leaderboards in favor of optimizing the
+                                    experience for real enterprise workflows.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    \"Quality\" is the prerequisite; latency and cost
+                                    come after<br />
+                                    Enterprise customers today are more willing than
+                                    before to accept higher cost and higher latency,
+                                    as long as capability clearly improves. First
+                                    ask: can this model deliver genuinely
+                                    high-value, defensible capability? Only after
+                                    that do you start optimizing latency, and then
+                                    cost.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The biggest gains usually come from data, not
+                                    algorithmic tricks<br />
+                                    They tried many algorithms and training-strategy
+                                    tweaks, but what really drove large improvements
+                                    was mostly: mining better data, designing better
+                                    data-processing and filtering pipelines, and
+                                    synthetic data more closely tailored to the
+                                    target task.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Know when to stop<br />
+                                    Model training isn't a one-off project — if your
+                                    use case is very quality-sensitive, that means
+                                    you need to be prepared for long-term,
+                                    continuous model iteration. Conversely, if
+                                    marginal improvements no longer move the needle
+                                    for customers, you should stop and redirect
+                                    resources elsewhere.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Arctic Embed V1: an enterprise retrieval embedding model
+                            built for Snowflake
+                        </p>
+                        <p>
+                            The first case study is Arctic Embed V1, which powers
+                            Snowflake's internal search and RAG capabilities.
+                        </p>
+                        <p>
+                            Why train it themselves instead of just using an
+                            off-the-shelf model?
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Snowflake wanted an in-house search/RAG product
+                                    where \"data never leaves the enclave,\"
+                                    consistent with their long-standing
+                                    data-residency commitments.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    After acquiring Neeva, they had a large amount
+                                    of proprietary search data and search expertise
+                                    — a real advantage.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Open-source embedding models exist, but many
+                                    have licensing issues that make enterprise
+                                    customers uneasy.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Existing baseline models (like E5) had fallen
+                                    behind on the latest techniques/data, giving
+                                    them a chance to do better at equal or smaller
+                                    parameter counts.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Latency and serving cost had to be considered,
+                                    so the goal was a \"small and fast, but still
+                                    high quality\" model, not a giant embedding
+                                    model.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            On the technical side, he emphasized that the real value
+                            driver was the \"data recipe\":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Carefully designed negative samples during
+                                    pre-training (source stratification, same-source
+                                    clustering, etc.) to teach the model what a
+                                    \"wrong\" document looks like.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Bringing web-style filtering methods from LLM
+                                    training into embedding training, for more
+                                    refined data filtering.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Using smaller models to help clean and improve
+                                    the quality of training data.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In the fine-tuning stage, using synthetic data
+                                    tailored to specific retrieval tasks, combined
+                                    with curriculum learning that moves from easy to
+                                    hard negatives.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Choosing among multiple model sizes based on
+                                    serving requirements.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Result: it beat comparable open-source models across
+                            all parameter scales, and even outperformed embedding
+                            models like Google Gecko and OpenAI's on quality,
+                            despite those having far more parameters.
+                        </p>
+                        <p>
+                            Arctic Embed V2: expanding to multilingual while keeping
+                            English quality
+                        </p>
+                        <p>The second case study is Arctic Embed V2.</p>
+                        <p>
+                            The goal wasn't just \"make it a bit better\" — it was
+                            driven by a clear customer need: multilingual retrieval.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    V1 only supported English, and customers wanted
+                                    to retrieve across multiple languages.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Open-source multilingual embedding models are
+                                    typically \"one English version + one
+                                    multilingual version,\" which complicates usage
+                                    and deployment (customers must choose a model,
+                                    and systems must maintain multiple versions).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Snowflake wanted to offer \"one model that
+                                    handles English plus the customer base's main
+                                    languages\" — not chasing every one of the
+                                    world's hundred-plus languages, but targeting
+                                    the handful of languages that matter most to
+                                    their customer base.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On top of that, they scaled up the embedding
+                                    parameter count so the model could handle
+                                    multilingual generalization well.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Technically, V2 continues and strengthens V1's data and
+                            training techniques:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Reusing V1's data processing and training
+                                    pipeline, plus large-scale multilingual data.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Adding new clustering methods to remove outliers
+                                    from multilingual data, improving overall data
+                                    quality.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Introducing MRL (compressing embedding vectors
+                                    while preserving quality) in both pre-training
+                                    and fine-tuning, going a step further than the
+                                    industry practice of only using MRL during
+                                    fine-tuning.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Drawing on newer research such as NVIDIA
+                                    Retriever to improve hard-negative mining
+                                    strategies.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Result: it outperformed other models on both English and
+                            multilingual quality, and didn't sacrifice English
+                            performance for multilingual gains — both improved.
+                        </p>
+                        <p>Why was there no Arctic Embed V3?</p>
+                        <p>
+                            An interesting point: after both V1 and V2 succeeded,
+                            they chose not to build a V3.
+                        </p>
+                        <p>There were two reasons:</p>
+                        <ol>
+                            <li>
+                                The improvement customers actually noticed became
+                                limited
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Going from E5 to Arctic V1, customers subjectively
+                            felt a \"huge quality jump\" — a clear enterprise value.
+                        </p>
+                        <p>
+                            ▫ Afterward, even when benchmarks showed larger models
+                            performing slightly better, customers in practice
+                            \"couldn't feel the difference,\" especially once they
+                            factored in latency and serving cost — they were even
+                            less willing to trade a slower, more expensive system
+                            for that sliver of quality.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                The way RAG/agents are used changed the
+                                quality-demand curve
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ With RAG plus agents, an agent can search multiple
+                            times and can stuff 10, 20, or even more retrieval
+                            results into a massive context window.
+                        </p>
+                        <p>
+                            ▫ That means the importance of \"perfecting the
+                            top-1/top-3 ranking\" decreases — as long as key
+                            information appears somewhere among the top results, the
+                            overall task can still succeed.
+                        </p>
+                        <p>
+                            ▫ So continuing to pour money into nudging up
+                            \"top-result accuracy\" delivers very low marginal
+                            enterprise value.
+                        </p>
+                        <p>
+                            Against that backdrop, they judged there wasn't a strong
+                            enough enterprise case for a V3, and chose to stop and
+                            redirect resources to other, higher-impact directions.
+                        </p>
+                        <p>
+                            Arctic Text-to-SQL: unlocking new capability with a
+                            dedicated SQL model
+                        </p>
+                        <p>
+                            The third case study is Arctic Text-to-SQL (specifically
+                            V2, not yet formally released in full — this talk was
+                            something of a preview).
+                        </p>
+                        <p>Why train their own Text-to-SQL model?</p>
+                        <p>
+                            Snowflake has two product lines that need Text-to-SQL
+                            capability:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Cortex Analyst: a native Text-to-SQL interface.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Snowflake Intelligence: a data agent that
+                                    converses with data and produces insights,
+                                    partly via SQL queries.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Initially, like the rest of the industry, they relied on
+                            frontier models for Text-to-SQL. But they ran into
+                            several problems:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Snowflake's SQL dialect has many proprietary
+                                    features, with almost no examples of that syntax
+                                    in public web corpora.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Snowflake keeps shipping new SQL features that
+                                    have \"zero footprint\" on the open web, so
+                                    general-purpose models never spontaneously learn
+                                    to use them.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Snowflake has a rich real-world SQL execution
+                                    environment and data, which lets them do
+                                    large-scale RL and evaluation — a clear
+                                    advantage.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            So they decided: train a dedicated Text-to-SQL model
+                            specifically for Snowflake's own SQL ecosystem.
+                        </p>
+                        <p>The training process and key points</p>
+                        <p>On the technical path, they went through:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    First doing supervised fine-tuning (SFT) and
+                                    RL<br />
+                                    They started with the typical path: SFT on
+                                    labeled Text-to-SQL questions and corresponding
+                                    queries, then combined with RL. However,
+                                    experiments showed the gains weren't as large as
+                                    expected.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Shifting to \"mid-training\" plus more targeted
+                                    data<br />
+                                    He returns to the point made earlier: what's
+                                    really useful is data, not endlessly swapping RL
+                                    algorithms.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ They tried multiple RL algorithms (e.g., SFO, GRPO,
+                            etc.) and tuned many hyperparameters, but the payoff was
+                            limited.
+                        </p>
+                        <p>
+                            ▫ What actually produced a breakthrough was: synthetic
+                            queries targeting Snowflake SQL patterns and
+                            textbook-style SQL teaching material, which let the
+                            model go through an additional \"mid-training\" pass —
+                            becoming much more familiar with the target domain.
+                        </p>
+                        <p>
+                            ▫ Only after stacking SFT + RL on top of mid-training
+                            did they reach the expected improvement.
+                        </p>
+                        <p>
+                            Result: on internal benchmarks, they achieved both
+                            better accuracy and better latency, while also using
+                            Snowflake's newest SQL features more effectively and
+                            more often — which lined up exactly with the enterprise
+                            value they set out to capture.
+                        </p>
+                        <p>
+                            The model succeeded, but product integration wasn't so
+                            smooth
+                        </p>
+                        <p>
+                            Interestingly, even though the Text-to-SQL model itself
+                            hit its targets, they still ran into some snags on the
+                            product side.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Snowflake Intelligence's agent architecture
+                                    evolved from \"two agents (Text-to-SQL + data
+                                    agent) calling each other\" into \"one long-lived,
+                                    large agent that manages its own context and
+                                    actions.\"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This architectural shift meant they couldn't
+                                    simply drop the new Text-to-SQL model into all
+                                    traffic without restructuring the entire system.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Looking back, he thinks it would have been
+                                    better to model things at the \"system level\"
+                                    from the start — for instance, incorporating the
+                                    interaction between the two agents into the
+                                    training objective, rather than optimizing the
+                                    Text-to-SQL subtask in isolation.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Still, the data and training foundation built for
+                            Text-to-SQL can be reused for other SQL-related tasks
+                            and models, so the investment wasn't wasted.
+                        </p>
+                        <p>
+                            Summary: a few key takeaways on training your own
+                            enterprise models
+                        </p>
+                        <p>
+                            Finally, he condenses the whole talk into a few
+                            takeaways (applicable to any enterprise considering
+                            training its own models):
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Only train where you have a \"defensible
+                                    advantage\": for example proprietary data, a
+                                    special domain/dialect (like Snowflake SQL), a
+                                    clear regulatory/licensing edge, or a product
+                                    feedback loop. Don't train for research bragging
+                                    rights or marketing buzz.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Public benchmarks matter, but they're always
+                                    just a proxy. The real, ultimate evaluation
+                                    standard should be performance and feedback from
+                                    customers' actual workflows.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Think in the order \"quality → latency → cost.\"
+                                    Enterprise customers will pay more in waiting
+                                    and money for a clear quality improvement, but
+                                    won't pay for gains they can barely feel.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Put most of your R&D effort into data and
+                                    evaluation: find better, more representative
+                                    data, do rigorous data cleaning and
+                                    construction, rather than endlessly making small
+                                    tweaks to algorithmic details.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    When you can no longer see a substantial
+                                    marginal gain in enterprise value, be willing to
+                                    stop training a new model version; more models
+                                    isn't better — the real goal is whether the
+                                    customer's problem is being solved better.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/_pk8IhWq9zw?si=DJRZde5Cp1Zq31pR" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

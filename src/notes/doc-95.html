@@ -1,0 +1,594 @@
+<div class="lightbox" id="doc-95" role="dialog" aria-modal="true" aria-label="When Your AI Agent Runs for 16 Days Straight">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    When Your AI Agent Runs for 16 Days Straight
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        當你的 AI Agent 連續運作 16 天
+                    </small>
+                </h3>
+                <p class="lb-sc">Factory</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講介紹 Factory 如何建立一個長週期運作的 AI 軟體開發 Agent 系統。該系統可以連續運作數十小時甚至長達 16 天，並探討這樣的系統如何改變「軟體被建構的方式」。
+                </p>
+                <p><strong>主線：從「指派任務」到「軟體工廠」</strong></p>
+                <p>
+                    講者首先回顧了 AI 輔助開發的三個時代：<br />
+                    起初，人們假設只要不斷延伸「自動補齊（Autocomplete）」功能，最終就能涵蓋整個軟體開發生命週期。而目前的非主流或主流是「委派式（Delegation-style）」工具：人類輸入需求，將工作交給模型，模型工作一段時間後返回結果。
+                </p>
+                <p>
+                    Factory 希望推動進入下一個階段：一個長週期運作的「軟體工廠（Software Factory）」自主系統。在這個世界中，人類不再頻繁地向 AI 投遞小任務，而是定義「治理規則與約束條件（Governance and Constraints）」，讓系統自主地、24/7 不間斷地開發與維護軟體；人類的角色則轉變為類似工程主管（Engineering Lead）或技術長（CTO）。
+                </p>
+                <p><strong>模型與架構：多模型、長週期任務與長上下文</strong></p>
+                <p>
+                    他們強調，現在已經不是「單一模型包辦一切」的時代 —— 不同的模型在不同的任務上展現出「巔峰能力」：<br />
+                    有些模型適合寫程式碼，有些適合進行程式碼審查（Code Review），有些則擅長安全性分析。<br />
+                    要在大型組織（例如擁有數萬名工程師的企業）部署此系統，必須對「成本 × 品質」進行聯合優化，採用多模型/模型路由（Model Routing）方法，為不同的子任務選擇最合適的模型 —— 這是將企業級 AI 程式碼審查控制在預算內的唯一方法。
+                </p>
+                <p>
+                    為了支援多天的任務，他們將 Agent 視為「在 while 迴圈中不斷思考、調用工具並讀寫檔案的系統」。這種長週期 Agent 會遇到幾個核心問題：<br />
+                    上下文不斷累積與膨脹、錯誤在長鏈條中複合放大並拉低成功率，以及並行多個 Agent 會引入協調與衝突的開銷。
+                </p>
+                <p><strong>長週期 Agent 的核心問題：上下文與自我干擾</strong></p>
+                <p>
+                    他們發現，在長週期任務中，歷史上下文（Historical Context）極難管理：<br />
+                    為了節省成本和降低延遲，他們使用「僅追加（Append-only）」的軌跡（Trajectory）來利用提示詞快取（Prompt Caching），避免頻繁重寫歷史 —— 但這會導致大量「已經出錯或不再相關的推理」殘留在對話中。
+                </p>
+                <p>
+                    例如，Agent 首先嘗試了 A 方法，發現行不通，然後轉向 B 方法 —— 但上下文依然保留了大量關於 A 的推理，這會干擾模型對 Attention 的計算，形成「對抗性/誤導性上下文（Adversarial Context）」。這也促使他們重新思考：<br />
+                    究竟是什麼定義了 Agent 的邊界 —— 是整個執行軌跡，還是特定階段的子上下文？<br />
+                    更務實的問題是：何時應該主動重設、壓縮或重構上下文，以避免這種干擾？
+                </p>
+                <p><strong>Missions：賦予 Agent「長期目標」的架構</strong></p>
+                <p>
+                    為了解決這些問題，Factory 設計了一個名為 Missions 的系統，讓 Agent 能朝著一個「長期的、結構化的目標」採取行動，並持續運行數小時、數天甚至數週。
+                </p>
+                <p>
+                    其整體流程與人類工程團隊開發大專案非常相似：
+                </p>
+                <ol>
+                    <li>
+                        <p>首先，人類與系統共同「定義目標」並討論需求 —— 類似設計會議，討論多種方案，Agent 會主動提問以儘可能明確需求細節。</p>
+                    </li>
+                    <li>
+                        <p>Orchestrator（協調/主 Agent）將這些需求轉化為一組具體的<strong>驗證合約（Validation Contracts）</strong>與特徵（Features）。這嚴格定義了「必須達成什麼結果以及如何驗證」，而不是直接去寫程式碼。</p>
+                    </li>
+                    <li>
+                        <p>Orchestrator 接著將總體目標拆解為里程碑（Milestones）與特徵（Features），將其轉化為可分派的工作單元。</p>
+                    </li>
+                    <li>
+                        <p>這些工作會分派給扮演不同角色的 Agent：</p>
+                    </li>
+                </ol>
+                <p>
+                    ▫ Workers（工作者）：專注於「實作」特徵 —— 撰寫程式碼、修改系統。
+                </p>
+                <p>
+                    ▫ Validators（驗證者）：專注於「檢查」與「體驗」結果，類似 QA：啟動新構建的 App，實際執行註冊、登入、發送訊息等流程，確保整個用戶旅程滿足驗證合約。
+                </p>
+                <ol start="5">
+                    <li>
+                        Orchestrator 利用來自 Validators 的回饋（包括 Bug 或體驗問題）來生成新的子任務或修訂需求，形成一個長週期運作的自我修正環（Self-correction Loop）。
+                    </li>
+                </ol>
+                <p>
+                    這整套設定實際上是透過「技能文件/提示詞」來描述的，儘可能減少了寫死的邏輯，因此非常容易隨著新一代模型進行演進。
+                </p>
+                <p><strong>Workers vs. Validators：為什麼要分離角色甚至分離模型</strong></p>
+                <p>
+                    他們非常看重「角色分離（Role Separation）」與「誘因對齊（Incentive Alignment）」：<br />
+                    Worker 的職責是「完成需求」——它需要積極主動、精力充沛且不怕嘗試；<br />
+                    Validator 的職責是「找碴」——它必須嚴格、保守，且專注於一致性與安全性。
+                </p>
+                <p>
+                    在實驗中，他們發現不同模型在這兩個角色上的表現有明顯差異：<br />
+                    例如，某個特定模型非常適合作為 Worker，但作為 Validator 表現不佳；而其他模型則在驗證、撰寫測試與程式碼審查方面表現出色。這再次說明了為什麼多模型架構在長週期 Agent 系統中如此關鍵。
+                </p>
+                <p>
+                    他們還區分了兩種品質檢查：<br />
+                    一種是「工作審查（Work Scrutiny）」，檢查架構一致性，以及程式碼是否遵循系統設計與最佳實踐；<br />
+                    另一種是「使用者測試（User Testing）」，透過模擬真實用戶的行為路徑來驗證特徵是否正常運作。系統會根據任務類型決定使用哪一種（或兩者並用）。
+                </p>
+                <p><strong>自我修正與「自我評估」的難題</strong></p>
+                <p>
+                    在 Missions 中，長週期系統必須具備自我修正能力：<br />
+                    當某個 Worker 的變更在當時通過了驗證，但隨後在流程中引發了其他問題時，Orchestrator 必須能夠察覺、追溯並新增 Features 來修復它，以維護整體用戶旅程的完整性。
+                </p>
+                <p>
+                    他們也討論了自我評估（Self-evaluation）的微妙之處：<br />
+                    讓同一個 Agent（或共享大量上下文的 Agent）檢查自己的工作，與讓一個幾乎沒有上下文的全新 Validator 檢查，會發現不同類型的問題。過多的上下文會產生「盲點」，而過少的上下文則意味著缺乏對設計目標的理解 —— 尋找這兩者之間的平衡仍是一個開放性的研究與工程問題。
+                </p>
+                <p><strong>介面與人機協作：控制平面</strong></p>
+                <p>
+                    為了讓人類能掌控這些長達數天的任務，他們設計了一個「控制平面（Control Plane）」：<br />
+                    介面顯示當前存在哪些 Missions、每個 Mission 的進度、當前活躍的 Worker、正在使用的模型、已花費的時間與成本，以及相關日誌。這可以用於終端機介面、桌面應用程式或無外殼模式（Headless Mode）——關鍵在於讓人類在極其複雜的自動化任務之上保留觀測能力（Observability）與介入能力。
+                </p>
+                <p><strong>真實案例研究：大型 SaaS 產品（如 Slack）與 16 天任務</strong></p>
+                <p>
+                    在內部，他們有一個名為 **SaaSbench** 的基準測試：<br />
+                    它將類似 Slack 的大型 SaaS 產品分解為數百甚至數千個特徵，並以類似驗證合約的格式描述每個用戶旅程（例如給同仁發訊息、群組訊息、多租戶、Slack Connect、企業級功能等），然後讓 Missions 嘗試從頭開始實作一個 Slack 克隆版。
+                </p>
+                <p>
+                    結果顯示：<br />
+                    單個 Mission 任務可以連續運作 20 到 37 小時；<br />
+                    他們迄今為止最長的一次運作持續了約 16 天，並產生了約 38,000 行程式碼。
+                </p>
+                <p>
+                    這並非完全重現 Slack，但已經達到了一個能滿足許多內部需求的精簡版本。這次實驗讓他們對「AI 能否取代現有 SaaS」有了非常務實的看法：<br />
+                    技術上，你可以構建一個能滿足公司大部分需求的 Slack 替代品，但完全在企業內部構建與維護這樣一個關鍵任務系統成本極高；在大多數情況下，依賴專業團隊提供的成熟 SaaS 依然更合理。話雖如此，這也意味著許多「過去沒有人願意投入精力開發的利基型內部工具」，現在可以透過 Missions 快速構建，從而提升企業內部軟體的整體品質。
+                </p>
+                <p><strong>對工程師角色的影響：從寫程式碼到定義「驗證合約」</strong></p>
+                <p>
+                    由於 Missions 將大部分的實作工作交給了 Agent，人類的工作開始轉移到「定義用戶旅程與約束條件」的層級。
+                </p>
+                <p>
+                    講者觀察到，在 Factory 團隊內部，許多工程師越來越像產品經理（PM）或產品負責人（Product Owner）：<br />
+                    花費大量時間思考「使用者應該能夠做什麼」以及「在不同平台和場景下的體驗標準是什麼」，並將這一切以驗證合約的形式清晰地寫下來。
+                </p>
+                <p>
+                    部分工程師也轉為專職撰寫護欄（Guardrails）與環境規則：<br />
+                    例如，撰寫靜態分析、Lint 規則與解析器，以確保 Agent 的輸出永遠不會跨越公司定義的紅線。他認為，這與外界流行的「編程將消失，不再需要技術背景」的說法大不相同：<br />
+                    在如此高的抽象層級上，理解系統設計與程式碼依然至關重要 —— 事實上，兼具產品思維與技術底蘊的人才將變得格外珍貴。
+                </p>
+                <p><strong>更廣泛的應用：不僅僅是建置 App</strong></p>
+                <p>
+                    最後，他舉了幾個軟體開發之外的例子，說明 Missions 本質上是一個「通用型長期目標執行框架」：
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>機器學習研究與模型訓練</strong>：例如，從幾篇公開論文出開（沒有原始程式碼），從頭重建一個蛋白質折疊模型，僅使用公開數據重現接近 SOTA 的結果 —— 這非常接近「自主研究（Auto-research）」的概念。</p>
+                    </li>
+                    <li>
+                        <p><strong>效能調校與優化</strong>：針對「讓我的應用程式加快五倍」這樣的目標，系統會將其拆解為子任務 —— 進行效能分析（Profiling）、嘗試不同的優化策略、重新測試並持續迭代。</p>
+                    </li>
+                    <li>
+                        <p><strong>系統現代化與遷移</strong>：例如將專案從 Java 7 升級到 Java 21、升級資料庫，甚至將 COBOL/Fortran 等遺留語言遷移到現代語言。</p>
+                    </li>
+                    <li>
+                        <p><strong>其他領域的創意任務</strong>：如「創作一本視覺小說」、生成簡報投影片或剪輯影片 —— 只要有程式化介面（影像模型、Markdown、渲染工具），Missions 就能以同樣的方式拆解目標、規劃步驟並長期執行。</p>
+                    </li>
+                </ul>
+                <p>
+                    他們的結論是：最好的通用型 Agent 實際上就是一個非常強大的編程 Agent。<br />
+                    因為只要它能寫程式碼、調用 API 並操作工具，幾乎任何類型的知識工作都可以被封裝進這個「長期目標 → 拆解 → 實作 → 驗證 → 修正」的框架中。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>從「工作委派」到「全自動軟體工廠」的範式轉換</strong>：目前的 AI 輔助開發多為人機頻繁互動的「Autocomplete」或「Cursor 模式」。Factory 提出的「Missions」代表了長週期、自主運作的軟體工廠架構。人類不再逐一指派小任務，而是負責定義「治理規則與驗證合約」，讓 AI Agent 7x24 小時自主開發與修復。</li>
+                    <li><strong>長週期 Agent 的致命傷：歷史軌跡產生的「上下文自干擾」</strong>：在長達數天至數週的執行過程中，Agent 不斷嘗試與除錯（如方法 A 失敗轉方法 B）。雖然「Append-only」的軌跡紀錄利於 Prompt Caching 降低成本，但失敗的嘗試會成為「誤導性上下文（Adversarial Context）」，干擾 LLM 的 Attention 計算。如何主動重構與壓縮上下文，是長週期 Agent 的核心工程挑戰。</li>
+                    <li><strong>Workers 與 Validators 的「利益衝突與模型分離」</strong>：系統將「實作（Worker）」與「找碴（Validator）」的角色與模型完全分離。Worker 需具備高創造力與積極度，而 Validator 則需保守、嚴格、專注安全性。實證顯示，適合當 Worker 的模型往往不適合當 Validator。這種角色對立能有效避免 Agent 自己驗證自己時產生盲點（Self-bias）。</li>
+                    <li><strong>驗證合約（Validation Contract）取代程式碼規格</strong>：在此架構下，Orchestrator 不直接定義「程式碼怎麼寫」，而是定義「結果如何被驗證」（如模擬用戶註冊、登入、送訊息）。只要 Worker 寫出的程式碼能通過 Validator 的端到端行為測試與靜態架構審查（Work Scrutiny），即視為任務完成。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>軟體工程師角色的本質轉變</strong>：當 AI 能在 16 天內自主撰寫 38,000 行程式碼並完成測試時，台灣軟體工程師的核心價值將如何被重塑？轉向撰寫「驗證合約」與「靜態分析/Lint 規則」是否需要更深厚的系統設計底蘊？</li>
+                    <li><strong>長週期 Agent 在台灣企業環境的治理與審計挑戰</strong>：一個運行數十小時、不斷調用多個 LLM 與 Cloud API 的 Agent，其成本控管（Token Burn Rate）與安全風險（如意外引入後門或刪除資料）該如何監管？控制平面（Control Plane）需要具備哪些權限阻斷功能（Circuit Breakers）？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["人類 & 系統共同定義目標"] --> B["Orchestrator (協調者): 分析需求"]
+                        B --> C["定義 Validation Contracts (驗證合約)"]
+                        C --> D["拆解為 Milestones 與 Features"]
+                        D --> E["任務指派 (Task Dispatch)"]
+                        
+                        subgraph "自我修正執行環 (Self-Correction Loop)"
+                            E --> F["Worker Agent (實作角色)"]
+                            F -->|撰寫與修改程式碼| G["程式碼變更 (Code Changes)"]
+                            G --> H["Validator Agent (找碴角色)"]
+                            
+                            H -->|"1. 工作審查 (Work Scrutiny)"| I{"合規與測試結果"}
+                            H -->|"2. 使用者測試 (User Testing)"| I
+                            
+                            I -->|未通過: 發現 Bug/體驗缺口| J["Orchestrator: 產生子任務/修正需求"]
+                            J --> F
+                        end
+                        
+                        I -->|完全通過合約| K["合併 PR 並提交最終成果"]
+                        
+                        subgraph "控制平面與人類監管"
+                            L["人類工程主管 (CTO / Lead)"] -->|實時觀測進度、成本與日誌| M["控制平面 (Control Plane)"]
+                            M -->|介入/修正目標與合約| B
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An advanced multi-agent system architecture diagram for long-running AI software engineering. Shows the Orchestrator, Worker, and Validator agents in a loop. The Worker modifies code while the Validator runs automated user journey tests (SaaSbench). The Orchestrator manages validation contracts and features. A human CTO oversees this via a dashboard (Control Plane) with cost and token counters. Neon green, cyan, and deep indigo color scheme, dark background.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video introduces how Factory built a long-running
+                            AI software development agent system that can run
+                            continuously anywhere from tens of hours to 16 days, and
+                            how such a system changes "the way software gets built."
+                        </p>
+                        <p>
+                            Main thread: from "assigning tasks" to a "software
+                            factory"
+                        </p>
+                        <p>
+                            The speaker starts by revisiting a few eras of
+                            AI-assisted development:<br />
+                            at first, people assumed that simply extending
+                            "autocomplete" further and further would eventually
+                            cover the entire software development lifecycle. The
+                            current mainstream, instead, is "delegation-style"
+                            tooling: a human types out a requirement, hands the work
+                            off to the model, and after working for a while it gives
+                            you a result.
+                        </p>
+                        <p>
+                            Factory wants to push into the next stage: a
+                            long-running "software factory" / autonomous system. In
+                            this world, humans no longer keep throwing small tasks
+                            at it — instead, they define "governance and
+                            constraints" and let the system keep developing and
+                            maintaining software on its own, 24/7; the human's role
+                            becomes more like an engineering lead or CTO.
+                        </p>
+                        <p>
+                            Models and architecture: multiple models, long-running
+                            tasks, long context
+                        </p>
+                        <p>
+                            They stress that we're no longer in an era where "one
+                            model is best" — different models show "peak capability"
+                            on different tasks:<br />
+                            some are better suited to writing code, some to doing
+                            code review, some to security analysis.<br />
+                            To deploy this at a large organization (say, tens of
+                            thousands of engineers), you have to jointly optimize
+                            for "cost × quality," using a multi-model/model-routing
+                            approach that picks different models for different
+                            subtasks — that's the only way to do things like
+                            company-wide AI code review within budget.
+                        </p>
+                        <p>
+                            To support multi-day tasks, they treat the agent as "a
+                            system that repeatedly thinks, calls tools, and
+                            reads/writes files inside a while loop." This kind of
+                            agent runs into several problems:<br />
+                            context keeps accumulating and bloating, errors compound
+                            along long chains and drag down the success rate, and
+                            parallelizing multiple agents introduces coordination
+                            and conflict overhead.
+                        </p>
+                        <p>
+                            The core problem of long-running agents: context and
+                            self-interference
+                        </p>
+                        <p>
+                            They found that historical context is very hard to
+                            manage in long-horizon tasks:<br />
+                            to save on cost and latency, they use an "append-only"
+                            trajectory to take advantage of prompt caching, avoiding
+                            frequent history rewrites — but this leaves a large
+                            amount of "already-wrong or no-longer-relevant
+                            reasoning" sitting in the conversation.
+                        </p>
+                        <p>
+                            For example, an agent first tries approach A, finds it
+                            doesn't work, and switches to approach B — but the
+                            context still holds a large amount of reasoning about A,
+                            and the model's attention computation still gets
+                            interfered with by this stale context, creating an
+                            "adversarial/misleading context." This also pushed them
+                            to rethink:<br />
+                            what actually defines the boundary of an agent — the
+                            entire trajectory, or a sub-context for a particular
+                            phase?<br />
+                            The more practical question is: when should you
+                            proactively reset, compress, or restructure context to
+                            avoid this kind of interference?
+                        </p>
+                        <p>
+                            Missions: an architecture that gives agents a "long-term
+                            goal"
+                        </p>
+                        <p>
+                            To address these problems, Factory designed a system
+                            called Missions, which lets an agent take action toward
+                            a "long-term, structured goal" and keep going for hours,
+                            days, or even weeks.
+                        </p>
+                        <p>
+                            The overall process closely resembles a human
+                            engineering team working on a big project:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    First, humans and the system jointly "define the
+                                    goal" and discuss requirements — like a design
+                                    meeting, discussing multiple approaches — with
+                                    the agent proactively asking questions to pin
+                                    down requirements as concretely as possible.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    An Orchestrator (the coordinator/main agent)
+                                    turns these requirements into a concrete set of
+                                    Validation Contracts and Features.<br />
+                                    These strictly define "what outcome must be
+                                    achieved and how it will be verified," rather
+                                    than directly writing code.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The Orchestrator then breaks the overall goal
+                                    down into Milestones and Features, turning it
+                                    into dispatchable units of work.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This work gets handed to agents playing
+                                    different roles:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Workers: dedicated to "implementing" features —
+                            writing code, modifying the system.
+                        </p>
+                        <p>
+                            ▫ Validators: dedicated to "checking" and "experiencing"
+                            the results, like QA: opening the freshly built app,
+                            actually clicking through sign-up, login, sending a
+                            message, etc., confirming that the entire user journey
+                            satisfies the validation contract.
+                        </p>
+                        <ol start="5">
+                            <li>
+                                The Orchestrator uses feedback from the Validators
+                                (including bugs or experience issues) to generate
+                                new subtasks or revised requirements, forming a
+                                long-running self-correction loop.
+                            </li>
+                        </ol>
+                        <p>
+                            This whole setup is actually described through "skill
+                            documents/prompts," minimizing hardcoded logic, so it's
+                            easy to evolve alongside each new generation of models.
+                        </p>
+                        <p>
+                            Workers vs. validators: why separate the roles, and even
+                            separate the models
+                        </p>
+                        <p>
+                            They care a lot about "role separation" and "incentive
+                            alignment":<br />
+                            a Worker's job is to "get the requirement done" — it
+                            needs to be proactive, high-energy, unafraid to try
+                            things;<br />
+                            a Validator's job is to "find fault" — it needs to be
+                            strict, conservative, and focused on consistency and
+                            safety.
+                        </p>
+                        <p>
+                            In their experiments, they found clearly different
+                            performance across models for these two roles:<br />
+                            for example, one particular model is excellent as a
+                            Worker but performs poorly as a Validator; other models
+                            excel at validation, writing tests, and code review.<br />
+                            This once again illustrates why a multi-model
+                            architecture is so critical in long-running agent
+                            systems.
+                        </p>
+                        <p>
+                            They also distinguish two types of quality checks:<br />
+                            one is "Work Scrutiny," which looks at architectural
+                            consistency and whether the code follows the system
+                            design and best practices;<br />
+                            the other is "User Testing," which verifies whether a
+                            feature actually works by following real user behavior
+                            paths.<br />
+                            The system decides which type of validation to use — or
+                            both — depending on the task type.
+                        </p>
+                        <p>Self-correction and the "self-evaluation" puzzle</p>
+                        <p>
+                            Within Missions, a long-running system also has to be
+                            capable of self-correction:<br />
+                            when a given Worker's change passes validation at the
+                            time, but causes other problems later in the process,
+                            the Orchestrator has to notice, trace back, and add new
+                            Features to fix it, preserving the integrity of the
+                            overall user journey.
+                        </p>
+                        <p>
+                            They also discuss the subtlety of self-evaluation:<br />
+                            having the same agent (or an agent that heavily shares
+                            context) check its own work turns up different kinds of
+                            problems than having a brand-new validator with almost
+                            no context check it.<br />
+                            Too much context creates "blind spots," too little means
+                            a lack of understanding of the design goal — finding the
+                            right balance is still an open research and engineering
+                            problem.
+                        </p>
+                        <p>
+                            Interface and human-AI collaboration: the control plane
+                        </p>
+                        <p>
+                            To let humans stay on top of these multi-day tasks, they
+                            designed a "control plane":<br />
+                            the interface shows which Missions currently exist, each
+                            Mission's feature progress, which Worker is currently
+                            active, which models are being used, how much time and
+                            cost has been spent, and what logs exist.<br />
+                            This can be used in a terminal interface, a desktop app,
+                            or even a headless mode — the key is letting a human
+                            retain observability and the ability to intervene on top
+                            of an extremely complex automated task.
+                        </p>
+                        <p>
+                            A real case study: a large SaaS product like Slack, and
+                            a 16-day task
+                        </p>
+                        <p>
+                            Internally, they have a benchmark called SaaSbench:<br />
+                            it decomposes a large SaaS product like Slack into
+                            hundreds or even thousands of features, describing each
+                            user journey in a validation-contract-like format (e.g.
+                            messaging a colleague, messaging a group, multi-tenancy,
+                            Slack Connect, enterprise features, etc.), and then has
+                            Missions try to implement a Slack clone from scratch.
+                        </p>
+                        <p>
+                            The results:<br />
+                            a single Mission task like this can run continuously
+                            anywhere from 20 to 37 hours;<br />
+                            their longest run so far lasted about 16 days and
+                            produced about 38,000 lines of code.
+                        </p>
+                        <p>
+                            This isn't a full recreation of Slack, but it already
+                            reaches a streamlined version that satisfies many
+                            internal needs.<br />
+                            This experiment gave them a fairly pragmatic view on
+                            "can AI replace existing SaaS":<br />
+                            technically, you can build a Slack replacement that
+                            meets most of your own company's needs, but truly
+                            building and maintaining a mission-critical system like
+                            this entirely in-house comes at a very high cost; in
+                            most cases, relying on mature SaaS from a dedicated team
+                            still makes more sense.<br />
+                            That said, this also means a lot of "very niche internal
+                            tools that nobody used to be willing to invest effort
+                            in" can now be built quickly with Missions, raising the
+                            overall quality of internal company software.
+                        </p>
+                        <p>
+                            The impact on engineers' role: from writing code to
+                            defining "validation contracts"
+                        </p>
+                        <p>
+                            Because Missions hands off most of the implementation
+                            work to agents, human work starts shifting up to the
+                            layer of "defining user journeys and constraints."
+                        </p>
+                        <p>
+                            The speaker observes that, within Factory's own team,
+                            many engineers are increasingly starting to resemble
+                            product managers/product owners:<br />
+                            spending a lot of time thinking about "what users should
+                            be able to do" and "what the experience bar is across
+                            different platforms and scenarios," and writing all of
+                            this clearly in the form of validation contracts.
+                        </p>
+                        <p>
+                            Some engineers have also become dedicated to writing
+                            guardrails and environment rules:<br />
+                            for example, writing static analysis, lint rules, and
+                            parsers to make sure agent output never crosses the
+                            company's defined red lines.<br />
+                            He thinks this is quite different from the popular
+                            outside narrative that "programming will disappear and
+                            you won't need a technical background":<br />
+                            at this high level of abstraction, understanding system
+                            design and code still matters enormously — if anything,
+                            people who understand both product and technology become
+                            especially valuable.
+                        </p>
+                        <p>
+                            A broader range of applications: not just building apps
+                        </p>
+                        <p>
+                            Finally, he gives a few examples beyond ordinary
+                            software development to show that Missions is really a
+                            "general-purpose long-term-goal execution framework":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Machine learning research and model training:<br />
+                                    for example, starting from a handful of public
+                                    papers (with no original code) and rebuilding a
+                                    protein-folding model from scratch, reproducing
+                                    near-SOTA results using only open data —
+                                    something close to the idea of "auto-research."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Performance tuning and optimization:<br />
+                                    for a goal like "make my application five times
+                                    faster," the system breaks it down into subtasks
+                                    — profiling, experimenting with different
+                                    optimization strategies, re-testing — and
+                                    iterates.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    System modernization and migration:<br />
+                                    moving from Java 7 to Java 21, upgrading
+                                    databases, or even migrating legacy languages
+                                    like COBOL/Fortran to modern languages.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Creative tasks in entirely different domains:<br />
+                                    things like "write a graphic novel," generate
+                                    slide decks, or compose video — as long as
+                                    there's a programmatic interface (an image
+                                    model, Markdown, rendering tools), Missions can
+                                    still decompose the goal, plan the steps, and
+                                    execute over the long run the same way.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Their conclusion is: the best general-purpose agent is
+                            really just a very powerful coding agent.<br />
+                            Because as long as it can write code, call APIs, and
+                            operate tools, almost any kind of knowledge work can be
+                            wrapped into this "long-term goal → decompose →
+                            implement → validate → correct" framework.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/UKDE2_IBk7A?si=WE9Welq-Zpki0a_O" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

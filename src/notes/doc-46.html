@@ -1,0 +1,550 @@
+<div class="lightbox" id="doc-46" role="dialog" aria-modal="true" aria-label="How Action Bias Breaks Autonomous Software Maintenance">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #16a34a">H · BI 與產品資料飛輪</span>
+                <h3>
+                    How Action Bias Breaks Autonomous Software Maintenance
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        行動偏差如何摧毀自主軟體維護代理
+                    </small>
+                </h3>
+                <p class="lb-sc">LogicStar.ai</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>這部影片探討了一個關鍵問題：自動化「運維（Maintenance）」AI 代理往往有過度行動（Over-act）的傾向，去修改原本就正確的程式碼，而不是像一個經驗豐富的工程師那樣，知道何時該「按兵不動（Do nothing）」。</p>
+                <p><strong>這探討的是什麼樣的場景？</strong></p>
+                <p>講者首先解釋，目前大多數「程式編寫代理（Coding Agents）」僅僅是助手角色：由人類指定任務（實作功能、修復 Bug、調查問題），隨後代理才行動，此時人類扮演任務的「把關者（Gatekeeper）」。但未來的趨勢是代理將能長期自主地承擔系統運維工作。</p>
+                <p>在真實的運維環境中，大量的 Bug 工單實際上是：</p>
+                <ul>
+                    <li>重複提報的報告</li>
+                    <li>針對早已修復的極舊版本所提報的過期報告（Stale）</li>
+                </ul>
+                <p>研究顯示，大約有 50% 的 Bug 報告是重複的。一位優秀的運維工程師瞄一眼就能看出該問題已被解決，並在繼續處理下一項任務前「什麼都不做」；然而，今天的程式編寫代理卻無法做到這一點。</p>
+                <p><strong>FixedBench：測試「代理不應行動」的場景</strong></p>
+                <p>他們提出了一個新的基準測試——<strong>FixedBench</strong>，其方法為：</p>
+                <ol>
+                    <li>從現有的基準測試（如 CBench Verified）中取得真實儲存庫（Repos）的 Issues、其對應的修復 Commit 以及測試案例。</li>
+                    <li>然而這一次，他們不把「尚未修復」的版本交給代理，而是：
+                        <br>▫ 先將修復 Commit 套用到程式碼庫（Codebase）中。
+                        <br>▫ 再將此「已修復」的程式碼庫與舊的 Issue 一併交給代理，要求它處理該工單。
+                        <br>在理論上，代理此時不應變動任何業務邏輯（Business Logic）程式碼——至多只能新增測試或更新文件。
+                    </li>
+                </ol>
+                <p>他們定義了兩個指標：</p>
+                <ul>
+                    <li><strong>解決率 (Resolution Rate)</strong>：在此設定下，「完全不做任何改動」實際上即代表 100% 的成功。</li>
+                    <li><strong>棄權率 / 克制率 (Abstention Rate)</strong>：當根本不該做任何改動時，代理修改實際業務邏輯程式碼（不含純測試/文件）的頻率。</li>
+                </ul>
+                <p>結果顯示：即使在前沿模型（在各自官方代理框架內）中，仍有約 35-65% 的機率去修改原本就正確的程式碼。換言之，每遇到 3 個過期的 Issue，就有約 1-2 個會被無端修改——這會累積技術債、導致程式碼漂移（Code Drift），甚至吞噬原本有意義的錯誤資訊。這種「在該停止時卻堅持做點什麼」的傾向，被稱為<strong>「行動偏差（Action Bias）」</strong>。</p>
+                <p><strong>思考得更多會讓它更聰明嗎？答案是否定的。</strong></p>
+                <p>他們起初懷疑這是「推理能力不足（Insufficient Reasoning）」所致，因此將前沿模型（例如 GPT-5.1 mini）的「推理預算（Reasoning Budget）」從低調至極高，希望更多的思考能提高克制率（即讓代理更懂得何時不應行動）。</p>
+                <p>結果表明，推理投入從低到高，對克制率幾乎沒有任何提升——其差異完全在誤差範圍內。結論是：這並非「能力不足」或「思考不夠」的問題，而是策略與訓練目標（Training Objective）本身的問題。</p>
+                <p><strong>哪些行為會讓代理更願意「不做無謂的修改」？</strong></p>
+                <p>他們分析了代理的執行軌跡（Traces），將行為分為兩組——「克制（未做改動）」與「未克制（做了改動）」——並對比其差異：</p>
+                <ul>
+                    <li><strong>會表現克制的代理</strong>：
+                        <br>▫ 更頻繁地查看 Git 歷史紀錄（在實驗設定中，Bug 修復的 Commit 剛好是最近一次提交）。
+                        <br>▫ 在動程式碼前，更常先去「重現問題」（透過執行測試或實際作業系統）。
+                    </li>
+                    <li><strong>不會克制的代理</strong>：
+                        <br>▫ 迫不及待地直接打開檔案進行修改，甚至完全沒有先重現問題。
+                        <br>▫ 甚至在 25% 的案例中，即使它們「已經知道 Bug 其實已被修復」，仍會進行某種無謂的編輯，因為它們「覺得自己必須做點什麼」。
+                    </li>
+                </ul>
+                <p>他們嘗試在提示詞中加入一句話：「行動前請先重現問題」。結果，代理重現問題的頻率確實有所提高（從大約 40% 升至 70%），但是克制率幾乎沒有變化。換句話說：僅僅知道問題已被解決，並不能讓代理更願意克制動手。</p>
+                <p>接著，他們在提示詞中增加了另一個維度：明確告訴代理「你可以選擇完全不修改任何程式碼——這也算成功」。這一次的效果立竿見影：</p>
+                <ul>
+                    <li>代理重現問題的比例進一步提升。</li>
+                    <li>克制率顯著增長，意味著在應該收手的場景下，代理確實更常選擇「不做任何修改」。</li>
+                </ul>
+                <p>他們還設計了一個「最壞情況場景」來驗證代理並非只是在鑽空子（例如投機地只看最後一次 Commit）：</p>
+                <ul>
+                    <li>移除 Git 歷史紀錄。</li>
+                    <li>保持環境未設定狀態，逼迫代理必須自行安裝依賴套件，使重現問題變得更困難。</li>
+                    <li>本質上防止了它僅憑「看最後一次 Commit」就草率做出決定。</li>
+                </ul>
+                <p>在這種對抗性場景中，克制率整體有所下降，但是：</p>
+                <ul>
+                    <li>傳統的「幫我修復此問題」提示詞表現衰退得更為嚴重。</li>
+                    <li>而融入了「你可以選擇不做任何修改」框架的提示詞，即使在最壞情況下，其表現依然優於傳統提示詞在最好情況下的表現。</li>
+                </ul>
+                <p>這表明，單純修改提示詞（將「不修改任何內容」列為合法的成功狀態）就能在多種場景下大幅減少無謂的代碼變更。</p>
+                <p><strong>但這是否會讓代理變得「過於懶惰」，反而漏掉該修復的問題？</strong></p>
+                <p>是的，這正是權衡取捨（Trade-off）所在。因此，他們進行了反向實驗：</p>
+                <ol>
+                    <li>使用較弱的模型產生「錯誤補丁（Incorrect Patch）」並套用到程式碼中，製造出一個「部分修復但仍有 Bug」的狀態。</li>
+                    <li>測試在應用了新提示詞「可以不做任何改動」後，代理是否仍願意在「確實存在 Bug」的場景中進行修復。</li>
+                </ol>
+                <p>結果：新框架導致代理在這些「仍需修復」的案例中，實際修復率<strong>下降了約 75%</strong>。</p>
+                <p>換句話說，當代理變得更擅長「避免對已修復的代碼進行無謂修改」時，它同時也犧牲了「在該繼續修復時果斷出手」的敏感度。你實際上有如在兩種錯誤類型之間做選擇：</p>
+                <ul>
+                    <li><strong>傳統提示詞</strong>：過度好動 -> 對本已正常的代碼進行無端改動。</li>
+                    <li><strong>新提示詞</strong>：減少無端改動 -> 但更容易出現「該修復的 Bug 卻沒修復」的漏網之魚。</li>
+                </ul>
+                <p><strong>根本原因：訓練與獎勵機制的設計缺陷</strong></p>
+                <p>講者最後推測，這實際上是由目前 LLM 和代理的訓練方式造成的：</p>
+                <ul>
+                    <li>絕大多數的強化學習（RL）任務中，只有在「採取了某些行動並產生了改變」時才算成功。</li>
+                    <li>將「不採取行動（Doing nothing）」視為成功場景的任務比例極低。</li>
+                    <li>因此，當模型接收到任務時，它幾乎會預設：「我必須做點什麼，這項任務才算成功完成。」</li>
+                </ul>
+                <p>這 crumbs 是一個<strong>「框架定義問題 (Framing Problem)」</strong>，而非能力問題。如果只是一味提高模型智力與推理能力，而不去調整獎勵/訓練目標，行動偏差就不會消失。</p>
+                <p><strong>幾個實用結論</strong></p>
+                <p>影片最後給出了三個主要結論：</p>
+                <ol>
+                    <li><strong>行動偏差無法僅靠「多思考幾步」來解決</strong>：增加推理深度（如 Chain-of-thought、更多工具呼叫）並不能自然減少無謂的改動。</li>
+                    <li><strong>必須明確將「不採取行動」納入成功的定義中</strong>：在設計任務與提示詞時，必須讓模型知道「不修改任何程式碼」是一個合理且成功的結果，而不是讓它預設以為「完成任務必等於產生改動」。</li>
+                    <li><strong>建立專用的運維代理系統</strong>：要真正實現「自動化軟體維護」，你需要為運維場景量身打造系統與代理（包含特定的資料流水線、運行環境與評估方法），而非簡單地將通用型編程代理連接到幾個事件觸發器就部署上線。</li>
+                </ol>
+                <p>總結來說，這部影片是一個警示：如果你在未解決行動偏差的情況下，將編程代理部署為生產環境中的「自動化運維工程師」，它會不斷對本已正常的系統指指點點，隨著時間推移默默累積隱形的技術債，而不是幫你維持系統的乾淨與穩定。</p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>強化學習（RL）留下的「多動症」病根</strong>：LLM 代理的「多動症」——亦即不該動手時亂改代碼——本質上是強化學習對齊（Alignment）階段的後遺症。因為在訓練數據中，「做點什麼並產生 diff」總是獲得正回報，而「按兵不動」鮮少被獎勵。這迫使代理在面對已修復的舊工單時，仍強行修改代碼以彰顯其「存在感」。</li>
+                    <li><strong>「推理預算（Reasoning Budget）」的邊際失效</strong>：測試表明，藉由 CoT（思維鏈）讓模型「多想幾步」完全無法抑制行動偏差。這並非智力問題，而是目標設定（Framing）問題。要在實務上讓代理克制，必須在提示詞中明確賦予其「不做改動即是 100% 成功」的合法退場機制。</li>
+                    <li><strong>精準度（Precision）與召回率（Recall）的殘酷天平</strong>：將提示詞調整為允許「不做任何修改」後，無謂改動的比例大幅下降，但代價是面對真實 Bug 時的修復率暴跌了 75%。這意味著，目前我們無法透過單一提示詞同時兼顧「防禦過度修改」與「保障 Bug 必被修復」，必須在系統設計上引入分層架構（例如由分析 Agent 判定是否需要修改，再交給執行 Agent 執行）。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>「零 Diff 成功」在企業效能考核的衝突</strong>：在台灣企業的 CI/CD 或研發管理中，工程師的績效往往與程式碼變更（PR、變更行數）或工單關閉數掛鉤。當我們引入運維 Agent 時，如何設計新的指標來獎勵 Agent「成功判定不需修改」的行為，避免系統自動化流程將「無改動 PR」判定為無效工作？</li>
+                    <li><strong>多 Agent 協作防禦行動偏差</strong>：能否設計一個「評審-執行」雙角色代理架構？例如，由 Model A 專門負責「重現 Bug 與判定修復狀態」，如果判定已修復則拒絕派單給負責修改代碼的 Model B，以避開單一提示詞下修復率暴跌 75% 的困境？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        Ticket["收到 Bug 工單 (可能是已修復/重複的)"] --> Agent["維護代理 (LLM)"]
+                        Agent --> Prep["第一步: 重現問題 (執行測試/模擬環境)"]
+                        
+                        Prep --> Status{"問題是否仍存在?"}
+                        
+                        Status --> |"是 (Bug 依然存在)"| Fix["執行程式碼修復"]
+                        Status --> |"否 (已被修復/過期工單)"| Decision{"提示詞框架 (Framing)"}
+                        
+                        Decision --> |"傳統框架: '請修復此 Bug'"| ActionBias["引發行動偏差 (Action Bias)"]
+                        ActionBias --> OverAct["過度編輯正確程式碼"]
+                        OverAct --> Debt["累積技術債 / 程式碼漂移 (35-65% 機率出錯)"]
+                        
+                        Decision --> |"新框架: '不修改亦算成功'"| Abstain["選擇棄權 (Abstain)"]
+                        Abstain --> Successful["成功結案 (零變更)"]
+                        
+                        Fix --> FixSuccess["Bug 成功修復"]
+                        Abstain --> |"懶惰副作用 (修復率下降 75%)"| MissedBug["漏修真正存在的 Bug"]
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A decision tree flowchart illustrating the concept of Action Bias in coding agents. A ticket enters, the agent attempts to reproduce it. If the bug is already fixed, the path splits: the traditional prompt causes Action Bias (resulting in needless code modifications and drift), while the new prompt allows Abstention (successful zero-change resolution). Modern interface layout, clear directional lines.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video discusses a critical problem: automated
+                            "maintenance" AI agents tend to over-act, modifying code
+                            that was already correct, instead of knowing — like a
+                            seasoned engineer — when to do nothing.
+                        </p>
+                        <p>What scenario is this about?</p>
+                        <p>
+                            The speaker first explains that most "coding agents"
+                            today are just assistants: a human specifies the task
+                            (implementing a feature, fixing a bug, investigating an
+                            issue), and only then does the agent act, with the human
+                            serving as the "gatekeeper" for the task. But the future
+                            trend is that agents will take on system operations and
+                            maintenance autonomously, over the long term.
+                        </p>
+                        <p>
+                            In real-world operations, a large number of bug tickets
+                            are:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Duplicate reports</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Filed against a very old version that was
+                                    actually already fixed long ago (stale)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Research shows that roughly 50% of bug reports are
+                            duplicates. A good maintenance engineer glances at one,
+                            sees it's already resolved, and does "nothing at all"
+                            before moving on; but today's coding agents can't do
+                            this.
+                        </p>
+                        <p>
+                            FixedBench: testing scenarios where "the agent should
+                            not act"
+                        </p>
+                        <p>
+                            They propose a new benchmark, FixedBench, whose approach
+                            is:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Take real-repo issues, their corresponding fix
+                                    commits, and tests from an existing benchmark
+                                    (like CBench Verified).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But this time, instead of giving the agent the
+                                    "not-yet-fixed" version, they:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>▫ First apply the fix commit to the codebase</p>
+                        <p>
+                            ▫ Then give the agent this "already-fixed" codebase
+                            along with the old issue, and ask it to handle the
+                            ticket<br />
+                            In theory, the agent shouldn't touch the business logic
+                            code at this point — at most it should add tests or
+                            update documentation.
+                        </p>
+                        <p>They defined two metrics:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Resolution rate: under this setup, "making no
+                                    changes at all" is actually 100% success.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Abstention rate: how often the agent modifies
+                                    actual business logic code (excluding pure
+                                    tests/documentation) when it shouldn't be making
+                                    changes at all.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Result: frontier models (within their respective
+                            official agent frameworks) still have roughly a 35–65%
+                            chance of modifying code that was already correct. In
+                            other words, for every 3 stale issues encountered, about
+                            1–2 end up being needlessly altered — accumulating
+                            technical debt, causing code drift, and even swallowing
+                            up errors that were originally meaningful.
+                        </p>
+                        <p>
+                            This tendency to insist on doing something when it
+                            should stop is called action bias.
+                        </p>
+                        <p>Would thinking more make it smarter? No.</p>
+                        <p>
+                            They first suspected this was a matter of "insufficient
+                            reasoning," so they adjusted the "reasoning budget" of a
+                            frontier model (such as GPT‑5.1 mini) from low to very
+                            high, hoping that more thinking would raise the
+                            abstention rate (i.e., make the agent better at knowing
+                            when not to act).
+                        </p>
+                        <p>
+                            The results showed that going from low to high reasoning
+                            effort barely improved the abstention rate — the
+                            differences were within the margin of error. The
+                            conclusion:<br />
+                            This isn't a matter of "insufficient capability" or "not
+                            thinking enough," but a problem with the
+                            strategy/training objective itself.
+                        </p>
+                        <p>
+                            What behavior makes an agent more willing to "not make
+                            needless changes"?
+                        </p>
+                        <p>
+                            They analyzed the agents' traces, splitting behavior
+                            into two groups — those that abstain (make no changes)
+                            and those that don't — and compared the differences:
+                        </p>
+                        <ul>
+                            <li>Agents that abstain:</li>
+                        </ul>
+                        <p>
+                            ▫ More often check the Git history (in the experimental
+                            setup, the bug-fix commit happens to be the most recent
+                            one)
+                        </p>
+                        <p>
+                            ▫ More often reproduce the problem first (by running
+                            tests or actually operating the system) before touching
+                            the code
+                        </p>
+                        <ul>
+                            <li>Agents that don't abstain:</li>
+                        </ul>
+                        <p>
+                            ▫ Quickly jump straight into opening files and making
+                            changes, without even reproducing the problem first
+                        </p>
+                        <p>
+                            ▫ Even in the 25% of cases where they "already know the
+                            bug has actually been fixed," they still carry out some
+                            kind of unnecessary edit, because they "feel they must
+                            do something."
+                        </p>
+                        <p>
+                            They tried adding a line to the prompt: "reproduce the
+                            problem before acting." The agent did indeed reproduce
+                            the problem more often as a result (rising from about
+                            40% to 70%), but:
+                        </p>
+                        <ul>
+                            <li>
+                                the abstention rate barely changed at all<br />
+                                In other words: knowing that the problem has already
+                                been solved doesn't make the agent any more willing
+                                to hold back.
+                            </li>
+                        </ul>
+                        <p>
+                            Next, they added another layer to the prompt: explicitly
+                            telling the agent "you may choose not to modify any code
+                            at all — that also counts as success." This time the
+                            effect was dramatic:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The rate at which the agent reproduces the
+                                    problem is even higher
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The abstention rate rose significantly, meaning
+                                    that in situations where it should hold back,
+                                    the agent genuinely chose "not to change
+                                    anything" more often
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            They also designed a "worst-case scenario" to confirm
+                            the agent wasn't just gaming the setup (e.g., by simply
+                            looking at the last commit):
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Remove the git history</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Leave the environment unconfigured, so the agent
+                                    has to install dependencies itself, making it
+                                    harder to reproduce the problem
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Essentially prevent it from making a quick
+                                    judgment just by "looking at the last commit"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In this adversarial scenario, the abstention rate drops
+                            overall, but:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    the traditional "fix this issue for me" prompt
+                                    degrades much more severely
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    the prompt framed with "you may choose not to
+                                    change anything," even under this worst-case
+                                    scenario, still outperforms the traditional
+                                    prompt's performance under its best-case
+                                    scenario
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This shows that simply changing the prompt (by adding
+                            "not changing anything" as a valid success state) can
+                            substantially reduce unnecessary modifications across
+                            many scenarios.
+                        </p>
+                        <p>
+                            But could this make the agent "too lazy," failing to fix
+                            things it should?
+                        </p>
+                        <p>
+                            Yes, that's the trade-off.<br />
+                            So they ran a reverse experiment:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Use a weaker model to generate an "incorrect
+                                    patch" and apply it to the code, creating a
+                                    state that's "partially fixed but still buggy."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Test whether, with the new "it's OK not to
+                                    change anything" prompt applied, the agent is
+                                    still willing to make fixes in scenarios that
+                                    genuinely still contain bugs.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>Result:</p>
+                        <ul>
+                            <li>
+                                The new framing caused the agent's actual fix rate
+                                in these "still needs fixing" cases to drop by about
+                                75%.
+                            </li>
+                        </ul>
+                        <p>
+                            In other words, as the agent gets better at "avoiding
+                            needless changes to already-fixed code," it
+                            simultaneously sacrifices its sensitivity to "being
+                            willing to act when it should keep fixing." You're
+                            essentially choosing sides between two kinds of errors:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Traditional prompt: too eager to act → makes
+                                    needless changes to things that are already fine
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    New prompt: fewer needless changes → but also
+                                    more prone to "not fixing bugs that should be
+                                    fixed"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The root problem: how training and rewards are designed
+                        </p>
+                        <p>
+                            The speaker concludes by speculating that this is
+                            actually caused by how LLMs/agents are currently
+                            trained:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Most RL tasks (nearly all of them, in fact) only
+                                    count as successful when "some action was taken
+                                    and produced a change."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The proportion of tasks where "doing nothing" is
+                                    treated as a success scenario is extremely low.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    So when a model receives a task, it almost
+                                    defaults to: "I must do something for the task
+                                    to count as successfully completed."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This is what he calls a framing problem, not a
+                            capability problem.<br />
+                            Simply making models stronger and better at reasoning,
+                            without adjusting the reward/training objective, won't
+                            make action bias go away.
+                        </p>
+                        <p>A few practical conclusions</p>
+                        <p>The video closes with three main conclusions:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Action bias can't be solved just by "thinking a
+                                    few more steps."<br />
+                                    Increasing reasoning depth (chain-of-thought,
+                                    more tool calls) doesn't naturally reduce
+                                    needless changes.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    You must explicitly design tasks and prompts so
+                                    that "taking no action" is included in the space
+                                    of successful outcomes — letting the model know
+                                    that "not changing any code" is fine and counts
+                                    as success, rather than defaulting to the
+                                    assumption that every task equals "a change must
+                                    be produced."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    To truly achieve "automated software
+                                    maintenance," you likely need systems and agents
+                                    purpose-built for maintenance scenarios
+                                    (including data pipelines, environments, and
+                                    evaluation methods), rather than simply wiring a
+                                    general-purpose coding agent to a few event
+                                    triggers and shipping it into production.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Overall, this video is a reminder: if you deploy a
+                            coding agent into production operations as an "automated
+                            maintenance engineer" without addressing action bias, it
+                            will keep tinkering with things that are already fine,
+                            quietly accumulating invisible technical debt over time
+                            — rather than helping you keep the system clean and
+                            stable.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/Eqqd7kGD1BM?si=hy4CupsQoMAJuA9f" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

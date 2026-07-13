@@ -1,0 +1,282 @@
+<div class="lightbox" id="doc-90" role="dialog" aria-modal="true" aria-label="We Solved Agent Building">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #2563eb">A · AI Agent 架構與設計</span>
+                <h3>
+                    We Solved Agent Building
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        我們解決了 Agent 建構問題：Vercel 的 D0 實踐與文件系統驅動框架
+                    </small>
+                </h3>
+                <p class="lb-sc">Vercel</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片介紹了 Vercel 如何一步步構建其內部的「文字問答轉 SQL」的 Agent (代理) —— <strong>D0</strong>，並最終將其演進為一個全新的 Agent 開發框架——「Next.js for Agents」。
+                </p>
+                <p>
+                    講者首先介紹了 Vercel 構建的一系列 AI 基礎設施：AI SDK（只需一行程式碼即可切換模型與供應商）、AI Gateway（將請求統一路由至不同模型供應商）、Sandbox（供未驗證程式碼安全執行的沙盒環境），以及 Workflows（適用於長時間運行、可中斷重啟的工作流）。這些基礎設施都是為了在開發自家 AI 產品與 Agent 時，減少重複造輪子的工程浪費。
+                </p>
+                <p>
+                    故事始於一個痛點：內部數據科學團隊經常被其他部門（銷售、行銷、產品經理、設計、工程）打斷，要求協助產出一次性的數據指標與報告。團隊認為這種「提問 → 寫 SQL → 查詢 Snowflake → 回報結果」的工作流非常適合使用 Agent 自動化，因此著手構建內部的 text-to-SQL Agent。
+                </p>
+                <p>
+                    他們的第一個版本非常粗暴：直接將整個 Snowflake 的語意層（Semantic Layer，約 300 個實體）複製貼上至 LLM 的 Prompt (提示詞) 中，並要求模型產生 SQL。結果極差——Context Window (上下文視窗) 過於龐大且雜訊過多。在他們縮小並壓縮檢索範圍後，結果顯著改善，讓他們有了持續推進的信心。
+                </p>
+                <p>
+                    接著，他們將「數據科學家回答問題時的思維過程」拆解為多個子 Agent：理解問題、探索語意層、設計查詢與聯結（Joins）、生成 SQL、驗證、執行，最後回報結果。每個步驟皆為獨立的子 Agent，前一步的輸出會作為下一步的輸入。這稍微提升了品質，但在多個階段間進行 Debug (除錯) 變得極其痛苦。
+                </p>
+                <p>
+                    隨著模型 Context Window 的增長，他們將管線整合回單一 Agent，但在單次執行閉環中採用了「多階段（Multiple Stages）」設計：在執行早期，Agent 擁有豐富的工具可用（資料探索、推理、查詢設計）；一旦 SQL 生成完畢，其餘工具便會被收回，僅留下「向 Snowflake 執行查詢並回報結果」所需的核心能力。你可以將這視為隨著執行的推進，逐步收緊可用的工具集（Tool Retraction）。
+                </p>
+                <p>
+                    即便如此，他們依然不敢將其推廣至全公司使用。直到後來，當 Claude Code（搭配 Opus 4.5）出現後，他們嘗試直接以 Claude Code 作為該數據科學 Agent 的核心，並使用他們現有的評測集（評測集均來自現有數據儀表板的真實問題）進行 Evals (評測)。與此前所有的多 Agent、多階段版本相比，Claude Code 幾乎能在單次 Pass (嘗試) 中處理所有問題，且評測分數大幅躍升。
+                </p>
+                <p>
+                    經過分析，他們發現關鍵不在於某個神奇的 Prompt，而是<strong>文件系統</strong>：Claude Code 將資料庫 Schema 與語意層等資訊視為「檔案」，透過讀取與寫入檔案來進行逐步推理。因此，他們借鑑了這個設計，徹底重構了 D0：不再維護一堆細粒度的工具（Join 模式分析、載入語意層、探索、檢查 Snowflake 關係等），而是將所有需要的資訊直接 dump 輸出為沙盒內的檔案，僅給予 Agent 少數基礎能力：讀取檔案、寫入檔案、繪圖，以及運行 Bash 指令。這個「極簡工具 + 文件系統」的版本表現非常優異——本質上達到了 Product-Market Fit (產品市場契合度)——讓他們能信心十足地推廣給更多 Vercel 員工。
+                </p>
+                <p>
+                    此後，D0 在內部每天處理大約 2,000 次查詢。隨著使用量增長，他們觀察到問題類型有明顯的分類規律：客戶問題傾向於查詢 Salesforce，趨勢與時間序列問題依賴特定的聚合模式，依此類推。因此，他們開始將這些反覆出現的模式「蒸餾（Distill）」為可重用的 <strong>Skills (技能)</strong>，預先載入 D0 中，使 Agent 不需要每次都重新推理「這是哪種類型的問題」——它能直接套用既有技能。他們甚至將這個過程自動化：每天掃描全公司的提問、提取主題，並持續新增 Skills。目前他們已累積了 40 多項 Skills，涵蓋從面向客戶到面向產品的分析需求。
+                </p>
+                <p>
+                    在 D0 演進的同時，Vercel 內部許多團隊也想「Fork (分支出去) D0 來構建自己的 Agent」。這暴露了另一個問題：即便有很多強大的積木可用（AI SDK、Gateway、Sandbox、Workflows 等），「如何正確地將它們串聯在一起」對使用者而言依舊痛苦，大家經常使用錯誤或建構出奇異的架構。這讓團隊想起了 Next.js 扮演的角色：將一堆前端網頁技術封裝進一個有主見的框架（Opinionated Framework）中，好讓大家遵循推薦的方式進行開發。
+                </p>
+                <p>
+                    於是，他們自問：是否能構建一個像 Next.js 一樣的框架，但專為 Agent 服務？這套框架能讓開發者以極少的樣板程式碼與設定，構建出正確的 Agent 架構，同時免費獲得持久化運算（Durable Compute）、沙盒安全性、多工具與子 Agent 支援，以及標準化的對話介面與多管道輸出。
+                </p>
+                <p>
+                    他們展示了這款新框架的早期 Prototype (原型)：一個 Agent 僅為一個目錄，其中包含 <code>agent.ts</code>、<code>system.md</code>，以及 <code>skills/</code>、<code>tools/</code>、<code>sandboxes/</code>、<code>channels/</code> 和 <code>connections/</code> 等子目錄。所有內容都透過「基於文件系統的路由（File-System-Based Routing）」自動組裝與編譯——你不需要自己定義 API 端點，也無需手動對接 Slack、Web Chat 等管道。在底層，框架統一使用 Workflows 來提供可觀測性與持久性；最上層則可使用 Chat SDK，讓同一段程式碼發布至 Discord、Slack、Web，以及未來的 Telegram 與 WhatsApp。
+                </p>
+                <p>
+                    最後，講者提到 D0 目前已被「Rebase (重新基底化)」到這個新的 Agent 框架上：以前散落各處、多達兩三萬行的程式碼，已被精簡為一堆 Markdown 文件、少量的 TypeScript 腳本/工具，以及定義如何在 Slack 中回應與渲染表格的 Channel 設定。整個旅程揭示了一條典型路徑：從簡單的 Prompt 開始，逐漸增加複雜度（多 Agent、多工具），接著提煉出真正起作用的抽象（文件系統 + 少數原語能力 + 技能），最後將其打包進一個有主見的框架中，好讓全公司——以及外部開發者——都能以「正確的方式」來建構 Agent。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>從「複雜 Tooling」退回到「沙盒文件系統 + Minimal Tools」</strong>：Vercel 實踐 D0 時的重大突破在於：放棄為 Agent 設計無數細粒度的 API 工具，轉而將 schema 與後設資料直接寫成 sandbox 內的「檔案」，只給 Agent 最基礎的 <code>read, write, bash, plot</code> 能力。Agent 透過像人類工程師一樣在沙盒中讀寫檔案與執行 bash 程式碼，反而取得了極高的執行成功率。</li>
+                    <li><strong>重複模式的「技能蒸餾（Skills Distillation）」</strong>：當 Agent 處理了數萬個問題後，企業不應讓 Agent 每次都從頭 Reasoning（推理）解法。D0 透過每天自動掃描問答、提取重複模式並蒸餾為 reusable skills，極大降低了 LLM 的推理延遲與 Token 成本。</li>
+                    <li><strong>基於檔案系統路由的 Next.js for Agents 宣告式架構</strong>：Vercel 試圖將 Next.js 的文件路由成功經驗複製到 Agent 開發上。透過約定優於配置（Convention over Configuration），開發者只需在特定目錄下宣告 <code>agent.ts</code>, <code>system.md</code>, <code>skills/</code>, <code>tools/</code>，底層自動搞定 Durable Workflow 與多管道（Slack/Discord）對接。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>文件系統驅動（File-system-driven）的 Agent 在處理敏感數據時的 Sandbox（沙盒）安全防護？</strong>：當 Agent 在沙盒內擁有 <code>run bash</code> 能力並能讀寫檔案時，如何防範 SSRF、惡意指令執行，並確保多租戶資料隔離？Vercel 的 Sandbox 技術如何滿足企業金融與客戶資料的隱私要求？</li>
+                    <li><strong>「Next.js for Agents」是否會成為台灣軟體代工業或企業內部工具開發的主流框架？</strong>：相較於 LangChain 或 AutoGen 等既有框架，Vercel 這種基於文件系統路由且高度意見主導（opinionated）的框架，對於加速台灣企業內部的 AI Agent 落地有何優劣？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph Evolution_Path["D0 演進四階段"]
+                                E1["V1: 全量 Context 注入 (300+ 表 Schema)"] -->|太吵雜/失敗| E2["V2: 多子 Agent 管道 (Multi-Agent Pipeline)"]
+                                E2 -->|難以除錯| E3["V3: 單一 Agent 配合動態工具縮減 (Tool Retraction)"]
+                                E3 -->|進步有限| E4["V4 (最終): 最小沙盒工具 (Read/Write/Bash/Plot) + Skills 蒸餾"]
+                            end
+                            
+                            subgraph Framework_Structure["Next.js for Agents 宣告式架構"]
+                                Dir["Agent 目錄 (File-system Routing)"]
+                                Dir --> F1[agent.ts]
+                                Dir --> F2[system.md]
+                                Dir --> F3["skills/ (動態蒸餾之重用技能集)"]
+                                Dir --> F4["tools/ (read, write, bash)"]
+                                Dir --> F5["channels/ (Slack / Discord Chat SDK)"]
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A systemic evolution and architecture diagram showcasing Vercel D0's progression to Next.js for Agents. The top flow shows four iterations: 1) Full Context Injection, 2) Multi-Agent Pipeline, 3) Single Agent with Tool Retraction, and 4) Sandbox File System + Skills Distillation. The bottom flow shows the structure of Vercel's 'Next.js for Agents' framework, displaying the file-system routing directory layout with agent.ts, system.md, skills/, tools/, and channels/. Design with the blue theme matching the AI Agent Architecture & Design category.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video describes how Vercel built its internal
+                            text-Q&amp;A-to-SQL agent (D0) step by step, eventually
+                            evolving it into a new agent framework — "Next.js for
+                            agents."
+                        </p>
+                        <p>
+                            The speaker starts by describing the series of AI
+                            infrastructure pieces Vercel has built: the AI SDK
+                            (switch models and providers with one line of code), the
+                            AI Gateway (unified routing to different model
+                            providers), Sandbox (a safe execution environment for
+                            untrusted code), and Workflows (long-running, resumable
+                            workflows). These were all built to cut down on repeated
+                            engineering while they built their own AI products and
+                            agents.
+                        </p>
+                        <p>
+                            The real story starts from a pain point: the internal
+                            data team kept getting interrupted by other departments
+                            (sales, marketing, PM, design, engineering) asking for
+                            help with one-off metrics and reports. The team felt
+                            this "ask a question → write SQL → query Snowflake →
+                            report back" workflow was a great fit for agent
+                            automation, so they set out to build an internal
+                            text-to-SQL agent.
+                        </p>
+                        <p>
+                            Their first version was blunt: paste the entire
+                            Snowflake semantic layer (about 300 entities) straight
+                            into an LLM prompt and ask the model to produce SQL. The
+                            result wasn't good — the context was too large and too
+                            noisy. After they narrowed and compressed the search
+                            scope, results improved, giving them the confidence to
+                            keep evolving it.
+                        </p>
+                        <p>
+                            Next, they broke down "the thought process a data
+                            scientist goes through when answering a question" into
+                            multiple sub-agents: understand the question, explore
+                            the semantic layer, design the query and joins, generate
+                            SQL, validate, execute, and report back. Each step was
+                            its own sub-agent, with the previous step's output
+                            feeding into the next. This improved quality somewhat,
+                            but debugging across multiple stages was extremely
+                            painful.
+                        </p>
+                        <p>
+                            As model context windows grew larger, they consolidated
+                            the pipeline back into a single agent, but with
+                            "multiple stages" inside one execution loop: in the
+                            early part of the run the agent has many tools available
+                            (exploration, reasoning, query design); once SQL has
+                            been produced, the extra tools are retracted, leaving
+                            only the essential capabilities needed to "execute
+                            against Snowflake and report back." You can think of
+                            this as progressively narrowing the available toolset as
+                            execution advances.
+                        </p>
+                        <p>
+                            Even so, they still weren't comfortable rolling it out
+                            to the whole company. Later, once Claude Code (paired
+                            with Opus 4.5) appeared, they tried using Claude Code
+                            directly as the core of the data-science agent, and
+                            evaluated it with their existing eval set (real
+                            questions drawn from existing data dashboards). Compared
+                            with all their previous multi-agent, multi-stage
+                            versions, Claude Code could handle almost every question
+                            in a single pass, and eval scores jumped substantially.
+                        </p>
+                        <p>
+                            After analysis, they found the key wasn't some magic
+                            prompt — it was the file system: Claude Code treats
+                            information like schemas and semantic layers as files,
+                            and reasons step by step by reading and writing files.
+                            So they took this design and completely rebuilt their
+                            own D0: instead of maintaining a pile of fine-grained
+                            tools (join-pattern analysis, loading the semantic
+                            layer, exploration, checking Snowflake relationships,
+                            and so on), they dump all the needed information into
+                            files inside a sandbox, and give the agent only a small
+                            handful of basic capabilities: read file, write file,
+                            plotting, and running bash. This "minimal tools + file
+                            system" version performed very well — essentially
+                            hitting product-market fit — and they could confidently
+                            roll it out to more Vercel employees.
+                        </p>
+                        <p>
+                            After that, D0 started handling about 2,000 queries a
+                            day internally (the video description says about 1,200,
+                            but the talk itself mentions it has since grown to
+                            2,000). As usage grew, they observed clear categories
+                            emerging in question types: customer questions tend to
+                            query Salesforce, trend and time-series questions rely
+                            on particular aggregation patterns, and so on. So they
+                            began "distilling" these recurring patterns into
+                            reusable skills, preloaded into D0, so the agent doesn't
+                            have to re-reason "what type of question is this" every
+                            single time — it can just apply an existing skill
+                            directly. They even automated this process: scanning
+                            company-wide questions every day, extracting themes, and
+                            continually adding new skills. They've now accumulated
+                            more than 40 skills, covering everything from
+                            customer-facing to product-facing analytical needs.
+                        </p>
+                        <p>
+                            While D0 was evolving, many teams inside Vercel also
+                            wanted to "fork D0 and build their own agent." This
+                            exposed another problem: even with a lot of powerful
+                            building blocks available (AI SDK, Gateway, Sandbox,
+                            Workflows, etc.), "correctly wiring them together" was
+                            still painful for users, who often used them incorrectly
+                            or ended up with strange architectures. This reminded
+                            the team of the role Next.js plays: wrapping a pile of
+                            web technologies into one opinionated framework so
+                            everyone uses them the recommended way.
+                        </p>
+                        <p>
+                            So they asked themselves: could they build something
+                            like a Next.js, but for agents? Something that lets you
+                            build the correct agent architecture with minimal
+                            boilerplate and minimal configuration, while getting
+                            durable compute, sandbox security, multi-tool and
+                            sub-agent support, plus a standardized chat interface
+                            and multi-channel output for free.
+                        </p>
+                        <p>
+                            They showed an early prototype of this new framework: an
+                            agent is just a directory containing agent.ts,
+                            system.md, and subdirectories like skills, tools,
+                            sandboxes, channels, and connections. Everything is
+                            automatically assembled and compiled via
+                            file-system-based routing — you don't need to define
+                            endpoints yourself or manually wire up Slack, web chat,
+                            etc. Under the hood, the framework uniformly uses
+                            workflows to provide observability and durability; on
+                            top of that, you can use what they call the chat SDK,
+                            letting a single piece of code ship to Discord, Slack,
+                            the web, and — in the future — chat platforms like
+                            Telegram and WhatsApp.
+                        </p>
+                        <p>
+                            Finally, he mentions that D0 has now been "rebased" onto
+                            this new agent framework: what used to be twenty- or
+                            thirty-thousand-plus lines of scattered code has been
+                            condensed down into a pile of markdown documents, a
+                            small amount of TypeScript scripts/tools, and some
+                            channel configuration defining things like how to
+                            respond in Slack and how to render tables. The whole
+                            journey illustrates a typical path: start from a simple
+                            prompt, gradually add complexity (multiple agents,
+                            multiple tools), then extract the abstraction that
+                            actually works (a file system + a handful of primitive
+                            capabilities + skills), and finally package it all into
+                            an opinionated framework so the whole company — and
+                            outside users — can build agents "the right way."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/e8uqeCtoSFw?si=cy2s1why2b39zZF3" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

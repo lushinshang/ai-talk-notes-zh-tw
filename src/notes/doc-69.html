@@ -1,0 +1,760 @@
+<div class="lightbox" id="doc-69" role="dialog" aria-modal="true" aria-label="Scaling CDC to Trillions of Rows: What Broke, What We Rebuilt, and What AI Demands Next">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    Scaling CDC to Trillions of Rows: What Broke, What We Rebuilt, and What AI Demands Next
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        將 CDC 擴展至兆級數據：實戰痛點、架構重構與 AI 時代的新要求
+                    </small>
+                </h3>
+                <p class="lb-sc">Artie</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    此影片涵蓋了 Artie 團隊如何將其 CDC (Change Data Capture，變更資料擷取) 系統從「僅讓 MVP 跑起來」的初始狀態，一路擴展到「跨越數千條管線、每天處理數百億事件」的規模——分享了在此過程中什麼被搞壞了、他們如何重新建構它，以及他們如何在 AI 時代為下一步設計其架構。
+                </p>
+                <p>
+                    <strong>關鍵要點摘要：</strong>
+                </p>
+                <p>
+                    講者首先以一個虛擬角色 Sam（Yesterday Inc. 的資深數據工程師）來敘述這個故事：CEO 的唯一要求是「資料倉儲必須盡可能接近即時的生產環境數據」。Sam 最初經歷了幾個典型階段：
+                </p>
+                <ol>
+                    <li>
+                        <strong>每日快照 → 提高頻率：</strong>
+                        <p>他們起初在夜間進行全量快照，以避免影響線上資料庫，然後越來越頻繁地執行快照。但快照任務一旦結束，而線上資料庫仍持續處理流量，倉儲裡的數據立刻又變舊了。</p>
+                    </li>
+                    <li>
+                        <strong>「窮人版 CDC」：增量批次處理</strong>
+                        <p>使用類似 <code>updated_at</code> 的欄位來執行批次查詢，例如：<code>SELECT * FROM table WHERE updated_at &gt; last_run</code>。</p>
+                        <p>此方法的痛點在於：</p>
+                        <p>▫ 無法捕捉物理刪除（Hard Deletes）（Yesterday Inc. 僅做邏輯刪除，這也只是勉強可接受）。</p>
+                        <p>▫ 每張表都需要一個可靠的「更新時間」欄位，但許多 Schema 並沒有設計此欄位。</p>
+                        <p>▫ 更新時間通常是由應用程式代碼設定，而非由資料庫本身保證。如果某個副作用沒有被觸發，或資料庫遷移時忘記設定它，數據就會靜默丟失。</p>
+                        <p>▫ 隨著數據量增長，批次執行的時間越來越長，系統開始支撐不住。</p>
+                    </li>
+                    <li>
+                        <strong>轉向真正的 CDC：Debezium + Kafka + Snowflake Sink</strong>
+                        <p>Sam 隨後採用了教科書式的架構：Debezium 讀取 Postgres 的 WAL (預寫日誌) → 寫入 Kafka → 由 Snowflake Sink 連接器寫入目的地。</p>
+                        <p>理論上這解決了：不再需要輪詢、也能捕獲刪除操作，且全部使用開源組件，看起來可以自己動手拼接。但實際上線後，問題接踵而至：</p>
+                        <p>▫ 數據回填 (Backfill) 策略開啟了長生命週期的讀取事務 (read transactions)，導致變更在 WAL 中的堆積速度遠快於消費速度，資料庫磁碟差點被塞滿。</p>
+                        <p>▫ Kafka 的儲存空間也隨之爆炸，因為最初估算容量時僅考慮了日常 CDC，未將龐大的歷史回填流量納入考量，且預設未啟用壓縮。</p>
+                        <p>▫ 修復基礎設施後，他們發現目的地端出現了大量的「數據靜默丟失」（管線看起來很健康，但特定的變更就是平白消失了）。</p>
+                    </li>
+                    <li>
+                        <strong>「數據靜默丟失」的根源：Postgres TOAST、異常類型與邊界情況</strong>
+                        <p>深入探究後，他們發現某些欄位觸發了 Postgres 的 TOAST (超大屬性儲存技術) 機制：</p>
+                        <p>▫ 若欄位值超過頁面大小（約 8 KB），且該值在本次更新中並未改變，WAL / CDC 事件就會省略該欄位。</p>
+                        <p>▫ 如果下游沒有處理 TOAST 的邏輯，最終就會得到不完整的一列數據。</p>
+                        <p>其他僅在大規模下才會浮現的邊界情況：</p>
+                        <p>▫ 極其罕見的類型配置，例如帶有負數比例的 Numeric 類型，或超出正常 <code>YYYYMMDD</code> 編碼範圍的年份。</p>
+                        <p>▫ 許多開源工具僅提供「系統級指標」，而非「數據處理級的錯誤與遙測」——在實踐中，這就像是在盲飛一條任務關鍵型的管線。</p>
+                    </li>
+                    <li>
+                        <strong>吞吐量失配：Kafka 寫入極快，但 Snowflake 的 MERGE 極慢</strong>
+                        <p>寫入 Kafka 幾乎是瞬間完成的，但在 Snowflake 這樣的 OLAP 系統上執行 <code>MERGE</code> 操作本質上是低效的，且需要執行大規模的大表掃描。在高流量且長時間運作下，資料來源 → Kafka → 目的地之間的速度差距變成了持續的瓶頸與積壓。</p>
+                    </li>
+                    <li>
+                        <strong>教訓一：工具在理論上都正確，但實務中「它們從未被設計成能和諧協作」</strong>
+                        <p>Debezium + Kafka + Sink 的世界看似是由模組化、可組合的開源工具構成，然而：沒有一個工具在設計時考慮到了「完整的端到端管線」。無數的邊界情況只能靠人工修補，這使得維運變得極其痛苦。講者提到他在之前幾家公司都用過類似的架構，而在 Artie，他們最終決定「重寫一切」，而不是繼續把方榫塞進圓孔裡。</p>
+                </ol>
+                <p>
+                    <strong>Artie 重構的架構與關鍵設計選擇</strong>
+                </p>
+                <p>
+                    他們保留了大致的拓撲結構（來源 DB → CDC → Kafka → 消費者/目的地），但重新實現了所有的核心組件，重點在於：
+                </p>
+                <ol>
+                    <li>
+                        <strong>自研 Reader 取代 Debezium</strong>
+                        <p>為了解決 Debezium 的痛點，他們重寫了 WAL 閱讀器，追求更高的可靠性與可操作性：</p>
+                        <p>▫ <strong>回填控制：</strong>透過自研 Reader，他們能更細緻地控制哪些資料表需要回填，以及回填如何與即時 CDC 並行運作而不阻塞後者。</p>
+                        <p>▫ <strong>將 Fan-in/Fan-out 作為一等公民支持：</strong>例如，當多個租戶（單租戶 DB 或分庫分表 DB）需要匯總到同一個目的地 Schema 時，他們直接在 Reader 層級提供 Fan-in/Fan-out 支持，而不是依賴脆弱的 SMT (單一訊息轉換) 偏門技巧。</p>
+                        <p>▫ <strong>更清晰的錯誤處理與恢復：</strong>錯誤不會被「靜默吞下」——而是拋出錯誤並使 Pod 崩潰，轉而依賴 Kubernetes 的自動調度器，透過標準的重啟與監控機制直接實現高可用。這使他們每天能處理數十億個變更，同時保持極低的維運負擔。</p>
+                    </li>
+                    <li>
+                        <strong>將回填與即時 CDC 消費徹底分離</strong>
+                        <p>他們花了數年時間優化其「即時回填策略」，核心設計為：</p>
+                        <p>▫ 回填與 CDC 消費是完全獨立的進程。</p>
+                        <p>▫ 回填數據不再流經 Kafka——而是直接從來源資料庫讀取並直接寫入目的地。</p>
+                        <p>▫ 一旦回填完成，他們會執行一次去重 (dedupe) 步驟（主要透過主鍵），避免高昂的 merge 運算。</p>
+                        <p>▫ 一旦某張表的回填結束，該表對應的 Kafka 消費者才會被啟用，開始消費積壓的 CDC 資料。</p>
+                        <p>▫ 併發控制是在資料表層級進行，而非整條管線。</p>
+                        <p>這帶來的好處是：來源 DB 不再被長生命週期的讀取事務綁架；Kafka 不再需要同時承擔回填與 CDC 的高峰流量；回填數據與 CDC 數據被清晰區分，使目的地端能採用最適合各自的資料庫操作，讓回填更快且安全。</p>
+                    </li>
+                    <li>
+                        <strong>消費者層級自動處理 Schema 變更與事務語意</strong>
+                        <p>以往使用通用的 Kafka Sink 連接器時，工程團隊常需要：為每張表撰寫自訂邏輯來處理諸如展開鍵值表等工作；手動處理 Schema 演進（新增欄位、修改型別、刪除欄位）；自建 merge 邏輯以保證冪等性與正確順序。</p>
+                        <p>Artie 的消費者旨在將這些全部轉化為平台能力：</p>
+                        <p>▫ 整個工作流（複製、轉換）具備事務保證：將「處理單個事件」設計為冪等 (idempotent) 操作；使用資料庫自身的原子 SQL 操作，在確認寫入後才提交 Kafka 偏移量 (offset)。</p>
+                        <p>▫ 寫入吞吐量由系統自動管理，無需用戶手動調整 flush 規則。</p>
+                    </li>
+                    <li>
+                        <strong>Schema 演進哲學：最小化干預，但絕不犧牲精準度</strong>
+                        <p>處理 Schema 變更時，他們遵循三項原則：</p>
+                        <p>① 盡可能避免呈報（不要讓人類插手每一次 Schema 變更），以降低維運成本。</p>
+                        <p>② 讓消費者（下游用戶）主導——管線應主動適應用戶的變更。</p>
+                        <p>③ 絕不主動造成精度損失。</p>
+                        <p>例如在型別轉換中：<code>float → int</code> 會丟失小數點，因此他們選擇「硬性報錯並通知」，讓客戶決定要轉換為 float 還是 string；而 <code>int → float</code> 僅增加精度，系統則會安全地自動轉換。</p>
+                    </li>
+                    <li>
+                        <strong>同時產生兩類資料表：鏡像表 (Mirror) + 審計/歷史表 (Audit)</strong>
+                        <p>對於每張表，他們在目的地端產生兩種檢視：</p>
+                        <p>▫ 一個盡可能鏡像反映生產環境狀態的「穩定表」（透過寫入時合併，merge-on-write）——適合大多數分析與 BI 場景。</p>
+                        <p>▫ 一個記錄了每一次變更及其資料庫事務時間戳記的「僅允許追加的日誌表」——適合歷史追溯、管線除錯、事件重播等（類似 SCD Type 4）。</p>
+                    </li>
+                </ol>
+                <p>
+                    <strong>從 CDC 到 AI 同步層：延伸至未來的 AI 工作負載</strong>
+                </p>
+                <p>
+                    在後半段，講者提到：即使 Sam 終於把 CDC 管線跑通了，現在又有「AI Agent」想要使用這些數據。
+                </p>
+                <ul>
+                    <li>AI Agent 的查詢與分析是以高並發並行執行的，它們會分支出子 Agent——這實質上消除了「人類分析師」這一速度瓶頸。</li>
+                    <li>對於 Agent 而言，對人類來說完全可接受的幾分鐘或十幾分鐘延遲，會直接被判定為「系統壞掉了」。</li>
+                    <li>一旦 AI 消除了分析層的瓶頸，真正的瓶頸就轉移到了：數據攝取速度，以及數據轉換與特徵生成（Feature Generation）的速度。</li>
+                </ul>
+                <p>他們的觀點：</p>
+                <ol>
+                    <li>數據的消費者正在快速轉變：從人類分析師 → 自動化系統 → AI Agent。</li>
+                    <li>在今天看來「夠快」的讀取/查詢速度，很快就會被判定為「服務停擺」。</li>
+                    <li>在未來，單純的「讀取」是不夠的——Agent 應該要能即時對變更做出反應（事件驅動）。</li>
+                </ol>
+                <p>
+                    因此，他們下一階段的方向是：與其爭做「唯一的目的地」，不如將 CDC 流轉化為企業內部的<strong>事件匯流排 (Event Bus)</strong>：
+                </p>
+                <ul>
+                    <li>不僅寫入 Snowflake 或 Databricks，也將其暴露為 Kafka Stream，以便客戶建置自己的消費者。</li>
+                    <li>支持串流上的即時資料轉換 (In-flight transformations)。</li>
+                    <li>Fan-out 到任何適合該工作負載的目的地，如 Elasticsearch 或各式向量資料庫 (Vector Stores)。</li>
+                    <li>他們自身則專注於將底層管道（Reader、回填、消費者、容錯、Schema 演進等）打造為穩定的平台。</li>
+                </ul>
+                <p>最後，他們將「CDC」的範圍從傳統資料庫擴展到更多與 AI 相關的來源：</p>
+                <ul>
+                    <li>檔案系統與物件儲存 (Object Storage)。</li>
+                    <li>Git 儲存庫：Git 本身就是一種「檔案系統的 CDC」——每一次 Commit 都是變更事件。這些變更（如技能、共享快取、代碼變更）都應該要能觸發新的工作流與 Agent 行為。</li>
+                </ul>
+                <p>
+                    總結來說，這場演講前半部分是關於建置與重構 Debezium+Kafka 樣式 CDC 管線的血淚故事，後半部分則論證了在 AI 時代，「即時數據」不僅僅是資料庫複製問題，而是整個企業數據同步層的設計問題，CDC 將演進為哺育 AI 系統的統一、事件驅動的基礎設施。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>自研 WAL Reader 對開源工具 Debezium 的工程超越</strong>：Debezium 是開源 CDC 的常青樹，但在兆級規模下，其黑盒化錯誤處理、在大規模 Backfill 時引發長讀取事務導致資料庫 WAL 塞爆磁碟，以及依賴 SMT 來做分表匯總的偏門設計，都是維運的噩夢。Artie 透過自研 WAL Reader，將錯誤直接拋出讓 K8s 重啟、租戶/分表匯總（Fan-in）原生化，大幅降低了維運的 On-call 負擔。</li>
+                    <li><strong>「Backfill 與 Live CDC」的解耦設計哲學</strong>：這是解決大流量資料同步瓶頸的核心架構。將歷史回填數據與即時增量數據在傳輸通道（不走 Kafka，回填直寫資料庫）上隔離，並在寫入目的地後才進行 PK 去重（Dedupe），巧妙地避開了高昂且緩慢的 Snowflake <code>MERGE</code> 計算。這對於在台灣經營大型電商、金融或物聯網（IoT）而需要定時導入歷史資料的團隊，有極高的參考價值。</li>
+                    <li><strong>AI Agent 時代對資料延遲的「零容忍」</strong>：傳統大數據架構（如 Lambda/Kappa 架構）中，幾分鐘到半小時的微批次（Micro-batch）延遲對人類分析師來說綽綽有餘。但當 AI Agent 成為資料主要消費者時，它們會高頻地展開並行子 Agent 查詢。對 Agent 而言，幾分鐘的延遲會導致其邏輯決策產生時序混亂，直接被判定為服務中斷（Outage）。這迫使資料基礎設施必須走向真正的「即時事件匯流排（Event Bus）」。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣 legacy ERP 系統實施 CDC 的挑戰</strong>：台灣許多製造業或零售業使用 Legacy Oracle 或 SQL Server，甚至有些欄位使用二進制或專有型別。在這些資料庫上，如何解決類似 Postgres TOAST 的大欄位省略問題？我們該如何為這些舊系統規劃無精度損失的 Schema 演進（Schema Evolution）策略？</li>
+                    <li><strong>Git 作為「非結構化資料 CDC」對 RAG 的價值</strong>：講者提到 Git 是「檔案系統的 CDC」，每次 commit 都是事件。這啟發我們在建置企業知識庫 RAG 時，是否可以不採用定時爬蟲，而是將 RAG 文件庫與 Git/物件儲存變更事件（CDC）掛鉤，一旦文件有 commit 便即時觸發 Chunk 與 Embedding 更新，實現 RAG 的「實時同步飛輪」？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph Artie 隔離優化架構
+                            SourceDB["來源資料庫 (Postgres WAL)"] -->|自研 WAL Reader| Reader["Artie Reader"]
+                            
+                            Reader -->|"1. 歷史數據 Backfill (不走 Kafka)"| DirectPipe["直接寫入目的地 (直寫管線)"]
+                            Reader -->|2. 即時 CDC 數據流| Kafka["Kafka 訊息佇列"]
+                            
+                            Kafka -->|"自研 Consumer (冪等寫入)"| Cons["Artie Consumer"]
+                            
+                            DirectPipe -->|"單次去重 (Dedupe)"| Dest["目的地資料庫 (Snowflake / OLAP)"]
+                            Cons -->|事務提交| Dest
+                            
+                            Dest -->|一表雙寫| Mirror["Mirror Table (鏡像最新狀態 - 適合 BI)"]
+                            Dest -->|一表雙寫| Audit["Audit Log Table (漸變維度 SCD4 - 適合審計/AI)"]
+                        end
+                        
+                        subgraph AI 事件匯流排藍圖
+                            KafkaStream["Kafka Stream (事件匯流排)"] -->|即時向量化| VectorDB["Vector Store (向量資料庫)"]
+                            KafkaStream -->|搜尋索引| ES["Elasticsearch"]
+                            KafkaStream -->|事件觸發| Agent["AI Agent 工作流"]
+                        end
+                        
+                        Kafka -->|CDC 串流暴露| KafkaStream
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A data infrastructure diagram comparing legacy and optimized CDC (Change Data Capture) architectures. It highlights Artie's separate path for bulk backfills (bypassing Kafka) vs real-time CDC, writing into both Mirror and Audit tables in Snowflake. On the right, it shows the CDC stream serving as an AI Event Bus fanning out to Vector Stores, ES, and triggering Agent workflows. Charcoal grey and amber/orange theme.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video covers how the Artie team scaled their CDC
+                            (Change Data Capture) system from "just get the MVP
+                            running" all the way to "billions to tens of billions of
+                            events a day across thousands of pipelines" — what broke
+                            along the way, how they rebuilt it, and how they're
+                            designing their architecture next for the AI era.
+                        </p>
+                        <p>Summary of key points (roughly a 20–30% excerpt)</p>
+                        <p>
+                            The speaker opens with a fictional character, Sam — a
+                            senior data engineer at Yesterday Inc. — to tell the
+                            story: the CEO's one requirement is that "the data
+                            warehouse stay as close to real-time production as
+                            possible." Sam initially goes through a few typical
+                            stages:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Daily snapshots → increasing frequency<br />
+                                    They start with nightly snapshots to avoid
+                                    affecting the live DB, then run them more and
+                                    more often, but the moment a job finishes and
+                                    the live DB keeps serving traffic, the warehouse
+                                    data goes stale again immediately.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The "poor man's CDC": incremental batch<br />
+                                    Using a field like ‎⁠updated_at⁠ to run batched
+                                    queries such as ‎⁠SELECT * FROM table WHERE
+                                    updated_at &gt; last_run⁠.<br />
+                                    Problems with this approach include:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ It can't catch hard deletes (Yesterday Inc. only does
+                            soft deletes, which is barely acceptable).
+                        </p>
+                        <p>
+                            ▫ Every table needs a reliable "updated" field, and many
+                            schemas don't have one.
+                        </p>
+                        <p>
+                            ▫ The updated field is often set by application code
+                            rather than guaranteed by the DB itself, so if a side
+                            effect doesn't fire or a migration forgets to set it,
+                            data quietly goes missing.
+                        </p>
+                        <p>
+                            ▫ As volume grows, the batch takes longer and longer to
+                            run, and it starts to buckle.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Moving to real CDC: Debezium + Kafka + Snowflake
+                                Sink<br />
+                                Sam then adopts a "textbook" architecture: Debezium
+                                reads the Postgres WAL → feeds it into Kafka → a
+                                Snowflake sink connector writes it to the
+                                destination.<br />
+                                In theory this solves:
+                            </li>
+                        </ol>
+                        <p>▫ No more polling.</p>
+                        <p>▫ Deletes get captured too.</p>
+                        <p>
+                            ▫ It's all open-source components, which looks like
+                            something you can just "wire up yourself." But once it
+                            actually went live, problems piled up one after another:
+                        </p>
+                        <p>
+                            ▫ The backfill strategy opens long-running read
+                            transactions, causing changes to pile up in the WAL
+                            faster than they can be consumed, and the DB disk nearly
+                            fills up.
+                        </p>
+                        <p>
+                            ▫ Kafka storage blows up too, because the original
+                            sizing only accounted for ongoing CDC, not for all the
+                            backfill traffic that also flows through Kafka — and
+                            compression wasn't enabled by default.
+                        </p>
+                        <p>
+                            ▫ After fixing the infrastructure, they found a pile of
+                            "silently missing data" on the destination side (the
+                            pipeline looked healthy, but specific changes were
+                            simply gone).
+                        </p>
+                        <ol start="4">
+                            <li>
+                                The root cause of the "silent missing data":
+                                Postgres TOAST, odd types, and edge cases<br />
+                                Digging deeper, they find that some fields are being
+                                handled by the Postgres TOAST mechanism:
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ If a field's value exceeds the page size (around 8 KB)
+                            and that value hasn't changed, the WAL/CDC event omits
+                            that column.
+                        </p>
+                        <p>
+                            ▫ If the downstream doesn't handle TOAST behavior, it
+                            ends up with an incomplete row. Other edge cases that
+                            only surface at scale:
+                        </p>
+                        <p>
+                            ▫ Very unusual type configurations, such as a numeric
+                            with negative scale, or years outside the normal
+                            ‎⁠YYYYMMDD⁠ encoding range.
+                        </p>
+                        <p>
+                            ▫ Many open-source tools only expose "system-level
+                            metrics," not "data-processing-level errors and
+                            telemetry" — in practice, it's like "flying a
+                            mission-critical pipeline blind."
+                        </p>
+                        <ol start="5">
+                            <li>
+                                <p>
+                                    Throughput mismatch: Kafka is fast, Snowflake
+                                    merges are slow<br />
+                                    Publishing to Kafka is nearly instantaneous, but
+                                    ‎⁠MERGE⁠ on an OLAP system like Snowflake is
+                                    inherently inefficient and requires large table
+                                    scans.<br />
+                                    Under high traffic over long stretches of time,
+                                    the speed mismatch across source → Kafka →
+                                    destination becomes a constant bottleneck and
+                                    backlog.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Takeaway one: the tools are all correct in
+                                    theory, but in practice they "were never
+                                    designed to play nicely together"<br />
+                                    The whole Debezium + Kafka + Sink world looks
+                                    like a set of modular, composable open-source
+                                    tools, but:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ None of them were designed with the "complete
+                            end-to-end pipeline" in mind.
+                        </p>
+                        <p>
+                            ▫ A huge number of edge cases can only be patched by
+                            hand, which makes operations extremely painful. The
+                            speaker mentions he's used similar setups at several
+                            previous companies, and at Artie they finally decided to
+                            "rewrite everything," rather than keep forcing square
+                            pegs into round holes.
+                        </p>
+                        <p>The architecture and key design choices Artie rebuilt</p>
+                        <p>
+                            They kept the rough topology (source DB → CDC → Kafka →
+                            consumers/destinations), but reimplemented all of the
+                            core components themselves, focusing on:
+                        </p>
+                        <ol>
+                            <li>A custom-built reader: replacing Debezium</li>
+                        </ol>
+                        <p>
+                            To address Debezium's pain points, they rewrote the WAL
+                            reader, aiming for higher reliability and operability:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Backfill control:<br />
+                                    With their own reader, they can control, in much
+                                    finer detail, which tables need a backfill and
+                                    how it runs alongside live CDC without blocking
+                                    it.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Fan-in/fan-out as first-class citizens:<br />
+                                    For example, when multiple tenants
+                                    (single-tenant DBs, sharded DBs) need to land in
+                                    the same destination schema, they support
+                                    fan-in/fan-out right at the reader layer,
+                                    instead of relying on fragile SMT (Single
+                                    Message Transform) hacks.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Clearer error handling and recovery:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Failures aren't "silently swallowed" — errors get
+                            thrown upward and the pod is crashed instead.
+                        </p>
+                        <p>
+                            ▫ They lean on Kubernetes' autoscheduler, implementing
+                            reliability directly through standard restart/monitoring
+                            mechanisms.
+                        </p>
+                        <p>
+                            This lets them process billions of changes a day while
+                            keeping the on-call burden manageable.
+                        </p>
+                        <ol start="2">
+                            <li>Separating backfill from live CDC processing</li>
+                        </ol>
+                        <p>
+                            They spent years refining their "live backfill
+                            strategy," and the core design is:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Backfill and CDC consumption are completely
+                                    separate processes.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Backfill data no longer flows through Kafka —
+                                    it's read straight from the source DB and
+                                    written directly to the destination.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once a backfill finishes, they run a single
+                                    dedupe pass (mostly by primary key), avoiding an
+                                    expensive merge.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once a given table's backfill is done, that
+                                    table's corresponding Kafka consumer is enabled
+                                    to start draining CDC.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Concurrency is controlled at the table level,
+                                    not across the whole pipeline.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>The effect is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The source DB is no longer tied up by
+                                    long-running read transactions.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Kafka no longer needs to carry the combined peak
+                                    of backfill + CDC.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    "Backfill data" and "CDC data" can be clearly
+                                    distinguished, so the destination side can use
+                                    whichever DB operation suits each best, making
+                                    backfill faster and safer.
+                                </p>
+                            </li>
+                        </ul>
+                        <ol start="3">
+                            <li>
+                                The consumer layer automatically handles schema
+                                changes and transactional semantics
+                            </li>
+                        </ol>
+                        <p>
+                            Previously, if you only used a generic Kafka sink
+                            connector, engineering teams often had to:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Write custom logic per table to handle things
+                                    like unfurling key-value tables.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Manually handle schema evolution (adding
+                                    columns, changing types, dropping columns).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Build their own merge logic to guarantee
+                                    idempotency and correct ordering.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Artie's consumer aims to turn all of this into a
+                            platform capability:
+                        </p>
+                        <ul>
+                            <li>
+                                The workflow (replication, transformation) carries
+                                transactional guarantees, achieved by:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Designing "processing one event" as an idempotent
+                            operation.
+                        </p>
+                        <p>
+                            ▫ Using the DB's own atomic SQL operations to complete
+                            the write before committing the Kafka offset.
+                        </p>
+                        <ul>
+                            <li>
+                                Write throughput is managed automatically by the
+                                system, with no need for users to hand-tune flush
+                                rules.
+                            </li>
+                        </ul>
+                        <ol start="4">
+                            <li>
+                                Philosophy of schema evolution: minimal
+                                intervention, but never sacrifice precision
+                            </li>
+                        </ol>
+                        <p>
+                            They follow three design principles for handling schema
+                            changes:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Avoid escalations wherever possible (don't force
+                                    a human to step in on every schema change), to
+                                    keep operational cost down.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Put the consumer (the downstream user) in the
+                                    driver's seat — the pipeline should adapt to
+                                    what the user does.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Never proactively cause precision loss.</p>
+                            </li>
+                        </ol>
+                        <p>For example, with type conversion:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    float → int: this would lose decimal places, so
+                                    they choose to "hard-fail + notify," and let the
+                                    customer decide whether to switch to float or
+                                    string instead.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    int → float: this only adds decimal places, so
+                                    the system can safely auto-convert.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Combined with monitoring and error management, this
+                            philosophy makes "insisting on correctness" actually
+                            workable, instead of scattering ‎⁠try/catch⁠ blocks
+                            everywhere to quietly drop data.
+                        </p>
+                        <ol start="5">
+                            <li>
+                                Producing two kinds of tables at once: a mirror
+                                table + an audit/history table (similar to SCD Type
+                                4)
+                            </li>
+                        </ol>
+                        <p>
+                            For every table, they produce two views on the
+                            destination side:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A "stable table" that mirrors production as
+                                    closely as possible (via merge-on-write) —
+                                    suited to most analytics/BI use cases.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    An "append-only log table" that records every
+                                    change together with its DB transaction
+                                    timestamp — suited to tracking history,
+                                    debugging the pipeline, replaying events, and
+                                    similar uses.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            From CDC to an AI sync layer: extending toward future AI
+                            workloads
+                        </p>
+                        <p>
+                            The second half covers this: even once Sam finally gets
+                            the CDC pipeline working, there's now an "AI agent" that
+                            also wants to use this data.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    AI agents query and analyze extremely fast in
+                                    parallel, spinning up sub-agents and fanning out
+                                    — effectively removing the "human analyst
+                                    bottleneck."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For an agent, a delay of minutes or tens of
+                                    minutes — perfectly acceptable to a human —
+                                    reads as "the system is broken."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once AI removes the bottleneck at the analysis
+                                    layer, the real bottleneck shifts to:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ Data ingestion (how fast data comes in)</p>
+                        <p>
+                            ▫ The transformation layer (how fast transformation and
+                            feature generation happen)
+                        </p>
+                        <p>Their view:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Who's consuming the data is changing fast: from
+                                    human analysts → automated systems → AI agents.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A lot of egress/query speed that looks "fast
+                                    enough" today will soon be seen as "a service
+                                    outage."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In the future, "reading" alone won't be enough —
+                                    agents should also be able to react to changes
+                                    in real time (event-driven).
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            So their next-stage direction is: instead of trying to
+                            be "the one and only destination," turn the CDC stream
+                            into the enterprise's internal event bus:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Not just pushing to Snowflake or Databricks, but
+                                    exposing it via a Kafka stream so customers can
+                                    build their own consumers.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Supporting in-flight transformations
+                                    (transforming data live on the stream).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Fanning out to whatever destination fits the
+                                    workload, such as Elasticsearch or various
+                                    vector stores.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They themselves focus on turning the underlying
+                                    plumbing (reader, backfill, consumer, fault
+                                    tolerance, schema evolution, etc.) into a stable
+                                    platform.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Finally, they expand the scope of "CDC" beyond
+                            traditional databases to more AI-relevant sources:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>File systems and object storage.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Git repos: Git itself is essentially "CDC for
+                                    the file system" — every commit is a change
+                                    event.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    These changes (e.g. skills, shared caches, repo
+                                    changes) should all be able to trigger new
+                                    workflow/agent behavior.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Overall, this talk is partly a war story about building
+                            and rebuilding a Debezium+Kafka-style CDC pipeline, and
+                            partly an argument that in the AI era, "real-time data"
+                            isn't just a database-replication problem — it's a
+                            design problem for the entire enterprise data sync
+                            layer, and CDC will evolve into a unified, event-driven
+                            piece of infrastructure that feeds AI systems.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/EcYB5qraEZc?si=sz-rlR1n2U42tOhF" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

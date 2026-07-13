@@ -1,0 +1,493 @@
+<div class="lightbox" id="doc-19" role="dialog" aria-modal="true" aria-label="Breaking the Proof-of-Concept Cycle: Stop Prototyping and Get Into Production">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    Breaking the Proof-of-Concept Cycle: Stop Prototyping and Get Into Production
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        破除 AI 概念驗證鬼打牆：從「原型地獄」走向內部產品化的三大法則
+                    </small>
+                </h3>
+                <p class="lb-sc">Neha, GitLab</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場 GitLab 的演講聚焦於一個痛點：每個人都在進行 AI 實驗，但很少有實驗能真正上線成為「穩定、可用且易維護」的系統。講者 Neha 提供了一套實用的框架，協助企業從「原型地獄（Prototype Hell）」跨越到「真正交付價值的產品」。
+                </p>
+                <p><strong>為什麼每個人都會卡在「原型地獄」？</strong></p>
+                <p>
+                    講者 Neha（GitLab 的資料科學與分析總監）首先描述了現狀：
+                </p>
+                <ul>
+                    <li>資料團隊天生充滿好奇心且熱愛研究，伴隨 AI 工具的快速演進，這導致了「源源不絕的新點子與無休止的 POC」。</li>
+                    <li>總是有更多問題需要回答，待辦事項（Backlog）本質上是無底深淵，大家永遠有藉口再去建構一個新的原型。</li>
+                    <li>如今不只是技術團隊在做實驗，銷售、營運與產品等非技術團隊，也開始自己將 CSV 餵給 AI 工具、建立自己的儀表板，並建構簡單的預測模型（例如自製的潛在客戶評分或銷售預測），這些模型有時甚至與官方的模型產生衝突。</li>
+                </ul>
+                <p>這造成了蔓延的混亂：小工具、小實驗與小機器人無處不在，卻缺乏統一性、缺乏治理，也無法實現真正穩定的「產品化」。Neha 強調，這種混亂實質上無法也不應該被強力禁止，因為這代表大家正在積極使用資料與 AI —— 他們只是需要被「引導」。</p>
+                <p><strong>她提出的三步框架</strong></p>
+                <p>Neha 將整個框架分為三個步驟：</p>
+                <p><strong>1. Embrace the chaos (擁抱混亂)：不要成為說「不」的團隊</strong></p>
+                <p>
+                    她指出，現在的 AI 工具就像過去的 Excel：一旦資料被下載成 CSV，人們就會用它來建構自己的小工具，隨後在企業內散播並衍生出各種野生版本。如今唯一的差別是速度更快、參與人數更多。
+                </p>
+                <p>與其試圖禁止，她建議：</p>
+                <ul>
+                    <li>承認這種混亂是正常的，甚至是寶貴的「探索階段」。</li>
+                    <li>建立體制結構，給予人們「安全的實驗空間」：例如安排專門的學習/實驗時間（類似黑客松精神），且預期目標是「你不一定需要交付產品 —— 學習才是重點」。</li>
+                    <li>對實驗進行回顧（Retrospective）：即使實驗從未上線，也要像敏捷回顧（Agile Retro）一樣捕獲「我們學到了什麼」，讓失敗留下產出，而非直接丟棄。</li>
+                </ul>
+                <p>她也提到壓力的來源：這不只來自資料團隊，銷售和產品部門也被期盼「要與 AI 扯上關係」。這種壓力迫使人們胡亂嘗試，因此資料團隊需要將這些「無序實驗」重新定義為使用者研究的素材，而非純粹的技術債。</p>
+                <p><strong>2. Find and cultivate product-market fit (尋找並培養內部 PMF)</strong></p>
+                <p>
+                    她將經典的產品管理（Product Management）概念應用於「內部資料產品 / AI 工具」上。重點不在於「使用者是否口頭稱讚這個工具好用」，而是「它是否真的被高頻使用」。
+                </p>
+                <p>她提供了一些觀察指標：</p>
+                <ul>
+                    <li>有些你傾注心力、完全按照規格規格建構的工具，上線後幾乎無人使用 —— 壞了兩週甚至都沒人發現。</li>
+                    <li>相反地，某些「最初僅為你自己設計的簡陋但實用的 View (視圖)」，卻在同事之間像野火般瘋傳，演變成真正有價值的工具。</li>
+                </ul>
+                <p>
+                    她使用了<strong>「Desire Paths (野徑)」</strong>的隱喻：在公園裡，人們常在鋪好的水泥路旁踩出泥土小徑，這指明了「人們真正想走的路線」。在資料產品中，那些意外被瘋狂使用的原型就是「野徑」—— 值得密切關注並挖掘作為產品發展的方向。
+                </p>
+                <p>在實踐中，她建議：</p>
+                <ul>
+                    <li><strong>記錄與盤點</strong>：列出組織中現有的每一個 AI/資料原型，你會驚訝地發現它們散落於如此多的部門。</li>
+                    <li><strong>以行為來測量，而非僅聽取回饋</strong>：觀察實際的使用頻率、回訪率、使用者是誰，以及人們是否主動分享。</li>
+                    <li><strong>自我提問</strong>：如果明天關閉這個原型，使用者會有多失望？這是衡量內部產品 PMF 的絕佳問題。</li>
+                </ul>
+                <p><strong>3. Thinning the garden (修剪花園)：主動割捨以讓留下的長得更好</strong></p>
+                <p>
+                    她以自己種植胡蘿蔔的經驗做比喻：種子發芽後，每株幼苗看起來都很健康，但你必須拔掉一部分幼苗 —— 否則它們會互相爭奪養分，最後大家都長不好。
+                </p>
+                <p>套用到 AI/資料原型的世界，這意味著：</p>
+                <ul>
+                    <li>接受「大多數原型將永遠不會上線」的事實，主動決定放棄哪些原型，而非任由它們緩慢地自然消亡。</li>
+                    <li><strong>果斷挑選「我們要集中資源進行產品化的路線」</strong>：例如對於「與資料對話（Text-to-Data）」的解決方案，內部可能有三個小組各自運行不同的技術堆疊（自建向量庫、語意層方案、外部 SaaS），最終你仍必須選定其中一條作為「組織推薦、可維護且受治理」的主線。</li>
+                    <li>對於被砍掉的方案，抱持「<strong>否定性知識（Negative Knowledge）也是知識</strong>」的態度：清晰記錄為什麼當下不適合它，因為這些保留下來的經驗未來可能很有用。</li>
+                </ul>
+                <p>她警告，如果團隊的精力分散在太多方向，就什麼都長不大；你需要果斷做出取捨，將精力集中在少數真正具備 PMF 並能產生「可量化成果」的方案上。</p>
+                <p><strong>下週一即可開始採取的具體行動</strong></p>
+                <p>對於「擁抱混亂」，行動包含：</p>
+                <ul>
+                    <li>主動與各部門溝通，盤點大家私下運行的 AI 小專案，消除他們擔心「被技術部門查禁」的疑慮。</li>
+                    <li>正式排定學習與實驗時間，並在節奏中加入回顧：每輪實驗都應產出學習報告，而非僅以「是否上線」來評判。</li>
+                </ul>
+                <p>對於「內部 PMF」，你可以：</p>
+                <ul>
+                    <li>建立全公司原型的 Inventory（清單），標註使用者、使用方式與頻率。</li>
+                    <li>設計簡單的使用指標與問卷 —— 例如「如果這個功能明天消失，你會有多失望？」—— 來決定哪些原型值得繼續推進。</li>
+                </ul>
+                <p>對於「修剪花園」，你可以：</p>
+                <ul>
+                    <li>正式宣佈關閉哪些實驗，但舉辦小型內部分享會說明學到的教訓，給予團隊交代，讓失敗被視為有價值的產出。</li>
+                    <li>為選出的「優勝原型」重新分配資源，給予它們真正被產品化的機會，避免永遠卡在 POC 狀態。</li>
+                </ul>
+                <p><strong>總結心態</strong></p>
+                <p>Neha 回應了開場引用的統計數據：「95% 的 AI 專案未能產生商業價值」。她認為，即使成功率只有 5%，如果一個 50 人的團隊每人有三、四個點子，最終仍可能得到 7-10 個真正上線的解決方案 —— 這其實相當不錯，而那 95%「失敗」的案子也都充滿了學習價值。因此，她將主題改寫為：<strong>「持續開發原型，並將其送入生產環境」</strong>—— 意即不要停止原型開發，但要方法明確、節奏穩定地篩選出真正有價值的方案，加以培養並將其產品化。</p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「Desire Paths (野徑)」是最佳的產品經理</strong>：企業內部 AI 工具的設計不應關起門來寫規格。員工為了解決自身痛點（如用 ChatGPT 整理特定格式 CSV），會自己走出一條「野徑」。技術團隊的職責是去觀察這些泥土路（野生 PoC），將其鋪上水泥（標準化 API、資料治理與正式前端），這才是達到內部 PMF 的最快路徑。</li>
+                    <li><strong>「修剪花園 (Thinning)」需要政治勇氣</strong>：許多 IT 經理人為了迎合 KPI，會同時維持數十個 AI 實驗（PoC），導致資源稀釋。像種胡蘿蔔一樣，主動「拔掉健康的幼苗」，將資源集中灌注到單一主線上，是確保專案能從 PoC 跨越到實際生產環境（Production）的關鍵戰術。</li>
+                    <li><strong>建立「否定性知識庫 (Negative Knowledge)」</strong>：被終止的 95% 實驗並非無用，而是高價值的實驗資產。將「為何該架構/模型不適用」詳細文件化，能防止組織在下一季重複踩坑，這才是評測工程與研發管理的長遠投資。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>如何應對影子 IT（Shadow IT）帶來的資安風險？</strong>：當台灣企業的非技術部門（如銷售或財務）自行將客戶資料與財務 CSV 餵給外部 AI 工具進行預測時，我們如何在「擁抱混亂」與「資料去識別化/合規性」之間取得安全平衡點？</li>
+                    <li><strong>內部 PMF 衡量問卷的落實</strong>：當我們詢問「如果這個 AI 助理明天消失，你會有多失望？」時，如何設計客觀的量化評估表，以排除人情因素，篩選出真正高價值的核心應用？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "Stage1[階段 1: 擁抱混亂 (Embrace Chaos)]"
+                            A1["非技術部門野生 PoC"]
+                            A2["資料團隊 Hackathon / 實驗"]
+                            A1 & A2 -->|"安全空間實驗"| A3["大量 Prototype 芽苗"]
+                        end
+
+                        subgraph "Stage2[階段 2: 尋找 PMF (Desire Paths)]"
+                            A3 --> B1["盤點 Inventory"]
+                            B1 --> B2{"行為指標檢測"}
+                            B2 -->|"瘋狂傳播的野徑"| B3["確定具備 PMF 潛力"]
+                            B2 -->|"無人使用的水泥路"| B4["考慮修剪 / 放棄"]
+                        end
+
+                        subgraph "Stage3[階段 3: 修剪花園 (Thin the Garden)]"
+                            B3 -->|"資源重新灌注"| C1["進入 Production (正式產品化)"]
+                            B4 -->|"主動割捨"| C2["否定性知識 (Negative Knowledge) 歸檔"]
+                        end
+
+                        style B3 fill:#ecfdf5,stroke:#10b981,stroke-width:2px
+                        style C1 fill:#eff6ff,stroke:#2563eb,stroke-width:2px
+                        style C2 fill:#fffbeb,stroke:#d97706,stroke-width:1px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A 3-stage visual diagram showcasing the "Embrace Chaos, Find PMF, Thin the Garden" framework. Stage 1 shows wild prototypes sprouting in a sandbox. Stage 2 uses a park metaphor comparing a concrete designed path (unused) to a dirt "desire path" walked by users, proving PMF. Stage 3 illustrates carrot thinning where select winners get scaled up to production and the rest are archived as "negative knowledge." Minimalist tech art, blue and green.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This GitLab talk is about one thing: everyone is running
+                            AI experiments, but few of them actually go live as
+                            "stable, usable, maintainable" systems — and she offers
+                            a practical framework for getting from "prototype hell"
+                            to "a product that actually delivers."
+                        </p>
+                        <p>Why does everyone get stuck in "prototype hell"?</p>
+                        <p>
+                            The speaker, Neha (GitLab's Director of Data Science and
+                            Analytics), first describes the current state of things:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Data teams are naturally curious and love doing
+                                    research, and with AI tools evolving so fast,
+                                    the result is "an endless stream of new ideas,
+                                    new PoCs."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    There are always more questions to answer, so
+                                    the backlog is effectively bottomless, and
+                                    there's always a reason to build one more
+                                    prototype.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    These days it's not just the data team
+                                    experimenting — non-technical teams in sales,
+                                    operations, and product also feed CSVs into AI
+                                    tools themselves, build their own dashboards,
+                                    and put together their own simple prediction
+                                    models (their own lead scoring, their own sales
+                                    forecasts), which sometimes end up conflicting
+                                    with the official models.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This creates a state of sprawling chaos: small tools,
+                            small experiments, and small bots everywhere, but no
+                            unification, no governance, and no genuinely stable
+                            "productization."
+                        </p>
+                        <p>
+                            She stresses: this chaos can't really be stopped, and
+                            shouldn't be forcibly stopped, because it shows people
+                            are genuinely using data and AI — they just need to be
+                            "guided."
+                        </p>
+                        <p>The three-step framework she proposes</p>
+                        <p>
+                            She frames the whole talk around a three-part structure:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>Embrace the chaos</p>
+                            </li>
+                            <li>
+                                <p>Find &amp; cultivate product-market fit</p>
+                            </li>
+                            <li>
+                                <p>Thin the garden</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Embrace the chaos: don't be the team that says
+                                    "no"
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            She says AI tools today are just like Excel used to be:
+                            once data gets downloaded as a CSV, people build their
+                            own things with it, and it easily spreads and turns into
+                            "wild versions." The only difference now is that it's
+                            faster, and more people are involved.
+                        </p>
+                        <p>Rather than trying to ban it, she suggests:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Acknowledge that this chaos is normal — even a
+                                    valuable "exploration phase."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Build institutional structures that give people
+                                    "a safe space to experiment": dedicated
+                                    learning/experimentation time, for instance
+                                    (something like hackathon spirit), where the
+                                    expectation is "you don't necessarily need to
+                                    ship — the goal is to learn."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Run retrospectives on experiments: even if an
+                                    experiment never ships, treat it like an agile
+                                    retro and capture "what did we learn," so
+                                    failure produces something instead of just
+                                    getting tossed.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She also mentions where the pressure comes from: it
+                            isn't just the data team — sales and product are
+                            expected to "have something to do with AI" too. That
+                            pressure pushes people into trying things haphazardly,
+                            so the data team needs to reframe this "haphazard
+                            experimentation" as material for user research, rather
+                            than pure technical debt.
+                        </p>
+                        <p>2. Find and cultivate "product-market fit"</p>
+                        <p>
+                            She takes classic product-management concepts and
+                            applies them to "internal data products / AI tools."
+                        </p>
+                        <p>
+                            The point isn't: do people say this thing is nice to
+                            use?<br />
+                            It's: is it actually being used?
+                        </p>
+                        <p>She offers a few things to watch for:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Some things you poured a lot of care into, built
+                                    exactly to spec, end up with almost no users
+                                    after launch — broken for two weeks and nobody
+                                    even notices.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Meanwhile, some "ugly but useful views,
+                                    originally built just for yourself," get passed
+                                    around like wildfire among colleagues and turn
+                                    into genuinely valuable tools.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She uses the metaphor of "desire paths": in a park,
+                            people wear their own dirt trail around the concrete
+                            path that was actually designed, showing where "the
+                            route people really want to walk" is.<br />
+                            For data products, the prototypes that unexpectedly get
+                            used like crazy are exactly like desire paths — worth
+                            watching closely and mining for product direction.
+                        </p>
+                        <p>In practice, she recommends:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Record and inventory: list out every AI/data
+                                    prototype currently in the organization — you'll
+                                    be surprised how many departments and levels
+                                    they're scattered across.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Measure by behavior, not just by listening to
+                                    feedback: look at actual usage frequency, return
+                                    rate, who's using it, whether people share it on
+                                    their own.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Ask yourself: if you shut this prototype down
+                                    tomorrow, how disappointed would users be? It's
+                                    a great question for judging product-market fit.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>3. Thinning the garden: deliberately cutting some back so the rest can grow</p>
+                        <p>
+                            She uses her own experience growing carrots as a
+                            metaphor: once the seeds sprout, every seedling looks
+                            healthy, but you have to pull some of them out —
+                            otherwise they all fight over the nutrients, and in the
+                            end none of them grows well.
+                        </p>
+                        <p>
+                            Applied to the world of AI/data prototypes, that means:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Accept that "most prototypes will never ship,"
+                                    and actively decide which ones to let go of,
+                                    rather than letting them die a slow natural
+                                    death.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Deliberately pick "the path we're going to focus
+                                    our firepower on productizing": for example,
+                                    with a talk-to-your-data solution, you might
+                                    have three separate groups each running a
+                                    different tech stack (a self-built vector
+                                    database, a semantic-layer approach, an external
+                                    SaaS product) — in the end you still need to
+                                    settle on which one becomes the
+                                    "organization-recommended, operable, governable"
+                                    main path.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For the approaches that get cut, treat them
+                                    through the lens of "negative knowledge is still
+                                    knowledge": document clearly why it wasn't right
+                                    for now, since that preserved learning may be
+                                    useful later.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She also cautions that if a team's energy gets spread
+                            too thin across too many directions, nothing gets to
+                            grow big; you need to make trade-offs deliberately and
+                            concentrate effort on the handful of approaches that
+                            genuinely have product-market fit and can produce
+                            "quantifiable results."
+                        </p>
+                        <p>
+                            Things you can actually do (the kind you can "start on
+                            Monday")
+                        </p>
+                        <p>
+                            She then turns this framework into a few very concrete
+                            actions (mostly team/management-facing):
+                        </p>
+                        <p>For "embrace the chaos," actions include:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Proactively go talk to every department and
+                                    gather "the little AI/data side projects people
+                                    are already running on their own," breaking down
+                                    their fear of "getting shut down by the
+                                    technical team."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Formally schedule learning/experimentation time,
+                                    and build retros into the rhythm: every round of
+                                    experimentation should produce a "what did we
+                                    learn?" output, rather than being judged solely
+                                    on "did something ship?"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>For "product-market fit," you can:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Build an org-wide inventory of prototypes,
+                                    noting "who uses it, how, and how much."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Design a simple set of usage metrics and a
+                                    survey — something like "how disappointed would
+                                    you be if this feature disappeared tomorrow?" —
+                                    to decide which prototypes are worth pushing
+                                    forward.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>For "thinning the garden," you can:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Formally announce which experiments "we're
+                                    shutting down," but hold a small internal
+                                    share-out so people clearly hear what was
+                                    learned, giving everyone closure and letting
+                                    failure be seen as a valuable output.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For the handful of chosen "winners," reallocate
+                                    resources so they get a real chance to be
+                                    productized, instead of sitting in PoC status
+                                    forever.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Closing thoughts and mindset</p>
+                        <p>
+                            She returns to the contested statistic she cited at the
+                            top:<br />
+                            "95% of AI pilots fail to generate business value."
+                        </p>
+                        <p>
+                            Her take: even with a 5% success rate, if you have a
+                            team of 50 people with three or four ideas each, you'll
+                            still likely end up with 7-10 solutions that genuinely
+                            make it into production — which isn't bad at all, and
+                            the 95% that "fail" are full of things worth learning
+                            too.
+                        </p>
+                        <p>
+                            So she says that if she had to retitle this talk today,
+                            she'd change it to:
+                        </p>
+                        <p>
+                            "Keep prototyping and get into production" —<br />
+                            in other words: don't stop prototyping, but do it
+                            methodically, at a steady cadence, so that the small
+                            number of things that truly have value get picked out,
+                            nurtured, and productized.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/Wkpt2MDCaxI?si=5XD4Ok5GS9FRYY8I" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

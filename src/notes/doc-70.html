@@ -1,0 +1,1151 @@
+<div class="lightbox" id="doc-70" role="dialog" aria-modal="true" aria-label="Ship Real Agents: Hands-On Evals for Agentic Applications">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Ship Real Agents: Hands-On Evals for Agentic Applications
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        引導 Agent 落地：打造 Agent 應用程式的實用評測指標
+                    </small>
+                </h3>
+                <p class="lb-sc">Laurie Voss, Arize</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    此影片是一場內容詳實的實作工作坊，教導如何使用評測 (Evals) 認真測試 AI Agent——核心在於將「憑感覺測試 (vibes)」轉化為數據驅動、可迭代的工程流程。
+                </p>
+                <p>
+                    <strong>這場工作坊在講些什麼？</strong>
+                </p>
+                <p>
+                    Laurie 首先指出，許多團隊只是隨便跑幾個查詢，覺得「看起來能用」就直接部署上線——隨後就會面臨以下慘劇：
+                </p>
+                <ul>
+                    <li>
+                        <p>遇上邊界情況 (edge cases)、惡意輸入，或純粹很笨的問題，系統就直接崩潰。</p>
+                    </li>
+                    <li>
+                        <p>他們調整了系統提示詞 (system prompt) 中的某行文字，語氣變好了，卻沒注意到 Agent 開始憑空捏造功能特徵。</p>
+                    </li>
+                    <li>
+                        <p>切換模型版本（例如 Sonnet 4.5 升級到 4.6）意味著所有測試都要重跑一遍，過程極其痛苦。</p>
+                    </li>
+                </ul>
+                <p>
+                    為了解決這個「憑感覺測試的問題」，他使用 Arize Phoenix 搭配 Claude Agent SDK 從頭建置了一條完整的管線，來評估一個「財務分析 Agent」（輸入：股票程式碼/關注領域；輸出：投資報告）。
+                </p>
+                <p>
+                    <strong>核心概念：追蹤 (Traces)、跨度 (Spans) 與評測 (Evals)</strong>
+                </p>
+                <p>
+                    他首先將機器學習的內部專業術語轉譯為通俗語言：
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>追蹤 (Trace)：</strong>僅僅是 AI 執行過程的記錄，類似於日誌。它捕獲了每一次 LLM 呼叫、工具呼叫與 Agent 輪次的輸入/輸出與後設資料 (metadata，如 Token 數、延遲、成本等)。</p>
+                    </li>
+                    <li>
+                        <p>一個 Trace 是由許多<strong>跨度 (Spans)</strong> 組成的；一個 Span 代表單一步驟。一個 Agent 輪次可以包含多個子 Span。</p>
+                    </li>
+                    <li>
+                        <p><strong>評測 (Eval)：</strong>本質上就是一項測試：它利用 Trace（日誌數據）來自動評判「這一次的運行表現如何」。</p>
+                    </li>
+                </ul>
+                <p>
+                    為什麼不能直接寫傳統的單元測試 (Unit Test)？<br />
+                    因為 LLM 的輸出是一個「可能都正確的龐大回答空間」——你無法進行簡單的字串精確比對。你唯一能問的是「這個回應是否滿足了需求/事實/語氣」，而不是「字串是否完全一致」。
+                </p>
+                <p>
+                    <strong>評測的三種類型：程式碼、LLM 裁判、人類</strong>
+                </p>
+                <p>
+                    他將評測分為三類，並強調它們是「互補」的，而非相互排斥：
+                </p>
+                <ol>
+                    <li>
+                        <strong>程式碼評測 (Code eval)</strong>
+                        <p>▫ 你編寫自己的 Python / TypeScript 函數——完全確定性 (deterministic)、運行快且成本低。</p>
+                        <p>▫ 適合檢查：格式（是否為合法的 JSON）、長度限制、必要欄位、是否出現禁用詞（例如「作為一個 AI 語言模型...」），或是否提到了指定的股票代號。</p>
+                        <p>▫ 缺點是在面對複雜案例時會顯得脆弱，且無法理解文字背後的語意。</p>
+                    </li>
+                    <li>
+                        <strong>LLM 作為裁判 (LLM-as-a-judge)</strong>
+                        <p>▫ 使用一個（通常性能更強的）LLM 來查看輸入、輸出與上下文，並根據你提供的評分量表 (rubric) 進行評判：正確性、忠實度、語氣、策略合規性。</p>
+                        <p>▫ 優點是它理解語意——能評判「語氣是否合適」或「是否確實回答了問題」。</p>
+                        <p>▫ 缺點是價格貴、速度慢、自身也具備隨機性，且可能會出錯；你還必須確保「裁判自身的提示詞」寫得足夠好，否則評分會失準。</p>
+                    </li>
+                    <li>
+                        <strong>人類評測 (Human eval)</strong>
+                        <p>▫ 這是黃金標準，但它完全無法進行規模化擴展，也無法在 CI (持續整合) 中執行。</p>
+                        <p>▫ 在實踐中，人類主要用來建立「黃金數據集 (Golden Dataset)」：這是一批標記清晰的範例，用以檢查你的評測系統或 LLM 裁判本身的表現如何。</p>
+                        <p>▫ 他引用了一項統計數據：純人類標註員會因為疲勞等因素，大約有近一半的機率出錯。因此，評測系統的目標是做到「與人類相當或略好」，而非追求完美。</p>
+                    </li>
+                </ol>
+                <p>
+                    <strong>為什麼 Agent 的評測特別困難</strong>
+                </p>
+                <p>單次 LLM 的回應就已經具備隨機性，而 Agent 則更加混亂：</p>
+                <ul>
+                    <li>
+                        <p>單一執行路徑涉及一連串的工具呼叫，每一步都依賴前一步的結果——早期的錯誤會產生級聯效應 (Cascading Error) 導致災難（例如：將特斯拉 Tesla 誤查為科學家特斯拉 Nikola Tesla，最後向老闆提交了一份基於此的錯誤投資報告）。</p>
+                    </li>
+                    <li>
+                        <p>多 Agent 系統增加了路由的複雜度：路由器是否挑選了正確的子 Agent？子 Agent 是否理解了任務？結果返回是否正確？在該停止的時候是否正確停止了？</p>
+                    </li>
+                </ul>
+                <p>
+                    同時，你不能編寫過於「強制規定步驟」的評測（期望它總是先呼叫 A，再呼叫 B，然後執行 C）。因為能力更強的模型可能會找到更聰明、步驟更少的路徑，這時你反而會錯誤地懲罰一個優秀的結果。因此，評測的焦點應放在「輸出是否正確」，而非「執行路徑是否符合你的想像」。
+                </p>
+                <p>
+                    <strong>兩種評測角色：能力評測 vs. 迴歸評測</strong>
+                </p>
+                <p>Laurie 使用了非常實用的框架：</p>
+                <ul>
+                    <li>
+                        <p><strong>能力評測 (Capability eval)：</strong>給予 Agent 一座「它目前大部分都無法攀登的高山」，看看它能爬到多高。這是你在開發新功能/能力時使用的評測。</p>
+                    </li>
+                    <li>
+                        <p><strong>迴歸評測 (Regression eval)：</strong>一旦某項能力達到了你期望的門檻，它就變成了防退化測試（迴歸測試）。從那時起，每當你修改提示詞或更換模型時，都必須確保這些評測持續通過，以防功能退化。</p>
+                    </li>
+                </ul>
+                <p>你的評測套件會不斷將「能力評測」轉換為「迴歸評測」，同時你再持續加入新的「能力評測」。</p>
+                <p>
+                    <strong>Demo：使用 Phoenix 監控財務分析 Agent</strong>
+                </p>
+                <p>他演示了一個簡單的財務分析 Agent：</p>
+                <ul>
+                    <li>子 Agent A：根據股票 ticker 執行網頁搜尋以收集數據。</li>
+                    <li>子 Agent B：根據研究結果撰寫財務報告。</li>
+                    <li>在實作中，他使用 Claude Haiku 作為 Agent（故意挑選一個便宜且不那麼聰明的模型，以便產生足夠的錯誤來測試評測效果）。</li>
+                </ul>
+                <p>
+                    透過 Phoenix + OpenTelemetry + OpenInference，他只需簡單導入 <code>phoenix.otel</code> 並調用 <code>px.register(auto_instrument=True)</code>，每一次 LLM 呼叫、工具呼叫與 Agent 輪次就會自動轉化為 Span 並發送到 Phoenix Cloud。在那裡他能看到：
+                </p>
+                <ul>
+                    <li>頂層 Trace 的輸入與輸出（完整報告）。</li>
+                    <li>每次內部網頁搜尋的查詢與返回內容。</li>
+                    <li>Token 數、成本與延遲等後設資料。</li>
+                </ul>
+                <p>他運行了 12 個測試查詢（包含 Apple vs. Microsoft 對比，以及數據稀缺的 Rivian 汽車公司），以累積 Trace 準備撰寫評測。</p>
+                <p>
+                    <strong>在撰寫評測前，務必先閱讀 Trace</strong>
+                </p>
+                <p>
+                    他強調了一個許多教學都跳過的步驟：親自打開 Trace、閱讀內容、將失敗類型進行分類，然後才決定要測試什麼——而不是關起門來設計評測。
+                </p>
+                <p>在這些 Trace 中，他發現了幾個典型失敗：</p>
+                <ul>
+                    <li>
+                        <p>在 Apple 報告中，Agent 誤以為自己在 "Claude Code" 內部運行，試圖將報告以 Markdown 格式寫入磁碟，這在沒有寫入權限的 Colab 環境中直接崩潰。</p>
+                    </li>
+                    <li>
+                        <p>在 Amazon 任務中，整份報告只討論了 AWS，完全沒有涵蓋 Amazon 整體業務。</p>
+                    </li>
+                    <li>
+                        <p>對於數據稀缺的 Rivian，Agent 產生了非常具體但完全是「自信地胡說八道 (Confidently Hallucinated)」的數據——這應特別引起警惕。</p>
+                    </li>
+                </ul>
+                <p>閱讀 Trace 的目的，是將「輸出看起來不對」拆解為：資料本身錯了？工具選擇/參數錯了？推理結論錯了？還是 Agent 在胡謅數據？這能直接指引你該寫什麼評測，以及該修正什麼。</p>
+                <p>
+                    <strong>實作程式碼評測：從最簡單的確定性檢查開始</strong>
+                </p>
+                <p>他寫的第一個評測是：輸出中是否提到了股票代號？</p>
+                <p>其實作只是一個裝飾器函數（例如 <code>@create_evaluator(kind="code")</code>），使用正規表示式尋找大寫的 ticker 字串，過濾掉一些非 ticker 字元，並檢查其中之一是否出現在輸出中。</p>
+                <p>運行後他發現：13 個 Trace 中有 2 個失敗（Tesla 和 Amazon），這立刻暴露了：Tesla 的檔案寫入失敗，以及 Amazon 只寫 AWS 的問題。這證明了程式碼評測不是玩具，它能以極低成本捕獲非常真實的問題。</p>
+                <p>他也指出了兩項設計原則：</p>
+                <ul>
+                    <li>測試「結果」，而非「路徑」（只要輸出正確，呼叫幾次網頁搜尋都沒關係）。</li>
+                    <li>文字解析應保持靈活性（例如：2 小時、120 分鐘或若干秒本質上是一樣的，都應被接受）。</li>
+                </ul>
+                <p>
+                    <strong>內建的 LLM 評測：正確性 vs. 忠實度</strong>
+                </p>
+                <p>Phoenix 附帶了一些內建的 LLM 裁判評測範本，例如：正確性 (factual accuracy)、工具調用是否合理、文檔相關性、拒絕服務檢測等。你可以指定用哪個 LLM 擔任裁判，且底層的 rubric 提示詞是完全公開可見的，不是黑盒子。</p>
+                <p>他首先使用 Sonnet 擔任裁判運行「正確性 (correctness)」評測，來看這些報告是否事實正確。結果：13 個 Trace 全部拿了 0 分。</p>
+                <p>閱讀裁判的解釋後他才發現原因：Sonnet 被訓練的時間知道的資訊止於 2025 年，對 2026 年的業績預測一無所知，但 Agent 透過網頁搜尋拉取了未來的預測來寫報告。因此，正確性評測判定「我找不到這些數據來源，全算錯」。</p>
+                <p>
+                    <strong>這個例子極其關鍵：選錯評測類型比寫錯提示詞更致命。</strong>同一個 Agent 在正確性上得 0/13 分，但在切換到「忠實度 (faithfulness)」評測後拿到了 13/13 滿分。
+                </p>
+                <p>忠實度評測的做法是：將「研究步驟的網頁搜尋結果」作為上下文（Context），然後讓裁判評判：這份報告是否忠實地依循了這些上下文，而非憑空捏造？如此一來，裁判模型不需要自己知道最新的業績——它只需對比報告與研究內容即可。這真實反映了你所關心的指標（是否發明了來源之外的數據），而非評判「宇宙的真理」。</p>
+                <p>
+                    <strong>自訂量表 (Rubric)：設計一個「可執行性」評測</strong>
+                </p>
+                <p>由於系統沒有內建的「這份報告是否有用、能輔助決策」的評測，他演示了如何從頭設計一個 LLM 裁判 Rubric 來評判可執行性 (actionability)。</p>
+                <p>他將其拆解為幾個關鍵部分：</p>
+                <ol>
+                    <li>
+                        <strong>定義裁判角色：</strong>賦予領域上下文——你是一位專業的財務分析師，你的職責是判斷此報告對投資人是否有用。
+                    </li>
+                    <li>
+                        <strong>明確列出評判標準：</strong>不要寫「好/有用/準確」這類模糊字眼，而是寫「可觀測且具體」的條件。
+                        <p>▫ 可執行的條件：明確的買入/賣出/持有建議、前瞻性分析、具體風險與數據、建議的入場/出場價格區間等。</p>
+                        <p>▫ 不可執行的條件：僅概括公開資訊、純歷史描述、無明確建議，或未區分不同場景。這些條件是他前面閱讀 Trace 時所看到的真實失敗模式——而非憑空想像的。</p>
+                    </li>
+                    <li>
+                        <strong>清晰標記輸入數據：</strong>使用 XML 標籤（如 <code>&lt;BEGIN_QUERY&gt;</code>、<code>&lt;BEGIN_REPORT&gt;</code>）包裝用戶提問與報告，避免裁判混淆。
+                    </li>
+                    <li>
+                        <strong>提供具體的標記範例 (Few-shot)：</strong>這是他強調最容易被忽略卻最重要的一點。提供一個包含具體數據與明確買賣點的「優秀範例」，再提供一個僅說「Nvidia 是領先的半導體公司」卻沒有實質動作建議的「糟糕範例」。LLM 學習範例的效率遠高於閱讀一堆文字規範。
+                    </li>
+                    <li>
+                        <strong>約束輸出格式：</strong>讓它僅輸出 <code>actionable</code> 或 <code>not actionable</code>。他同時指出了「1-10 分評分表」的壞處：如果 Rubric 沒有明確說明 6 分與 7 分的具體差別，這個分數只會引入噪音。
+                    </li>
+                </ol>
+                <p>在實務中，通常會要求裁判「先用自然語言解釋其推理過程 (CoT)，最後再輸出標籤」——這不僅能提高準確度，也便於你在 Phoenix 中查看解釋以除錯評測系統本身。</p>
+                <p>在 13 個 Trace 上運行該自訂評測，僅有約一半被評判為 actionable——這表明這是一個優秀的能力評測，留有足夠的失敗空間以供改進。</p>
+                <p>
+                    <strong>後設評估 (Meta-eval)：如何確認評測系統自身是可信的</strong>
+                </p>
+                <p>當你擁有了多種評測後，下一個問題是：我為什麼要相信這些評測？</p>
+                <p>他引入了後設評估 (meta-evaluation) 的想法：</p>
+                <ul>
+                    <li>將 LLM 裁判視為一個分類器，計算其精準率 (precision) 與召回率 (recall)。</li>
+                    <li>建立小型「黃金數據集」：讓人類領域專家直接閱讀報告，手動標註 <code>actionable</code>，並記錄在 Phoenix 中。</li>
+                    <li>在此數據上運行 LLM 裁判，計算「裁判 vs. 人類」的精準率與召回率。</li>
+                </ul>
+                <p>在評測場景下，你通常寧可容忍一些偽陽性 (False Positive，即多花精力審核了沒問題的報告)，也不願漏掉嚴重的錯誤（需要高召回率）。他指出人類之間的標註一致性本來就不高，因此對 LLM 裁判的預期應是「大致相當或略高於人類」，而非 100% 一致。</p>
+                <p>你也應持續檢查常見偏見：長度偏差（回答越長分數越高）、位置偏差、以及同一個模型既生成又評判的自我偏好偏差。為了減少偏見，建議保持裁判模型與生產模型不同（例如 Agent 用 Claude，Eval 用 OpenAI，或反之）。</p>
+                <p>
+                    <strong>數據集與實驗：真正「證明」你帶來了改善</strong>
+                </p>
+                <p>有了 Trace、評測與失敗模式後，下一步是修改提示詞並進入「實驗 (Experiment)」階段，而不是又去用眼睛看幾個範例宣稱「感覺變好了」。</p>
+                <p>工作流大致為：</p>
+                <ul>
+                    <li>將先前未通過 actionability 評測的 Trace 存為數據集。</li>
+                    <li>撰寫一個 Task 函數，將輸入在修改後的 Agent 上跑一次並返回輸出。</li>
+                    <li>使用同一個評測，對新舊 Agent 在相同輸入批次上的表現進行評分與對比。</li>
+                </ul>
+                <p>在工作坊中，他展示了在提示詞修改後，原本不合格的 6 個案例全部變為合格。但他也指出在現實中通常是小步迭代：某次變更可能只提升了幾個百分點，或者甚至變差了（這時你就需要回滾提示詞）。實驗的核心原則是：<strong>保持「輸入」與「評判方法」不變，僅改變 Agent 自身——這本質上就是 A/B 測試。</strong></p>
+                <p>
+                    <strong>優化影響力層級：你應該先解決什麼問題？</strong>
+                </p>
+                <p>當你開始迭代時，應知道如何分配精力：</p>
+                <ol>
+                    <li><strong>資料質量 (Data quality)：</strong>如果源頭數據是錯的或舊的，寫再好的提示詞也沒用。優先確保 RAG 資料庫與 API 本身是可信的。</li>
+                    <li><strong>提示詞設計 (Prompt design)：</strong>加入 Few-shot 範例與明確的規範限制，通常是性價比最高的變更。</li>
+                    <li><strong>模型選擇 (Model choice)：</strong>更換更強的模型能解決某些頑固的能力問題，但成本較高。你可以計算「成本歸一化準確度 (accuracy ÷ cost)」來權衡。</li>
+                    <li><strong>超參數 (Hyperparameters)：</strong>如溫度 (temperature)，通常影響最低，是最後才調校的。</li>
+                </ol>
+                <p>
+                    <strong>黃金數據集、數據飛輪與跨團隊協作</strong>
+                </p>
+                <p>評測不是純工程問題，而是跨職能的協作：定義「什麼是好答案」需要引入領域專家、PM、客服、業務與終端用戶。他們的判斷被編碼進黃金數據集與 Rubrics 中，隨著時間推移形成你產品獨特的數據護城河。每當生產環境出現新錯誤，將 Trace 加入數據集，更新評測，反過來監督並優化 Agent——形成數據飛輪。</p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>以「正確性 vs 忠實度」防範評測系統的邏輯盲區</strong>：在金融或即時查詢場景中，如果我們使用訓練截止於 2025 年的模型作為 LLM 裁判，去評估生成了 2026 年最新預測的 Agent，裁判會因為「找不到數據事實」而直接給出 0 分。改用忠實度（Faithfulness）評測——將網頁搜尋結果作為 Context，僅比對 Agent 的報告是否有憑空捏造（Hallucination），是極為關鍵的評測邏輯轉變。評測是在檢查「有無說謊」，而非「宇宙真理」。</li>
+                    <li><strong>自訂 LLM 裁判的 Rubric 黃金法則：Few-shot 與二分法標籤</strong>：講者強烈抨擊了 1-10 分的評分卡，因為沒有定義 6 分與 7 分的區別，會引入巨大噪音。實務上應使用明確的二分法標籤（如 <code>actionable</code> / <code>not actionable</code>），並提供標記清晰的 Good/Bad 具體範例（Few-shot）。LLM 裁判學習範例的效率遠高於閱讀一堆抽象的文字評分規章。</li>
+                    <li><strong>評測在軟體開發週期中的雙重角色分工</strong>：區分能力評測（Capability Eval）與迴歸評測（Regression Eval）是將評測工程化的重要思維。在開發新功能時，故意給予高難度任務（能力評測，看它爬多高）；一旦達標，該評測即刻轉化為防退化測試（迴歸評測）。每一次 Prompt 調整或模型版更，都必須在 CI 中重跑迴歸評測，徹底終結「憑感覺（Vibes）」交付的混亂狀態。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣企業如何低成本建立「黃金數據集（Golden Dataset）」</strong>：建置黃金數據集需要 Domain 專家親自標註，這是一項高昂的成本。在台灣傳統產業或中小型企業資源有限的情況下，如何利用「生產環境出錯的 Trace」進行回溯式標註，以最少的專家工時逐步滾動出高質量的 Golden Dataset？</li>
+                    <li><strong>解決 LLM 裁判的「自我偏好偏差（Self-preference Bias）」</strong>：當我們使用 Claude 訓練 Agent，又使用 Claude 來進行 Eval 時，模型往往會對自己生成的句子給出不客觀的高分。在實務上，如何搭配不同的 API 供應商（如 Azure OpenAI 作為評審，Claude 作為執行者）來設計交叉驗證鏈，同時控制兩邊的 API 費用支出？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph 評測體系三支柱
+                            A1["1. 程式碼評測 (Code Eval)"] -->|特點| B1["確定性 / 速度快 / 成本低"]
+                            A1 -->|應用| C1["驗證格式/特定關鍵字/字數限制"]
+                            
+                            A2["2. LLM 作為裁判 (LLM Judge)"] -->|特點| B2["能理解語意 / 但有偏差且成本高"]
+                            A2 -->|應用| C2["忠實度 Faithfulness / 可執行性 Actionability"]
+                            
+                            A3["3. 人類評測 (Human Eval)"] -->|特點| B3["黃金標準 / 無法規模化 / 成本最高"]
+                            A3 -->|應用| C3["標記黃金數據集 (Golden Dataset)"]
+                        end
+                        
+                        subgraph 數據驅動的評估與優化飛輪
+                            D["1. 人工閱讀生產 Traces"] -->|找出具體失敗模式| E["2. 設計 Evals (二分法/Golden Examples)"]
+                            E -->|計算對比專家數據| F["3. 後設評估 Meta-Eval (計算 Precision/Recall)"]
+                            F -->|優化評測可信度| G["4. 實施 A/B 實驗 (固定輸入與評量)"]
+                            G -->|微調 Prompt/資料/模型| H["5. 部署上線 & 影子執行"]
+                            H -->|收集新生產失敗 Cases| D
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A software testing and evaluation workflow for AI Agents. The diagram splits into the Three Pillars of Evals (Code, LLM Judge, Human) and the Data-Driven Iterative Flywheel (Trace Analysis, Eval Design, Meta-evaluation, A/B Testing, and Production deployment). High contrast engineering diagram in purple and blue tones.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is a long, hands-on workshop teaching you how
+                            to seriously test an AI agent using evals — the point is
+                            to turn "testing by feel" (vibes) into a data-driven,
+                            iterative engineering process.
+                        </p>
+                        <p>What this workshop is about</p>
+                        <p>
+                            Laurie starts by pointing out that a lot of teams just
+                            run a few queries, decide it "seems to work," and ship
+                            it — then run into:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Edge cases, malicious input, or just plain dumb
+                                    questions make it blow up
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They tweak a line in the system prompt, the tone
+                                    gets better, but it starts making up features
+                                    out of thin air and nobody notices
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Switching model versions (e.g. Sonnet 4.5 → 4.6)
+                                    means retesting everything, which is extremely
+                                    painful
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            To solve this "vibes problem," he uses Arize Phoenix
+                            together with the Claude Agent SDK to build a complete
+                            pipeline from scratch, evaluating a "financial analysis
+                            agent" (input: a stock/focus area, output: an investment
+                            report).
+                        </p>
+                        <p>Concepts: traces, spans, and evals</p>
+                        <p>
+                            He first translates ML-insider jargon into plain
+                            language:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A trace is simply a record of an AI's execution,
+                                    like a log — it captures the input/output and
+                                    metadata (token counts, latency, cost, etc.) for
+                                    every LLM call, tool call, and agent turn.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A trace is made up of many spans; a span is a
+                                    single step. An agent turn can contain multiple
+                                    child spans.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    An eval is essentially a test: it uses traces
+                                    (log data) to automatically judge "how good was
+                                    this run."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Why can't you just write traditional unit tests?<br />
+                            Because LLM output is "a huge space of answers that
+                            could all be correct" — you can't do a simple string
+                            comparison. All you can really ask is "did this response
+                            satisfy the requirements/facts/tone," not "is the string
+                            exactly identical."
+                        </p>
+                        <p>Three kinds of eval: code, LLM judge, human</p>
+                        <p>
+                            He splits evals into three categories, stressing that
+                            they're "complementary," not mutually exclusive:
+                        </p>
+                        <ol>
+                            <li>Code eval</li>
+                        </ol>
+                        <p>
+                            ▫ You write your own Python/TS function — fully
+                            deterministic, fast, and cheap to run.
+                        </p>
+                        <p>
+                            ▫ Good for checking things like: format (is it valid
+                            JSON), length limits, required fields, whether a
+                            forbidden phrase appears (like "As an AI language
+                            model…"), or whether a specified stock ticker is
+                            mentioned.
+                        </p>
+                        <p>
+                            ▫ The downside is it gets fragile on complex cases and
+                            can't understand meaning.
+                        </p>
+                        <ol start="2">
+                            <li>LLM-as-a-judge</li>
+                        </ol>
+                        <p>
+                            ▫ Use a (usually stronger) LLM to look at the input,
+                            output, and context, and judge it against a rubric you
+                            provide: accuracy, faithfulness, tone, policy
+                            compliance.
+                        </p>
+                        <p>
+                            ▫ The upside is it understands meaning — it can judge
+                            whether the "tone fits" or whether it's "actually
+                            answering the question."
+                        </p>
+                        <p>
+                            ▫ The downside is it's expensive, slow,
+                            non-deterministic itself, and can make mistakes; you
+                            also have to make sure the "judge's own prompt" is well
+                            written, or the scoring skews.
+                        </p>
+                        <ol start="3">
+                            <li>Human eval</li>
+                        </ol>
+                        <p>
+                            ▫ The gold standard, but it doesn't scale at all and
+                            can't run in CI.
+                        </p>
+                        <p>
+                            ▫ In practice, humans are used to build a "golden
+                            dataset": a batch of clearly labeled examples used to
+                            check how well your eval/judge itself is performing.
+                        </p>
+                        <p>
+                            ▫ He cites a statistic: pure human annotators get it
+                            wrong roughly half the time due to fatigue and similar
+                            factors, so the goal for an eval is to be "as good as,
+                            or slightly better than, a human," not perfect.
+                        </p>
+                        <p>Why agents are especially hard to eval</p>
+                        <p>
+                            A single LLM response is already non-deterministic;
+                            agents are even messier:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A single path involves a chain of tool calls,
+                                    each step depending on the previous result — an
+                                    error early on cascades into a disaster (e.g.
+                                    researching "Tesla" as if it were Nikola Tesla,
+                                    and ending up emailing the boss an investment
+                                    report built on that).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Multi-agent systems add another layer of
+                                    routing: did the router pick the right
+                                    sub-agent? Did the sub-agent understand the
+                                    task? Was the result returned correctly? Did it
+                                    fail to stop when it should have?
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            At the same time, you can't write an overly
+                            "prescriptive" eval (expecting it to always call A, then
+                            B, then do C), because a stronger model might find a
+                            smarter path with fewer steps, and you'd wrongly
+                            penalize a good result. So the focus of an eval should
+                            be "is the output correct," not "does the path match
+                            what you imagined."
+                        </p>
+                        <p>Two eval roles: capability vs. regression</p>
+                        <p>Laurie uses a very practical framing:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Capability eval: give the agent a "mountain it
+                                    currently mostly fails to climb," and see how
+                                    far up it gets. This is the eval you use while
+                                    developing a new capability.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Regression eval: once a capability reaches the
+                                    bar you want, it becomes a regression test. From
+                                    then on, every time you change a prompt or
+                                    switch models, you need to make sure these evals
+                                    keep passing, so you don't regress.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Your eval suite keeps converting capability evals into
+                            regression evals, while you keep adding new capability
+                            evals.
+                        </p>
+                        <p>
+                            Demo: monitoring a financial analysis agent with Phoenix
+                        </p>
+                        <p>He demos a simple financial analysis agent:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Sub-agent A: runs web searches based on the
+                                    stock ticker to gather data.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Sub-agent B: writes a financial report based on
+                                    the research results.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For the implementation, he uses Claude Haiku as
+                                    the agent (deliberately picking a "cheap and
+                                    not-so-smart" model, so it produces plenty of
+                                    errors to test against).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Through Phoenix + OpenTelemetry + OpenInference, all he
+                            has to do is: import phoenix.otel as px
+                        </p>
+                        <p>
+                            px.register(project_name="... ",
+                            auto_instrument=True)
+                        </p>
+                        <p>
+                            and every LLM call, tool call, and agent turn is
+                            automatically turned into spans and shipped to Phoenix
+                            Cloud, where he can see:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The input (e.g. "Analyze TSLA, focus on growth
+                                    outlook") and output (the full report) for every
+                                    top-level trace.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The query and returned content for every
+                                    internal web search.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Metadata such as token counts, cost, and
+                                    latency.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He then runs 12 test queries (various stocks and focus
+                            topics, plus an Apple vs. Microsoft comparison and
+                            Rivian, a company with sparse data) to accumulate traces
+                            in preparation for writing evals.
+                        </p>
+                        <p>Before writing an eval, read the traces first</p>
+                        <p>
+                            He emphasizes a step that a lot of tutorials skip:
+                            actually open up the traces, read the content,
+                            categorize the failure types, and only then decide what
+                            to test — instead of designing evals behind closed
+                            doors.
+                        </p>
+                        <p>In these traces, he finds several typical failures:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    In the Apple report, the agent thought it was
+                                    running inside "Claude Code" and tried to write
+                                    the report out as a Markdown file to disk, which
+                                    blew up because the Colab environment had no
+                                    write permission.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In the Amazon task, the whole report talks about
+                                    AWS, without ever covering Amazon as a whole.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For a company with opaque data like Rivian, the
+                                    agent produces very specific numbers that look
+                                    like "confidently made-up nonsense" — something
+                                    that should raise particular suspicion.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The point of reading traces is to break "the output
+                            looks off" down into:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Is the data itself wrong?</p>
+                            </li>
+                            <li>
+                                <p>Is the tool selection/parameters wrong?</p>
+                            </li>
+                            <li>
+                                <p>Was the conclusion reasoned incorrectly?</p>
+                            </li>
+                            <li>
+                                <p>Or is the agent just hallucinating numbers?</p>
+                            </li>
+                        </ul>
+                        <p>
+                            This directly tells you what eval to write, and what to
+                            fix.
+                        </p>
+                        <p>
+                            Implementing a code eval: start with the simplest
+                            deterministic check
+                        </p>
+                        <p>
+                            The first eval he writes is: does the output mention the
+                            stock ticker?
+                        </p>
+                        <p>
+                            The implementation is just a decorated function (e.g.
+                            ‎⁠@create_evaluator(kind="code")⁠) that uses
+                            regex to find uppercase ticker symbols, filters out some
+                            non-ticker strings, and checks whether one of them shows
+                            up in the output.
+                        </p>
+                        <p>
+                            Running it, he finds: 2 of the 13 traces fail (Tesla and
+                            Amazon), which immediately exposes:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Tesla: the earlier file-write failure.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Amazon: the report ends up only about AWS, never
+                                    treating Amazon as a whole as the subject.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This shows that code evals aren't just a "toy" — they
+                            can catch very real problems, at almost zero cost.
+                        </p>
+                        <p>He also flags two design principles:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Test the "result," not the "path" (don't check
+                                    that web search must be called a specific number
+                                    of times — as long as the output is correct,
+                                    that's fine).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Text parsing can be flexible (e.g. 2 hours, 120
+                                    minutes, or some number of seconds are all
+                                    essentially the same thing and should all be
+                                    accepted).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Built-in LLM evals: correctness vs. faithfulness</p>
+                        <p>
+                            Phoenix ships with some built-in LLM-as-a-judge eval
+                            templates, such as:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    correctness (factual accuracy, logical
+                                    consistency)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    whether tool selection/invocation is reasonable
+                                </p>
+                            </li>
+                            <li>
+                                <p>document relevance</p>
+                            </li>
+                            <li>
+                                <p>refusal detection, etc.</p>
+                            </li>
+                        </ul>
+                        <p>
+                            You can specify which LLM to use as the judge, and the
+                            underlying rubric prompt is visible — not a black box.
+                        </p>
+                        <p>
+                            He first runs a correctness eval with Sonnet as the
+                            judge, to see whether these financial reports are
+                            "factually correct."
+                        </p>
+                        <p>Result: all 13 score 0.</p>
+                        <p>
+                            Only by reading the explanations does he discover why:
+                            Sonnet was trained in 2025 and knows nothing about 2026
+                            earnings forecasts, but the agent used web search to
+                            pull "future predictions" to write the reports. So the
+                            correctness eval kept ruling "I can't see where these
+                            numbers come from, so they all count as wrong."
+                        </p>
+                        <p>
+                            This example is crucial: picking the wrong eval type is
+                            even more fatal than a bad prompt. The same agent scores
+                            0/13 on correctness, but 13/13 once you switch to a
+                            faithfulness eval.
+                        </p>
+                        <p>
+                            The faithfulness eval works by treating "the output of
+                            the research step" as context, then having the judge
+                            ask:
+                        </p>
+                        <p>
+                            Does this report faithfully follow this context, rather
+                            than making things up out of nowhere?
+                        </p>
+                        <p>
+                            This way, the judge doesn't need to know the latest
+                            earnings itself — it just compares the report against
+                            the research content. This design actually reflects what
+                            you care about (whether it invented things beyond its
+                            sources), rather than judging "the truth of the world."
+                        </p>
+                        <p>Custom rubrics: designing an "actionability" eval</p>
+                        <p>
+                            Since there's no built-in eval for "is this report
+                            actually useful — can it inform a decision," he
+                            demonstrates designing an LLM judge rubric from scratch
+                            to determine whether a report is actionable.
+                        </p>
+                        <p>He breaks it into a few key structural pieces:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Define the judge's role<br />
+                                    Give it domain context: you are a professional
+                                    financial analyst, and your job is to judge
+                                    whether the report is useful to an investor.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Spell out criteria explicitly<br />
+                                    Don't write "good / helpful / accurate" — write
+                                    "observable and concrete" conditions instead,
+                                    for example:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Conditions for actionable: a clear buy/sell/hold
+                            recommendation, forward-looking analysis, concrete risks
+                            and figures, suggested entry/exit price levels, etc.
+                        </p>
+                        <p>
+                            ▫ Conditions for not actionable: merely summarizing
+                            public information, only historical description, no
+                            clear recommendation, or no differentiation between
+                            possible scenarios. And these conditions are extracted
+                            from failure patterns he genuinely saw while reading
+                            traces earlier — not invented out of thin air.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                <p>
+                                    Clearly tag the input data<br />
+                                    Use tags (e.g. ‎⁠&lt;BEGIN_QUERY&gt; /
+                                    &lt;END_QUERY&gt;⁠, ‎⁠&lt;BEGIN_REPORT&gt; /
+                                    &lt;END_REPORT&gt;⁠) to wrap the user's question
+                                    and the report, so as not to confuse the judge.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Provide concrete labeled examples<br />
+                                    This is the part he keeps stressing is the most
+                                    overlooked, yet most important.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Give a "good example": one containing concrete data,
+                            risks, and recommendations, ending in a clear action
+                            like "accumulate on dips below price X."
+                        </p>
+                        <p>
+                            ▫ Then give a "bad example": something that just says
+                            "Nvidia is a leading semiconductor company with growth
+                            potential," with no statement of what to actually do.
+                            LLMs are far better at "learning the pattern from
+                            examples" than at reading a pile of written instructions
+                            alone.
+                        </p>
+                        <ol start="5">
+                            <li>
+                                Constrain the output format<br />
+                                Have it output only ‎⁠actionable⁠ or ‎⁠not
+                                actionable⁠ (add a third category like ‎⁠partially
+                                actionable⁠ if you genuinely need one), rather than
+                                a 1–10 score or a lengthy explanation.<br />
+                                He also takes a swipe at "1–10 scoring scales": if
+                                the rubric doesn't explicitly spell out "the
+                                difference between a 6 and a 7," then that number is
+                                just injecting noise.
+                            </li>
+                        </ol>
+                        <p>
+                            In practice, it's common to first ask it to "explain its
+                            reasoning in natural language (chain-of-thought), then
+                            output the label at the end" — this not only raises
+                            accuracy, but also lets you see the explanation in
+                            Phoenix, which helps you debug the eval itself.
+                        </p>
+                        <p>
+                            Running this custom-rubric actionability eval across the
+                            13 traces, only about half were judged actionable —
+                            meaning this is a good capability eval: there's enough
+                            room for failure to let you climb.
+                        </p>
+                        <p>
+                            Meta-eval: how do you know the eval itself is
+                            trustworthy
+                        </p>
+                        <p>
+                            At this point, you already have a code eval, a
+                            faithfulness eval, and an actionability eval — so the
+                            next question becomes:
+                        </p>
+                        <p>Why should I trust these evals?</p>
+                        <p>He introduces the idea of meta-evaluation:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Treat the LLM judge as a classifier, and compute
+                                    precision/recall on it just like you would for a
+                                    typical ML task.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Build a small golden dataset: have humans
+                                    (ideally several domain experts) look at the
+                                    reports directly, label them "actionable / not
+                                    actionable," and record the results in Phoenix
+                                    annotations.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Run the judge on this same batch of data,
+                                    compute the "judge vs. human" precision/recall,
+                                    and see which kind of error shows up more.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>A few key points:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    High precision: when the judge says "fail," it's
+                                    genuinely a failure (few false
+                                    positives).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    High recall: most cases that are truly failures
+                                    actually get caught (few false negatives).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For most eval purposes, you'd usually rather
+                                    tolerate a few more false positives (reviewing a
+                                    few extra cases that turn out fine) than let a
+                                    serious error slip through.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He also notes that agreement between humans is never
+                            that high to begin with — for many tasks, two annotators
+                            only agree 0.2 to 0.3 of the time — so your expectation
+                            for an LLM judge should be "roughly as good as, or a bit
+                            better than, a human," not 100% agreement.
+                        </p>
+                        <p>You should also keep checking for common biases:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Length bias (longer answers always score
+                                    higher).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Position bias (when choosing between two
+                                    options, always favoring the first or the
+                                    second).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Self-preference bias (the same model acting as
+                                    both generator and judge).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            To reduce bias, he recommends keeping the judge model
+                            different from the production model wherever possible
+                            (e.g. use Claude for the agent and OpenAI for the eval,
+                            or vice versa).
+                        </p>
+                        <p>
+                            Dataset &amp; Experiments: actually "proving" you've
+                            improved
+                        </p>
+                        <p>Once you have:</p>
+                        <ol>
+                            <li>
+                                <p>Read the traces,</p>
+                            </li>
+                            <li>
+                                <p>Built the evals,</p>
+                            </li>
+                            <li>
+                                <p>Used the evals to find common failures,</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Made concrete prompt changes based on the
+                                    explanations (e.g. requiring it to always list
+                                    financial ratios, news from the past 6 months,
+                                    and an explicit buy/sell/hold)
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            the next step is to move into an "experiment" phase,
+                            rather than eyeballing a few examples again and
+                            declaring it "feels better."
+                        </p>
+                        <p>The workflow roughly looks like:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Collect the traces that previously failed the
+                                    actionability eval and save them as a dataset.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Write a task function that takes an input, runs
+                                    it once through the "modified agent," and
+                                    returns the output.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Using the same actionability eval, score the old
+                                    and new agent on the same batch of inputs and
+                                    compare the difference.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In the workshop, he deliberately makes the change
+                            dramatic: after the prompt edit, all 6
+                            previously-not-actionable cases become actionable, and
+                            the chart shows a line jumping from partial pass
+                            straight to full pass. But he also notes that in the
+                            real world it's usually many small steps: a given change
+                            might only lift the overall score by a few percentage
+                            points, or even make it worse, in which case you'd roll
+                            back to the previous prompt version.
+                        </p>
+                        <p>The core principle of experimentation is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Keep the "input" and "judging method" fixed, and
+                                    only change the agent — this is fundamentally an
+                                    A/B test.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    That way you can reasonably conclude that "the
+                                    score change is a result of the prompt/design
+                                    change."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Impact hierarchy: where should you fix things first?</p>
+                        <p>
+                            Once you start iterating on "read traces → change
+                            something → run an experiment," you need to know where
+                            to spend your effort:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Data quality: if the source data is wrong,
+                                    stale, or bad, no amount of prompt-writing will
+                                    save you. First make sure your RAG corpus, APIs,
+                                    and web search sources are themselves
+                                    trustworthy.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Prompt design: adding few-shot examples,
+                                    explicit rules, and things to forbid or require
+                                    is usually the highest-value-for-effort change.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Model choice: switching to a stronger model can
+                                    solve certain capability problems that are
+                                    otherwise unsolvable, but it costs more, so you
+                                    need to weigh the cost/accuracy trade-off. You
+                                    can compute what's called cost-normalized
+                                    accuracy (accuracy ÷ cost).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Hyperparameters (temperature, top-p, etc.):
+                                    usually the lowest-impact thing, and the last
+                                    thing you tune.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Golden datasets, the data flywheel, and cross-team
+                            collaboration
+                        </p>
+                        <p>
+                            He keeps stressing that eval isn't a purely engineering
+                            matter, but cross-functional work:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Defining a "good answer" requires bringing in
+                                    domain experts, PMs, customer support, sales,
+                                    and end users.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Their judgment gets encoded into the golden
+                                    dataset and rubrics, which over time forms a
+                                    data moat that belongs uniquely to your product.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Every time you hit a new failure in production, you can
+                            add that trace to the dataset, update the eval, and use
+                            it to supervise the agent in turn — forming a data
+                            flywheel: more real data → better evals → a more
+                            reliable agent → more usage → more data.
+                        </p>
+                        <p>How far do you really need to take eval?</p>
+                        <p>Finally, he offers some practical advice:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    When should you start doing evals?<br />
+                                    When you notice that "every prompt change breaks
+                                    something and you don't know what," or
+                                    "eyeballing vibe checks has become your
+                                    development bottleneck," that's when it's time
+                                    to bring in evals.
+                                </p>
+                            </li>
+                            <li>
+                                <p>How many samples do you need?</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Workshop-level experiments: a dozen or two samples is
+                            enough to see a direction.
+                        </p>
+                        <p>
+                            ▫ To actually use it as a ship/no-ship criterion,
+                            somewhere around 200–400 is more reasonable — you can
+                            use statistical methods to compute a confidence interval
+                            (e.g. if the target is a failure rate &lt;5%, 200
+                            samples showing a 3% failure rate might still have a
+                            true interval that crosses 5%; 400 samples would narrow
+                            that).
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Online monitoring<br />
+                                    In enterprise-grade Arize AX, you can
+                                    continuously sample production traffic and run
+                                    evals on it, watching for model quality drift,
+                                    changing usage patterns, adversarial attacks,
+                                    and so on.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Eval-driven development<br />
+                                    Write the eval before writing the feature (like
+                                    TDD), giving the agent a capability mountain to
+                                    climb — then when models get upgraded down the
+                                    line, just rerun the eval suite to know whether
+                                    it's actually gotten better.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            To sum up, this video takes you from "what is an eval"
+                            all the way through "how to use traces, code evals, LLM
+                            judges, custom rubrics, meta-evals, datasets, and
+                            experiments" to build a complete, iterable evaluation
+                            system — turning agent development from "going on
+                            instinct" into "engineering with data and process."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=Xfl50508LZM" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

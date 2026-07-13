@@ -1,0 +1,280 @@
+<div class="lightbox" id="doc-58" role="dialog" aria-modal="true" aria-label="Malleable Evals: Why Are We Evaluating Adaptive Systems with Static Tests?">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Malleable Evals: Why Are We Evaluating Adaptive Systems with Static Tests?
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        可塑性評測：為什麼我們還在用靜態測試評估動態適應系統？
+                    </small>
+                </h3>
+                <p class="lb-sc">Vincent Koc, OpenClaw</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講探討了為什麼用「靜態」評測（Evals）來評估不斷變化的 AI 系統已經不再適用。
+                </p>
+                <p>
+                    演講開場，Vincent 從傳統軟體世界談起：我們依賴單元測試（Unit Tests）、迴歸測試（Regression Tests）、CI/CD，再加上一點混沌工程（Chaos Engineering）與可觀測性（Observability）來保持系統穩定。然而，當這套開發方法被套用到 AI/LLM 應用時，大多數人卻止步於「靜態基準測試（Static Benchmarks）」與人工構建的提問集：手動設計一批問題、進行離線測試，如果模型沒有說出任何違反規則的話，就直接部署上線。問題在於，AI 應用及其運用的上下文根本就不是靜態的——但我們卻仍用對待普通軟體的方式來對待它們。
+                </p>
+                <p>
+                    他回顧了近年來 LLM 開發的變化：早期是「提示詞工程（Prompt Engineering）」——人們瘋狂調整提示詞措詞，就像盲目試藥一樣，只留下碰巧有效的版本。接著進入了「上下文工程（Context Engineering）」時代，伴隨著 RAG 與工具呼叫（Tool Calling），將大型 Agent 拆解為許多小型、可測試的工具模組，評測也開始變得更容易下手。自 2025 年起，模型能力更強，Token 與生成程式碼的成本更加便宜，軟體迭代速度爆炸性增長，甚至可以用 LLM 來解決高難度的 ARC-I2 類視覺/模式問題。
+                </p>
+                <p>
+                    在此背景下，他提出了「意圖工程（Intent Engineering）」：機器根據「意圖」進行自我優化——例如，現代測試框架（如 OpenClaw 與各種 Agent 框架）會試圖理解並適應你。然而，一旦使用者體驗因人而異、因企業而異，評測就變得更加困難：你走的路和我的路完全不同，傳統「一套題庫征服天下」的模型根本無法捕捉真實的行為。
+                </p>
+                <p>
+                    因此，他反駁了「評測已死（Evals are dead）」的說法——他認為小反面：在 Agent 應用中，我們更需要多層次地理解 Agent 內部究竟發生了什麼，只是評測的形式必須改變。傳統流程是：靜態基準測試 → 人工構建評測資料集 → 離線評測 → 上線後缺乏混沌測試/真實行為觀測，導致出問題時又回到起點，一切重來。
+                </p>
+                <p>
+                    接著他提出了一個新方向：將評測從「比對正確答案」轉向「與意圖對齊的結果（Outcomes Aligned with Intent）」。與其只問「1+1 是否等於 2」，不如問：在模糊、多步驟、多工具的場景下，Agent 是否符合我們真正想要的「風格、角色形象（Persona）與模糊標準」？在研究端，你可以使用評分規準（Rubric，就像給藝術作業打分一樣）來描述這些模糊標準。
+                </p>
+                <p>他進一步探討了幾個關鍵概念：</p>
+                <ol>
+                    <li>
+                        <p><strong>從軌跡（Traces）中自我生成測試集</strong>：在實務中，80% 的使用場景會穩定地重複，但隨著使用者群體改變，提問的樣貌會逐漸漂移。如果我們捕獲實際的執行軌跡，並讓 Agent 根據這些軌跡建立或更新自己的測試集，它就能持續反映最新的使用行為，而不是永遠用舊資料集去測試新的行為空間。</p>
+                    </li>
+                    <li>
+                        <p><strong>線上、常駐的評測與優化</strong>：評測不再只是上線前的一次性動作，而是一個「常駐」的服務，持續監視軌跡、持續運行基於 Agent 的評測並持續進行調整。</p>
+                    </li>
+                    <li>
+                        <p><strong>遙測數據（Telemetry）在 Loop 中、自我修復的架構</strong>：他提到了自己論文中的概念——如果 Agent 的測試架構能夠感知遙測數據（錯誤率、成本、延遲等）並設有一些約束條件（預算、品質閾值），它就能在偵測到異常的瞬間進行自我調整與修復，而不需要等待人類介入。這使系統更像一個自我修復的 Agent，而非僵化的管線（Pipeline）。</p>
+                    </li>
+                </ol>
+                <p>
+                    他將這種現象稱為「評測鈣化（Eval Calcification）」：如果我們的評測一直卡在固定的資料集與固定的流程上，而實際的 Agent 和使用者行為變得越來越快、變數越來越多，評測本身就會鈣化——與現實脫節越來越遠。
+                </p>
+                <p>
+                    作為願景，他引用了類似 Karpathy 關於自動研究/自動優化（Auto-research/Auto-optimization）的想法：你只需要定義目標與獎勵訊號，系統就會自行在參數空間中探索最佳配置。對於 AI 應用，評測不再是「資料集的起點」，而是「我想達到的最終狀態」——例如使用者滿意度、錯誤風險或風格一致性——然後讓機器圍繞該最終狀態持續調校參數並進行自我修正。
+                </p>
+                <p>
+                    最後，他以 80/20 的比喻作結：80% 的行為可以透過相當靜態、定義明確的意圖描述與測試覆蓋率來處理，但真正會摧毀你業務的，是那些不斷變化的 20%：奇怪的問題、意想不到的使用模式以及邊角案例（Edge Cases）。關鍵在於使用 Agent 來管理那 20%，持續觀測與適應，並將評測本身打造為一個「活的 Agent」——一個能根據軌跡更新測試、根據遙測數據自我調整的 Agent，而非一個固定不變的靜態基準包。
+                </p>
+                <p>
+                    總結來說，這場演講的核心論點是：在 Agent 化、意圖驅動的 AI 系統時代，評測應被設計為「與系統一同成長並自我優化的軟體/Agent」，而非靜態的題庫。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「評測鈣化（Eval Calcification）」的痛點</strong>：許多台灣企業在評估 LLM 應用時，習慣花費數週編寫一套靜態問答題庫（Excel 試題）。Vincent 指出，這種靜態評測方法在 Agent 時代會迅速鈣化——因為 Agent 的行為是動態且多路徑的，使用者提問也會隨著時間發生「數據漂移（Data Drift）」。</li>
+                    <li><strong>評測作為「常駐的線上微服務」</strong>：評測（Evaluation）不應只是 CI/CD 流程中的 pre-release 檢查。未來的評測必須是「Production 環境中 24/7 運作的監控層」，利用實際運行的 User Traces (執行軌跡) 提取資料，自動生成/更新測試集，實現動態自我評測。</li>
+                    <li><strong>自我修復架構（Self-healing Harness）的工程實踐</strong>：結合 Telemetry (遙測數據，如 API 延遲、Token 成本、錯誤率) 與自動調整機制。一旦監測到異常，評測 Agent 能夠自動調整系統參數（如調整 Temperature、更換備用模型、或收緊護欄規則），無須等待工程師人工排障。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>隱私保護與個資法合規</strong>：當我們在實際生產環境中捕獲「使用者執行軌跡（User Traces）」以進行自我生成測試集時，該如何設計去識別化（Anonymization）機制，防止用戶的敏感個資（PII）被自動寫入測試題庫中？</li>
+                    <li><strong>模糊標準評估（Rubric-based Eval）</strong>：面對講者提出的「模糊標準評分規準（Rubric-based Eval）」，我們如何在企業內部與業務部門（Line of Business）取得共識，將感性的「品牌風格」或「回覆態度」轉化為 LLM 可以客觀執行的評測 prompt？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Traditional[❌ 靜態評測鈣化 (Static & Calcified)]"
+                                A["手寫靜態題庫 (Static Dataset)"] -->|Offline Eval| B["部署上線"]
+                                B -->|用戶行為改變 / Drift| C["⚠️ 系統行為失控 (未覆蓋 Edge Cases)"]
+                                C -->|重啟循環| A
+                            end
+
+                            subgraph "Modern[✅ 可塑性自我修復評測 (Malleable & Self-Healing)]"
+                                direction TB
+                                LiveApp["線上實際 Agent 系統"] -->|產生| Traces["執行軌跡 (Traces)"]
+                                Traces -->|Agent 自我篩選 80/20 規則| AutoUpdate["測試集自動更新 (Self-Curating)"]
+                                
+                                LiveApp -->|產生| Telemetry["遙測數據 (延遲, 成本, 錯誤率)"]
+                                Telemetry -->|輸入| EvalAgent["常駐評測 Agent (Always-on Eval)"]
+                                AutoUpdate -->|評測依據| EvalAgent
+                                
+                                EvalAgent -->|使用 Rubric 評分| AlignCheck["意圖對齊檢查 (Intent Alignment)"]
+                                AlignCheck -->|發現異常 / 漂移| SelfHeal["🔧 自我修復機制 (Self-Healing)"]
+                                SelfHeal -->|調整系統參數 / 護欄限制| LiveApp
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A systemic contrast diagram comparing traditional "Static & Calcified Evals" with modern "Malleable & Self-Healing Evals". The traditional side is linear and leads to failure. The modern side is a continuous dynamic closed loop containing User Traces, Telemetry metrics, an Always-on Eval Agent using grading rubrics, and a self-healing controller that adjusts system parameters. Professional color palette using dark charcoal, neon orange, and calming sky blue.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk is about why evaluating AI systems that keep
+                            changing with "static" evals is no longer good enough.
+                        </p>
+                        <p>
+                            The talk opens with Vincent starting from the
+                            traditional software world: we rely on unit tests,
+                            regression tests, CI/CD, plus a bit of chaos engineering
+                            and observability to keep systems stable. [1:05–2:48]
+                            But when this playbook gets carried over to AI/LLM
+                            applications, most people stop at "static benchmarks"
+                            and hand-built question sets: manually design a batch of
+                            questions, test offline, and if the model doesn't say
+                            anything that violates the rules, ship it. [2:52–3:33]
+                            The problem is that AI applications, and the contexts
+                            they're used in, aren't static at all — yet we're still
+                            treating them like ordinary software.
+                        </p>
+                        <p>
+                            He reviews how LLM development has changed in recent
+                            years: early on it was "prompt engineering" — people
+                            frantically swapped prompt wording, like blindly trying
+                            medications, keeping whatever happened to work.
+                            [5:37–6:23] Then came the "context engineering" era,
+                            with RAG and tool calling, breaking a large agent down
+                            into many small, testable tool modules, and eval started
+                            becoming more tractable. [6:27–7:16] From 2025 onward,
+                            models got more capable, tokens and the cost of
+                            generating code got cheaper, software iteration speed
+                            exploded, and it even became possible to use an LLM to
+                            solve hard ARC-I2 type visual/pattern problems.
+                            [7:22–8:25]
+                        </p>
+                        <p>
+                            Against this backdrop, he proposes "intent engineering":
+                            the machine self-optimizes based on "intent" — for
+                            example, modern harnesses (like OpenClaw, and various
+                            agent frameworks) try to understand and adapt to you.
+                            [8:27–8:49] But as soon as the experience differs from
+                            person to person, organization to organization, eval
+                            gets much harder: your path and my path are completely
+                            different, and the traditional model of "one question
+                            set conquers all" simply can't capture real behavior.
+                            [8:51–9:14]
+                        </p>
+                        <p>
+                            So he pushes back on the "evals are dead" claim — he
+                            argues the opposite is true: in agentic applications, we
+                            need, even more, a multi-layered understanding of what's
+                            actually happening inside the agent; it's just that the
+                            form eval takes needs to change. [9:15–9:31] The
+                            traditional pipeline is: static benchmark → hand-built
+                            eval dataset → offline evaluation → after launch, a lack
+                            of chaos/real-behavior observation, so when something
+                            goes wrong you're back to square one, redoing
+                            everything. [9:43–10:02]
+                        </p>
+                        <p>
+                            He then proposes a new direction: shift eval from
+                            "matching the correct answer" to "outcomes aligned with
+                            intent." Instead of just asking "does 1+1 equal 2," ask:
+                            in an ambiguous, multi-step, multi-tool situation, does
+                            the agent match the "style, persona, fuzzy criteria" we
+                            actually want? [10:11–10:22] On the research side, you
+                            can describe these fuzzy criteria using a rubric (the
+                            way you'd grade an art assignment). [10:31–10:39]
+                        </p>
+                        <p>He goes on to discuss a few key concepts:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Self-curating test sets from traces: in
+                                    practice, 80% of usage scenarios repeat in a
+                                    stable way, but as the user base changes, the
+                                    shape of questions gradually drifts.
+                                    [10:50–11:04] If we capture actual execution
+                                    traces and let the agent build or update its own
+                                    test set from those traces, it can keep
+                                    reflecting the latest usage behavior, instead of
+                                    forever testing a new behavior space with an old
+                                    dataset. [11:04–11:16]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Online, always-on eval/optimization: eval is no
+                                    longer just a one-time, pre-launch action — it's
+                                    an "always-on" service that continuously watches
+                                    traces, continuously runs agent-based eval, and
+                                    continuously adjusts. [11:19–11:29]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Telemetry in the loop, a self-healing harness:
+                                    he mentions his own paper concept — if an
+                                    agent's harness is aware of telemetry (error
+                                    rate, cost, latency, etc.) and has some
+                                    conditions in place (budget, quality
+                                    thresholds), it can self-adjust and self-repair
+                                    the moment it detects an anomaly, instead of
+                                    waiting for a human to step in. [11:34–12:00]
+                                    This makes the system more like a self-healing
+                                    agent, rather than a rigid pipeline.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            He calls this whole phenomenon "eval calcification": if
+                            our evals stay stuck on a fixed dataset and a fixed
+                            process, while actual agent and user behavior become
+                            faster-moving and more variable, eval itself will
+                            calcify — falling further and further behind reality.
+                            [12:12–12:27]
+                        </p>
+                        <p>
+                            As a vision, he cites an idea similar to Karpathy's on
+                            auto-research/auto-optimization: you only need to define
+                            the goal and the reward signal, and the system explores
+                            the optimal configuration in parameter space on its own.
+                            [12:31–12:59] For AI applications, eval is no longer a
+                            "dataset starting point" — it's the "end state I want to
+                            reach" — such as user satisfaction, error risk, or
+                            stylistic consistency — and then you let the machine
+                            continuously tune parameters and self-correct around
+                            that end state. [13:11–13:21]
+                        </p>
+                        <p>
+                            Finally, he closes with an 80/20 metaphor: 80% of
+                            behavior can be covered by fairly static, clearly
+                            defined intent descriptions and test coverage, but what
+                            will actually wreck your business is that ever-shifting
+                            20%: the weird questions, the unexpected usage patterns,
+                            the edge cases. [13:32–13:46] The key is to use an agent
+                            to manage that 20%, continuously observing and adapting,
+                            and to make eval itself a living agent — one that
+                            updates its tests based on traces and self-adjusts based
+                            on telemetry, rather than a fixed, unchanging benchmark
+                            package. [13:48–14:06]
+                        </p>
+                        <p>
+                            Overall, the core thesis of this talk is: in the era of
+                            agentic, intent-driven AI systems, eval should be
+                            designed as "software/an agent that grows and
+                            self-optimizes alongside the system," not a static
+                            question bank.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=4VhbYlfC7Gs" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

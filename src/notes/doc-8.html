@@ -1,0 +1,1122 @@
+<div class="lightbox" id="doc-8" role="dialog" aria-modal="true" aria-label="Agent Optimization with Pydantic AI: GEPA, Evals, Feedback Loops">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Agent Optimization with Pydantic AI: GEPA, Evals, Feedback Loops
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        使用 Pydantic AI 優化 Agent：GEPA、評測與回饋迴路實戰
+                    </small>
+                </h3>
+                <p class="lb-sc">Samuel Colvin, Pydantic</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片展示了如何結合 Pydantic AI、Logfire 與 GEPA（Jepa），實現一個「從實際生產環境到持續優化」的 AI Agent 工作流，並實際示範評測（Eval）、Prompt 優化以及託管變數（Managed Variables）。
+                </p>
+                <p><strong>1. Pydantic AI + Logfire 生態系簡介</strong></p>
+                <p>
+                    Samuel Colvin 首先介紹了 Pydantic 目前的三大產品：<br />
+                    Pydantic 資料驗證庫、Pydantic AI（Agent 框架）以及 Logfire（基於 OpenTelemetry 建構的可觀測性平台）。他指出他不認為「AI 可觀測性」應該成為一個獨立的類別——它更像是通用可觀測性的功能之一——因此 Logfire 同時支援日誌、指標與追蹤，並進一步擴展出「AI 專屬」功能，如評測與託管變數。
+                </p>
+                <p><strong>2. GEPA (Jepa) 如何進行 Prompt 優化</strong></p>
+                <p>
+                    接著他介紹了 GEPA / Jepa：<br />
+                    它是一個基於「遺傳演算法（Genetic Algorithms） + 柏拉圖前沿（Pareto Frontier）」的優化庫，用於優化「單一字串」——該字串可以是簡單的 Prompt，也可以是包含模型、工具、參數等的 JSON 結構。其工作流程大致如下：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            從一批候選 Prompt 中，找出在多個指標上表現最佳的群組（柏拉圖前沿）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將這些優秀的候選 Prompt 進行「雜交（Breed）」以產生下一代（混合其內容並引入一些突變）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            重複進行評估 → 保留優秀的 → 產生新的候選 Prompt，逐步向更好的 Prompt 逼近。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    在這裡，他使用 Pydantic AI Agent 作為「提案 Agent（Proposal Agent）」，讓它為 Jepa 產生新的系統 Prompt——實現「用 Agent 來優化 Agent」的效果。
+                </p>
+                <p><strong>3. 實戰案例：使用維基百科分析英國國會議員的政治世家背景</strong></p>
+                <p>
+                    演練的任務是：<br />
+                    從每位英國國會議員（MP）的維基百科頁面中，提取「哪些直系親屬或祖先也是政治人物」，進而計算出有多少比例的議員來自「政治世家」。
+                </p>
+                <p>處理管線（Pipeline）大致如下：</p>
+                <ol>
+                    <li>
+                        <p>
+                            預先抓取每位議員的維基百科 HTML 並存為本機檔案。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            使用 BeautifulSoup 將 HTML 轉換為純文字。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            定義 Pydantic Schema：包含議員、親屬關係（姓名、職稱、關係類型，如父母、祖父母、配偶等）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            使用 Pydantic AI 建立結構化輸出 Agent，使其輸出 `list[PoliticalRelation]`。
+                        </p>
+                    </li>
+                    <li>
+                        <p>實務上的難題：</p>
+                    </li>
+                </ol>
+                <p>
+                    ▫ LLM 很難嚴格遵守「只計算祖先——不計算配偶/子女/手足」的規則。
+                </p>
+                <p>
+                    ▫ 容易混淆「政治人物」與「其他公眾人物」。
+                </p>
+                <p>
+                    ▫ Samuel 最終的實用解決方案：先讓模型返回所有親屬關係，事後再用程式碼過濾掉同輩與晚輩。
+                </p>
+                <p>
+                    這個案例隨後成為評測與 GEPA 優化的實驗場。
+                </p>
+                <p><strong>4. 建立黃金資料集與評測工作流</strong></p>
+                <p>
+                    為了評估 Agent 的好壞，他準備了一個「黃金親屬關係（Golden Relations）」JSON：<br />
+                    標記了每位議員「正確的政治親屬清單」。此黃金資料本身是使用強大模型（Opus 4.6）搭配類似管線產生，並經過大量人工抽樣修正。
+                </p>
+                <p>在程式碼結構方面：</p>
+                <ul>
+                    <li>
+                        <p>
+                            使用 `load_dataset` 函數讀取議員、HTML 與黃金親屬關係，組裝成評測資料集。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            自訂評測器（Evaluator）將「模型輸出」與「黃金答案」進行比較，計算出：
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 完全正確或部分正確的準確度分數（例如 0.9）。
+                </p>
+                <p>▫ 任何你想要的斷言/指標。</p>
+                <ul>
+                    <li>
+                        接著，Pydantic AI 的評測介面運行 `dataset.evaluate(agent_function, ...)` 並將結果發送至 Logfire。
+                    </li>
+                </ul>
+                <p>他展示了兩種 Prompt：</p>
+                <ol>
+                    <li>
+                        <p>
+                            極簡的一行指令（基準 Prompt）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            較長且更專業的專家 Prompt，明確列出規則。
+                        </p>
+                    </li>
+                </ol>
+                <p>測試結果（在約 65 個案例的測試子集上）：</p>
+                <ul>
+                    <li>
+                        <p>簡單 Prompt 獲得約 0.85 的準確度。</p>
+                    </li>
+                    <li>
+                        <p>專家 Prompt 獲得約 0.92 的準確度。</p>
+                    </li>
+                </ul>
+                <p>在 Logfire 中，你可以：</p>
+                <ul>
+                    <li>
+                        <p>
+                            查看每個案例的輸入、輸出、黃金答案與分數。
+                        </p>
+                    </li>
+                    <li>
+                        <p>查看聚合指標統計。</p>
+                    </li>
+                    <li>
+                        <p>
+                            比較兩次實驗的差異，並觀察錯誤案例（如誤算配偶，或將公眾人物誤判為政治人物）。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>5. 使用 GEPA / Jepa 進行自動化 Prompt 優化</strong></p>
+                <p>
+                    接下來是重頭戲：將評測管線與 Jepa 串接，使其自動疊代系統 Prompt。
+                </p>
+                <p>為此他建構了一個「適配器（Adapter）」：</p>
+                <ul>
+                    <li>
+                        Jepa 要求你提供適配器，告知系統：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 如何產生新候選者（建立提案 Agent）。
+                </p>
+                <p>▫ 如何評估候選者（evaluate）。
+                </p>
+                <ul>
+                    <li>
+                        在適配器中，Samuel 使用 Pydantic AI 建立了一個提案 Agent：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 其系統 Prompt 大致為：「你是一位專家級 Prompt 工程師；根據這些評測結果，重寫一個更好的系統 Prompt。」
+                </p>
+                <p>
+                    ▫ 每當 Jepa 需要新的候選 Prompt，就會呼叫此 Agent。
+                </p>
+                <ul>
+                    <li>在 `evaluate()` 中：</li>
+                </ul>
+                <p>
+                    ▫ 使用之前的資料集與自訂評測器執行一次評測。
+                </p>
+                <p>
+                    ▫ 返回一個包含該候選者分數的 `EvaluationBatch`（分數可以是多維度的，如準確度、成本、延遲等）。
+                </p>
+                <p>
+                    他實際運行了一個範例，設定如 `max_calls=400` 的參數：
+                </p>
+                <ul>
+                    <li>Jepa 反覆執行：</li>
+                </ul>
+                <p>▫ 使用提案 Agent 產生新 Prompt。</p>
+                <p>▫ 運行評測並產生分數。</p>
+                <p>
+                    ▫ 使用柏拉圖前沿邏輯決定哪些 Prompt 值得保留/雜交。
+                </p>
+                <ul>
+                    <li>結果：</li>
+                </ul>
+                <p>
+                    ▫ 它最終找到了一個最佳 Prompt，準確度高達 96.7%——顯著高於人工撰寫的專家 Prompt（0.92）。
+                </p>
+                <p>
+                    ▫ 缺點是 Prompt 會變得更長且更囉唆（例如為了避免包含錯誤的關係類型而反覆強調規則）。
+                </p>
+                <p>他也提到了一些實務觀點：</p>
+                <ul>
+                    <li>
+                        這種方法非常適合「讓更便宜、更快的模型去執行以前需要頂尖模型的工作」——例如 Shopify 的案例：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 最初他們將整個網站丟給 GPT-5 來判斷欺詐/稅務類別；
+                </p>
+                <p>
+                    ▫ 後來改為「小型模型 + Agent + Jepa 優化的 Prompt」，將成本從每年約 500 萬美元降至 6-7 萬美元，且品質反而提升。
+                </p>
+                <ul>
+                    <li>
+                        如果你的任務非常開放（如通用程式開發 Agent），你需要足夠多樣的評測案例才有用——否則很容易「過度擬合（Overfitting）到評測集中的少數路徑」。
+                    </li>
+                </ul>
+                <p><strong>6. 評測的難點與關鍵問答探討</strong></p>
+                <p>論壇中段的問答提出了一些重要觀點：</p>
+                <ul>
+                    <li>如果沒有黃金資料集怎麼辦？</li>
+                </ul>
+                <p>
+                    ▫ 可以將「部分人工標記」與「程式化可驗證條件」相結合（例如程式碼是否能執行、是否引用了不存在的庫）。
+                </p>
+                <p>
+                    ▫ 或使用 LLM 作為裁判（LLM-as-a-judge），但他更傾向於使用確定性評測器。
+                </p>
+                <ul>
+                    <li>變異數（Variance）問題：</li>
+                </ul>
+                <p>
+                    ▫ 如果每個案例只運行一次，模型的隨機性會導致分數劇烈波動。
+                </p>
+                <p>
+                    ▫ 在嚴肅場景（如避險基金）中，你可能會將每個案例運行多次，每晚在評測上花費數萬美元。
+                </p>
+                <p>
+                    ▫ 在 Jepa 適配器中，你可以定義自訂分數——包括準確度、變異數等，將其轉化為多目標優化。
+                </p>
+                <ul>
+                    <li>系統性錯誤：</li>
+                </ul>
+                <p>
+                    ▫ 如果訓練/驗證資料不夠大或分布傾斜，很容易過度優化或錯誤懲罰某些關係類型（如叔伯姑姨）。
+                </p>
+                <p>
+                    ▫ 嚴格來說，你需要將更多資料拆分為獨立的訓練集與驗證集，以避免過度擬合。
+                </p>
+                <ul>
+                    <li>Prompt 與模型耦合：</li>
+                </ul>
+                <p>
+                    ▫ 為某個模型優化的 Prompt，在切換模型時幾乎必須重新優化。
+                </p>
+                <p>
+                    ▫ 這也是為什麼許多團隊最終選擇「只寫一個過得去的 Prompt 並靠感覺微調」，因為模型更新得太快了。
+                </p>
+                <p>
+                    ▫ 但在流量巨大或潛在成本節省極高（如金融、風控、大規模分類）的場景中，投入此類優化仍然非常值得。
+                </p>
+                <ul>
+                    <li>與微調（Fine-tuning）的關係：</li>
+                </ul>
+                <p>
+                    ▫ Prompt/Agent 優化與微調是兩種競爭手段。
+                </p>
+                <p>
+                    ▫ 在大多數情況下，微調成本太高，且容易被下一代模型淘汰，因此官方常認為不值得。
+                </p>
+                <p>
+                    ▫ 但對於在規模上持續運行相同任務的企業，微調仍然可行；而像 Jepa 這樣的方法是更輕量級的選擇，可在模型更新時重新運行。
+                </p>
+                <p><strong>7. 託管變數：無需重新部署即可調整 Prompt / 模型</strong></p>
+                <p>後半段轉向 Logfire 的託管變數，目標是：</p>
+                <ul>
+                    <li>
+                        <p>
+                            將「Prompt、模型選擇、溫度（Temperature）等」設定提取到一個型別安全的 Pydantic 模型中。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在程式碼中使用此託管變數，而不是在程式中寫死 Prompt 和模型。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將此變數的值儲存在 Logfire 內部，以便直接透過網頁 GUI 進行修改與 A/B 測試，而無需重新部署服務。
+                        </p>
+                    </li>
+                </ul>
+                <p>他演示了一個簡單的 FastAPI 網站：</p>
+                <ul>
+                    <li>
+                        <p>
+                            前端是一個讓使用者輸入「選區或問題」的表單。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Agent 後端有一個工具可以 Grep 議員的 HTML 資料夾以找到相關議員，進而回答「該地區的議員是誰」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            託管變數（如 `MPSearchConfig`）是一個 Pydantic 模型，包含：
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 說明（系統 Prompt 片段，如「請用英文回答」），
+                </p>
+                <p>▫ 模型名稱，</p>
+                <p>▫ `max_tokens` 欄位等。</p>
+                <p>他展示了幾項能力：</p>
+                <ol>
+                    <li>
+                        <p>
+                            在 Logfire 儀表板中，他將 instructions 從「正常回答」改為「請用法文回答」，隨即看到前端回覆切換為法文；接著改為德文，也是即時生效。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            僅透過修改變數的 `model` 欄位，將模型從 Anthropic 切換到 GPT-4.1。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            託管變數具備流量分流/定向機制，可以設定如：
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    ▫ 50% 流量去「最新版本」，50% 去「舊版本」，以實作 A/B 測試。
+                </p>
+                <p>
+                    ▫ 這是建構在 OpenFeature 標準之上，原則上是相容的。
+                </p>
+                <p>
+                    進一步地，他將先前透過 Jepa 找到的「最佳 Prompt」貼到新的託管變數中，並將網頁 Agent 的工具改為使用此變數的說明——這意味著他可以：
+                </p>
+                <ul>
+                    <li>
+                        <p>使用評測 + Jepa 訓練出好的 Prompt；</p>
+                    </li>
+                    <li>
+                        <p>
+                            然後直接將此 Prompt 部署到線上的 Agent 中，而不需要重啟服務。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>8. 處理使用者回饋與隱私</strong></p>
+                <p>最後一部分涵蓋兩個主題：</p>
+                <ol>
+                    <li>
+                        使用者回饋（Feedback Loops）：
+                    </li>
+                </ol>
+                <p>
+                    ▫ 傳統的點讚/點踩幾乎沒有人會去點，信號非常稀疏。
+                </p>
+                <p>▫ 更好的方法是使用「隱性回饋（Implicit Feedback）」：</p>
+                <p>
+                    ⁃ 如果使用者隨後立即說「不，我的意思是...」，可視為負面範例。
+                </p>
+                <p>
+                    ⁃ 如果使用者說「謝謝」或直接離開，可視為成功的輪次。
+                </p>
+                <p>
+                    ▫ 這些隱性信號可以累積成評測資料，用於更新 Prompt/Agent。
+                </p>
+                <ol start="2">
+                    <li>敏感資料與 Logfire：</li>
+                </ol>
+                <p>
+                    ▫ 如果資料高度機密（醫療、法律等），你可以：
+                </p>
+                <p>
+                    ⁃ 避免在送達 Logfire 前記錄原始 Prompt/Response，僅保留「分類結果」或「好/壞」訊號。
+                </p>
+                <p>
+                    ⁃ 或在自己的 VPC 內私有化部署 Logfire，將所有資料保留在內部網絡中。
+                </p>
+                <p>
+                    ▫ 大型法律 AI 公司的常見做法：僅返回「分類結果」或分數，絕不返回包含原始內容的文字。
+                </p>
+                <p><strong>9. 總結：從實際生產環境到持續優化的完整實踐路徑</strong></p>
+                <p>影片實際演練了這條完整路徑：</p>
+                <ol>
+                    <li>
+                        <p>
+                            撰寫 Pydantic AI Agent 來解決具體任務（提取政治親屬關係）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            準備黃金資料集，實作確定性評測器，並執行評測。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            撰寫第二版 Prompt，並使用評測指標進行客觀比較。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將評測管線與 GEPA / Jepa 串接，讓提案 Agent 自動產生新 Prompt，並利用柏拉圖前沿進行疊代。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將產生的最佳 Prompt 儲存為 Logfire 託管變數。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在實際服務（FastAPI 網頁應用程式）中使用此變數來驅動 Agent 的行為，透過 GUI 進行熱更新與 A/B 測試。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            思考如何從真實使用者行為建立回饋迴路，進一步朝「自動優化到實際生產環境」邁進。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    總體觀點：部署 Agent 只是開始——真正的價值來自於擁有評測、回饋與可觀測性，讓你能夠持續迭代 Prompt、模型和配置，將一個仍然「靠感覺微調」的系統轉變為可以工程化與優化的產品流程。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>用 AI 優化 AI：Prompt 優化的工程化轉型</strong>：傳統的 Prompt 調整高度依賴工程師的「感覺」與手動修改。Samuel 展示了利用 GEPA/Jepa 的遺傳演算法，配合一個專職 Proposal 的 Agent，在「柏拉圖前沿（Pareto Frontier）」上進行 Prompt 的雜交與突變。最終自動尋找到的 Prompt 準確度（96.7%）顯著超越了人類手寫的專家 Prompt（92%），實現了 Prompt Engineering 的自動化與科學化。</li>
+                    <li><strong>託管變數（Managed Variables）實現無痛熱部署與 A/B 測試</strong>：傳統上，修改 Prompt 或切換模型需要重新打包並部署服務。Pydantic AI 與 Logfire 透過將 Prompt 和模型配置抽離為託管變數，讓運維人員可以直接在 Logfire 的 Web GUI 上熱更新 Prompt、即時切換後端模型（如從 Anthropic 到 GPT），甚至基於 OpenFeature 標準進行 50/50 流量分流 A/B 測試，極大地提升了線上疊代效率。</li>
+                    <li><strong>小型模型 + 基因優化 Prompt 的成本顛覆效應</strong>：許多企業盲目追求使用最頂尖的模型（如 GPT-5），導致推論成本高昂。Samuel 引用 Shopify 的真實案例，證明透過「更小、更便宜的模型 + Pydantic AI + Jepa 優化的 Prompt」，能將年推論成本從 500 萬美元降至 6 萬美元，且由於 Prompt 規則被基因演算法極致優化，其回答品質與準確度反而超越了直接使用頂尖模型。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>在您的 AI 產品中，使用者點擊「讚/踩」的比例是否也面臨極度稀疏的困境？</strong> 您的團隊該如何設計「隱性回饋（Implicit Feedback）」機制（如使用者跟進修正的對話、複製答案的動作）來自動蒐集負面與正面樣本？</li>
+                    <li><strong>當為 Claude 優化的 Prompt 在切換到 GPT 時需要重寫（Prompt-model coupling），您會如何利用 Jepa 建立自動化的「跨模型適配管道」？</strong> 如何衡量重新跑一次 GEPA 優化所花費的 Token 成本與長期節省的推論成本？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "ProdEnv [實際生產環境 (Production)]"
+                                App["FastAPI Web App"]
+                                Agent["Pydantic AI Agent"]
+                                Logfire["Logfire Observability<br>(日誌、指標與追蹤)"]
+                                
+                                App -->|執行與互動| Agent
+                                Agent -->|匯出 OpenTelemetry| Logfire
+                            end
+
+                            subgraph "EvalOpt [評測與優化迴路 (Eval & Optimization Loop)]"
+                                Golden["Golden Dataset (黃金資料集)"]
+                                Eval["Deterministic Evaluator (確定性評測)"]
+                                Jepa["Jepa 優化器 (GEPA)<br>(遺傳演算法 / 柏拉圖前沿)"]
+                                Proposer["Proposer Agent<br>(GPT/Claude 專家 Prompt 生成)"]
+                                
+                                Logfire -->|收集隱性回饋/案例| Golden
+                                Golden --> Eval
+                                Eval -->|精確度分數| Jepa
+                                Jepa -->|評測回饋| Proposer
+                                Proposer -->|突變/雜交新 Prompt| Jepa
+                                Jepa -->|找到最優解 96.7%| Variable["Logfire Managed Variables<br>(託管變數)"]
+                            end
+                            
+                            Variable -->|無需重啟服務 / A/B 測試分流| Agent
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A loop diagram showcasing Pydantic AI and Logfire's continuous optimization pipeline. It shows the production environment (FastAPI, Pydantic AI Agent, Logfire Observability) feeding implicit user feedback into a Golden Dataset. The dataset is used by a Deterministic Evaluator to score prompts for Jepa (GEPA), which uses genetic algorithms and a Proposer Agent to optimize the prompt. The optimized prompt is pushed as a Logfire Managed Variable back to the Agent with hot reload.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video shows how to use Pydantic AI, Logfire, and
+                            GEPA (Logfire's name for Jepa) to implement an AI agent workflow that runs
+                            "from production to continuous optimization," including
+                            a hands-on demo of evals, prompt optimization, and
+                            managed variables.
+                        </p>
+                        <p>
+                            1. Introduction to the Pydantic AI + Logfire ecosystem
+                        </p>
+                        <p>
+                            Samuel Colvin starts by explaining Pydantic's three
+                            current products:<br />
+                            the Pydantic data-validation library, Pydantic AI (an
+                            agent framework), and Logfire (an observability platform
+                            built on OpenTelemetry). He notes that he doesn't really
+                            believe "AI observability" deserves to be its own
+                            category — it's more like a feature of general
+                            observability — so Logfire supports logs, metrics, and
+                            traces together, and also extends into "AI-specific"
+                            features like evals and managed variables.
+                        </p>
+                        <p>2. How GEPA (Jepa) does prompt optimization</p>
+                        <p>
+                            Next he introduces GEPA / Jepa:<br />
+                            it's an optimization library built on "genetic
+                            algorithms + a Pareto frontier," used to optimize "a
+                            single string" — which can be a simple prompt or a JSON
+                            structure (containing the model, tools, parameters,
+                            etc.). Roughly, the process works like this:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    From a batch of candidate prompts, find the
+                                    group that performs best across multiple metrics
+                                    (the Pareto frontier).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    "Breed" these good candidates together to
+                                    produce the next generation (mixing parts of
+                                    their content, introducing some mutation).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Repeatedly evaluate → keep the good ones →
+                                    generate new candidates, gradually climbing
+                                    toward a better prompt.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Here he uses a Pydantic AI agent as the "proposal
+                            agent," having it generate new system prompts for Jepa —
+                            achieving the effect of "using an agent to optimize an
+                            agent."
+                        </p>
+                        <p>
+                            3. Example: using Wikipedia to analyze the political
+                            dynasties of UK MPs
+                        </p>
+                        <p>
+                            The example task is:<br />
+                            from each UK MP's Wikipedia page, extract "which direct
+                            relatives or ancestors were also politicians," then work
+                            out the proportion who come from a "political family
+                            background."
+                        </p>
+                        <p>The pipeline roughly works like this:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Pre-fetch every MP's Wikipedia HTML and save it
+                                    as local files.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Use BeautifulSoup to convert the HTML to plain
+                                    text.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Define a Pydantic schema: MP, Relation (name,
+                                    role, relation-type, e.g. parent, grandparent,
+                                    spouse...).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Build a structured-output agent with Pydantic AI
+                                    and have it output a "list[PoliticalRelation]".
+                                </p>
+                            </li>
+                            <li>
+                                <p>Practical difficulties:</p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ It's hard for an LLM to strictly follow a rule like
+                            "only count ancestors — not spouse/child/sibling."
+                        </p>
+                        <p>
+                            ▫ It also confuses "politicians" with "other public
+                            figures."
+                        </p>
+                        <p>
+                            ▫ Samuel's eventual pragmatic solution: let the model
+                            return all relations first, then use code afterward to
+                            filter out peers and descendants.
+                        </p>
+                        <p>
+                            This example then becomes the playground for the evals
+                            and GEPA optimization that follow.
+                        </p>
+                        <p>4. Building a golden dataset and an evals workflow</p>
+                        <p>
+                            To evaluate how good the agent is, he prepared a "golden
+                            relations" JSON:<br />
+                            for each MP, marking the "correct list of political
+                            relations." This golden data was itself produced using a
+                            strong model (Opus 4.6) plus a similar pipeline, then
+                            heavily corrected through manual spot checks.
+                        </p>
+                        <p>In terms of code structure:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    There's a ‎⁠load_dataset⁠ function that reads
+                                    the MPs, HTML, and golden relations, assembling
+                                    them into an eval dataset.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A custom evaluator compares the "model output"
+                                    against the "golden answers" to compute:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ An accuracy score for fully correct or partially
+                            correct answers (e.g. 0.9).
+                        </p>
+                        <p>▫ Whatever other metrics/assertions you want.</p>
+                        <ul>
+                            <li>
+                                Then Pydantic AI's eval interface runs
+                                dataset.evaluate(agent_function, …) and sends the
+                                results to Logfire.
+                            </li>
+                        </ul>
+                        <p>He demonstrates two prompts:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    A very short one-line instruction (the baseline
+                                    prompt).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A longer, more professional expert prompt that
+                                    explicitly spells out the rules.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>Test results (on a test subset of about 65 cases):</p>
+                        <ul>
+                            <li>
+                                <p>The simple prompt gets about 0.85 accuracy.</p>
+                            </li>
+                            <li>
+                                <p>The expert prompt gets about 0.92.</p>
+                            </li>
+                        </ul>
+                        <p>Inside Logfire you can:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    See the input, output, golden answer, and score
+                                    for each case.
+                                </p>
+                            </li>
+                            <li>
+                                <p>See aggregate metric statistics.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Compare the differences between two experiments
+                                    and observe error cases (e.g. wrongly counting a
+                                    spouse, or mistaking a public figure for a
+                                    politician).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>5. Automated prompt optimization with GEPA / Jepa</p>
+                        <p>
+                            Then comes the main event: hooking the eval pipeline up
+                            to Jepa so it automatically iterates the system prompt.
+                        </p>
+                        <p>To implement this, he built an "adapter":</p>
+                        <ul>
+                            <li>
+                                Jepa requires you to provide an adapter that tells
+                                it:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ How to generate new candidates (build a proposer
+                            agent).
+                        </p>
+                        <p>▫ How to evaluate candidates (evaluate).</p>
+                        <ul>
+                            <li>
+                                Inside the adapter, Samuel built a proposer agent
+                                using Pydantic AI:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Its system prompt is something like "you are an expert
+                            prompt engineer; based on these eval results, rewrite a
+                            better system prompt."
+                        </p>
+                        <p>
+                            ▫ Every time Jepa needs a new candidate, it calls this
+                            agent.
+                        </p>
+                        <ul>
+                            <li>Inside evaluate():</li>
+                        </ul>
+                        <p>
+                            ▫ Run an eval once using the dataset and custom
+                            evaluator from before.
+                        </p>
+                        <p>
+                            ▫ Return an EvaluationBatch containing this candidate's
+                            scores (which can be multi-dimensional, e.g. accuracy,
+                            cost, latency…).
+                        </p>
+                        <p>
+                            He then actually ran an example, setting parameters like
+                            max_calls=400:
+                        </p>
+                        <ul>
+                            <li>Jepa repeatedly:</li>
+                        </ul>
+                        <p>▫ Uses the proposer agent to generate a new prompt.</p>
+                        <p>▫ Runs the eval and produces scores.</p>
+                        <p>
+                            ▫ Uses Pareto frontier logic to decide which prompts are
+                            worth keeping/mixing.
+                        </p>
+                        <ul>
+                            <li>Result:</li>
+                        </ul>
+                        <p>
+                            ▫ It eventually found an optimal prompt with about 96.7%
+                            accuracy — a good deal higher than the hand-written
+                            expert prompt.
+                        </p>
+                        <p>
+                            ▫ The downside is that the prompt becomes longer and
+                            more verbose (e.g. repeating a bunch of rules over and
+                            over to avoid including the wrong relation type).
+                        </p>
+                        <p>He also touched on some practical points:</p>
+                        <ul>
+                            <li>
+                                This kind of approach is a great fit for "letting a
+                                cheaper, faster model do work that used to require a
+                                SOTA model" — take Shopify's example:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Originally they fed an entire site to GPT-5 to judge
+                            fraud/tax categories;
+                        </p>
+                        <p>
+                            ▫ Later they switched to: a smaller model + agent + a
+                            Jepa-optimized prompt, dropping the cost from roughly 5
+                            million a year to 60-70K, while quality actually
+                            improved.
+                        </p>
+                        <ul>
+                            <li>
+                                If your task is very open-ended (e.g. a
+                                general-purpose coding agent), you need enough
+                                diverse eval cases for this to be meaningful —
+                                otherwise it's easy to "overfit onto a handful of
+                                paths in the eval set."
+                            </li>
+                        </ul>
+                        <p>
+                            6. Difficulties with evals, and key Q&amp;A discussion
+                            points
+                        </p>
+                        <p>The mid-session Q&amp;A raised some important points:</p>
+                        <ul>
+                            <li>What if you don't have a golden set?</li>
+                        </ul>
+                        <p>
+                            ▫ You can combine "partial manual labeling" with
+                            "programmatically verifiable conditions" (e.g. whether
+                            the code runs, whether it uses a library that doesn't
+                            exist).
+                        </p>
+                        <p>
+                            ▫ Or use LLM-as-a-judge, though he prefers a
+                            deterministic evaluator.
+                        </p>
+                        <ul>
+                            <li>The variance problem:</li>
+                        </ul>
+                        <p>
+                            ▫ If each case only runs once, the model's randomness
+                            will cause big swings.
+                        </p>
+                        <p>
+                            ▫ In serious scenarios (e.g. a hedge fund), you might
+                            run each case many times and spend tens of thousands of
+                            dollars on nightly evals.
+                        </p>
+                        <p>
+                            ▫ Inside the Jepa adapter you can define custom scores —
+                            including accuracy, variance, and so on — turning it
+                            into multi-objective optimization.
+                        </p>
+                        <ul>
+                            <li>Systematic errors:</li>
+                        </ul>
+                        <p>
+                            ▫ If the training/validation data isn't large enough or
+                            its distribution is skewed, it's easy to over-optimize —
+                            or wrongly penalize — some relation type (like
+                            uncle/aunt).
+                        </p>
+                        <p>
+                            ▫ Strictly speaking, you need more data split into
+                            separate train/validation sets to avoid overfitting.
+                        </p>
+                        <ul>
+                            <li>Prompt-model coupling:</li>
+                        </ul>
+                        <p>
+                            ▫ A prompt optimized for one model has to be
+                            re-optimized almost from scratch when you switch models.
+                        </p>
+                        <p>
+                            ▫ This is also why a lot of teams end up "just writing
+                            one decent prompt and tuning it by feel," since models
+                            get updated so often.
+                        </p>
+                        <p>
+                            ▫ But in scenarios with huge volume or a large potential
+                            cost saving (e.g. finance, risk control, large-scale
+                            classification), investing in this kind of optimization
+                            is still very worthwhile.
+                        </p>
+                        <ul>
+                            <li>Relationship to fine-tuning:</li>
+                        </ul>
+                        <p>
+                            ▫ Prompt/agent optimization vs. fine-tuning are two
+                            competing approaches.
+                        </p>
+                        <p>
+                            ▫ In most cases fine-tuning is too expensive and gets
+                            overtaken by the next generation of models, so the
+                            official line is often "it's not worth it."
+                        </p>
+                        <p>
+                            ▫ But for companies continuously running the same task
+                            at scale, fine-tuning can still make sense; an approach
+                            like Jepa is a lighter-weight option that can be rerun
+                            as models get updated.
+                        </p>
+                        <p>
+                            7. Managed Variables: adjusting prompts/models without
+                            redeploying
+                        </p>
+                        <p>
+                            The second half turns to Logfire's managed variables,
+                            with the goal of:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Extracting settings like "prompt, model choice,
+                                    temperature, etc." into a type-safe Pydantic
+                                    model.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Using this managed variable in code, instead of
+                                    hard-coding the prompt and model into the
+                                    program.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Storing this variable's value inside Logfire
+                                    itself, so it can be edited directly through an
+                                    online GUI and used for A/B testing, without
+                                    redeploying the service.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>He demonstrates a simple FastAPI site:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The front end is a form that lets the user enter
+                                    a "constituency or question."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The agent backend has a tool that can grep the
+                                    MPs HTML folder to find the relevant MP, then
+                                    answer "who is the MP for this area."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The managed variable (e.g. ‎⁠MPSearchConfig⁠) is
+                                    a Pydantic model containing:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ instructions (a system-prompt fragment, like "please
+                            answer in English"),
+                        </p>
+                        <p>▫ the model name,</p>
+                        <p>▫ a max_tokens field, and so on.</p>
+                        <p>He demonstrates a few capabilities:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    In the Logfire dashboard, he changes the
+                                    instructions from "answer normally" to "please
+                                    answer in French," and immediately sees the
+                                    front end's reply switch to French; he then
+                                    changes it to German, which also kicks in right
+                                    away.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Switching the model from Anthropic to GPT-4.1,
+                                    just by changing the variable's ‎⁠model⁠ field.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Managed variables have a
+                                    targeting/traffic-splitting mechanism that lets
+                                    you set things like:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ For example, 50% of traffic goes to the "latest
+                            version" and 50% to the "old version," implementing an
+                            A/B test.
+                        </p>
+                        <p>
+                            ▫ This is implemented on top of the OpenFeature
+                            standard, so in principle it's interoperable.
+                        </p>
+                        <p>
+                            Going further, he pastes the "best prompt" he found
+                            earlier via Jepa into a new managed variable, and
+                            changes the web agent's tool to use this variable's
+                            instructions instead — which means he can:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Train a good prompt using evals + Jepa;</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Then deploy this prompt live to the actual
+                                    agent, without restarting the service.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>8. Handling user feedback and privacy</p>
+                        <p>The final section covers two topics:</p>
+                        <ol>
+                            <li>
+                                User feedback (feedback loops):
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Traditional thumbs up/thumbs down get almost no clicks
+                            — the signal is sparse.
+                        </p>
+                        <p>▫ A better approach is to use "implicit feedback":</p>
+                        <p>
+                            ⁃ If the user immediately follows up with "no, I
+                            meant...," that can be treated as a negative example.
+                        </p>
+                        <p>
+                            ⁃ If the user says "thanks" or just leaves, that can be
+                            treated as a successful turn.
+                        </p>
+                        <p>
+                            ▫ These implicit signals can accumulate into eval data,
+                            used to update the prompt/agent.
+                        </p>
+                        <ol start="2">
+                            <li>Sensitive data and Logfire:</li>
+                        </ol>
+                        <p>
+                            ▫ If the data is highly confidential (medical, legal,
+                            etc.), you can:
+                        </p>
+                        <p>
+                            ⁃ Avoid logging the raw prompt/response before it
+                            reaches Logfire, keeping only a "classification result"
+                            or a "good/bad" signal.
+                        </p>
+                        <p>
+                            ⁃ Or use a self-hosted Logfire inside your own VPC,
+                            keeping all data on your internal network.
+                        </p>
+                        <p>
+                            ▫ A common approach at large legal-AI companies: only
+                            return a "classification result" or score, never any
+                            text containing the original content.
+                        </p>
+                        <p>
+                            9. Summary: the full practical path "from production to
+                            continuous optimization"
+                        </p>
+                        <p>The video actually walks through this entire path:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Write a Pydantic AI agent to solve a concrete
+                                    task (extracting political relations).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Prepare a golden dataset, implement a
+                                    deterministic evaluator, and run evals.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Write a second version of the prompt and
+                                    objectively compare it using eval metrics.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Hook the eval pipeline up to GEPA / Jepa,
+                                    letting a proposer agent automatically generate
+                                    new prompts and iterate using the Pareto
+                                    frontier.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Save the resulting best prompt as a Logfire
+                                    managed variable.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Use this variable to drive the agent's behavior
+                                    in the actual service (a FastAPI web app), with
+                                    hot updates and A/B testing done through the
+                                    GUI.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Think about how to build a feedback loop from
+                                    real user behavior, moving further toward
+                                    "automatically optimizing all the way to
+                                    production."
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Overall, this talk is making the point that deploying an
+                            agent is only the beginning — the real value comes from
+                            having evals, feedback, and observability, letting you
+                            keep iterating on the prompt, model, and configuration,
+                            turning a system that's still "tuned by feel" into a
+                            product process that can be engineered and optimized.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=A48uhxfxbsM" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

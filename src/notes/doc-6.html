@@ -1,0 +1,416 @@
+<div class="lightbox" id="doc-6" role="dialog" aria-modal="true" aria-label="AI: too good to be true, too bad to be useful">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    AI: too good to be true, too bad to be useful
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        AI 悖論：看似無所不能，為何在實際生產環境中難以落地？
+                    </small>
+                </h3>
+                <p class="lb-sc">Diogo (formerly OpenAI), TypeSafe AI</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本場演講探討了為什麼當前的 LLM/AI 產品會在「看似無所不能、令人驚艷」與「在實際場景中並非那麼實用」之間，產生如此巨大的落差。
+                </p>
+                <p>
+                    講者 Diogo（前 OpenAI 成員，ChatGPT 與 RLHF 的共同作者）結合他在 OpenAI 的背景，指出了一個核心悖論：在各種基準測試中，模型能力持續攀升，呈現指數型成長；然而，社會在實際的經濟生產力或廣泛的自動化上，卻幾乎沒有看到對應的革命性改變。他的核心提問是：「如果模型真的這麼強，那這場經濟革命跑去哪裡了？」
+                </p>
+                <p>
+                    他的答案是：當前幾乎所有的主流 LLM 都被優化於「輔助人類」，而非「自動化」。換句話說，它們被訓練來產生「人類看起來順眼、聽起來連貫且顯得聰明」的文字串，而不是在真實世界中可靠、可預測地把事情做對。因此：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            在「人類在一旁監督使用」的場景（如寫作輔助、客服草稿撰寫、程式碼建議、人類會審查的決策解釋）中，LLM 顯得極其有用，甚至展現出超乎常人的能力。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            一當你需要模型「自行決策、自行採取行動並承擔風險」時——例如：完全自動化的客服工作流、處理資金流轉、完全自動駕駛，或不經任何人審查直接將程式碼部署到 Production 環境——其可靠性就會大幅下降，導致幾乎沒有人願意讓它完全自主運行。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他將這種差異稱為「人類在環（Human-in-the-Loop）與機器在環（Machine-in-the-Loop）」的區別：目前成功的應用本質上都是「人類主導，AI 輔助」，而失敗或被過度炒作的案例，大多是試圖「讓 AI 完全接管任務」。
+                </p>
+                <p>
+                    接著，他從優化與 RLHF 的角度解釋了為什麼會這樣。RLHF（來自人類回饋的強化學習）是所有主流 LLM 上線前幾乎必經的步驟，用來讓模型「更符合人類喜歡看到的樣子」。但這種訓練會導致「模式丟失（Mode Dropping）」：模型傾向於選擇那一條「看起來最安全、最合理」的輸出路徑，從而犧牲了其他所有可能但較不「討喜」的路徑。結果就是：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            回答幾乎總是顯得「合理、有邏輯且非常流暢」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            但在長鏈推理、連續決策或需要高精確度的場景中，微小的錯誤會不斷累積，最終導致可靠性迅速崩塌。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            所以人們開始說「LLM 更像人類而非傳統軟體——難以預測，你無法從中獲得真正的 N 個 9（高可用性）可靠性」。但對他來說，這實際上違背了機器學習在其他領域一直追求的「高度可控、高精確度」標準。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他對比了「得來速（Drive-thru）」與軟體工程：如果連得來速——一個流程導向、結構清晰且背後有巨大經濟誘因的場景——都還沒有被 LLM 成功自動化，那麼為什麼有人會相信「整個軟體工程」能被 Agent 一口氣完全吞下？他指出，目前的「AI 客服」和「AI Agent」系統背後幾乎都有人類在把關：模型可以陪你聊天、在文件中查找資料，但對於真正觸及帳戶、訂單或權限的敏感動作，系統大多不會讓模型直接執行。
+                </p>
+                <p>
+                    他也批評了業界的一種敘事，即「是你公司的技術不夠好」：當企業發現 AI 自動化在內部效果不佳時，很容易歸咎於自己「技術實力不足」或「缺乏 AI 專家」，於是引進更多顧問或廠商來幫忙。但以他在頂尖實驗室和新創投資組合中的實際所見，這更像是整個技術路線本質上就不適合真正高風險的自動化任務。
+                </p>
+                <p>
+                    接著，他轉向更高層次的問題：「你到底在優化什麼？」他重新詮釋了著名的「苦澀的教訓（Bitter Lesson）」，認為真正重要的優先順序是：首先選擇正確的任務，其次是資料，最後才是運算資源。許多人誤以為「運算資源比演算法更重要」，但在他看來，Anthropic 之所以能在某些能力上趕上甚至逼近 OpenAI，是因為它有更清晰的「優化目標」（例如更明確地圍繞推理與工具使用進行設計）——而不是運算資源或資料規模的突然超越。
+                </p>
+                <p>
+                    他進一步指出，試圖讓模型同時達到「在討好人類上超越常人（輔助）」與「在可靠性上超越常人（自動化）」，本質上是在往兩個衝突的優化方向拉扯，這使得模型的行為落在一個「參差不齊、凹凸不平的邊界（Jagged Frontier）」上——它既無法實現真正的自動化級可靠性，也無法保持完美的對話體驗。你無法用同一個損失函數同時訓練兩個極端的特質，頂多只能得到妥協，而永遠無法達到任何一端的極致。
+                </p>
+                <p>
+                    他在演講中花了一段時間探討「這對世界造成的後果」：<br />
+                    因為 LLM 當前的狀態是「看起來聰明，實際不可靠」，產品設計傾向於將風險轉嫁給使用者（例如：AI 客服機器人胡言亂語或給出錯誤指引，而真實權限仍被人類把持在幕後；或者 AI 讓世界充斥著垃圾內容和行銷文案）。使用者的體驗最終演變成：「我被迫與一個半懂不懂的 AI 打交道，它擋在我與真人/真實系統之間」，久而久之自然會對「AI」產生反感——但這種反感實際上是對「糟糕的產品設計」和「錯誤的優化目標」的反應。
+                </p>
+                <p>
+                    在後半段，他轉向了他創立的公司 TypeSafe AI 以及「型別安全語言模型（Type-Safe Language Models）」——但重點不在於推銷公司，而是闡明他所相信的方向：如果我們要真正走向自動化，LLM 必須「超越純文字的輸入/輸出」，與程式語言、型別系統（Type Systems）及結構化資料進行真正深度的整合——轉化為類似資料庫或 API 的「基礎運算原語（Computing Primitive）」，而不是永遠扮演「能言善道的虛擬同事」。他相信這條路很困難，但是是實現「AI 驅動結構性經濟變革」這一願景的唯一途徑——而這個願景目前已被許多人放棄。
+                </p>
+                <p>
+                    他也回顧了自己早期在 RLHF 上的經驗：當 GPT-3.5 引入 RLHF 後，模型在「遵循指令和撰寫流暢文案」上已經明顯超越了大多數人類團隊。當時 OpenAI 內部甚至討論過「這是否算作某種形式的 AGI（通用人工智慧）」。然而，一旦真正投入市場，絕大多數的實際用途卻集中在撰寫文案、銷售開發信等邊際價值可疑的應用上——而非他所期望的「真實任務的大規模自動化」。這次經驗讓他反思：問題不在於「模型還不夠聰明」，而是我們一開始就定義錯了任務，將優化目標放在「讓人類感覺良好」，而非「把工作做對」。
+                </p>
+                <p>他的結語大致如下：</p>
+                <ul>
+                    <li>
+                        <p>
+                            當前的 LLM 被優化為「輔助者」而非「執行者」，這直接導致了「新聞上看起來神乎其技」與「實踐中幾乎沒有真實自動化」之間的巨大鴻溝。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在當前的技術路線下，在涉及真實世界風險的場景中讓 LLM「自主決策」是危險且不負責任的——這會傷害使用者，並損害整個 AI 領域的聲譽。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            但這並不代表 AI 的潛力已經見頂——這意味著我們需要新的訓練目標與系統設計，讓模型能安全、可靠地驅動自動化，而不是僅僅產生「看起來聰明的文字」。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    整場演講的情感基調帶有「反思 + 告解 + 宣言」的意味：一方面，他承認作為 RLHF 和 ChatGPT 的共同作者，他對當前的技術路線負有部分責任；另一方面，他也試圖說服聽眾，不要將當前形態的 LLM 視為「AI 的終點」，而應將其視為一條旁支——真正的獎賞依然在於重新設計能夠驅動真實自動化與經濟轉型的 AI 系統。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>RLHF 優化帶來的「模式丟失」與自動化瓶頸</strong>：作為 RLHF 的共同作者，Diogo 指出主流 LLM 之所以無法落地於高風險的「自動化（Automation）」任務，原因在於其訓練目標是「討好人類」，產生流暢且安全的回答。這導致了 Mode Dropping，犧牲了長鏈推理與精確決策的穩定性。微小誤差在連續決策中快速累積，使得自主運行的可靠性雪崩式下跌。</li>
+                    <li><strong>「人類在環」是當前 AI 成功落地的唯一真相</strong>：現今所有在生產環境取得成功的 GenAI 應用，本質上都是 AI 扮演輔助角色、由人類進行最終把關（Human-in-the-Loop）。試圖在沒有人類監督的情況下讓 AI 完全接管高風險決策（如直接寫程式碼部署、處理資金），在當前的技術路線下是不負責任且高風險的。</li>
+                    <li><strong>型別安全語言模型是破局的關鍵</strong>：要走向真正的自動化，AI 必須從「擬人化的對話同事」轉變為「型別安全的基礎運算原語」。這需要將 LLM 與編譯器的強型別系統（Type Systems）、語意約束及結構化資料進行底層整合，使其輸出具備強型別的程式碼級驗證，才能建立不可妥協的安全與精確邊界。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>在您的企業導入 AI 專案時，是否也陷入了「Demo 時驚為天人，實際上線卻無法用來做決策」的窘境？</strong> 重新審視您的系統，其優化目標是為了讓使用者覺得 AI 很聰明，還是為了保證系統執行的零差錯？</li>
+                    <li><strong>當我們試圖引入 AI Agent 來操作企業內部的資料庫或外部 API 時，該如何設計「型別與規則護欄」？</strong> 如何避免模型因為 RLHF 的「模式丟失」特性而產生表面合理但邏輯錯誤的危險調用？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "OptimizeGroup [優化目標衝突 (Conflicting Optimization Objectives)]"
+                                Target1["1. 討好人類 (Pleasing Humans)<br>- 語意流暢且合乎人類偏好<br>- 優化方法: RLHF"]
+                                Target2["2. 精準自動化 (Reliable Automation)<br>- 連續決策與型別安全<br>- 優化方法: 型別約束 / Code"]
+                                
+                                Target1 <-->|拉扯衝突 / 凹凸邊界 Jagged Frontier| Target2
+                            end
+
+                            subgraph LLMType ["兩種應用路徑與瓶頸"]
+                                Target1 -->|路徑 A| Assistant["AI 輔助者 (Assistant)<br>- 人類在環 (Human-in-the-Loop)<br>- 容忍幻覺/寫作/草稿<br>- 現實成功落地"]
+                                Target2 -->|路徑 B| Automator["AI 執行者 (Automator)<br>- 機器在環 (Machine-in-the-Loop)<br>- 零容忍錯誤/自動交易/布署<br>- 當前技術路線瓶頸"]
+                            end
+
+                            subgraph Solution ["Diogo 倡導的未來"]
+                                Primitive["基礎運算原語 (Computing Primitive)<br>LLM + 強型別系統 + 程式語法深度整合"]
+                            end
+                            
+                            Automator -.->|破局之道| Solution
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A conceptual diagram showing the conflicting optimization targets of LLMs: Human Assistance (RLHF-optimized, smooth, likes to please) vs Reliable Automation (type-safe, high-precision). It displays the path to AI Assistant (successful today with human-in-the-loop) and AI Automator (facing bottlenecks with machine-in-the-loop), and points to Type-Safe Language Models as the future solution.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk is about why today's LLM/AI products create
+                            such a striking gap between seeming "incredibly
+                            impressive" and actually "not being all that useful."
+                        </p>
+                        <p>
+                            Speaker Diogo (formerly at OpenAI, a co-author of
+                            ChatGPT and RLHF) uses his experience at OpenAI as
+                            background and points to a core paradox: across every
+                            kind of benchmark, model capability keeps climbing,
+                            looking like it's tracing an exponential curve, yet
+                            society has barely seen any corresponding revolutionary
+                            change in real economic productivity or broad-based
+                            automation. His key question: "if the models are really
+                            this strong, where did the economic revolution go?"
+                        </p>
+                        <p>
+                            His answer: nearly every mainstream LLM today has been
+                            optimized for "human assistance" rather than
+                            "automation." In other words, they're trained to produce
+                            strings of text that "look good to a human, sound
+                            coherent, and come across as smart" — not to reliably
+                            and predictably get things right in the real world. As a
+                            result:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    In "a human is watching it get used" scenarios
+                                    (writing assistance, drafting customer-support
+                                    replies, code suggestions, decision explanations
+                                    a human will check), LLMs look "incredibly
+                                    useful, even seemingly superhuman."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The moment you need the model to "make its own
+                                    decisions, take its own actions, and own the
+                                    risk" — say, truly automating a customer-support
+                                    flow, handling money movements, full
+                                    self-driving, or writing code straight into
+                                    production with nobody checking — reliability
+                                    falls badly short, so almost nobody is actually
+                                    willing to let it run fully autonomously.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He calls this difference the "human in the loop vs.
+                            machine in the loop" distinction: today's successful
+                            applications are, at their core, all cases where "the
+                            human stays in the loop, AI acts as the assistant,"
+                            while the failures or the overhyped cases are mostly
+                            attempts to "let AI take over the task entirely."
+                        </p>
+                        <p>
+                            He then explains why this happens, from the angle of
+                            optimization and RLHF. RLHF (reinforcement learning from
+                            human feedback) is an almost mandatory step before
+                            shipping any mainstream LLM, used to make the model
+                            "more like what people like to see." But this kind of
+                            training causes "mode dropping": the model tends to pick
+                            the one output path that "looks safest and most
+                            reasonable," sacrificing every other
+                            possible-but-less-"pleasing" path along the way. The
+                            result is:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Answers almost always look "reasonable, logical,
+                                    very fluent."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But in long chains of reasoning, sequential
+                                    decision-making, or scenarios demanding high
+                                    precision, small errors accumulate, and
+                                    reliability ultimately collapses fast.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    So people start saying "LLMs are more like
+                                    people than like traditional software — hard to
+                                    predict, and you can't get true n-nines
+                                    reliability out of them." But to him, this
+                                    actually runs against the "highly controllable,
+                                    high-precision" standard machine learning has
+                                    always pursued in every other domain.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He draws a comparison between the drive-thru and
+                            software engineering: if even the drive-thru — a
+                            scenario that's process-driven, clearly structured, and
+                            backed by a huge economic incentive — still hasn't been
+                            successfully automated by LLMs, then why would anyone
+                            believe that "the whole of software engineering" could
+                            be swallowed whole by agents in one go? He points out
+                            that today's "AI customer service" and "AI agent"
+                            systems almost all have a human backstopping them: the
+                            model can chat with you and look things up in documents,
+                            but for actions that actually touch accounts, orders, or
+                            permissions, the system mostly won't let the model act
+                            directly.
+                        </p>
+                        <p>
+                            He also criticizes an industry narrative along the lines
+                            of "it's your company's technology that isn't good
+                            enough": when a company finds AI automation isn't
+                            working well internally, it's easy to assume the problem
+                            is your own "lack of technical strength" or "lack of AI
+                            experts," so you bring in more consultants or vendors to
+                            help. But in his view, based on what he's actually seen
+                            at top labs and portfolio companies, it looks far more
+                            like the entire technical approach simply isn't suited
+                            to genuinely high-risk automation.
+                        </p>
+                        <p>
+                            He then moves to the higher-level question of "what are
+                            you actually optimizing for." He reinterprets the
+                            so-called "bitter lesson," arguing that the truly
+                            important order of priority is: pick the right task
+                            first, then data, and only then compute. Many people
+                            take away "compute matters more than algorithms," but in
+                            his view, the reason Anthropic has caught up to, or even
+                            closed in on, OpenAI in certain capabilities is that it
+                            has a clearer "optimization target" (for example,
+                            designing more explicitly around reasoning and tool use)
+                            — not some sudden overtake in compute or data scale.
+                        </p>
+                        <p>
+                            He further points out that trying to make a model both
+                            "superhuman at pleasing humans (assistant)" and
+                            "superhuman reliable (automation)" at the same time is
+                            essentially pulling against two conflicting optimization
+                            directions, which leaves the model's behavior sitting on
+                            a "jagged, uneven frontier" — it neither achieves true
+                            automation-grade reliability, nor keeps the full
+                            conversational experience intact. You can't "train two
+                            extreme traits at once with the same loss function"; at
+                            best you get a compromise, and you never reach the
+                            extreme of either end.
+                        </p>
+                        <p>
+                            There's a whole stretch where he talks about "the
+                            consequences for the world":<br />
+                            Because the current state of LLMs is "looks smart, is
+                            actually unreliable," product design tends to offload
+                            the risk onto the user (for example, an AI
+                            customer-service bot says the wrong thing or gives bad
+                            directions, while real authority stays with a human
+                            behind the scenes; or AI fills every corner of the world
+                            with junk content and marketing copy). The user
+                            experience ends up becoming "I'm forced to deal with
+                            something that half-understands me and stands between me
+                            and a real person / a real system," and over time that
+                            naturally breeds a resentment toward "AI" — except that
+                            resentment is really a reaction to "bad product design"
+                            and "the wrong optimization target."
+                        </p>
+                        <p>
+                            In the second half, he turns to "type-safe language
+                            models" and TypeSafe AI, the company he founded — but
+                            the point isn't really to pitch it, it's to lay out the
+                            direction he believes in: if we're going to genuinely
+                            move toward automation, LLMs have to "go beyond pure
+                            text input/output" and become truly, deeply integrated
+                            with programming languages, type systems, and structured
+                            data — turning into a "basic computing primitive" like a
+                            database or an API, rather than forever playing the role
+                            of a "talking stand-in for a coworker." He believes this
+                            path is difficult, but it's the only way to reach the
+                            vision — one many people have already given up on — of
+                            "AI driving structural economic change."
+                        </p>
+                        <p>
+                            He also looks back on his early experience with RLHF:
+                            Once GPT‑3.5 had RLHF applied to it, the model already
+                            clearly surpassed most human teams at "following
+                            instructions and writing fluent copy." Internally at the
+                            time, there was even discussion of "whether this counted
+                            as some form of AGI." But once it actually ran in the
+                            market, the bulk of real-world usage ended up
+                            concentrated in copywriting, sales-pitch emails, and
+                            other applications of questionable marginal value — not
+                            the kind of "large-scale automation of real tasks" he
+                            had hoped for. This experience made him reflect: the
+                            problem isn't that "the model still isn't smart enough"
+                            — it's that we defined the task wrong from the start,
+                            putting the optimization target on "making people feel
+                            good" instead of "getting the work right."
+                        </p>
+                        <p>His closing summary is roughly this:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Today's LLMs are optimized to be "assistants"
+                                    rather than "doers," and that directly causes
+                                    the gap between "looking absolutely magical in
+                                    the news" and "almost no real automation in
+                                    practice."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Under the current technical approach, letting an
+                                    LLM "make its own decisions" in scenarios with
+                                    real-world risk is dangerous and irresponsible —
+                                    it will hurt users and damage the reputation of
+                                    the entire AI field.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But that doesn't mean AI's potential has already
+                                    peaked — it means we need new training
+                                    objectives and system designs that let models
+                                    actually drive automation safely and reliably,
+                                    instead of only producing "text that looks
+                                    smart."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The emotional register of the whole talk feels a bit
+                            like "reflection + confession + manifesto": on one hand,
+                            he acknowledges that as a co-author of RLHF and ChatGPT,
+                            he bears some responsibility for the current path; on
+                            the other hand, he's also trying to convince the
+                            audience not to treat today's form of LLM as "the
+                            endpoint of AI," but to see it as a side branch — the
+                            real prize still lies in redesigning AI systems capable
+                            of driving genuine automation and economic
+                            transformation.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/o-y1HJ6buGQ?si=OfBInUIza5EnO0QG" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

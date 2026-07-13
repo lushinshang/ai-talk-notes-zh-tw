@@ -1,0 +1,540 @@
+<div class="lightbox" id="doc-93" role="dialog" aria-modal="true" aria-label="What comes after Deep Learning?">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #db2777">G · 安全性與企業認證</span>
+                <h3>
+                    What comes after Deep Learning?
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        深度學習之後是什麼？
+                    </small>
+                </h3>
+                <p class="lb-sc">Incept Labs</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講旨在回答一個核心問題：「深度學習之後的下一步是什麼？」
+                </p>
+                <p>
+                    講者首先介紹自己的背景：他自 2004 年起便從事機器學習工作，曾在 Google 負責光學字元識別（OCR），並在 Google Brain、OpenAI、PyTorch Distributed 和 Together AI 等團隊中實作與優化深度學習系統。他多次實作反向傳播（Backpropagation）、進行梯度檢查點（Gradient Checkpointing）優化、為 ImageNet 競賽加速訓練，以及開發 GPT-2 等級的模型。他強調，自己見證了「舊時代」與「現代大模型時代」，這也是為什麼他認為當今的許多 AI 實踐其實是歷史「路徑依賴（Path Dependency）」的產物，而非最優解。
+                </p>
+                <p>
+                    他引出了核心概念：「路徑依賴」——意指許多最初合理的設計在環境改變後變成了包袱，但卻極難被改變。<br />
+                    他提供了幾個類比：<br />
+                    基於馬匹無法倒退而設計的交通圓環；為潛水艇優化但後來被直接移植到民用領域的核反應爐設計；長頸鹿體內繞了一大圈的喉返神經；以及在單核心時代合理但到了多核心時代成為瓶頸的 Python GIL（全域編譯器鎖）。其核心觀點是：一旦硬體或環境發生變化，軟體和系統通常需要 20 到 30 年的時間才能真正跟上。
+                </p>
+                <p>
+                    他將這個概念映射回深度學習和現代 AI：
+                </p>
+                <ol>
+                    <li>
+                        <p><strong>歷史設計決策的鎖定</strong><br />
+                        1980 年代以後，許多關鍵設計被「鎖定」：逐層網路（Layer-by-layer Networks）、序列梯度下降（Sequential Gradient Descent）、以反向傳播作為標準學習演算法、黑盒通用優化器（Optimizers）以及通用的激活函數（Activation Functions）等。在當時，沒有人知道深度學習真正的「產品市場契合度（PMF）」會是什麼，因此人們試圖讓這套工具能通用地應用於「所有任務」（視覺、語音、控制系統等）。</p>
+                    </li>
+                    <li>
+                        <p><strong>硬體條件已發生根本性改變</strong><br />
+                        他指出，現代硬體的運行方式與反向傳播當初設計時的假設完全相反：</p>
+                    </li>
+                </ol>
+                <p>
+                    ▫ 運算（算術運算）已變得極其便宜，但「數據搬移/記憶體存取」相對來說極其昂貴（即記憶體牆 Memory Wall）。
+                </p>
+                <p>
+                    ▫ 丹納德縮放定律（Dennard Scaling）已經結束 —— 晶片時脈速度不再增加，取而代之的是核心數量爆炸式增長；如果演算法本質上是序列化的，就無法利用多核心的優勢。
+                </p>
+                <p>
+                    ▫ 像 H100 這樣的 GPU 擁有數百個可以同時執行不同指令的流式多處理器（SM）——它本質上更像一個「小型叢集」，但目前的演算法仍將其視為單一大型設備。
+                </p>
+                <p>
+                    ▫ 在大規模分散式訓練中，硬體和網路故障非常頻繁（擁有數千張 GPU 時，幾小時內必然會有節點故障），然而主流的同步訓練（Synchronous Training）會因為「一張卡出問題」而中斷整個訓練任務。他指出，反向傳播的致命缺陷在於，為了解省運算量，它被設計為需要大量讀寫中間激活值（Activations），同時保持運算量相對較小 —— 這與當前「記憶體昂貴、運算便宜」的世界極其不協調。梯度檢查點（Gradient Checkpointing）本質上只是通過重新計算來繞過這個問題的「補丁」，而非根本的解決方案。
+                </p>
+                <ol start="3">
+                    <li>
+                        <p><strong>應用場景的收斂</strong><br />
+                        過去，深度學習試圖「無所不能」，因此人們研究的優化器、損失函數和激活函數都在追求「通用性」。<br />
+                        但如今，像「下一詞預測（Next-token Prediction）」這樣的具體任務已經是一項千億至兆級美元的龐大業務。因此，只要演算法和優化器能在此核心任務上表現優異，使用高度專用化的設計是完全可以接受的，它們不再需要同時服務於所有領域。</p>
+                    </li>
+                    <li>
+                        <p><strong>同步與非同步訓練的路徑依賴</strong><br />
+                        早期，Google 的研究人員在 CPU 和搶占式實例（Spot Instances）上進行訓練，因此訓練被自然地設計為非同步的，以容忍波動的計算資源；後來，有人加入了同步屏障（Synchronous Barrier）並發現：</p>
+                    </li>
+                </ol>
+                <p>▫ 模型精確度略有提升；</p>
+                <p>
+                    ▫ 更重要的是，訓練結果變得可預測（Deterministic），使除錯變得更容易。<br />
+                    這在專用叢集的小規模訓練中是一個不錯的折衷，但它在當今的大規模 GPU 訓練中演變成了一個大問題，任何細微的系統抖動都會導致整個工作停擺 —— 這是另一個路徑依賴的典型案例。
+                </p>
+                <p>
+                    在指出問題之後，他轉向探討「下一步可能會發生什麼」：
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>先改變演算法，而非硬體</strong><br />
+                        他認為在硬體層面（晶圓、GPU 供應鏈）進行變更是極其昂貴且資本偏向保守的，因此硬體創新非常困難。相比之下，更可行且更緊迫的是「針對現有的 GPU 硬體重新設計演算法」，讓演算法與硬體更加契合（Conformal）。</p>
+                    </li>
+                    <li>
+                        <p><strong>消除不必要的抽象邊界</strong><br />
+                        過去他在 Google 負責 OCR 時，將整個流水線（二值化、分割、分類）統一用深度學習重構，證明了消除階段邊界可以提升整體效果。<br />
+                        類似的想法正出現在當前的研究中：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ GPU「Mega-kernel」的研究，將整個 GPU 視為一個小型叢集，並在單個 Kernel 內協調不同的 SM，而不是從外部框架逐層呼叫。
+                </p>
+                <p>
+                    ▫ 重新思考框架與 Kernel 之間的邊界，將更多邏輯下推到更接近硬體的層級。
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>更多「硬體專用」的演算法與語言</strong><br />
+                        他指出，過去 50 年來，編譯器文化的宗旨是「隱藏硬體複雜性」，讓研究人員只需編寫數學公式，其餘交由編譯器處理。但這遇到了一個瓶頸：如果演算法本身高度序列化，再聰明的編譯器也無法自動將其轉為高效的 GPU 程式碼。<br />
+                        因此，目前的趨勢是：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 出現越來越多接近硬體的領域特定語言（DSL）。
+                </p>
+                <p>
+                    ▫ 研究人員需要重新理解硬體特性，從一開始就設計出對並行與記憶體友善的演算法，而不是事後依賴編譯器進行補救。
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>對反向傳播的質疑與替代方案</strong><br />
+                        他甚至直接預測：「五年內我們將不再使用反向傳播」，並指出純粹從運算與記憶體成本的角度來看，反向傳播並非長久之計 —— 未來將會出現更適合當前硬體條件的學習方法（例如各種前向模式 Forward-mode、局部學習 Local Learning 演算法，或其他尚未成熟的替代方案）。</p>
+                    </li>
+                    <li>
+                        <p><strong>從黑盒優化器轉向「任務專用」優化器</strong><br />
+                        深度學習優化器的研究基本上面臨瓶頸：許多聲稱「全面超越 Adam」的演算法在實證中並無法保持優勢，實際應用中人們仍使用 Adam 及少數幾種方法。<br />
+                        他預計未來將出現更多「僅針對特定類別問題設計」的優化器 —— 例如僅針對文本自迴歸模型、或特定架構與損失函數的優化方法，這類似於數值分析中針對特定偏微分方程（PDE）或特定結構問題設計的優化演算法。</p>
+                    </li>
+                </ul>
+                <p>
+                    在最後一部分，他討論了「我們如何抵達那裡」—— 即研究方法論：
+                </p>
+                <ul>
+                    <li>
+                        <p>他反對神話「憑空苦思一次就得出完美方案」的故事，並承認整個領域在 70 年來是通過大量的試錯與爬山演算法（Hill Climbing）取得進步的。<br />
+                        例如，Transformer 並非一蹴而就，而是由許多微小的漸進式改進累積而成的。</p>
+                    </li>
+                    <li>
+                        <p>他自己在 ImageNet 競賽中的經驗也支持「快速迭代 + 大量實驗」的勝率高於「深厚經驗 + 深度思考」：他曾與一名僅入行兩個月的工程師合作，在幾個月內便打破了 Google 的最佳紀錄。</p>
+                    </li>
+                    <li>
+                        <p>因此，他建立了一個完全公開、傾向群眾外包的專案，利用 Agent 自動閱讀、實作並測試各種想法，圍繞兩個方向展開：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 理論/玩具問題（Toy Problems）：例如，重新設計矩陣乘法的記憶體存取模式，尋求最小化「理想化能量消耗」的演算法。
+                </p>
+                <p>
+                    ▫ 實際/基準測試任務（Benchmark Tasks）：例如，在固定硬體上，以盡可能少的實際焦耳能量（通過 nvidia-smi 功耗測量）達到指定的文本預測精確度，藉此推動新演算法的演進。
+                </p>
+                <ul>
+                    <li>
+                        所有程式碼和交流內容均以公眾領域授權（Public-domain License）發布，任何人都可以將其用於商業用途 —— 他只在乎能否從他人的改進中學到新知識。
+                    </li>
+                </ul>
+                <p>
+                    總結而言，本次演講的核心訊息是：<br />
+                    深度學習本身不會突然消失，但我們目前使用的整套方法 —— 反向傳播、同步大規模訓練、黑盒優化器、與硬體脫節的抽象層 —— 在很大程度上是 1980 年代在完全不同的硬體和應用假設下做出的決定。隨著硬體邁入多核心與記憶體牆時代，且 AI 應用收斂至少數幾種任務類型，下一個突破更可能來自於「重新設計演算法和系統架構，使其真正契合真實的硬體與任務」—— 這需要大量的實驗性探索、甚至是 Agent 輔助的試錯與爬山過程，而非僅在現有框架內進行微調。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「路徑依賴」引發的軟硬體嚴重脫節</strong>：現代深度學習演算法（如 Backpropagation）奠基於 1980 年代「運算昂貴、記憶體便宜」的假設。然而，現代 GPU 硬體（如 H100）呈現「運算極便宜、資料移動/記憶體存取極昂貴」的「記憶體牆（Memory Wall）」，導致傳統演算法在硬體上運行效率低下。</li>
+                    <li><strong>同步訓練（Synchronous Training）的規模瓶頸</strong>：大模型訓練在數千張 GPU 叢集上運行時，硬體或網路抖動極為頻繁。主流的同步訓練模式要求所有 GPU 等待最慢的那張卡，使得系統容錯力極低。非同步訓練或局部學習演算法是未來突破分佈式訓練規模的核心方向。</li>
+                    <li><strong>抹除抽象邊界，推動「硬體協同設計（Hardware-Co-design）」</strong>：傳統編譯器文化傾向對研究員隱藏硬體複雜度，但如果演算法本質上是序列化的，編譯器也無法將其優化。因此，Mega-kernel 研究、接近硬體的 Domain-Specific Languages (DSL)，以及讓研究員理解硬體特性，是突破現有框架的關鍵。</li>
+                    <li><strong>大模型時代下「專用優化器（Specialized Optimizers）」的崛起</strong>：過去業界追求萬用的優化器（如 Adam）。如今「Next-token Prediction」已成為兆級規模的龐大產業，為特定任務、特定架構（如 Transformer）客製化專用優化器，以換取極高的運算與能源效率，在商業上完全可行。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>AI 基礎設施轉型期，台灣半導體與軟體人才的協同機會</strong>：隨著 AI 演算法從「泛用」走向「硬體協同設計」，台灣身為硬體與晶片製造重鎮，該如何培養兼具底層硬體架構與上層機器學習演算法的「跨領域軟硬整合人才」？</li>
+                    <li><strong>在企業安全與合規（Security & Trust）維度下，新型分散式訓練的挑戰**：當訓練演算法從同步走向非同步，或走向去中心化的局部學習（Local Learning）時，如何驗證訓練資料的完整性？如何防止在非同步狀態下受到資料投毒（Data Poisoning）或中間人攻擊？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "1980年代歷史設計決策 (路徑依賴)"
+                            A["逐層網路與序列反向傳播 (Backprop)"]
+                            B["黑盒泛用型優化器 (如 Adam)"]
+                            C["高度同步的訓練機制 (Synchronous Training)"]
+                            D["編譯器隱藏硬體複雜度 (Math 抽象化)"]
+                        end
+
+                        subgraph "現代硬體現實與瓶頸"
+                            E["算力極便宜 / 記憶體存取極昂貴 (記憶體牆)"]
+                            F["單核時脈停滯 / 多核心爆發 (Dennard Scaling 結束)"]
+                            G["數千張 GPU 叢集硬體故障率高"]
+                            H["GPU 本質是串聯 SM 的微型叢集"]
+                        end
+
+                        A -->|衝突: 頻繁讀寫中間 Activation| E
+                        B -->|優化效率低| E
+                        C -->|衝突: 任何一卡出錯即中斷整個工作階段| G
+                        D -->|衝突: 無法自動將序列算法並行化| F
+                        
+                        subgraph "未來突破方向 (打破路徑依賴)"
+                            I["尋找取代反向傳播的 Forward-mode / 局部學習演算法"]
+                            J["針對特定任務/架構客製專用優化器"]
+                            K["非同步/容錯分散式訓練機制"]
+                            L["接近硬體的 Mega-kernel 與領域特定語言 (DSL)"]
+                        end
+
+                        E --> I
+                        E --> J
+                        G --> K
+                        F --> L
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A concept diagram contrasting historical AI design dependencies with modern hardware limitations. The left panel shows "1980s Design Path" with concepts like sequential backprop, generic optimizers, and sync training. Red tension lines connect them to the right panel representing "Modern Hardware Reality" with issues like the Memory Wall, end of Dennard scaling, and distributed failures. The bottom panel showcases "Future Hardware-Software Co-Design Solutions" with ideas like DSLs, async training, and forward-mode learning. Neon colors with high contrast design.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk sets out to answer: "What comes after deep
+                            learning?"
+                        </p>
+                        <p>
+                            The speaker opens with his own background: doing machine
+                            learning back in 2004, working on OCR at Google, and
+                            implementing and optimizing deep learning systems at
+                            Google Brain, OpenAI, PyTorch Distributed, and Together
+                            AI — implementing backprop many times over, doing
+                            gradient checkpointing, accelerating training for the
+                            ImageNet competition, working on GPT-2-class models, and
+                            so on. He emphasizes that he's seen both the "old era"
+                            and the "modern large-model era," which is why he
+                            believes much of today's practice is really the product
+                            of historical path, not the optimal solution.
+                        </p>
+                        <p>
+                            He then introduces the core concept: "path dependency" —
+                            the way many originally reasonable designs become
+                            baggage once the environment changes, yet remain very
+                            hard to change.<br />
+                            He offers several analogies:<br />
+                            the traffic roundabout designed around the fact that
+                            horses can't back up; nuclear-reactor designs optimized
+                            for submarines being carried over into civilian use; the
+                            laryngeal nerve in long-necked animals taking a long
+                            detour; Python's GIL, which made sense in the
+                            single-core era but became a bottleneck in the
+                            multi-core era. The point: once hardware or the
+                            environment changes, it typically takes software and
+                            systems 20–30 years to truly catch up.
+                        </p>
+                        <p>
+                            He then maps this concept back onto deep learning and
+                            modern AI:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Historical design decisions<br />
+                                    After the 1980s, many key design choices were
+                                    "locked in": layer-by-layer networks, sequential
+                                    gradient descent, using backprop as the standard
+                                    learning algorithm, black-box general-purpose
+                                    optimizers, generic activation functions, and so
+                                    on. At the time, nobody knew what deep
+                                    learning's real "product-market fit" would turn
+                                    out to be, so people tried to make this whole
+                                    toolkit generically applicable to "every task"
+                                    (vision, speech, control systems, etc.).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Hardware conditions have completely changed<br />
+                                    He says modern hardware runs completely counter
+                                    to the assumptions that backprop was designed
+                                    under:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Computation (arithmetic) has become extremely cheap,
+                            but "moving data around/memory access" is comparatively
+                            expensive (the memory wall).
+                        </p>
+                        <p>
+                            ▫ Dennard scaling has ended — clock speeds no longer
+                            increase, and core counts have exploded instead; if an
+                            algorithm is sequential, it can't take advantage of that
+                            multi-core benefit.
+                        </p>
+                        <p>
+                            ▫ A GPU like the H100 has hundreds of streaming
+                            multiprocessors that can run different instructions
+                            simultaneously — it's really more like a "small cluster"
+                            — yet algorithms still treat it as a single large
+                            device.
+                        </p>
+                        <p>
+                            ▫ In large-scale distributed training, hardware and
+                            network failures are frequent (with several thousand
+                            GPUs, some node is guaranteed to go down within a few
+                            hours), yet mainstream synchronous training lets "a
+                            problem on one card" stall the entire training run. He
+                            points out that backprop's fatal flaw is that, in order
+                            to save on compute, it was designed to require heavy
+                            reading and writing of intermediate activations while
+                            keeping compute relatively small — making it extremely
+                            out of step with a world where "memory is expensive,
+                            arithmetic is cheap." Gradient checkpointing is really
+                            just recomputing to work around this — a "patch" on the
+                            old design, not a fundamental fix.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                <p>
+                                    Applications have also converged<br />
+                                    In the past, deep learning wanted to "do
+                                    everything," so all the things people researched
+                                    — optimizers, losses, activations — chased
+                                    "generality."<br />
+                                    But today, a concrete task like "next-token
+                                    prediction" is already a hundred-billion- to
+                                    trillion-dollar business, so it's now acceptable
+                                    to use highly specialized algorithms and
+                                    optimizers, as long as they perform well on that
+                                    core task — they don't need to serve every
+                                    domain at once.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The path dependency of synchronous vs.
+                                    asynchronous training<br />
+                                    Early on, people at Google trained on CPUs and
+                                    spot instances, so training was naturally
+                                    designed to be asynchronous, to tolerate
+                                    fluctuating resources; later, someone added a
+                                    synchronous barrier and found:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>▫ Model accuracy improved slightly;</p>
+                        <p>
+                            ▫ more importantly, results became deterministic, making
+                            debugging easier.<br />
+                            This was a good tradeoff at small scale on dedicated
+                            clusters, but it has since turned into a major problem
+                            in today's large-scale GPU training, where any small
+                            hiccup stalls the entire job — another example of path
+                            dependency.
+                        </p>
+                        <p>
+                            Having laid out the problem, he turns to "what might
+                            come next":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Change the algorithm first, not the hardware<br />
+                                    He believes changing things at the hardware
+                                    level — wafers, the GPU supply chain — is
+                                    extremely costly, and capital is conservative,
+                                    making hardware-track innovation very hard. So
+                                    what's more feasible, and more urgent, is
+                                    "redesigning algorithms for existing GPU
+                                    hardware," making the algorithm and the hardware
+                                    more conformal to each other.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Erase unnecessary abstraction boundaries<br />
+                                    Back when he worked on OCR at Google, unifying
+                                    the entire pipeline (binarization, segmentation,
+                                    classification) with deep learning demonstrated
+                                    that removing stage boundaries can make the
+                                    whole thing better.<br />
+                                    Similar ideas are showing up today in:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ GPU "mega-kernel" research, which treats the whole GPU
+                            as a small cluster and coordinates different SMs inside
+                            a single kernel, instead of calling layer by layer from
+                            an outer framework.
+                        </p>
+                        <p>
+                            ▫ Rethinking the boundary between framework and kernel,
+                            pushing more logic down to a layer closer to the
+                            hardware.
+                        </p>
+                        <ul>
+                            <li>
+                                More "hardware-specialized" algorithms and
+                                languages<br />
+                                He points out that for the past 50 years, compiler
+                                culture has been about "hiding hardware complexity,"
+                                letting researchers just write math while the
+                                compiler handles the rest. But this runs into a hard
+                                limit: if an algorithm is itself highly sequential,
+                                no compiler, however clever, can automatically turn
+                                it into efficient GPU code.<br />
+                                War visible trend right now is:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ more and more hardware-close domain-specific languages
+                            are emerging;
+                        </p>
+                        <p>
+                            ▫ researchers need to re-understand hardware
+                            characteristics so that algorithms are designed from the
+                            start to be parallel and memory-friendly, rather than
+                            relying on the compiler to patch things up afterward.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Questioning backprop, and what might replace
+                                    it<br />
+                                    He even directly predicts: "in five years we
+                                    won't be using backprop anymore," arguing that,
+                                    purely from the arithmetic-vs-memory-cost math,
+                                    backprop isn't a viable long-term solution —
+                                    future learning methods better suited to current
+                                    hardware conditions will emerge (e.g. various
+                                    forward-mode or local learning algorithms, or
+                                    other alternatives not yet mature).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Moving from black-box optimizers toward
+                                    "task-specialized" ones<br />
+                                    Research on deep-learning optimizers has
+                                    essentially hit a dead end: many algorithms that
+                                    claim to be "comprehensively better than Adam"
+                                    don't actually hold up empirically, and in
+                                    practice people are still using Adam and a small
+                                    handful of similar methods.<br />
+                                    He expects more optimizers "designed only for a
+                                    specific class of problem" to emerge going
+                                    forward — e.g. methods that only target text
+                                    autoregressive models, or that are specific to a
+                                    particular architecture or loss — similar to how
+                                    numerical analysis designs optimization
+                                    algorithms tailored to specific PDEs or specific
+                                    structured problems.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In the final section, he discusses "how do we get there"
+                            — that is, research methodology:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    He argues against mythologizing the story of
+                                    "thinking hard once and arriving at the good
+                                    solution," and instead acknowledges that the
+                                    whole field has advanced over 70 years through
+                                    massive trial and error and hill climbing.<br />
+                                    For example, the Transformer wasn't invented in
+                                    a single stroke — it accumulated from many small
+                                    incremental improvements.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    His own experience in the ImageNet competition
+                                    also supports "fast iteration + massive
+                                    experimentation" having better odds than "deep
+                                    experience + deep thinking": working alongside
+                                    an engineer who'd only been in the field for two
+                                    months, they beat Google's best record within a
+                                    few months.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    So he has set up a fully public,
+                                    crowdsourcing-leaning project that uses agents
+                                    to automatically read, implement, and test
+                                    various ideas, organized around two tracks:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Theory/toy problems: for example, redesigning the
+                            memory-access pattern of matrix multiplication, chasing
+                            the algorithm that minimizes "idealized energy
+                            consumption";
+                        </p>
+                        <p>
+                            ▫ Practical/benchmark tasks: for example, on fixed
+                            hardware, hitting a specified text-prediction accuracy
+                            while using as few actual joules as possible (measured
+                            via nvidia-smi power draw), using this kind of benchmark
+                            to hill-climb new algorithms.
+                        </p>
+                        <ul>
+                            <li>
+                                All code and communications are released under a
+                                public-domain license, so anyone can use it
+                                commercially — he only cares about learning
+                                something new from other people's improvements.
+                            </li>
+                        </ul>
+                        <p>
+                            To sum up, the core message of this talk is:<br />
+                            deep learning itself isn't going to suddenly disappear,
+                            but the entire "playbook" we currently use — backprop,
+                            synchronous large-scale training, black-box optimizers,
+                            abstraction layers disconnected from the hardware — is,
+                            in large part, the product of decisions made in the
+                            1980s under completely different hardware and
+                            application assumptions. As hardware moves into the era
+                            of many cores plus the memory wall, and AI applications
+                            converge onto a small number of task types, the next
+                            breakthrough is more likely to come from "redesigning
+                            algorithms and system architecture so they genuinely
+                            match real hardware and real tasks" — and that requires
+                            a great deal of experimental, even agent-assisted,
+                            exploration and hill climbing, rather than just
+                            fine-tuning within the existing framework.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/jGy_GBkBj20?si=m1zcAudJyolT7TZk" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

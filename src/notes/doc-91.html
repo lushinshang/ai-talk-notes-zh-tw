@@ -1,0 +1,669 @@
+<div class="lightbox" id="doc-91" role="dialog" aria-modal="true" aria-label="What Happens to BI in an AI-First World?">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #2563eb">A · AI Agent 架構與設計</span>
+                <h3>
+                    What Happens to BI in an AI-First World?
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        AI 優先的世界中，商業智慧將何去何從？
+                    </small>
+                </h3>
+                <p class="lb-sc">Sean, Evidence</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講探討在 AI 功能極度強大的世界中，商業智慧（BI）並不會消失，而是會演變成由 AI Agent 驅動的「全企業智慧系統（Org-wide Intelligence System）」，同時資料團隊的角色也將隨之改變。
+                </p>
+                <p><strong>主線：從 BI 邁向「智慧系統」</strong></p>
+                <p>
+                    Sean 首先重新檢視 BI 的原始願景：讓整間公司共享資訊並做出更好的決策，而不是僅僅「堆疊一堆拖放式（drag-and-drop）的儀表板」。在過去，由於技術限制，用戶必須承受極高的認知負荷（自行拉取維度、切片指標）。隨著 AI 能力的增長，這些限制正在逐漸消失，使我們能夠重新追求真正的智慧系統，將「高層戰略與一線行動」完整連結。
+                </p>
+                <p>
+                    他以自己在私募股權基金為投資組合公司進行銷售分析的經歷來說明：<br />
+                    與銷售團隊一起進行數百次拜訪，建立自訂應用程式來收集數據，將其匯入 CRM、資料倉儲（Data Warehouse）、資料模型（Data Models）和 BI 報告中，一路延伸到董事會簡報與決策，再將缺口回饋到一線流程以完成閉環。這種端到端的智慧系統非常有效，但在沒有 AI 的情況下極其昂貴，只有在預期有巨大投資報酬率（ROI）的專案中才合理。AI 大幅降低了這種「高度客製化、自我優化的智慧系統」的建置成本，使其能夠在更多部門中落地實施。
+                </p>
+                <p><strong>使用者與呈現格式：不僅僅是「儀表板 vs. 對話」</strong></p>
+                <p>
+                    He 將分析的「使用者」分為幾類：管理階層、中階經理、一線員工、客戶，以及一個新類別 —— AI Agent。每個類別都有不同的決策類型和工作脈絡，因此需要不同的呈現格式：
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>管理階層</strong>：制定策略、對齊優先順序。</p>
+                    </li>
+                    <li>
+                        <p><strong>中階經理</strong>：規劃與管理專案/倡議。</p>
+                    </li>
+                    <li>
+                        <p><strong>一線員工</strong>：執行具體任務，時間零碎，且通常處於移動狀態。</p>
+                    </li>
+                    <li>
+                        <p><strong>客戶</strong>：評估他們是否獲得應有的價值。</p>
+                    </li>
+                    <li>
+                        <p><strong>AI Agent</strong>：同樣需要被「對齊（Aligned）」——在回答問題時，其答案必須與執行長（CEO）給出的答案保持一致。</p>
+                    </li>
+                </ul>
+                <p>
+                    關鍵問題不在於「儀表板是否會被對話（Chat）殺死」，而是指標或洞見的「持久性（Persistence）」：<br />
+                    具有高持久性的事物（例如汽車的儀表板，或公司的核心 KPI 儀表板）應該保持穩定且便於快速瀏覽；相反地，對話則傾向於生命週期短暫、一次性的分析。AI 對話非常有價值，但如果所有內容都變成對話紀錄，就像在開車時不斷向對話框詢問「我現在時速多少？」一樣不切實際。
+                </p>
+                <p>
+                    更合理的未來是：對話、報告和儀表板可以相互「升級/降級（Upgrade/Downgrade）」：<br />
+                    在對話中發現的優質洞見可以一鍵升級為受治理的儀表板；而儀表板上的特定圖表也可以向下切入（Drill down）到即時分析或對話中。
+                </p>
+                <p><strong>內容爆炸不是災難，而是「意圖訊號的寶庫」</strong></p>
+                <p>
+                    BI 的發展歷史如下：<br />
+                    起初是到處都是 Excel，接著演變為 Excel 加上 BI 儀表板。現在隨著 AI 的加入，自助式內容、基於對話的分析和個人化報告即將爆炸成長 —— 這在表面上看起來像是一個更嚴重的「報告蔓延（Report Sprawl）」災難。但 Sean 認為，這實際上是一個機會。
+                </p>
+                <p>
+                    每一份報告、每一個對話查詢和每一份個人分析，都是使用者真正關心的事物以及他們如何解讀數據的軌跡。如果你能利用 AI 讀取這一切，並將其轉化為結構化、可維護的程式碼，你就能建立一個自我優化的分析系統。其前提是：所有內容都必須能被 AI 理解，這意味著「一切都必須存在於程式碼中（Everything has to live in code）」。
+                </p>
+                <p><strong>軟體工程的啟示：自我強化的回饋環</strong></p>
+                <p>
+                    他接著轉向軟體工程領域，指出在 2024 年，Evidence 的程式碼只有約 5% 是由 AI 撰寫，而到了 2025/2026 年，這一比例已達到 95%。他將他們導入「AI Agent」的歷程分為幾個階段：
+                </p>
+                <ol>
+                    <li>
+                        <p>手寫程式碼。</p>
+                    </li>
+                    <li>
+                        <p>AI 輔助程式設計（例如 Cursor，有人類參與其中）。</p>
+                    </li>
+                    <li>
+                        <p>多個 Agent 並行運作（例如 Conductor），在此階段人類開始無法看清具體的程式碼細節。</p>
+                    </li>
+                    <li>
+                        <p>直接在議題追蹤器（Linear）中將工單指派給 Agent，Agent 在背景工作並提交草稿 PR。</p>
+                    </li>
+                    <li>
+                        <p>終極目標：一個自我強化的回饋環（Self-reinforcing feedback loop），從用戶回饋一路自動執行到開啟 PR、更新日誌、補齊文件，並在下一次遇到類似問題時更順暢地處理。</p>
+                    </li>
+                </ol>
+                <p>
+                    他分享了他們實際建立的「從客戶回饋到 PR 完全自動化」的設計：
+                </p>
+                <ul>
+                    <li>
+                        <p><strong>多個回饋來源</strong>：產品內的特徵請求頁面、產品內自動代表用戶提交請求的 AI 對話、AI 在遇到無法處理的情況時主動建立的議題、Slack 頻道中的客戶問題 —— 所有這些都匯入 Linear 議題中。</p>
+                    </li>
+                    <li>
+                        <p><strong>分流（Triage）</strong>：透過規則或 AI 將問題分類為「關鍵功能/Bug」、「次要修復」或「微小文件調整」——高風險項目仍由人類處理，低風險項目則指派給 Agent。</p>
+                    </li>
+                    <li>
+                        <p><strong>Agent 的工作工作階段</strong>：Agent 被賦予對日誌提供者、資料庫和程式碼庫的唯讀存取權。它可以自己查詢日誌、定位錯誤、找到相關程式碼並提出修復方案。如果資訊不足，它會自動新增日誌紀錄、補齊文件或更新規則，為下一個 Agent 鋪路。</p>
+                    </li>
+                    <li>
+                        <p><strong>完成後</strong>：它會開啟一個包含描述、部署預覽以及螢幕截圖或錄影的 PR；人類加上 AI 審查工具（如 Reptile）共同進行審查，然後合併並回覆客戶。</p>
+                    </li>
+                </ul>
+                <p>
+                    每次這個循環運作時，系統自身的日誌、文件和規則都會變得更好，從而提高下一次 AI 處理類似問題時的成功率 —— 這就是「自我改善（Self-improvement）」的核心。
+                </p>
+                <p><strong>將此模式移植到數據分析與 BI</strong></p>
+                <p>
+                    Sean 認為分析團隊目前落後於軟體工程，這主要是由於工具結構上的限制（大量的拖放式 UI，沒有程式碼化）。但方向已經很明確：AI 也需要在分析領域建立類似的自我強化回饋環。
+                </p>
+                <p>
+                    He 展示了 Evidence 團隊為其內部數據分析建立的系統：<br />
+                    像是「請在工程報告中新增議題生命週期時間（Issue Cycle Time）」這樣的請求會轉為 Linear 議題，並指派給 Cursor Agent。該 Agent 在 Evidence 報告專案（本質上是 Markdown + SQL）中直接編輯程式碼並開啟 PR 生成新區塊。人類只需要檢查部署預覽並快速瀏覽 diff，即可充滿信心地合併。這與傳統 BI 中手動在工具 UI 中拖放圖表的方式完全不同。
+                </p>
+                <p>
+                    為了支持這種模式，他提出了一種新的分析營運模式：
+                </p>
+                <ul>
+                    <li>
+                        <p>核心是保存在 Git 中的<strong>「分析即程式碼（Analytics as Code）」儲存庫</strong>，使用 YAML、Markdown 和 SQL 來定義每一個分析產出 —— 資料模型、指標、儀表板和應用程式。</p>
+                    </li>
+                    <li>
+                        <p><strong>全鏈路追蹤（Lineage）</strong>：從來源系統的資料表一路到報告上的圖表，以及誰瀏覽了它 —— 全部皆可追溯。</p>
+                    </li>
+                    <li>
+                        <p>AI Agent 使用通用型 Agent（如 Claude Code），可以在單個 PR 中同時編輯 dbt 模型、報告，甚至是文件，而不是將工作分散給多個互不共享內容的小型 Agent。</p>
+                    </li>
+                    <li>
+                        <p>使用者不僅僅是消費這些受治理的報告，還可以在安全邊界內進行自助式分析。這些自助式內容會被「沙盒化」以避免污染核心資產，但也會被系統收集作為「意圖與價值」的訊號 —— 優質的自助內容可以晉升為正式的治理資產。</p>
+                    </li>
+                    <li>
+                        <p><strong>自動化生命週期管理</strong>：一段時間未被使用的報告會自動被標記為過期、縮減規模或停用，以保持系統整潔。</p>
+                    </li>
+                </ul>
+                <p>
+                    在此架構下，資料團隊不再只是「接受訂單並製作報表」，而是負責營運一個內部的「智慧產品」：全企業智慧系統。工作重心轉移到：
+                </p>
+                <ul>
+                    <li>
+                        <p>設計與維護整體系統（數據、Agent、內容、治理、使用者體驗）。</p>
+                    </li>
+                    <li>
+                        <p>訪談各部門使用者並觀察他們如何與系統互動，從而對系統本身進行元層級（meta-level）的優化，而不是一次幫忙拉一張圖表。</p>
+                    </li>
+                    <li>
+                        <p>嚴格把關信任與策劃（Curation）：確保只要在系統內的內容，使用者就能完全信任，而不需要自己去判斷在一堆半信半疑的資產中該相信哪一個。</p>
+                    </li>
+                </ul>
+                <p><strong>AI 時代資料團隊角色與技能的轉變</strong></p>
+                <p>在 AI 優先的世界中，Sean 的評估是：</p>
+                <ul>
+                    <li>
+                        <p>大多數機械式、技術性的工作將由 Agent 完成（撰寫 SQL、修改管線、更新報告、新增日誌、修復文件）。</p>
+                    </li>
+                    <li>
+                        <p>資料團隊不會被取代，而是會從「個案執行者」轉變為「系統產品負責人」，營運整個企業級智慧系統。</p>
+                    </li>
+                    <li>
+                        <p>技術角色的分工將變得不再那麼細碎，因為一個人加上強大的 AI 就可以跨越整個數據棧的多個層級進行端到端工作。</p>
+                    </li>
+                    <li>
+                        <p>在團隊結構方面，將會由一個負責系統本身的小型集中式核心團隊，搭配嵌入在各個業務部門（BU）中的分析師組成。這些嵌入式分析師的技術要求可以相對較低，但需要具備強大的分析能力和領域知識（Domain Knowledge），技術層面則依賴 AI 來處理。</p>
+                    </li>
+                </ul>
+                <p><strong>給資料團隊的具體建議</strong></p>
+                <p>最後，Sean 為準備迎接 AI 優先的 BI 世界提供了幾個實用建議：</p>
+                <ul>
+                    <li>
+                        <p>儘可能將所有內容移入程式碼/Git/檔案系統，以便 AI 能夠輕鬆協作並保持版本控制。</p>
+                    </li>
+                    <li>
+                        <p>從「你理想中的智慧系統應該長什麼樣子」開始設計，而不是根據你目前工具的能力來推導，因為工具的演進速度會比你預期的快得多。</p>
+                    </li>
+                    <li>
+                        <p>廣泛向軟體工程學習 —— 你自己的資料團隊應該要實際使用各種 AI 開發工具和 Agent，包括將其提供給非工程背景的同仁使用。</p>
+                    </li>
+                    <li>
+                        <p>不要以今天的 AI 能力進行線性推演來規劃 1-2 年後的架構；相反地，先鎖定一組相對穩定的「目標能力/使用場景」，然後隨著模型和工具的改進，逐步替換和升級底層技術組件。</p>
+                    </li>
+                </ul>
+                <p>
+                    簡而言之，本次演講的核心訊息是：<br />
+                    BI 不會被簡單的「對話介面」所取代，而是會升級為由程式碼和 AI Agent 組成的自我優化、全企業智慧系統。資料團隊的價值將從撰寫報告轉向設計、治理與營運這套智慧系統。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>從「儀表板堆疊」回歸「智慧決策系統」的本質</strong>：BI 的終極目標不是拉出更多精美的圖表，而是降低決策與行動之間的摩擦。AI 能大幅降低客製化、自我優化決策鏈的建置成本，使端到端的智慧系統不再是大型企業或高投報專案的專利。</li>
+                    <li><strong>儀表板（Dashboard）與對話（Chat）的共存與狀態轉換</strong>：不應盲目將所有 BI 介面都替換為 Chatbot。高持久性的指標（如核心 KPI）仍需儀表板的穩定可視化，而 Chat 則適合即時、一次性的探索。未來的關鍵在於兩者之間的「升級/降級」機制（如一鍵將對話洞見轉為正式治理的儀表板）。</li>
+                    <li><strong>Analytics as Code 是 AI Agent 協作的唯一基石</strong>：若要讓 AI Agent 能夠自主讀取、修改與優化分析系統，所有的資料模型、指標定義與報告必須全部「程式碼化」（YAML/Markdown/SQL）。這使得 AI 能如同在軟體工程中提交 PR 一樣，自主且安全地維護分析報表。</li>
+                    <li><strong>資料團隊的角色轉變：從報表代工廠到「企業智慧產品經理」</strong>：隨著 SQL 撰寫與管線維護等重複性技術工作被 AI Agent 接管，資料團隊將轉為「系統產品擁有者（System Product Owner）」，專注於系統架構設計、用戶需求洞察與信任治理。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>分析程式碼化（Analytics as Code）的落地挑戰</strong>：台灣許多企業目前仍高度依賴 GUI 介面的 BI 工具（如 Tableau, PowerBI 舊版）。若要轉向 Evidence 或 dbt 這類 Analytics as Code 架構，對非技術背景分析師的轉型痛點為何？企業該如何設計漸進式的過渡路徑？</li>
+                    <li><strong>AI Agent 的對齊（Alignment）與治理問題</strong>：當 AI Agent 被賦予自主查詢甚至回答業務決策問題的權限時，如何確保 Agent 給出的答案與 CEO 或財務主管的核心決策邏輯一致？需要建立哪些檢測機制以避免 Agent 對指標產生誤讀？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["客戶/系統回饋來源 (Slack, Chat, Linear)"] --> B["Linear 任務 (Linear Issue)"]
+                        B --> C{"自動分流 (Triage)"}
+                        C -->|高風險/核心功能| D["人類工程師處理"]
+                        C -->|低風險/小修補| E["AI Agent 處理"]
+                        E --> F["讀取唯讀權限 (日誌、資料庫、程式碼庫)"]
+                        F --> G["自動除錯與修復 (撰寫程式碼/日誌/文件)"]
+                        G --> H["開啟 PR (附帶說明、預覽與截圖)"]
+                        D --> I["程式碼審查 (人類 + AI 審查工具)"]
+                        H --> I
+                        I --> J["合併分支並回覆客戶 (Merge & Reply)"]
+                        J -->|持續改善| K["累積日誌與文件更新 (Self-Improvement)"]
+                        K -->|提升下一次成功率| E
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An enterprise-grade system architecture diagram illustrating an AI-agent-driven self-reinforcing software development loop. The loop connects customer feedback sources (Slack, in-app chat) to an issue tracker (Linear), splits tasks via automated triage to human developers or AI coding agents, runs agent workspace actions (reading logs, database, and repository), generates a Pull Request (PR) with preview, goes through human-in-the-loop review, and deploys. The overall aesthetic is clean, modern, using tech blue and purple gradients with subtle glowing connection lines.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video discusses how, in a world where AI is
+                            extremely powerful, BI won't disappear — it will evolve
+                            into an AI-agent-driven "org-wide intelligence system,"
+                            and the role of data teams will change along with it.
+                        </p>
+                        <p>Main thread: from BI to an "intelligence system"</p>
+                        <p>
+                            Sean starts by revisiting BI's original vision: letting
+                            the whole company share information and make better
+                            decisions, rather than just "building a pile of
+                            drag-and-drop dashboards." In the past, technical
+                            limitations forced a lot of cognitive load onto users
+                            (pulling their own dimensions, slicing their own
+                            metrics). As AI capability grows, these limitations are
+                            starting to disappear, and we can go back to pursuing a
+                            genuine intelligence system that connects "all the way
+                            from high-level strategy down to front-line action."
+                        </p>
+                        <p>
+                            He illustrates this with a case from his time at a
+                            private equity fund, doing sales analysis for a
+                            portfolio company:<br />
+                            running hundreds of visits alongside the sales team,
+                            building a custom app to collect data, feeding it into a
+                            CRM, a data warehouse, data models, BI reports, all the
+                            way to board presentations and decisions, then feeding
+                            the gaps back into front-line processes to close the
+                            loop. This kind of end-to-end intelligence system is
+                            extremely effective, but without AI it's extremely
+                            expensive, and can only be justified for projects with a
+                            huge ROI. AI drastically lowers the cost of this kind of
+                            "heavily customized, self-optimizing intelligence
+                            system," making it implementable across far more
+                            departments.
+                        </p>
+                        <p>
+                            Users and formats: it's not just "dashboards vs. chat"
+                        </p>
+                        <p>
+                            He divides analytics "users" into several categories:
+                            management, middle managers, front-line staff,
+                            customers, and a new category — AI agents. Each category
+                            has a different kind of decision and different working
+                            context, so each needs a different presentation format:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Management: setting strategy, aligning
+                                    priorities.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Middle managers: planning and managing
+                                    projects/initiatives.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Front line: executing concrete tasks, with
+                                    fragmented time, often on the move.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Customers: judging whether they're getting the
+                                    value they're owed.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    AI agents: also need to be "aligned" — when
+                                    answering questions, they need to be consistent
+                                    with the answer the CEO would give.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The key question isn't "will dashboards get killed off
+                            by chat" — it's the "persistence" of a metric or
+                            insight:<br />
+                            things with high persistence (like a car's dashboard, or
+                            a company's core KPI dashboard) should be stable and
+                            quickly scannable; chat, on the other hand, leans toward
+                            short-lived, one-off analysis. AI chat is very valuable,
+                            but if everything turns into a chat log, it's as
+                            unreasonable as constantly asking a chat box "what's my
+                            speed right now?" while driving.
+                        </p>
+                        <p>
+                            The more sensible future looks like this: chat, reports,
+                            and dashboards can "upgrade/downgrade" into each
+                            other:<br />
+                            a good insight discovered via chat can be upgraded with
+                            one click into a governed dashboard; and a particular
+                            chart on a dashboard can also be drilled down into ad
+                            hoc analysis or a chat conversation.
+                        </p>
+                        <p>
+                            Content explosion isn't a disaster — it's a "goldmine of
+                            intent signal"
+                        </p>
+                        <p>
+                            The history of BI has gone like this:<br />
+                            it started as Excel everywhere, then became Excel plus
+                            BI dashboards. Now that AI is being layered in,
+                            self-serve content, chat-based analysis, and personal
+                            reports are about to explode — which looks, on the
+                            surface, like an even worse case of "report sprawl."
+                            Sean's view: this is actually an opportunity.
+                        </p>
+                        <p>
+                            Every report, chat query, and personal analysis is a
+                            trace of what someone genuinely cares about and how they
+                            look at the data. If you can use AI to read all of this
+                            and turn it into structured, maintainable code, you can
+                            build a self-optimizing analytics system. The
+                            precondition: all of it has to be digestible by AI,
+                            which means "everything has to live in code."
+                        </p>
+                        <p>
+                            A lesson from software engineering: the self-reinforcing
+                            feedback loop
+                        </p>
+                        <p>
+                            He then pivots to software engineering, noting that in
+                            2024 only about 5% of Evidence's code was written by AI,
+                            and by 2025/26 that's become 95%. He breaks their
+                            journey of adopting "AI agents" into several levels:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>Hand-written code.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    AI-assisted coding (like Cursor, with a human in
+                                    the loop).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Multiple agents running in parallel (like
+                                    Conductor), where you start to lose visibility
+                                    into the specific code details.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Assigning tickets directly to agents inside the
+                                    issue tracker (Linear), with the agent working
+                                    in the background and then opening a draft PR.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The end goal: a self-reinforcing feedback loop,
+                                    running all the way from user feedback to an
+                                    automatically opened PR, updated logs, filled-in
+                                    documentation, and smoother handling the next
+                                    time a similar issue comes up.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            He shares a design they've actually built for going
+                            "fully automatic from customer feedback to PR":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Multiple feedback sources: the in-product
+                                    feature-request page, the in-product AI chat
+                                    automatically filing requests on a user's
+                                    behalf, the AI proactively opening an issue
+                                    whenever it hits something it can't handle,
+                                    customer questions in Slack channels — all of it
+                                    flows into a Linear issue.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Triage: rules or AI sort issues into "critical
+                                    feature/bug," "minor fix," or "tiny
+                                    documentation tweak" — high-risk items still go
+                                    to a human, low-risk ones go to an agent.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The agent's work session: the agent is given
+                                    read-only access to the log provider, database,
+                                    and codebase. It can look up logs itself,
+                                    pinpoint the error, find the relevant code, and
+                                    propose a fix. If information is insufficient,
+                                    it will automatically add logging, fill in
+                                    documentation, or update rules, paving the way
+                                    for the next agent.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once done, it opens a PR with a description, a
+                                    deploy preview, and screenshots or a recording;
+                                    a human plus an AI review tool (like Reptile)
+                                    jointly review it before merging and replying to
+                                    the customer.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Every time this loop runs, the system's own logs,
+                            documentation, and rules get better, which raises the
+                            success rate the next time AI handles a similar issue —
+                            that's the core of "self-improvement."
+                        </p>
+                        <p>Porting this pattern to analytics/BI</p>
+                        <p>
+                            Sean thinks analytics teams are currently a bit behind
+                            software engineering, mainly due to structural tooling
+                            constraints (lots of drag-and-drop UIs, nothing living
+                            in code). But the direction is already clear: AI needs
+                            to be able to build a similar self-reinforcing feedback
+                            loop in the analytics domain too.
+                        </p>
+                        <p>
+                            He demonstrates what the Evidence team has built for
+                            their internal analytics:<br />
+                            a request like "please add issue cycle time to the
+                            engineering report" becomes a Linear issue, gets
+                            assigned to a Cursor agent, and the agent — inside the
+                            Evidence reporting project, which is essentially
+                            markdown + SQL — directly edits the code and opens a PR
+                            that produces a new section. A human just needs to check
+                            the deploy preview and quickly scan the diff before
+                            merging with confidence. This is completely different
+                            from traditional BI, where you manually drag charts
+                            around in a tool's UI.
+                        </p>
+                        <p>
+                            To support this pattern, he proposes a new analytics
+                            operating model:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    At the center is an "analytics as code" repo
+                                    (kept in Git), using YAML, markdown, and SQL to
+                                    define every analytical artifact — data models,
+                                    metrics, dashboards, apps.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Everything has full lineage: from the tables in
+                                    the source system all the way to a chart on a
+                                    report, and who viewed it — all of it traceable.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    AI agents use a general-purpose agent (like
+                                    Claude Code) that can, within a single PR, edit
+                                    the DBT model, the report, and even the
+                                    documentation at the same time, rather than
+                                    splitting work across multiple scattered small
+                                    agents that share no context with each other.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Users don't just consume these governed reports
+                                    — they can also produce self-serve content
+                                    within safe boundaries. This self-serve content
+                                    is "sandboxed" to avoid polluting core assets,
+                                    but is also collected by the system as a signal
+                                    of "intent and value" — good self-serve content
+                                    can be promoted into a formal, governed asset.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Usage and lifecycle management become automated:
+                                    reports that stop being used after a while can
+                                    automatically be flagged as stale, scaled down,
+                                    or retired, keeping the system clean.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Under this architecture, the data team is no longer just
+                            "taking orders and building reports" — it's responsible
+                            for running an internal "intelligence product": an
+                            org-wide intelligence system. The focus of the work
+                            shifts to:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Designing and maintaining the overall system
+                                    (data, agents, content, governance, user
+                                    experience).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Interviewing users across departments and
+                                    observing how they interact with the system, to
+                                    do meta-level optimization of the system itself,
+                                    rather than helping pull one chart at a time.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Rigorously guarding trust and curation: making
+                                    sure that, as long as something is inside this
+                                    system, users can trust it wholesale, instead of
+                                    being forced to figure out on their own which of
+                                    a pile of half-trustworthy or untrustworthy
+                                    assets to believe.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            How the data team's role and skills change in the AI era
+                        </p>
+                        <p>In this AI-first world, Sean's assessment is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Most mechanical, technical work will be done by
+                                    agents (writing SQL, modifying pipelines,
+                                    updating reports, adding logging, fixing docs).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Data teams won't be replaced — they'll shift
+                                    from "case-by-case executors" to "system product
+                                    owners," running the entire org-wide
+                                    intelligence system.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The division of technical roles will become less
+                                    granular, because one person plus a powerful AI
+                                    can work end-to-end across multiple layers of
+                                    the data stack.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In terms of team structure, there will be a
+                                    small, centralized core team responsible for the
+                                    system itself, paired with analysts embedded in
+                                    each business unit. These embedded analysts can
+                                    be relatively "less technical," but need strong
+                                    analytical ability and domain knowledge, then
+                                    lean on AI to handle the technical side.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>His concrete recommendations for data teams</p>
+                        <p>
+                            Finally, Sean offers a few practical recommendations for
+                            preparing for an AI-first BI world:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Move as much as possible into code/Git/the file
+                                    system, so AI can work with it easily and it
+                                    stays version-controlled.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Start designing from "what your ideal
+                                    intelligence system would look like," rather
+                                    than extrapolating from your current tools'
+                                    capabilities, because tools will evolve much
+                                    faster than you'd expect.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Learn extensively from software engineering —
+                                    your own data team should actually be using
+                                    various AI dev tools and agents, including
+                                    making them available to non-engineering
+                                    colleagues.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Don't linearly extrapolate today's AI capability
+                                    to plan your architecture 1–2 years out;
+                                    instead, lock onto a relatively stable set of
+                                    "target capabilities/use cases" first, then
+                                    progressively swap out and upgrade the
+                                    underlying technical components as models and
+                                    tools improve.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In summary, the core message of this talk is:<br />
+                            BI won't simply be replaced by a "chat interface" — it
+                            will be upgraded into a self-optimizing, org-wide
+                            intelligence system made of code and AI agents. The data
+                            team's value will shift from writing reports to
+                            designing, governing, and running this entire
+                            intelligence system.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/HUrHMyb_D84?si=lI6Q9qyZ3ZsKWaUL" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

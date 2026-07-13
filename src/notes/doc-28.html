@@ -1,0 +1,602 @@
+<div class="lightbox" id="doc-28" role="dialog" aria-modal="true" aria-label="Context Engineering 2.0: Unifying MCP, Agentic RAG, and Memory">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #059669">E · Context Engineering & Memory</span>
+                <h3>
+                    Context Engineering 2.0: Unifying MCP, Agentic RAG, and Memory
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        上下文工程 2.0：統一 MCP、代理式 RAG 與記憶系統
+                    </small>
+                </h3>
+                <p class="lb-sc">Redis</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片指出，要讓 AI Agent（代理）在現實世界中可靠地運作，關鍵不在於模型本身，而在於「上下文（Context）」。Redis 提出了一個名為「上下文引擎（Context Engine）」的整體架構，將 RAG（檢索增強生成）、工具呼叫、記憶系統以及語意層（Semantic Layer）整合為單一的基礎設施層。
+                </p>
+                <p><strong>影片核心概念</strong></p>
+                <p>
+                    講者首先指出，當今的 LLM Agent 已經能夠持續進行一個小時的推理而不會崩潰，且這種「持續推理時間」大約每六個月就翻倍。這意味著我們不再只是構建聊天機器人或摘要工具，而是可以構建長期運行的 Agent。但前提是必須賦予它「正確的上下文」。
+                </p>
+                <p>
+                    他將 Agent 的能力拆解為四個與上下文密切相關的核心維度：
+                </p>
+                <ol>
+                    <li>
+                        <strong>動態可導航的上下文（而非傳統 RAG）</strong>：<br />
+                        傳統 RAG 是線性的：「先為模型查找數據，然後一次性塞進 Prompt（提示詞）中」。<br />
+                        但一個真正「有用」的 Agent，其行為更像 miniature 正在編寫程式碼的工程師：<br />
+                        它先閱讀一個檔案，理解一部分，然後根據這些新資訊決定接下來要看哪個檔案——而不是一次性加載整個 Repo（代碼庫）。<br />
+                        因此，上下文應該是「Agent 可以自主導航與探索的空間」，而非人類預先準備好的一成不變的內容。
+                    </li>
+                    <li>
+                        <strong>上下文必須快速且新鮮（低延遲與即時性）</strong>：<br />
+                        Agent 會頻繁調用大量工具，如果每次調用都慢吞吞地去請求外部 API（例如 Google Calendar），使用者體驗就會崩潰。<br />
+                        他以構建自己的執行助理（EA）Agent 為例：起初直接打 Google API 非常慢，但一旦將數據同步到 Redis，並讓 Agent 改由 MCP 查詢 Redis，速度就變得非常實用。<br />
+                        此外，如果給 Agent 提供過期數據作為上下文，幾乎必然會導致幻覺，因此系統必須能夠持續同步最新狀態。
+                    </li>
+                    <li>
+                        <strong>從 "RAG" 走向 "Agentic RAG"</strong>：<br />
+                        RAG 並沒有過時，但它需要變成一個「工具（Tool）」。<br />
+                        他批評目前許多系統只是「將文件轉為向量，再用 RAG 為模型拉取一整塊文字」—這種線性架構無法真正釋放 Agent 的長期推理能力。<br />
+                        例如，當客服機器人被問到：「為什麼我的訂單延遲了？」<br />
+                        * 傳統 RAG：只會從政策文件中拉出一段「常見延遲原因」的文字貼給你。<br />
+                        * 真正有用的 Agent：應該主動去查詢訂單數據、商家資訊、司機位置等結構化數據，然後根據當前真實狀態進行回答。<br />
+                        因此，「RAG 檢索」本身應該成為 Agent 的搜尋工具之一，而非人類提前幫 Agent 準備好的靜態輸入。
+                    </li>
+                    <li>
+                        <strong>記憶本質上是「狀態」，而非單純的個人化設定</strong>：<br />
+                        他將記憶分為短期與長期：
+                    </li>
+                </ol>
+                <p>
+                    ▫ 短期記憶：類似 ChatGPT 的對話歷史（Thread），需要排隊、壓縮與摘要等機制，以防上下文無限制地膨脹。
+                </p>
+                <p>
+                    ▫ 長期記憶：從對話與行為中提取出持久的事實與偏好。<br />
+                    他不喜歡「記憶」這個詞，因為它很容易被簡化為「記住你喜歡吃辣」這類個人化偏好。在他看來，更重要的是：
+                </p>
+                <p>
+                    ▫ 將 Agent 曾走過的決策路徑提煉為一種「狀態（State）」，使它下次遇到類似情況時能少踩坑。
+                </p>
+                <p>
+                    ▫ 對各類事件執行類似 ETL 的提取，形成壓縮且可檢索的「內部上下文」。<br />
+                    Redis 提供了一套名為 Redis Agent Memory 的工具，支援離散事實、摘要、偏好以及「自訂提取器（Custom Extractors）」——利用 LLM 對照你自訂的 Schema（綱要）提取狀態。
+                </p>
+                <p><strong>為什麼只依賴傳統 RAG 會讓你「落後」？</strong></p>
+                <p>
+                    他直言不諱地指出：如果你今天只做傳統的 RAG，你已經落後了。
+                </p>
+                <p>
+                    因為傳統 RAG 的架構是：
+                </p>
+                <p>查詢一次 → 餵給模型 → 回答一次</p>
+                <p>
+                    這無法充分利用 Agent 當前具備的「自主推理與持續探索」能力。<br />
+                    未來的系統應該：
+                </p>
+                <p>
+                    給予 Agent「一個可以探索的數據世界（包含語意層與工具）」，<br />
+                    允許它在解決問題的任何階段，自主決定當下要查詢「哪張資料表、哪個索引、哪個數據源」。
+                </p>
+                <p>
+                    He calls this new way of thinking a "context engine" — RAG is just one tool inside it, not the whole architecture.
+                    他稱這種新思維為「上下文引擎（Context Engine）」——RAG 只是其中的一個工具，而非整個架構。
+                </p>
+                <p><strong>Redis 提出的 "Context Engine" 架構</strong></p>
+                <p>
+                    在後半段，他以 Redis 的產品線為例，展示了如何實作此上下文引擎（原則上這可以推廣到任何技術棧）：
+                </p>
+                <ol>
+                    <li>
+                        <strong>新鮮數據 / ETL 層</strong><br />
+                        來自各個數據源（資料庫、API、事件流等）的數據透過 ETL 流入 Redis，並預先組織成適合 Agent 使用的數據結構。<br />
+                        關鍵點在於：
+                    </li>
+                </ol>
+                <p>
+                    ▫ 不要讓 Agent 直接去執行大型批次任務（例如不要讓它自己啟動一個 Spark Job）。
+                </p>
+                <p>
+                    ▫ 大多數常用查詢的數據應該預先計算好，並處於支援低延遲查詢的狀態。
+                </p>
+                <ol start="2">
+                    <li>
+                        <strong>上下文檢索器 / 語意層（通常透過 MCP + Pydantic）</strong><br />
+                        他們推出了 Redis Context Retriever，能自動在 Redis 之上構建語意層：
+                    </li>
+                </ol>
+                <p>▫ 使用 Pydantic 定義數據模型。</p>
+                <p>
+                    ▫ 生成對應的 MCP 伺服器 / CLI，讓 Agent 透過「語意理解」來探索數據，而非「死記硬背 API 端點」。<br />
+                    他強調：如果只是把既有的 REST API 套上 MCP 殼，並沒有解決問題——你只是搬了家。
+                </p>
+                <ol start="3">
+                    <li>
+                        <strong>記憶系統</strong>
+                    </li>
+                </ol>
+                <p>
+                    ▫ 短期記憶：對話訊息與 Agent Traces 儲存在 Redis 中，並進行自動摘要與壓縮。
+                </p>
+                <p>
+                    ▫ 長期記憶：記憶提取器從訊息、檔案或資料庫中提取出持久的事實與決策規則，形成狀態。<br />
+                    He views this as a kind of "fuzzy ETL":<br />
+                    他將其視為一種「模糊 ETL（Fuzzy ETL）」：<br />
+                    利用 LLM 從混亂的上下文中提煉出「真正重要且持久的內容」，減少每次推論所需的上下文。
+                </p>
+                <ol start="4">
+                    <li>
+                        <strong>語意快取，降低 LLM 成本</strong><br />
+                        許多對話都是重複的問題——例如以不同措辭詢問「你們的營業時間？」。<br />
+                        他們建立了一個基於現代 BERT 架構微調的模型，用於判斷兩個查詢是否語意等價，從而重複使用舊回答，節省高達 80% 的 LLM 成本。<br />
+                        這提供了開源版本與商業版本（LangCache）。
+                    </li>
+                </ol>
+                <p><strong>Demo：DoorDash 風格的客服機器人</strong></p>
+                <p>
+                    他演示了一個基於上下文引擎架構構建的「類 DoorDash 客服機器人」：
+                </p>
+                <ul>
+                    <li>
+                        問題：「為什麼我的訂單延遲了？」<br />
+                        Agent 不會去查閱「延遲政策 PDF」，而是：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 它使用上下文檢索工具，自主查找訂單、餐廳、司機等結構化數據源。
+                </p>
+                <p>
+                    ▫ 它查出訂單真實狀態並回覆：「您的壽司訂單延遲了，因為司機目前正在……」
+                </p>
+                <ul>
+                    <li>
+                        問題：「我下一步該點什麼？」<br />
+                        Agent 將會：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 讀取使用者過去的訂單與長期記憶（例如偏好辣食）。
+                </p>
+                <p>
+                    ▫ 結合當前菜單給出個人化推薦。
+                </p>
+                <p>
+                    ▫ 並在 UI 上精確顯示目前儲存在短期/長期記憶中的內容。
+                </p>
+                <p>這展示了何謂將上下文視為「可探索的表面」，</p>
+                <p>
+                    Agent 透過工具（如 MCP、語意層）在其中自由穿梭，而非由人類一次性預先準備好 RAG 結果。
+                </p>
+                <p><strong>「上下文工程師（Context Engineer）」的新角色</strong></p>
+                <p>
+                    最後，他預測將會出現一個新的工作職能：上下文工程師。
+                </p>
+                <p>
+                    這類工程師專門負責：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            設計與實作上下文引擎：<br />
+                            數據同步、結構化、語意層設計、工具介面。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            處理數據與安全的老問題，但應用於 Agent 世界：<br />
+                            權限控制、Prompt Injection / 數據注入，以及處理噪聲數據。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將評測（Evaluation）與數據品質結合，確保 Agent 在現實場景中可靠運行。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他表示，以前在做傳統 MLOps 時，就認為「數據加上評測」是最難的部分，在 Agent 時代其本質依然沒變——只是具體呈現為「上下文加上評測」。
+                </p>
+                <p><strong>一句話總結</strong></p>
+                <p>
+                    整個演講的核心訊息：<br />
+                    一個真正實用的 AI Agent 必須構建在「上下文引擎（Context Engine）」之上——該引擎整合了新鮮數據、語意層、記憶與快取，允許 Agent 透過工具自行探索、更新與使用上下文，而非被動接受人類預先準備好的 RAG 結果。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>從線性 RAG 到可導航上下文 (Navigable Context)</strong>：本影片提出了一個關鍵的思想轉變：RAG 不應該是「人類查好資料餵給 AI 的一次性輸入」，而應該是「AI 的一個搜尋工具」。Agent 需要像人類工程師一樣，在探索數據的過程中自主決定下一步要讀取什麼。這種「上下文引擎」思維，將資料庫從「後端被動檢索」轉變為「AI 主動探索的數據世界」。</li>
+                    <li><strong>「模糊 ETL (Fuzzy ETL)」與狀態化記憶</strong>：將記憶的儲存從「記住使用者偏好（如吃辣）」提升到「提煉決策路徑狀態」。利用 LLM 將非結構化的對話與行為，提煉為結構化、可查詢的 schema 狀態，解決了 Context Window 隨對話增長而產生的 Token 浪費與 Context Rot 問題。</li>
+                    <li><strong>語意快取（Semantic Cache）在 Agent 高頻呼叫下的 ROI 價值</strong>：當 Agent 被大量部署時，重複的常規詢問會帶來極高的 LLM 成本。透過微調 BERT 判定語意等價性，直接命中快取（如 LangCache），能幫企業節省高達 80% 的 API 費用。這在台灣企業評估 AI 專案投資報酬率時，是極為關鍵的實用技術。</li>
+                    <li><strong>「上下文工程師（Context Engineer）」的崛起</strong>：這是一個極具前瞻性的職業預測。未來 AI 開發的重心將從「模型微調與 Prompt 撰寫」轉移到「上下文基礎設施的設計與治理」（包括資料庫同步、Pydantic 語意層定義、MCP 接口與資料權限控制）。這為台灣的資料工程師（Data Engineer）提供了清晰的轉型方向。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>Redis 作為上下文引擎在台灣高併發場景下的架構定位</strong>：Redis 在傳統 Web 架構中扮演高速快取角色。當其被用作 AI 記憶與上下文引擎時，面對大量 Agent 並行推理與 Fuzzy ETL 寫入，Redis 的記憶體消耗（RAM Cost）應如何預估？在台灣許多大型電商或金融高併發系統中，如何與既有的實時數據庫（Real-time DB）協同，避免內存溢出？</li>
+                    <li><strong>語意層（Semantic Layer）的安全邊界與資料防禦</strong>：當 Agent 可以透過 MCP 與 Pydantic 結構自主導航 Redis 中的數據時，如何防止 Prompt Injection（提示詞注入）引導 Agent 越權存取其他使用者的隱私記憶？如何在上下文引擎層級（而非 LLM 提示詞層級）實作嚴格的多租戶（Multi-tenant）隔離機制？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            User["使用者 (UI)"] -->|提問| Agent["LLM Agent (核心決策)"]
+                            
+                            subgraph "ContextEngine[Redis 上下文引擎 (Context Engine)]"
+                                direction TB
+                                subgraph CacheLayer["快取與過濾層"]
+                                    Agent -->|語意判定| SemanticCache{"語意快取 (LangCache)"}
+                                    SemanticCache -->|"命中 (80% 成本節省)"| Hit["直接回傳快取結果"]
+                                end
+                                
+                                subgraph MemorySystem["記憶與狀態系統"]
+                                    Agent -->|讀/寫對話歷史| ShortMemory["短期記憶 (壓縮/摘要)"]
+                                    Agent -->|Fuzzy ETL| LongMemory["長期記憶 (事實/決策狀態)"]
+                                end
+                                
+                                subgraph SemanticLayer["語意檢檢索層"]
+                                    Agent -->|MCP / Pydantic| ContextRetriever["Redis Context Retriever"]
+                                    ContextRetriever -->|自主導航| StructuredData[(Redis 結構化快取數據)]
+                                end
+                                
+                                subgraph SyncLayer["數據同步層"]
+                                    DataSource[(外部資料庫/API/事件流)] -->|ETL 預運算| StructuredData
+                                end
+                            end
+                            
+                            SemanticCache -->|未編譯/未命中| MemorySystem
+                            MemorySystem --> SemanticLayer
+                            SemanticLayer -->|提供新鮮上下文| Agent
+                            Agent -->|生成回答| User
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An architectural diagram showcasing the Redis Context Engine framework for AI Agents. It details the four key layers: Semantic Cache (LangCache), Memory System (Short-term and Long-term Fuzzy ETL), Semantic Retrieval Layer (MCP & Redis Context Retriever), and the Sync Layer (ETL from external sources). Clear structural flow demonstrating how the agent dynamically navigates context. Modern tech database style, red and dark grey theme.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video argues that getting an AI agent to work
+                            reliably in the real world hinges not on the model, but
+                            on "context." Redis proposes an overall architecture
+                            called a "context engine," packaging RAG, tool calling,
+                            memory, and the semantic layer into a single layer of
+                            infrastructure.
+                        </p>
+                        <p>Key concepts in the video</p>
+                        <p>
+                            The speaker starts by noting that today's LLM agents can
+                            already reason continuously for an hour without breaking
+                            down, and this "continuous reasoning time" roughly
+                            doubles every six months. That means we're no longer
+                            just building chatbots or summarizers — we can build
+                            long-running agents. But the precondition is giving it
+                            "the right context."
+                        </p>
+                        <p>
+                            He breaks agent capability down into four key
+                            dimensions, all related to context:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Dynamically navigable context (not just RAG)<br />
+                                    Traditional RAG is linear: "look up the data for
+                                    the model first, then dump it into the prompt in
+                                    one shot."<br />
+                                    But an agent that genuinely "works" behaves more
+                                    like an engineer writing code:<br />
+                                    it looks at one file, learns a bit, and then,
+                                    based on that new information, decides which
+                                    file to look at next — rather than loading an
+                                    entire repo all at once.<br />
+                                    So context should be something "the agent can
+                                    navigate on its own," not something a human
+                                    prepares for it in a single pass.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Context needs to be fast and fresh (low latency
+                                    plus real-time)<br />
+                                    An agent calls a large number of tools
+                                    frequently, and if every one of those calls
+                                    slowly hits an external API (e.g. Google
+                                    Calendar), the user experience falls apart.<br />
+                                    He gives the example of building his own EA
+                                    agent: hitting the Google API directly was slow
+                                    at first, but once the data was synced into
+                                    Redis and the agent queried Redis via MCP
+                                    instead, the speed became reasonable.<br />
+                                    Also, if you feed an agent stale data as
+                                    context, it's almost guaranteed to hallucinate,
+                                    so the system must be able to keep syncing the
+                                    latest state continuously.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    From "RAG" to "Agentic RAG": RAG isn't dead, but
+                                    it needs to become a tool<br />
+                                    He criticizes how a lot of current systems just
+                                    "turn documents into vectors and use RAG to
+                                    fetch a blob of text for the model" — an
+                                    architecture that's linear and can't really tap
+                                    into an agent's capacity for long-running
+                                    reasoning.<br />
+                                    For example, a customer-service bot gets asked,
+                                    "why is my delivery order delayed?"<br />
+                                    Traditional RAG: it just pulls a passage about
+                                    "common causes of delay" out of a policy
+                                    document and pastes it back to you.<br />
+                                    A genuinely useful agent should instead:<br />
+                                    go query the order data, the merchant data, the
+                                    driver's location, and other structured data
+                                    itself, then answer based on that actual
+                                    state.<br />
+                                    So the "RAG tool" itself should become one of
+                                    the agent's search tools, rather than having a
+                                    human pre-fetch things for the agent ahead of
+                                    time.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Memory is actually "state," not just something
+                                    for personalization<br />
+                                    He splits memory into short-term and long-term:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Short-term: a thread like ChatGPT's conversation
+                            history, which needs mechanisms like queuing,
+                            compression, and summarization to keep context from
+                            growing without bound.
+                        </p>
+                        <p>
+                            ▫ Long-term: extracting durable facts and preferences
+                            out of conversations and behavior.<br />
+                            He isn't fond of the word "memory" — he feels it too
+                            easily gets reduced to personalization along the lines
+                            of "knowing you like spicy food."<br />
+                            In his view, what matters more is:
+                        </p>
+                        <p>
+                            ▫ Distilling the decision paths an agent has "walked"
+                            into a kind of state, so that next time it hits a
+                            similar situation it steps on fewer landmines.
+                        </p>
+                        <p>
+                            ▫ Running ETL-like extraction over all kinds of events,
+                            forming a compressed, searchable "internal context."<br />
+                            Redis offers a set of tools called Redis Agent Memory,
+                            supporting discrete facts, summaries, preferences, and
+                            "custom extractors" — using an LLM to extract state
+                            against a schema you define yourself.
+                        </p>
+                        <p>
+                            Why relying on traditional RAG alone leaves you "behind"
+                        </p>
+                        <p>
+                            He puts it bluntly: if all you're doing today is
+                            traditional RAG, you're already behind.
+                        </p>
+                        <p>
+                            The reason is that the traditional RAG architecture is:
+                        </p>
+                        <p>query once → feed the model → answer once</p>
+                        <p>
+                            This fails to make full use of the fact that agents can
+                            now "reason and explore continuously on their own."<br />
+                            The system of the future should instead:
+                        </p>
+                        <p>
+                            give the agent "a world of data it can explore (a
+                            semantic layer plus tools),"<br />
+                            letting it decide at any point in the problem-solving
+                            process "which table, which index, which data source" to
+                            query right now.
+                        </p>
+                        <p>
+                            He calls this new way of thinking a "context engine" —
+                            RAG is just one tool inside it, not the whole
+                            architecture.
+                        </p>
+                        <p>Redis's proposed "Context Engine" architecture</p>
+                        <p>
+                            In the second half, he uses Redis's own product line to
+                            show how this context engine gets implemented (though in
+                            principle it generalizes to any tech stack):
+                        </p>
+                        <ol>
+                            <li>
+                                Fresh data / ETL layer<br />
+                                Data from various sources (databases, APIs, event
+                                streams, etc.) flows into Redis via ETL,
+                                pre-organized into data structures suited for agent
+                                use.<br />
+                                The key points are:
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Don't let the agent go run a large batch job directly
+                            (e.g. don't have it fire off a Spark job on its own).
+                        </p>
+                        <p>
+                            ▫ Data for most commonly used queries should be
+                            precomputed ahead of time, in a state that supports
+                            low-latency querying.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Context Retriever / Semantic Layer (typically via
+                                MCP + Pydantic)<br />
+                                They've launched Redis Context Retriever, which can
+                                automatically build a semantic layer on top of
+                                Redis:
+                            </li>
+                        </ol>
+                        <p>▫ Use Pydantic to define the data model.</p>
+                        <p>
+                            ▫ Generate a corresponding MCP server / CLI, letting the
+                            agent explore data "through semantic understanding"
+                            rather than "memorizing endpoints by rote."<br />
+                            He stresses: if all you do is wrap an existing REST API
+                            in an MCP layer, you haven't solved the problem — you've
+                            just moved house.
+                        </p>
+                        <ol start="3">
+                            <li>Memory system</li>
+                        </ol>
+                        <p>
+                            ▫ Short-term: conversation messages and agent traces are
+                            stored in Redis, with automatic summarization and
+                            compression.
+                        </p>
+                        <p>
+                            ▫ Long-term: a memory extractor pulls durable facts and
+                            decision rules out of messages, files, or databases,
+                            forming state.<br />
+                            He views this as a kind of "fuzzy ETL":<br />
+                            using an LLM to distill "what's genuinely important and
+                            durable" out of messy context, cutting down how much
+                            context each inference needs.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                Semantic caching, cutting LLM cost<br />
+                                A lot of conversations are repeated questions — like
+                                "what are your hours?" asked in several different
+                                phrasings.<br />
+                                They built a model fine-tuned from a modern
+                                BERT-based architecture, used to judge whether two
+                                queries are semantically equivalent, letting the
+                                system reuse an old response and saving up to 80% of
+                                LLM cost.<br />
+                                This comes in both an open-source version and a
+                                commercial version (LangCache).
+                            </li>
+                        </ol>
+                        <p>Demo: a DoorDash-style customer-service bot</p>
+                        <p>
+                            He demos a "DoorDash-like customer-service bot" built on
+                            the context engine architecture:
+                        </p>
+                        <ul>
+                            <li>
+                                Question: "Why is my order delayed?"<br />
+                                The agent doesn't go look up a "delay-policy PDF" —
+                                instead:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ It uses the context retriever tool to find the order,
+                            restaurant, driver, and other structured data sources
+                            itself.
+                        </p>
+                        <p>
+                            ▫ It looks up the order's actual status and replies:
+                            "Your sushi order is delayed because the driver is
+                            currently at…"
+                        </p>
+                        <ul>
+                            <li>
+                                Question: "What should I order next?"<br />
+                                The agent will:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Read the user's past orders and long-term memory (e.g.
+                            a preference for spicy food).
+                        </p>
+                        <p>
+                            ▫ Combine that with the current menu to make a
+                            personalized recommendation.
+                        </p>
+                        <p>
+                            ▫ And show exactly what's stored in short-term/long-term
+                            memory.
+                        </p>
+                        <p>This demonstrates what he means by:</p>
+                        <p>
+                            treating context as a "surface that can be explored,"<br />
+                            with the agent roaming freely across it through tools
+                            (e.g. MCP, the semantic layer), rather than a human
+                            pre-preparing RAG results for it in one shot.
+                        </p>
+                        <p>The new role of "Context Engineer"</p>
+                        <p>
+                            Finally, he predicts a new job function will emerge: the
+                            context engineer.
+                        </p>
+                        <p>
+                            This kind of engineer is specifically responsible for:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Designing and implementing the context
+                                    engine:<br />
+                                    data syncing, structuring, semantic-layer
+                                    design, tool interfaces.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Handling the old problems of data and security,
+                                    now applied to the agent world:<br />
+                                    permission control, prompt injection / data
+                                    injection, and dealing with noisy data.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Combining eval (evaluation) with data quality,
+                                    to make sure the agent works reliably in
+                                    real-world situations.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He says that back when he worked on traditional MLOps,
+                            he already believed "data plus eval" was the hardest
+                            part, and the essence hasn't changed in the agent era —
+                            it's just taken on the concrete form of "context plus
+                            eval."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/AhKFNkgl760?si=yqxMpenUw9cutRUB" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

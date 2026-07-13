@@ -1,0 +1,781 @@
+<div class="lightbox" id="doc-16" role="dialog" aria-modal="true" aria-label="Beyond the AI Pilot: A Framework for Building Systems That Actually Deliver">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    Beyond the AI Pilot: A Framework for Building Systems That Actually Deliver
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        跨越 AI 概念驗證深淵：讓企業級專案真正落地的三大核心框架
+                    </small>
+                </h3>
+                <p class="lb-sc">InterSystems</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片介紹了一套協助企業 AI 專案「從概念驗證（Pilot/POC）走向實際生產環境（Production）」的實用框架。該框架圍繞著三個核心部分展開 —— <strong>Read Contract (讀取協定)</strong>、<strong>Write Contract (寫入協定)</strong> 以及 <strong>Execution Ladder (執行天梯)</strong>，旨在診斷並解決為什麼高達 95% 的生成式 AI 專案會卡在 POC 階段而無法上線。
+                </p>
+                <p><strong>為什麼大多數 AI 專案會失敗？</strong></p>
+                <p>
+                    講者開場指出，多數人會將失敗歸咎於「模型不夠準確、訓練資料品質差、供應商太爛，或是團隊技術不足」—— 但仔細檢視後，真正的殺手通常是：
+                </p>
+                <ol>
+                    <li>AI 無法獲得準確且足夠即時的「商業上下文」（包括資料與系統）。</li>
+                    <li>即使 AI 產生了推薦方案，但在企業系統內部，缺乏安全、受控的機制讓 AI 去執行該動作。</li>
+                    <li>公司始終停留在宏大的願景，從未將 AI 的目標拆解為清晰、可執行的具體成果、專案與下一步行動。</li>
+                </ol>
+                <p>他將這些歸納為兩大鴻溝：</p>
+                <ul>
+                    <li><strong>基礎設施鴻溝 (Infrastructure gap)</strong>：AI 既無法「讀取」也無法「寫入」你的關鍵系統。</li>
+                    <li><strong>執行鴻溝 (Execution gap)</strong>：缺乏將願景連結到本週具體行動的執行紀律。</li>
+                </ul>
+                <p>為此，他引入了三項工具：</p>
+                <p><strong>一、Read Contract (讀取協定)：賦予 AI 「正確讀取」的規範</strong></p>
+                <p>
+                    Read Contract 是一份正式合約，定義了 AI 可以讀取哪些資料、重新整理頻率（Freshness）、稽核人是誰、責任歸屬，以及資料無法取得時的優雅降級（Graceful degradation）策略。
+                </p>
+                <p>它明確定義了：</p>
+                <ul>
+                    <li>AI 可以讀取哪些資料來源（Data Sources）。</li>
+                    <li>每個來源的「即時性（Freshness）」：實時（Real-time）、每小時、每日或已過期。</li>
+                    <li>資料治理（Data Governance）：誰負責授權、是否可被稽核，以及執行了哪些查詢（Queries）。</li>
+                    <li>當資料不可用時的降級退路策略：禁止模型胡編亂造，必須大方承認「我不知道」。</li>
+                </ul>
+                <p>他給出了兩個經典例子：</p>
+                <ol>
+                    <li>
+                        <strong>加拿大航空（Air Canada）客服機器人案</strong>：
+                        <p>該 Chatbot 憑空捏造了一項「撫恤折扣」退款政策。旅客照辦後被拒絕退款並起訴，加航最終敗訴。問題不在於單純的「模型幻覺」，而是：系統沒有明確連結到單一權威版本的政策文件；且當無法取得正確政策時，系統沒有降級為「我不知道/轉接人工客服」。這是典型的 Read Contract 失敗案例。</p>
+                    </li>
+                    <li>
+                        <strong>Zillow 演算法炒房失敗案</strong>：
+                        <p>該系統利用歷史交易資料與估值模型進行房屋收購，並在很長一段時間內出價過高，最終認列約 5 億美元的虧損並關閉該部門。問題不在於資料不足，而是：系統只讀取「歷史資料」，從未融入「即時的在地訊號」（如分區重新規劃、學校排名變動）。這些即時訊號在 Zillow 內部其實存在，但管線未對接。這是一個因「資料源定義不清且即時性錯誤」導致的 Read Contract 失敗案例。</p>
+                    </li>
+                </ol>
+                <p>相反地，一份良好的 Read Contract 能提供統一且近乎實時的業務視角、受控且可稽核的存取權限，以及資料缺失時的優雅降級。例如 <strong>摩根大通（JP Morgan）的 COIN (Contract Intelligence) 系統</strong>：它並未對 AI 開放整個網路，而是精準提供了 12,000 份格式與 Schema 定義明確的特定商業貸款合約，新簽約合約會實時更新，並由法律團隊進行人機協同（Human-in-the-loop）稽核，每年成功節省約 36 萬小時的法務審查工時，穩定在生產環境運行。</p>
+                <p><strong>二、Write Contract (寫入協定)：為 AI 的「安全執行」劃定邊界</strong></p>
+                <p>Read Contract 解決了「AI 理解你的公司」；而 Write Contract 則定義了「AI 在系統內可以做多少事，邊界在哪裡」。</p>
+                <p>Write Contract 明確指定：</p>
+                <ul>
+                    <li><strong>範疇 (Scope)</strong>：AI 可以執行哪些操作？哪些操作是絕對禁止的？</li>
+                    <li><strong>限制與閾值 (Limits)</strong>：資金上限、觸發呈報的門檻、操作的有效時間窗口。</li>
+                    <li><strong>審批模式 (Approval Mode)</strong>：完全自動？人機協同（Human-in-the-loop）？還是人機外圍（Human-on-the-loop，人在旁監督）？</li>
+                    <li><strong>可稽核性與可追溯性</strong>：每個動作是否都被記錄，且是否可以還原（Reversible）？</li>
+                </ul>
+                <p>
+                    反面教材為 <strong>Knight Capital 自動交易系統事件 (2012)</strong>：該系統上線後因程式碼變更錯誤，在 45 分鐘內執行了 70 億美元的「額外交易」。由於缺乏每日或單一策略的資金上限、沒有損失超標時的自動熔斷機制（Kill switch），也無預先審批流程，導致單日虧損 4.4 億美元，公司差點破產。這是最教科書式的 Write Contract 失敗案例：給予了 AI 系統無界限的超額授權。
+                </p>
+                <p>缺乏 Write Contract，系統要麼只能停留在「給予建議，無法採取任何行動」的唯讀狀態，每一小步都需要人工執行；要麼就是「授權過大」，在缺乏範疇與限制下，隨時可能爆發 Knight Capital 式的災難。</p>
+                <p>一個好的 Write Contract 會定義 AI 可自動執行的範圍、對不同風險等級分配不同自主權（如小額自動、大額需人工審批、敏感操作由人進行在旁監督），並記錄每一步驟且支援在合理範圍內進行回滾。例如 <strong>Klarna 的 AI 客服助理</strong>：處理了三分之二的客服對話，但範疇嚴格限制在退貨、訂單變更等，禁止執行刪除帳號等高風險操作，且所有動作均有完整審計追蹤。又如 <strong>Waymo 的監督模式</strong>：車載模型監測乘客是否未繫安全帶，僅在發現異常時才啟動記錄並轉由人介入對話。</p>
+                <p><strong>三、Execution Ladder (執行天梯)：從宏大願景到「本週該做什麼」</strong></p>
+                <p>
+                    即使設計好了 Read/Write Contract，專案仍可能半路夭折，因為「底層執行」會卡關 —— 這不是工程或專案管理（PM）工具的問題，而是「從未將願景具體分解」的問題。
+                </p>
+                <p>
+                    講者借用了 David Allen 的 GTD (Getting Things Done)「 Horizons of Focus (專注視角)」概念，將其轉化為 <strong>Execution Ladder (執行天梯)</strong>，用來檢查 AI 專案在開始撰寫程式碼前是否「準備就緒」。其核心概念是：你不能在沒有理清 5 萬英尺（願景）到 2 萬英尺（具體成果/KPI）之間的每一層的情況下，就直接在 1 萬英尺（寫程式碼）進行操作。
+                </p>
+                <p>
+                    反面案例為 <strong>IBM Watson Health</strong>：IBM 投資了約 40 億美元收購多家 AI 新創並組建龐大團隊，願景是「利用 AI 轉型醫療保健」。但「轉型醫療」這個願景從未被分解成具體、可衡量的臨床工作流（例如：先解決哪種疾病、哪個診斷或理賠流程？量化指標是什麼？在何時減少多少工時或錯誤？）。結果五年來該團隊生產了大量 Demo，卻幾乎沒有真正的 Production 部署，最終部門被賤價出售。這就是「只有願景、沒有分解」的典型失敗案例。
+                </p>
+                <p>執行天梯結構大致如下（以客服為例）：</p>
+                <ol>
+                    <li><strong>願景 (Vision，長線/頂層)</strong>：例如「未來讓 AI 解決 60% 的一線客服問題」。</li>
+                    <li><strong>成果 / KPI (Outcome，3-5 年)</strong>：例如「在 2027 年 Q4 前，將平均解決時間縮短 40%」—— 明確的數字與期限。</li>
+                    <li><strong>領域 / 範疇與利害關係人</strong>：引入口頭治理小組、資料長 (CDO)、客服主管，確定優先攻克的業務流程。</li>
+                    <li><strong>專案 (Projects)</strong>：例如「為 CRM 建立 Read Contract」、「為退款流程定義 Write Contract」，將願景拆解為可完成的專案單元。</li>
+                    <li><strong>下一步行動 (Next Actions，本週/今天)</strong>：盤點客服相關資料源、標註每個來源的時效與擁有者、識別缺少的 API 端點。</li>
+                </ol>
+                <p>他的金律是：<strong>如果任何一層是空的，就不應該動工寫程式碼</strong>。執行天梯不是專案管理表，而是一項「就緒度檢查（Readiness Check）」。大多數 AI 倡議直接從「董事會想要 AI 戰略」跳到「工程團隊開始做 Demo」，中間層全空，自然永遠走不到 Production。</p>
+                <p><strong>自我診斷與建議行動</strong></p>
+                <p>講者提供了一份評估問卷，從 Read Contract、Write Contract 與 Execution Ladder 三個維度進行評分（每題 1-5 分）：</p>
+                <ul>
+                    <li><strong>總分 &lt; 24 分</strong>：屬於「沙地築屋」，基礎極度不穩，還不具備建構 AI 系統的條件。</li>
+                    <li><strong>24 - 35 分</strong>：存在明顯漏洞，需優先修補得分最低的區域。</li>
+                    <li><strong>36 - 45 分</strong>：就緒度高，可考慮擴展與規模化，但仍有優化空間。</li>
+                </ul>
+                <p>他建議的三項具體行動：</p>
+                <ol>
+                    <li><strong>審計你的 Read Contract</strong>：列出 AI 目前讀取的所有資料源，備註其時效性（Freshness）、擁有者以及斷線時的降級方案。</li>
+                    <li><strong>審計你的 Write Contract</strong>：列出 AI 需在系統中執行的每個動作，確認有無 API、審批流、失效時的 blast radius (爆炸半徑) 以及有無 kill switch 或 rollback 機制。</li>
+                    <li><strong>選擇單一最重要的 AI 倡議，將其完整套入執行天梯中</strong>，填補空白的層級，然後才開始撰寫程式碼。</li>
+                </ol>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>POC 陷阱的解藥：雙向合約化與天梯思維</strong>：95% 的企業生成式 AI 專案會夭折，原因往往不是演算法不行，而是沒有明確劃定 AI 的讀取邊界與寫入權限。引進 Read/Write Contract 作為系統開發的防範機制，能有效解決企業最擔心的「幻覺外洩」與「系統被 AI 玩壞」等安全風險。</li>
+                    <li><strong>資料的「即時性 (Freshness)」是實戰分水嶺</strong>：Zillow 的炒房演算法因為缺乏即時的地方訊號而慘賠 5 億美元，點出了 Read Contract 中 Freshness 的關鍵性。對於台灣製造業或金融業而言，導入 RAG 時不能只把歷史 PDF 丟給 AI，必須對資料庫的同步時效（Sync intervals）建立嚴格的 SLA，並規劃無資料時的「優雅降級方案」。</li>
+                    <li><strong>「不要直接寫 Code」—— 執行天梯的紀律</strong>：企業常犯的毛病是主管一聲令下，工程師立刻動手寫 PoC。如果 3-5 年的 KPI 與核心利害關係人（如資安、CDO）沒有在「天梯」的上方對齊，寫出來的 PoC 只會成為無人使用的昂貴玩具。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣企業如何實現「人機外圍（Human-on-the-loop）」？</strong>：以台灣金融業為例，若要讓 AI Agent 自主進行貸款審查或客服退費（Write Contract 範疇），在合規與稽核層面上，該如何設定合理的金額閾值與自動化熔斷機制？</li>
+                    <li><strong>資料治理擁有者（Data Stewards）的職責落實</strong>：當我們審計 Read Contract 時，台灣企業各部門是否準備好為特定的資料源時效與品質負責？如何打破跨部門的「資料孤島」？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph Pillars["企業 AI 落地三大支柱"]
+                            Read["1. Read Contract (讀取協定)"]
+                            Write["2. Write Contract (寫入協定)"]
+                            Ladder["3. Execution Ladder (執行天梯)"]
+                        end
+
+                        subgraph ReadDetails["Read Contract 核心維度"]
+                            Read --> R1["資料來源 (Data Sources)"]
+                            Read --> R2["即時性定義 (Freshness SLA)"]
+                            Read --> R3["優雅降級 (Fallback Strategy)"]
+                            R3 -->|"資料缺失時"| R3_F["大方承認不知道 / 轉人工"]
+                        end
+
+                        subgraph WriteDetails["Write Contract 核心維度"]
+                            Write --> W1["範疇界定 (Allowed/Forbidden Scopes)"]
+                            W1 --> W1_F["高風險操作禁止 (如刪除帳戶)"]
+                            Write --> W2["審批 tiers (Fully Auto / Human-in-the-loop)"]
+                            Write --> W3["熔斷與回滾 (Kill switch & Rollback)"]
+                        end
+
+                        subgraph LadderDetails["Execution Ladder 層級"]
+                            Ladder --> L1["Vision (願景 - 30年)"]
+                            L1 --> L2["Outcome / KPI (成果 - 3-5年)"]
+                            L2 --> L3["Domains & Stakeholders (領域與關係人)"]
+                            L3 --> L4["Projects (具體專案)"]
+                            L4 --> L5["Next Actions (本週行動 - 開始寫Code)"]
+                        end
+
+                        style Pillars fill:#eff6ff,stroke:#2563eb,stroke-width:2px
+                        style R3_F fill:#fef2f2,stroke:#f87171,stroke-width:1px
+                        style W1_F fill:#fef2f2,stroke:#f87171,stroke-width:1px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A comprehensive structural diagram outlining the three pillars of enterprise AI implementation: Read Contract, Write Contract, and the Execution Ladder. The Read Contract branch details data sources, freshness, and fallback strategies. The Write Contract branch highlights allowed scopes, approval tiers, and kill switch rules. The Execution Ladder is depicted as a 5-step vertical ladder from top-level vision down to next actions. Modern interface style, blue, red, and yellow elements.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video introduces a framework for helping enterprise
+                            AI projects go "from pilot to real production," built
+                            around three parts — Read Contract, Write Contract, and
+                            the Execution Ladder — used to diagnose why 95% of
+                            generative AI pilots get stuck at the POC stage and
+                            never reach production.
+                        </p>
+                        <p>Why most AI pilots fail</p>
+                        <p>
+                            The speaker opens by noting that most people blame
+                            failure on "the model isn't accurate enough, the
+                            training data is bad, the vendor is no good, the team
+                            isn't skilled enough" — but under closer inspection, the
+                            real killers are usually:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    The AI can't get accurate, sufficiently fresh
+                                    "business context" (data + systems)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Even when the AI can produce a recommendation,
+                                    there's no safe, controlled way for it to
+                                    actually execute it inside enterprise systems
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The company stays stuck at a grand vision, never
+                                    breaking the AI goal down into clear, actionable
+                                    outcomes, projects, and next steps
+                                </p>
+                            </li>
+                        </ol>
+                        <p>He sums this up as two big gaps:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Infrastructure gap: the AI can neither "read"
+                                    nor "write" to your critical systems
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Execution gap: a lack of execution discipline
+                                    connecting vision down to this week's actions
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He then introduces three tools: the Read Contract, the
+                            Write Contract, and the Execution Ladder.
+                        </p>
+                        <p>
+                            Read Contract: giving the AI an agreement for "reading
+                            correctly"
+                        </p>
+                        <p>
+                            A Read Contract is a formal agreement that defines what
+                            data the AI can read, how often it's refreshed, who's
+                            responsible, how it's audited, and how to gracefully
+                            degrade when data isn't available.
+                        </p>
+                        <p>It clearly defines:</p>
+                        <ul>
+                            <li>
+                                <p>Which data sources it can read</p>
+                            </li>
+                            <li>
+                                <p>
+                                    The "freshness" of each source: real-time,
+                                    hourly, daily, or stale
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Data governance: who authorizes it, whether it's
+                                    auditable, and which queries were run
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The fallback strategy for when data is
+                                    unavailable (don't make things up — admit you
+                                    don't know)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>He gives a few examples:</p>
+                        <ol>
+                            <li>
+                                The Air Canada customer-service chatbot case<br />
+                                The chatbot invented a "bereavement discount" refund
+                                policy; a traveler followed it, was refused, and
+                                sued — and Air Canada ultimately lost the case.<br />
+                                The problem wasn't simply "the model hallucinates."
+                                It was:
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ No clear link to the single, authoritative version of
+                            the policy document
+                        </p>
+                        <p>
+                            ▫ When the correct policy couldn't be found, the system
+                            didn't gracefully degrade to "I don't know / escalate to
+                            a human"<br />
+                            This is a textbook Read Contract failure.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Zillow's AI-driven mass home buying and selling
+                                failure<br />
+                                The system used historical transaction data and a
+                                valuation model to make offers, and it kept "bidding
+                                too high" over a long stretch, ultimately
+                                recognizing roughly $500 million in losses and
+                                shutting down the entire division.<br />
+                                The problem wasn't a lack of data — it was:
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Only reading "historical data," never incorporating
+                            "real-time local signals" (such as rezoning or changes
+                            in school rankings)
+                        </p>
+                        <p>
+                            ▫ Those real-time signals actually existed inside
+                            Zillow, but the pipeline was never wired into this AI
+                            system<br />
+                            So this is a Read Contract failure caused by "poorly
+                            defined data sources plus incorrect freshness."
+                        </p>
+                        <p>Conversely, a good Read Contract delivers:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A unified, near-real-time view of the business
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Governed, auditable access (knowing exactly what
+                                    the AI read)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Graceful degradation when data is missing (no
+                                    making things up, no guessing)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            A positive example is JP Morgan's COIN (Contract
+                            Intelligence) system:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Rather than opening up "the entire network" to
+                                    the AI, it precisely provided 12,000 specific
+                                    commercial loan contracts, with format and
+                                    schema clearly defined
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Clear-cut sources, with newly signed contracts
+                                    updated in real time
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The legal team "owns" the system's output, with
+                                    humans auditing in the loop
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The result: roughly 360,000 hours of
+                                    legal-review work saved every year, running
+                                    stably in production
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Write Contract: giving the AI boundaries for "safe
+                            execution"
+                        </p>
+                        <p>
+                            The Read Contract solves "the AI understands your
+                            company"; the Write Contract defines "how much the AI
+                            can do inside the system, and where the line is."
+                        </p>
+                        <p>A Write Contract clearly specifies:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Scope: which operations can the AI perform?
+                                    Which are absolutely off-limits?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Limits and thresholds: dollar caps, the
+                                    threshold that triggers escalation, the time
+                                    window of effect
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Approval mode: fully automatic?
+                                    Human-in-the-loop? Human-on-the-loop?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Auditability and traceability: is every action
+                                    logged, and is it reversible?
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            A bad example is the Knight Capital automated trading
+                            system incident (2012):
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The automated trading system went live, and
+                                    because of a code change, it executed $7 billion
+                                    in "extra trades" within 45 minutes
+                                </p>
+                            </li>
+                            <li>
+                                <p>There was no:</p>
+                            </li>
+                        </ul>
+                        <p>▫ Daily or per-strategy dollar cap</p>
+                        <p>
+                            ▫ Kill switch / escalation condition to trigger a
+                            shutdown when "losses exceed X"
+                        </p>
+                        <p>▫ Pre-approval mechanism</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The result: a $440 million loss in a single day,
+                                    the company nearly collapsed, and it was only
+                                    saved by emergency financing
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This is the most textbook, most "pure" Write
+                                    Contract failure: the AI (or automated program)
+                                    held excessive, unbounded authority.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Without a Write Contract, a system will either:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Be limited to "giving recommendations, unable to
+                                    do anything" — every step requires manual human
+                                    execution; or
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Have "too much authority" — without a clear
+                                    scope, limits, and review, disasters like Knight
+                                    Capital become possible.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>A good Write Contract, on the other hand:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Clearly defines which scopes the AI can act on
+                                    automatically
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Assigns different autonomy tiers to different
+                                    risk levels (fully automatic for small amounts;
+                                    human approval for large amounts; a human
+                                    on-the-loop for sensitive operations)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Logs and traces every step, with the ability to
+                                    roll back within a reasonable scope
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He gives Klarna's AI customer-service assistant as an
+                            example:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The AI handles two-thirds of customer-service
+                                    conversations
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Clear scope: returns, order changes, and the
+                                    like
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Strict limits: it cannot perform extremely
+                                    high-risk operations such as deleting accounts
+                                    </p>
+                            </li>
+                            <li>
+                                <p>Every action has a complete audit trail</p>
+                            </li>
+                        </ul>
+                        <p>He also mentions Waymo's "human on the loop" pattern:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The onboard model continuously monitors whether
+                                    passengers are wearing seatbelts, but only
+                                    activates recording when it finds something
+                                    suspicious, at which point a human steps into
+                                    the conversation
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This is another kind of Write Contract design
+                                    that confines AI behavior to "detect, then
+                                    trigger a human"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Execution Ladder: from vision to "what to do this week"
+                        </p>
+                        <p>
+                            Even with a well-designed Read Contract and Write
+                            Contract, a project can still die halfway, because
+                            "execution on the ground" runs into trouble — and that
+                            isn't a problem with engineering or PM tools, it's a
+                            problem of "never breaking the vision down."
+                        </p>
+                        <p>
+                            He draws on David Allen's Horizons of Focus from Getting
+                            Things Done, adapting it into an Execution Ladder for
+                            checking whether an AI project is "ready to start
+                            writing code."
+                        </p>
+                        <p>
+                            The core idea is:<br />
+                            You can't just act at 10,000 ft (writing code) without
+                            first working out every layer between 50,000 ft (vision)
+                            and 20,000 ft (concrete outcomes/KPIs).
+                        </p>
+                        <p>He cites IBM Watson Health:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    IBM invested roughly $4 billion, acquired
+                                    multiple AI startups, and assembled large teams,
+                                    with the goal of "transforming healthcare with
+                                    AI"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But "transforming healthcare" was never broken
+                                    down into concrete, measurable clinical
+                                    workflows:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Which disease, which diagnosis or claims-processing
+                            workflow comes first?
+                        </p>
+                        <p>
+                            ▫ What's the quantified metric? How much time or how
+                            many errors reduced, and by when?
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The result: over five years the team produced
+                                    plenty of demos but almost no real production
+                                    deployments, and the division was eventually
+                                    sold off at a fire-sale price
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This is a classic failure case of "vision with
+                                    no decomposition"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The Execution Ladder looks roughly like this (applying
+                            it to his own customer-service example):
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Vision (30 years, the topmost level):<br />
+                                    For example: "Within 30 years, have AI resolve
+                                    60% of frontline customer-service issues"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Outcome / KPI (3-5 years):<br />
+                                    For example: "By Q4 2027, cut average resolution
+                                    time by 40%" — a verifiable number plus a
+                                    timeframe
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Domains / Areas &amp; Stakeholders:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Which departments and roles must be pulled in:
+                            governance, the Chief Data Officer, customer-service
+                            leadership
+                        </p>
+                        <p>▫ Which processes need to be tackled first</p>
+                        <ol start="4">
+                            <li>Projects:</li>
+                        </ol>
+                        <p>
+                            ▫ For example: "Build a Read Contract for the CRM,"
+                            "Define a Write Contract for the refund process"
+                        </p>
+                        <p>
+                            ▫ Break the vision down into completable, ownable
+                            project units
+                        </p>
+                        <ol start="5">
+                            <li>
+                                Next Actions (concrete actions for this week/today):
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Inventory every customer-service-related data source
+                        </p>
+                        <p>▫ Tag each source's freshness and owner</p>
+                        <p>
+                            ▫ Identify missing API endpoints, permission workflows,
+                            and so on
+                        </p>
+                        <p>
+                            His rule of thumb is:<br />
+                            If any layer is empty, you "shouldn't start writing code
+                            yet."
+                        </p>
+                        <p>
+                            This Execution Ladder isn't a Jira-style
+                            project-management sheet — it's a "readiness check":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Ask yourself: Is the vision clear? Are there
+                                    quantifiable outcomes? Are there well-defined
+                                    projects and stakeholders? Does what I'm doing
+                                    this week genuinely line up with the layers
+                                    above?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Most AI initiatives jump straight from "the
+                                    board wants an AI strategy" to "the engineering
+                                    team starts building demos," leaving every layer
+                                    in between blank — so naturally they never reach
+                                    production.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Final diagnosis and recommended actions</p>
+                        <p>
+                            At the close of the talk, the speaker mentions he's
+                            prepared a self-diagnosis worksheet that lets a team
+                            score itself on three dimensions: Read Contract, Write
+                            Contract, Execution Ladder.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Each question is scored on a 1-5 scale</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Total score &lt; 24: means "building on sand" —
+                                    the foundation is completely unstable, and
+                                    you're not ready to build an AI system
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    24-35: there are clear gaps; you need to
+                                    identify and shore up the lowest-scoring areas
+                                    first
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    36-45: high readiness — you can consider
+                                    expanding and scaling, though there's still room
+                                    to improve
+                                </p>
+                            </li>
+                        </ul>
+                        <p>The three concrete actions he recommends are:</p>
+                        <ol>
+                            <li>Audit your Read Contract</li>
+                        </ol>
+                        <p>
+                            ▫ List every single data source the AI currently reads
+                            from
+                        </p>
+                        <p>
+                            ▫ For each source, note: real-time or stale? Who is the
+                            owner / data governor? What happens when it goes down?
+                        </p>
+                        <ol start="2">
+                            <li>Audit your Write Contract</li>
+                        </ol>
+                        <p>
+                            ▫ List every action the AI needs to actually perform
+                            within your systems
+                        </p>
+                        <p>
+                            ▫ For each action, ask: Is there an API today? Who
+                            approves it? If it goes wrong, how big is the blast
+                            radius? Is there a rollback or kill switch?
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Pick your single most important AI initiative and
+                                walk it all the way through the Execution Ladder
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ From vision → quantified outcome → scope &amp;
+                            stakeholders → projects → concrete actions for next
+                            week/this week
+                        </p>
+                        <p>
+                            ▫ Check which layer is empty, fill it in first, and only
+                            then start or keep writing code
+                        </p>
+                        <p>His conclusion:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The main reason 95% of AI pilots get stuck and
+                                    fail usually isn't the model — it's "failing to
+                                    read the right context, failing to write safe
+                                    actions," and "a vision that was never broken
+                                    down into an executable plan."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Miss even one of the three (Read Contract, Write
+                                    Contract, Execution Ladder) and you'll easily
+                                    slip right back into that 95%.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/rM32jnj7Wjk?si=O4UCTFRaIjpfZvPI" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

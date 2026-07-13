@@ -1,0 +1,498 @@
+<div class="lightbox" id="doc-96" role="dialog" aria-modal="true" aria-label="Why Can&#x27;t Anyone Answer Questions About the Business?">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #2563eb">A · AI Agent 架構與設計</span>
+                <h3>
+                    Why Can't Anyone Answer Questions About the Business?
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        為什麼沒人能回答業務問題？
+                    </small>
+                </h3>
+                <p class="lb-sc">Garrett Galow, WorkOS</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講介紹了 WorkOS 為解決「人人都會問業務問題，但沒人能自己查詢數據」這一痛點而開發的內部工具 **Studio**，並說明他們如何結合 LLM 與資料庫工具，使系統具備足夠的可靠性，能夠直接交付給客服和運維團隊進行日常使用。
+                </p>
+                <p><strong>演講內容概述</strong></p>
+                <p>
+                    Garrett 首先描述了典型企業的日常場景：當運維、客服或業務部門想要了解「客戶如何使用產品」或「哪些內容帶來了轉換」時，他們通常必須找工程師來寫 SQL。流程不外乎是：提出問題、工程師寫查詢、回報結果、發現漏了某個欄位或聯接（Join）、工程師重新修改，最後答案被埋在某個 Slack 對話串中，完全無法複用。
+                </p>
+                <p>
+                    為了解除這個循環，WorkOS 構建了一個名為 Studio 的內部工具，讓任何人都可以用自然語言提問。Studio 會呼叫 Snowflake、Linear 和 Notion 等數據源來尋找答案，甚至能更進一步為用戶「生成可複用的元件（Widgets）」。
+                </p>
+                <p><strong>什麼是 Studio 與元件（Widgets）？</strong></p>
+                <p>Studio 的工作流程大致如下：</p>
+                <ol>
+                    <li>
+                        <p>使用者在 Studio 介面或 Slack 機器人中用自然語言提問 —— 例如：「哪些內容最有可能推動新團隊的創建？」（WorkOS 將其客戶稱為「團隊 Team」）。</p>
+                    </li>
+                    <li>
+                        <p>在幕後，系統使用基於 Lane Graph 的 Agent 搭配 Claude Opus 模型，以及一個決定如何調用 Snowflake、Linear 和 Notion 等工具的「引導層（Guidance Layer）」。</p>
+                    </li>
+                    <li>
+                        <p>Agent 查詢 Snowflake 的綱要（Schema），選擇所需的資料表，編寫 SQL，並對內部資料庫執行查詢。</p>
+                    </li>
+                    <li>
+                        <p>獲取結果後，它不只回答這一次性的問題，還可以應要求「幫我建立一個可複用的表格/儀表板」，此時它就會生成一個 Widget。</p>
+                    </li>
+                </ol>
+                <p>
+                    這裡的 Widget 是一段**「宣告式 JavaScript（Declarative JavaScript）」**，它將 UI、API 呼叫和資料庫查詢邏輯打包在一起。後續每次使用該 Widget 時，系統都會直接呼叫數據源，**不再經過 LLM**，從而保持低成本與行為的可預測性。
+                </p>
+                <p>演講中展示了兩個 Demo：</p>
+                <ul>
+                    <li>
+                        <p><strong>內容成效分析</strong>：詢問「哪些內容推動了最多新團隊的創建」，Studio 會查詢部落格、文件、首頁等頁面的瀏覽量和轉換數據，然後自動生成一個帶有可調節時間範圍和內容類型篩選器的表格 Widget。產品經理或行銷人員隨後可以在定期會議中直接複用它。</p>
+                    </li>
+                    <li>
+                        <p><strong>Radar 安全產品的客服查詢</strong>：Radar 是 WorkOS 的防機器人/風控產品。客服人員經常被問到「為什麼這個使用者被封鎖了？」。以前這意味著要找資料科學家或工程師寫 SQL；現在他們有了一個 Widget，只要輸入電子郵件，就能直接查詢 Radar 的即時資料庫，列出所有登入嘗試、是否被封鎖、原因等 —— 客服人員現在可以完全自助服務。</p>
+                    </li>
+                </ul>
+                <p><strong>底層架構與關鍵設計決策</strong></p>
+                <p>
+                    Garrett 在演講後半段分享了他們如何讓該系統「可靠到足以讓非技術背景同仁日常使用」，核心圍繞在三個關鍵點：**順序設計（Sequencing）**、**分層策略（Layering）**與**驗證機制（Validation）**。
+                </p>
+                <ol>
+                    <li><strong>順序設計（Sequencing）</strong>：</li>
+                </ol>
+                <p>當 Agent 收到新問題時，不會盲目呼叫工具，而是先進行一系列預檢（Preflight Checks）：</p>
+                <ul>
+                    <li>
+                        <p>檢查所有工具是否已連接且正常運作。</p>
+                    </li>
+                    <li>
+                        <p>確認是否有足夠的上下文來回答；如果不足，先向用戶提出澄清問題。</p>
+                    </li>
+                    <li>
+                        <p>執行清單來決定應使用哪些工具。</p>
+                    </li>
+                </ul>
+                <p>
+                    最關鍵的部分在於：**「特定工具的 Schema/Context 只有在 Agent 實際決定呼叫該工具的瞬間才會被注入」**。例如，Snowflake 的 Context 詳細描述了內部資料庫 Schema —— 客戶在資料庫中如何表示、資料表應如何 Join 等。這些內容非常長，如果一開始就全部塞進 Prompt 會撐爆上下文視窗，因此他們選擇了「隨需注入（Inject on Demand）」。
+                </p>
+                <ol start="2">
+                    <li><strong>分層策略（Layering）</strong>：</li>
+                </ol>
+                <p>他們將 Prompt 分為幾個層級：</p>
+                <ul>
+                    <li>
+                        <p>Studio 的基礎 Prompt（全局行為）。</p>
+                    </li>
+                    <li>
+                        <p>預設規則與組織層級規則（針對特定組織或工具的指令和限制）。</p>
+                    </li>
+                    <li>
+                        <p>編輯特定 Widget 或工具時附加的額外 Context（例如某些複雜 Join 的特殊語法）。</p>
+                    </li>
+                </ul>
+                <p>
+                    一個有趣的設計選擇是：他們明確要求 LLM **「不要相信你自己關於 WorkOS 的知識」**。因為產品更新速度極快，而模型的訓練數據通常已過時，因此他們在 Prompt 中指示模型「信任內部的主體來源（如文件與 Schema）」，而不是基於它對 WorkOS 的舊印象來回答。
+                </p>
+                <ol start="3">
+                    <li><strong>驗證機制（Validation）</strong>：</li>
+                </ol>
+                <p>生成 Snowflake 查詢時，他們會：</p>
+                <ul>
+                    <li>
+                        <p>先將查詢預跑一次。</p>
+                    </li>
+                    <li>
+                        <p>檢查結果是否包含實際數據，而不僅僅是檢查 SQL 語法是否正確。</p>
+                    </li>
+                    <li>
+                        <p>確認無誤後，才將 SQL「烘焙（Bake）」進 Widget 中。</p>
+                    </li>
+                </ul>
+                <p>
+                    這避免了一個常見問題：模型生成的 SQL 語法正確，但其實回傳了 0 筆資料，卻被當作「真實答案」回報。透過這種事前驗證，他們確保寫入 Widget 的任何內容都「確實能拉回數據」。
+                </p>
+                <p>
+                    此外，他們在開發 Studio 時大量使用評測（Evals），且在測試環境與生產環境使用相同的評測管線，以確保在開發環境觀察到的行為與實際使用情況一致。
+                </p>
+                <p><strong>問答環節的實用細節</strong></p>
+                <p>在結尾的 Q&amp;A 中，他補充了幾點務實的經驗：</p>
+                <ul>
+                    <li>
+                        <p><strong>無需事先清理整個資料庫</strong>：他們的 Snowflake 實際上有一些很醜、巢狀極深的 Join（例如關聯客戶與使用者需要跨四層 Join），但透過在 Context 中教導 LLM「這段 Join 程式碼應該長什麼樣」，模型就能穩定地複用它。LLM 其實非常擅長理解 Schema 和欄位命名。</p>
+                    </li>
+                    <li>
+                        <p><strong>防範統計錯誤的技巧</strong>：例如，為了確保只計算未刪除且活躍的實體，這些規則可以直接寫死在 Context 中（例如要求一律加上特定狀態或 `deleted_at IS NULL` 的過濾條件），以避免常見的統計偏差。</p>
+                    </li>
+                    <li>
+                        <p><strong>跨多工具組合數據</strong>：Widget 本質上是一段 JavaScript 程式碼，向多個服務發起 API 呼叫並在程式碼中整合結果。一旦生成，重新整理 Widget 只是重新執行該 JS —— 不再涉及 LLM，因此極其穩定，且可以接受用戶輸入作為參數。</p>
+                    </li>
+                    <li>
+                        <p><strong>存取控制</strong>：目前大多數整合是「以使用者身份」連接 Snowflake、Linear 和 Notion，但未來將過渡到組織層級的連接器（Org-level Connectors），由一人設定整合並定義誰擁有什麼權限（例如預設唯讀，某些角色允許編輯），這將利用 WorkOS 自家的 Pipes 產品實現。</p>
+                    </li>
+                    <li>
+                        <p><strong>成本考量</strong>：一旦 Widget 生成，日常使用就不再經過 LLM，因此成本集中在「生成工具的瞬間」。他們選擇直接使用 Opus，因為品質差距足夠大，為省錢而更換模型並不划算。</p>
+                    </li>
+                </ul>
+                <p>
+                    總結來說，本演講呈現了一個真實世界的案例：利用 LLM 驅動的 Agent 加上精心設計的工具層與上下文，將「提出業務問題、查詢內部真實數據、將查詢產品化為 Widget」轉化為非技術團隊也能安全、可靠運用的重複性流程。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>Text-to-SQL 的最後一哩路：從「一次性回答」到「可複用元件（Widgets）」</strong>：傳統自然語言查數據的工具（如 Chat-to-SQL）往往只能產生單次回答，使用者下次提問仍需重燒 Token。WorkOS 的 Studio 創新地將 LLM 生成的 SQL 與宣告式 JavaScript 封裝成 Widgets。生成後即脫離 LLM 直連資料庫，既省成本又大幅提高行為可預測性。</li>
+                    <li><strong>動態 Prompt 設計：按需注入（Inject on Demand）防範 context 爆炸</strong>：若將整個企業的資料庫 Schema 與 API 規格一股腦塞進 Prompt，會導致 Context Window 迅速膨脹且干擾模型判斷。Studio 採用兩階段設計：先執行 Preflight 預檢，待 Agent 決定調用特定工具（如 Snowflake）時，才動態載入該工具的詳細 Schema，有效控制 Token 消耗與幻覺。</li>
+                    <li><strong>雙重驗證機制：防範「語法正確但內容為空」的隱性錯誤</strong>：LLM 生成的 SQL 常常「語法完美，但查不到資料」（例如漏了刪除狀態篩選或時間範圍對齊）。Studio 在將 SQL 寫死進 Widget 前會進行實地預跑（Pre-run），檢查是否真的有回傳 Row，這對非技術背景的業務人員來說是確保數據可信度的關鍵防線。</li>
+                    <li><strong>對抗「過時知識」：信任內部主體來源（Primary Sources）</strong>：產品迭代極快，大模型本身的權重知識通常已過時。Studio 透過 System Prompt 強制模型「不要相信自己對 WorkOS 的知識」，轉而嚴格基於動態注入的文檔與最新 Schema 來生成查詢，從架構上根治了模型因記憶殘留而產生的幻覺。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>資料安全與存取控制（Access Control）的精細度挑戰</strong>：當業務或客服人員能用自然語言向 Studio 發問並生成報表時，如何確保他們不會無意中查到未經授權的敏感性客戶資料（如個人隱私、公司營收）？企業應如何在 Agent 與資料庫之間，落實基於 Role-Based 或 Column-Level 的安全性防線？</li>
+                    <li><strong>企業資料庫「髒數據」與「複雜 Join」的 Context 化難題</strong>：許多歷史悠久的企業資料庫，其關聯關係複雜且欄位命名混亂（例如 connect customer 需要跨四層 Join）。Studio 透過在 Context 中提供特定 Join 程式碼範例（Few-shot）來引導模型，這與全面重構資料倉儲（Data Warehouse）相比，哪一種在成本與時效上更具優勢？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["使用者自然語言提問 (Studio / Slack)"] --> B["預檢程序 (Preflight Checks)"]
+                        B --> C{"確認工具連線與 Context"}
+                        C -->|不足| D["向使用者追問釐清"]
+                        C -->|足夠| E["決定使用何種工具 (如 Snowflake)"]
+                        
+                        E --> F["按需注入 Schema (Inject Schema on Demand)"]
+                        F --> G["Opus 模型生成 SQL 查詢"]
+                        G --> H["預跑 SQL 驗證 (Pre-run Validation)"]
+                        
+                        H --> I{"是否語法正確且有回傳數據?"}
+                        I -->|否| J["Agent 自動修正 SQL/重試"]
+                        J --> H
+                        
+                        I -->|是| K["生成宣告式 JavaScript Widget"]
+                        K --> L["發布元件給業務/運維團隊複用"]
+                        
+                        subgraph "後續複用流程 (免 LLM)"
+                            L --> M["點擊/重新整理 Widget"]
+                            M -->|直連 API / Database| N["即時渲染最新數據 (預期行為)"]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A sequence diagram illustrating WorkOS Studio workflow. A user inputs a natural language query, triggering a Preflight check that routes to tool selection. Selected tools dynamically inject schemas to Claude Opus. Opus outputs a SQL query which runs through a validator checking for actual data rows. Once validated, the system bakes the SQL into a JavaScript Widget. When reuse happens, it bypasses LLM entirely. Styled with clean lines, dark theme with glowing cyan, orange, and white paths.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video introduces Studio, an internal tool WorkOS
+                            built to solve the problem of "everyone asks business
+                            questions, but no one can look up the data themselves,"
+                            and explains how they used LLMs plus database tooling to
+                            make it reliable enough to hand to support and
+                            operations teams for daily use.
+                        </p>
+                        <p>What the video covers</p>
+                        <p>
+                            Garrett starts by describing a typical company scenario:
+                            when operations, support, or sales want to know "how
+                            customers use the product" or "which content drives
+                            conversions," they usually have to go find an engineer
+                            to write SQL. The flow goes: ask the question, the
+                            engineer writes a query, reports back the results,
+                            realizes a column or join is missing, revises it again,
+                            and the answer finally ends up buried in some Slack
+                            thread, completely unreusable.
+                        </p>
+                        <p>
+                            To break this cycle, WorkOS built an internal tool
+                            called Studio that lets anyone ask questions in natural
+                            language. Studio calls data sources like Snowflake,
+                            Linear, and Notion to find the answer for you, and can
+                            even go a step further and "generate reusable widgets"
+                            for you.
+                        </p>
+                        <p>What are Studio and widgets?</p>
+                        <p>Studio's workflow roughly looks like this:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    The user asks a question in natural language,
+                                    either in the Studio interface or via the Slack
+                                    bot — for example, "Which content is most likely
+                                    to drive new team creation?" (WorkOS refers to
+                                    its customers as "teams.")
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Behind the scenes, the system uses a Lane
+                                    Graph–based agent paired with the Opus model,
+                                    plus a "guidance layer" that decides how to call
+                                    tools like Snowflake, Linear, and Notion.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The agent queries the Snowflake schema, selects
+                                    the tables it needs, composes SQL, and actually
+                                    issues the query against the internal database.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    After getting the results, it doesn't just
+                                    answer the one-off question — it can also be
+                                    asked to "build me a reusable table /
+                                    dashboard," at which point it generates a
+                                    widget.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            A widget here is a piece of "declarative JavaScript"
+                            that bundles the UI, API calls, and database query logic
+                            together. Every subsequent use of the widget calls the
+                            data source directly, without going through the LLM
+                            again, keeping cost low and behavior predictable.
+                        </p>
+                        <p>The video shows two demos:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Content performance analysis: asking "which
+                                    content drives the most new team creation"
+                                    prompts Studio to look up page views and
+                                    conversion data across the blog, docs, homepage,
+                                    and so on, then automatically generate a table
+                                    widget with adjustable time ranges and
+                                    content-type filters. PMs or marketing can then
+                                    keep reusing it in recurring meetings.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Support queries for the Radar security product:
+                                    Radar is WorkOS's bot-defense / risk-control
+                                    product. Support agents often get asked "why was
+                                    this user blocked?" Previously that meant
+                                    finding a data scientist or engineer to run SQL;
+                                    now they have a widget where entering an email
+                                    queries Radar's live database directly and lists
+                                    all login attempts, whether each was blocked,
+                                    the reason, and so on — support can now fully
+                                    self-serve.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Underlying architecture and key design decisions</p>
+                        <p>
+                            Garrett spends the second half of the talk on how they
+                            made this system "reliable enough for non-technical
+                            colleagues to use every day," centered on three key
+                            points: sequencing, layering, and validation.
+                        </p>
+                        <p>
+                            1. Sequencing (execution-order design)
+                        </p>
+                        <p>
+                            When the agent receives a new question, it doesn't just
+                            start calling tools haphazardly — it first runs a series
+                            of preflight checks:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Check that all tools are connected and working
+                                    properly.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Confirm it has enough context to answer; if not,
+                                    it asks a clarifying question first.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Run a checklist to decide which tools it should
+                                    use.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The most critical part is that "the schema/context for a
+                            given tool is only injected at the moment the agent
+                            actually decides to call it." For instance, the
+                            Snowflake context describes the internal database schema
+                            in detail — how customers are represented in the
+                            database, how tables should be joined, and so on. This
+                            content is quite long, and stuffing all of it into the
+                            prompt up front would blow out the context window, so
+                            they chose to "inject on demand" instead.
+                        </p>
+                        <p>
+                            2. Layering (multi-layer prompt strategy)
+                        </p>
+                        <p>They split their prompts into several layers:</p>
+                        <ul>
+                            <li>
+                                <p>Studio's base prompt (global behavior).</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Default rules and org-level rules (instructions
+                                    and constraints specific to a given organization
+                                    or tool).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Additional context attached when editing a
+                                    specific widget or tool (for example, special
+                                    syntax for certain joins).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            One interesting design choice: they explicitly tell the
+                            LLM "don't trust your own knowledge about WorkOS."
+                            Because the product updates so quickly and the model's
+                            training data is often stale, they instruct the model in
+                            the prompt to "trust internal primary sources (such as
+                            docs and schemas)," rather than answering from its
+                            outdated impression of WorkOS.
+                        </p>
+                        <p>
+                            3. Validation (query validation)
+                        </p>
+                        <p>When generating a Snowflake query, they:</p>
+                        <ul>
+                            <li>
+                                <p>Run the query once first.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Check whether the result actually contains data,
+                                    not just whether the syntax is correct.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Only after confirming everything checks out do
+                                    they "bake the SQL into the widget."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This avoids a common problem: SQL generated by the model
+                            that is syntactically correct but returns 0 rows, yet
+                            gets treated as a "real answer." Through this upfront
+                            validation, they make sure whatever gets written into
+                            the widget "actually pulls back data."
+                        </p>
+                        <p>
+                            In addition, they made heavy use of evals while
+                            developing Studio, and they use the same eval pipeline
+                            on both staging and production, to make sure the
+                            behavior observed in the dev environment matches
+                            real-world usage.
+                        </p>
+                        <p>A few practical details from the Q&amp;A</p>
+                        <p>
+                            In the closing Q&amp;A, he added a few practical
+                            lessons:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    No need to fully clean up the database first:
+                                    their Snowflake actually has some ugly, deeply
+                                    nested joins (for example, connecting customer
+                                    to user takes four levels of joins), but by
+                                    teaching the LLM in the context "what this join
+                                    block should look like," the model can reuse it
+                                    consistently. LLMs are actually quite good at
+                                    understanding schemas and column naming.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Techniques to avoid miscounting: for example, to
+                                    make sure you only count entities that are
+                                    non-deleted and active, these rules can be
+                                    hard-coded into the context (such as always
+                                    requiring certain status / deleted_at filters),
+                                    to avoid common statistical errors.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Combining data across multiple tools: a widget
+                                    is essentially JavaScript code that makes API
+                                    calls to multiple services and then combines the
+                                    results in code. Once generated, refreshing the
+                                    widget just reruns that JS — the LLM is no
+                                    longer involved, so it's highly stable, and it
+                                    can accept user input as parameters.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Access control: most integrations currently
+                                    connect to Snowflake, Linear, and Notion "as the
+                                    user," but this will move to org-level
+                                    connectors, where one person configures the
+                                    integration and defines who has what permissions
+                                    (for example, read-only by default, with some
+                                    roles allowed to edit), implemented using
+                                    WorkOS's own "Pipes" product.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Cost considerations: once a widget is generated,
+                                    day-to-day use no longer goes through the LLM,
+                                    so cost is concentrated at "the moment the tool
+                                    is generated." They chose to use Opus directly,
+                                    because the quality gap is large enough that
+                                    switching models to save money isn't worth it.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Overall, this video presents a real-world case study:
+                            using an LLM-driven agent plus a carefully designed tool
+                            layer and context to turn "asking a business question,
+                            querying real internal data, and productizing the query
+                            into a widget" into a repeatable, reliable process that
+                            can be handed off to non-engineering teams.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=iUWwcG-C8OU" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

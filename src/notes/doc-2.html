@@ -1,0 +1,375 @@
+<div class="lightbox" id="doc-2" role="dialog" aria-modal="true" aria-label="A Guide to Deploy an Enterprise-Ready ClawdBot in Under 30 Minutes">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #2563eb">A · AI Agent 架構與設計</span>
+                <h3>
+                    A Guide to Deploy an Enterprise-Ready ClawdBot in Under 30 Minutes
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        30 分鐘內部署企業級 ClawdBot 實戰指南
+                    </small>
+                </h3>
+                <p class="lb-sc">Ethan, TextQL</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本場演講展示了 TextQL 如何在 30 分鐘內部署一個「企業級 ClawdBot 風格的 Agent」——它能主動協助你「尋找獲利與識別風險」，同時讓資訊安全長（CISO）感到安心。
+                </p>
+                <p><strong>演講重點精選</strong></p>
+                <p>
+                    Ethan 首先解釋了創立 TextQL 是為了處理「極度混亂的企業資料」。大多數企業都聲稱想利用 AI 進行分析，但他們的資料過於雜亂，尚未準備就緒。因此，TextQL 的定位是：讓 AI Agent 來做清理、填補後設資料（Metadata）並先建立好資料管線（Pipeline），接著才進行分析——而不是要求你必須先整理好資料才能開始。
+                </p>
+                <p>
+                    接著他對比了兩種典型的使用模式：<br />
+                    過去，人們使用 AI 來「輔助撰寫 SQL」，然後提供業務使用者一個對話介面來自行提問。然而在實踐中，大多數人很快就發現，他們真正想要的並不是數字本身，而是「為什麼是這個數字？這是不是個大問題？該怎麼處理？」。因此需求自然演變為：希望有一個始終在背景運行的 Agent，每隔幾小時自動瀏覽資料，為你尋找營收機會或節省成本的切入點——而不是被動等待有人來發問。
+                </p>
+                <p>
+                    他表示，這正是目前 Scale AI、Blackstone、Amazon、Dropbox 和 LumiraDx 等大公司使用 TextQL 的方式：<br />
+                    Agent 會持續向團隊的 Slack（或類似工具）發送訊息，例如「該地區的廣告投放 ROI 太差，應削減預算」或「某些人工成本分攤不合理」——直接給出「下一步」建議，而不僅僅是一張圖表。
+                </p>
+                <p><strong>安全性與企業級架構</strong></p>
+                <p>
+                    演講的主題針對 ClawdBot 風格產品的「資安痛點」：<br />
+                    傳統上，直接將 LLM 連接到資料庫/API，並賦予其環境變數與管理員權限，很容易演變成：
+                </p>
+                <ul>
+                    <li>
+                        <p>明文憑證外洩</p>
+                    </li>
+                    <li>
+                        <p>權限範圍過於寬泛</p>
+                    </li>
+                    <li>
+                        <p>Token 浪費與無節制呼叫 API</p>
+                    </li>
+                    <li>
+                        <p>無法控制的攻擊面（Attack Surface）</p>
+                    </li>
+                </ul>
+                <p>
+                    而 TextQL 提供的替代方案包括：<br />
+                    取得 SOC 2、HIPAA 等合規認證；<br />
+                    使用語意層（Semantic Layer）與權限控制來「縮小可見的資料面」；<br />
+                    在資料送達 LLM 之前進行 PII（個人識別資訊）去識別化；<br />
+                    所有外部操作（例如 AWS、GCP、Salesforce）都通過一個設有白名單 URL 與動作控制的沙箱代理伺服器（Sandbox Proxy），僅允許預先定義的 API 呼叫與動作。<br />
+                    例如：每個業務部門都有自己的 Salesforce API 金鑰，且只能讀寫與該部門相關的交易，而整個授權流程都與 Okta / Azure AD 等身分驗證系統整合。
+                </p>
+                <p><strong>Demo 與工作坊實操流程</strong></p>
+                <p>
+                    Ethan 在現場實際演練了工作坊參與者的大致操作步驟：
+                </p>
+                <ol>
+                    <li>
+                        進入他提供的 URL（託管在 Railway 上的教學頁面）並按照步驟操作：
+                    </li>
+                </ol>
+                <p>▫ 建立 TextQL 帳號</p>
+                <p>▫ 設定資料來源連線（如 Snowflake）</p>
+                <p>
+                    ▫ 連接到預先載入的公開「Cyber Sun」資料集：大約有 700 到 1000 張極度混亂的表格，內容涵蓋勞動市場、通貨膨脹、經濟統計數據等。
+                </p>
+                <ol start="2">
+                    <li>
+                        <p>
+                            設定 API 連接器：<br />
+                            預設提供數個公開 API，例如美聯儲（FRED）資料、美國農業統計數據、納斯達克（Nasdaq）等。<br />
+                            在介面中設定 API 金鑰/Token 後，Agent 就能整合資料庫與外部經濟數據進行分析。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            建立 Agent 並給予任務描述：<br />
+                            例如：「我是某公司的行銷長（CMO），我關心營收、客戶獲取成本（CAC）與留存率。我希望你每 3 到 4 小時掃描所有資料庫和可用的 API，尋找新的營收機會或可以削減成本的地方，並主動標記我沒想到的問題。」在介面中，這只需開啟一個新對話，輸入類似的自然語言請求，然後開啟他所謂的「儀表板模式（Dashboard Mode）」，即可讓 Agent 開始長期運行。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在 Demo 過程中，他展示了 Agent 的實際運作方式：
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    ▫ 就像一個被關在地下室、只有 SQL 終端機的工程師一樣，它首先檢查 Information Schema 以了解存在哪些資料表與欄位，接著對資料列進行抽樣，在時間欄位上建立直方圖以判斷哪些表格「已很久沒更新、可以忽略」，並將這些判斷寫回自己的記憶中，以便未來的查詢能運行得更快。
+                </p>
+                <p>
+                    ▫ 在他準備的「速食炸雞連鎖店」資料集中，Agent 自動發現某些 DMA/地區的廣告支出和回報遠差於其他地區，並產生洞見：指出你應該在哪些地區削減廣告支出、在哪些系統中調整哪些參數，甚至為你搭建好一個儀表板視圖。
+                </p>
+                <p>
+                    在這種模式下，Agent 本質上是在背景花費大量時間「暴力搜尋你的資料庫」，不斷問自己「哪裡還能賺錢或省錢」，然後將具備可操作性的建議直接反饋給業務團隊，而不是等待有人先提問。
+                </p>
+                <p><strong>他想傳達的核心訊息</strong></p>
+                <p>
+                    Ethan 的結語是：<br />
+                    過去，人們建構「會寫 SQL 的 AI」並提供業務使用者一個對話介面，但業務使用者實際上並不知道該問什麼問題。<br />
+                    真正有價值的狀態是將 AI 轉化為「主動型業務 Agent」，它能清理並理解你混亂的資料，結合各種 API，並在背景長期、安全地自動運行——持續發現機會與風險，然後直接告訴業務團隊下一步該做什麼。
+                </p>
+                <p>
+                    TextQL 想要成為的，正是這種「企業可以放心部署到 Production 環境的 ClawdBot 替代方案」：保留強大能力，同時加入安全性、合規性與細粒度權限控制，連 CISO 也能放心核准。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>主動式 Agent（Proactive Agent）取代被動 Chat 介面</strong>：傳統的 Text-to-SQL 或資料問答系統依賴業務人員主動提問。然而，業務人員往往「不知道該問什麼」。TextQL 倡導的模式是讓 Agent 在背景長期自動運行（Dashboard Mode），每隔數小時主動掃描資料庫並與外部 API 交叉比對，主動尋找能「賺錢或省錢」的決策點並發送通知。這代表了從「搜尋（Search）」到「推薦（Recommendation）」的思維轉變。</li>
+                    <li><strong>藉由語意層與沙箱代理收斂資安攻擊面</strong>：要讓 Agent 具備實際生產環境的可用性，必須解決 CISO 最擔心的資安與權限外洩問題。TextQL 的方案是透過「語意層」限制 Agent 只能看到被定義的 Metadata 與 Schema，並透過「沙箱代理（Sandbox Proxy）」與 Okta/Azure AD 整合，限制 API 的白名單與寫入範圍。這套「最小權限原則」是企業級 Agent 落地的關鍵基礎。</li>
+                    <li><strong>讓 Agent 負責資料治理的第一哩路</strong>：許多企業在導入 AI 分析前，卡在「資料太亂、管線未清」的困境。TextQL 的做法是不等資料清理完畢，直接讓 Agent 扮演「地下室的資料工程師」，自主分析 Schema、建立時間直方圖（Histogram）、辨識廢棄資料表，並在記憶中自我疊代，讓 AI 自行處理資料治理，大幅縮短上線時間。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>如果要在您的企業內部署一個「主動尋找風險與利潤」的背景 Agent，您會優先授權它存取哪些資料庫或 API？</strong> 如何在第一天就說服資安長（CISO）核准其唯讀或部分寫入權限？</li>
+                    <li><strong>當背景 Agent 自動發送「建議削減 11 個地區的廣告預算」這類決策建議時，您的團隊會建立怎樣的審查機制（Human-in-the-Loop）</strong>，以避免 AI 誤判導致的商業損失？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Enterprise [企業安全邊界 (Enterprise Security Boundary)]"
+                                User["業務使用者 (Business User)"]
+                                Okta["身分驗證 (Okta / Azure AD)"]
+                                DB["資料庫 (Snowflake / Databricks)"]
+                                Salesforce["外部系統 (Salesforce / AWS)"]
+                            end
+
+                            subgraph TextQL ["TextQL 安全防護網"]
+                                Semantic["語意層 (Semantic Layer)<br>限制資料可見面"]
+                                PII["PII 去識別化模組"]
+                                Proxy["沙箱代理伺服器 (Sandbox Proxy)<br>URL 白名單 / 限制 API 動作"]
+                            end
+
+                            subgraph "LLM [外部大語言模型 (LLM)]"
+                                Agent["Autonomous Agent (ClawdBot)"]
+                            end
+
+                            User -->|OAuth/SSO| Okta
+                            Okta -->|授權存取| Semantic
+                            DB --> Semantic
+                            Semantic --> PII
+                            PII -->|去識別化後的 Metadata/Schema| Agent
+                            Agent -->|決策指令| Proxy
+                            Proxy -->|限制級 API 呼叫| Salesforce
+                            Proxy -->|安全唯讀查詢| Semantic
+                            Agent -->|主動 Slack 警示 / 洞見建議| User
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A secure enterprise-ready AI Agent architecture diagram showing TextQL's safety framework. It depicts the flow from Enterprise data (Snowflake, Salesforce, Okta) through a Semantic Layer, PII Anonymization, and Sandbox Proxy to the external LLM Agent, which then outputs proactive Slack alerts to the Business User.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk shows how TextQL deploys an "enterprise-ready
+                            ClawdBot-style agent" in under 30 minutes — one that
+                            proactively helps you "find money and find risk," while
+                            still keeping the CISO comfortable.
+                        </p>
+                        <p>Talk highlights</p>
+                        <p>
+                            Ethan starts by explaining that TextQL was founded to
+                            deal with "extremely messy enterprise data." Most
+                            enterprises say they want to use AI for analytics, but
+                            their data is too messy and not ready yet. So TextQL's
+                            positioning is: let an AI agent do the cleaning, fill in
+                            the metadata, and build the pipelines first, and only
+                            then do the analysis — rather than requiring you to tidy
+                            up your data before you can start.
+                        </p>
+                        <p>
+                            He then contrasts two typical usage patterns:<br />
+                            In the past, people used AI to "help write SQL" and then
+                            handed business users a chat interface to ask their own
+                            questions. In practice, though, most people quickly
+                            discover that what they actually want isn't the number
+                            itself, but "why is it this number, is it a big problem,
+                            and what should be done about it." So the demand
+                            naturally evolves into wanting an agent that's always
+                            running in the background, browsing the data every few
+                            hours on its own, looking for revenue opportunities or
+                            cost-saving points for you — rather than passively
+                            waiting for someone to ask.
+                        </p>
+                        <p>
+                            He says this is exactly how TextQL is used today at
+                            large companies like Scale AI, Blackstone, Amazon,
+                            Dropbox, and LumiraDx:<br />
+                            The agent keeps dropping messages into the team's Slack
+                            (or similar), things like "ad spend ROI in this region
+                            is too poor, budget should be cut" or "certain
+                            labor-cost allocations don't make sense" — giving direct
+                            "next step" recommendations rather than just a chart.
+                        </p>
+                        <p>Security and enterprise-grade architecture</p>
+                        <p>
+                            The talk's theme targets the "security pain points" of
+                            ClawdBot-style products:<br />
+                            Traditionally, wiring an LLM directly to a DB/API and
+                            handing it environment variables and admin privileges
+                            easily turns into:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Plaintext credentials leaking out</p>
+                            </li>
+                            <li>
+                                <p>Overly broad permission scopes</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Tokens burned wastefully and APIs hit
+                                    indiscriminately
+                                </p>
+                            </li>
+                            <li>
+                                <p>An uncontrollable attack surface</p>
+                            </li>
+                        </ul>
+                        <p>
+                            The alternative TextQL offers is:<br />
+                            SOC 2, HIPAA, and other compliance certifications;<br />
+                            Using the semantic layer and permission controls to
+                            "shrink the visible data surface";<br />
+                            PII anonymization before anything reaches the LLM;<br />
+                            All external operations (e.g., AWS, GCP, Salesforce) go
+                            through a sandbox proxy with whitelisted URLs / action
+                            controls, allowing only pre-defined callable APIs and
+                            actions.<br />
+                            For example, each business unit has its own Salesforce
+                            API key that can only read and write the transactions
+                            relevant to it, with the whole authorization flow wired
+                            through identity systems like Okta / Azure AD.
+                        </p>
+                        <p>Demo and workshop walkthrough</p>
+                        <p>
+                            Ethan walks through, live on stage, roughly what a
+                            workshop attendee would do:
+                        </p>
+                        <ol>
+                            <li>
+                                Go to the URL he provides (a tutorial page hosted on
+                                Railway) and follow the steps:
+                            </li>
+                        </ol>
+                        <p>▫ Create a TextQL account</p>
+                        <p>▫ Set up a data-source connection (e.g., Snowflake)</p>
+                        <p>
+                            ▫ Connect to their pre-loaded public "Cyber Sun"
+                            dataset: roughly 700-1000 extremely messy tables
+                            covering labor markets, inflation, economic statistics,
+                            and more.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                <p>
+                                    Configure API connectors:<br />
+                                    Several public APIs are provided by default,
+                                    such as Federal Reserve (FRED) data, US
+                                    agricultural statistics, Nasdaq, and so on.<br />
+                                    Once you configure the API keys/tokens in the
+                                    interface, the agent can pull the database and
+                                    external economic data together for analysis.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Create an agent and give it a task
+                                    description:<br />
+                                    For example: "I'm the CMO of a certain company.
+                                    I care about revenue, customer acquisition cost,
+                                    and retention. I want you to scan all the
+                                    databases and available APIs every 3 or 4 hours,
+                                    find new revenue opportunities or places to cut
+                                    cost, and proactively flag issues I hadn't
+                                    thought of." In the interface, this just means
+                                    opening a new thread, typing a similar
+                                    natural-language request, and then turning on
+                                    what he calls dashboard mode, which lets the
+                                    agent start running long-term.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    During the demo, he shows what the agent
+                                    actually does:
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Like an engineer locked in a basement with nothing but
+                            a SQL terminal, it first checks the information schema
+                            to see what tables/columns exist, then samples rows,
+                            builds a histogram on time columns to work out which
+                            tables "haven't been updated in ages and can be
+                            ignored," and writes those judgments back into its own
+                            memory so future queries run faster.
+                        </p>
+                        <p>
+                            ▫ In the "fast-food fried-chicken chain" dataset he
+                            prepared, the agent discovers on its own that ad spend
+                            and returns in certain DMAs/regions are much worse than
+                            elsewhere, and produces the insight: which 11 regions
+                            you should cut ad spend in, which parameters to adjust
+                            in which system, and it even assembles a dashboard view
+                            for you.
+                        </p>
+                        <p>
+                            In this mode, the agent is essentially spending long
+                            stretches of time in the background "brute-force
+                            searching your database," constantly asking itself
+                            "where else can money be made or saved," and then
+                            feeding actionable recommendations straight to the
+                            business team, rather than waiting for someone to ask a
+                            question first.
+                        </p>
+                        <p>The core message he wants to get across</p>
+                        <p>
+                            Ethan's closing summary is:<br />
+                            In the past, people built "AI that writes SQL" and
+                            handed business users a chat interface, but business
+                            users don't actually know what questions to ask.<br />
+                            The truly valuable state is turning AI into a "proactive
+                            business agent" that cleans up and understands your
+                            messy data, combines it with all kinds of APIs, and runs
+                            automatically and safely in the background over the long
+                            haul — continually finding opportunities and risks, and
+                            then telling the business directly what to do next.
+                        </p>
+                        <p>
+                            What TextQL wants to become is exactly this kind of
+                            "ClawdBot alternative that enterprises can confidently
+                            put into production": keeping the capability, but adding
+                            security, compliance, and fine-grained permission
+                            controls so that even a CISO can sign off.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/_LXYwdFAFCE?si=GtQu8goMMEbDQN1f" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

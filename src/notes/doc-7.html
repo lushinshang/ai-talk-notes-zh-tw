@@ -1,0 +1,1057 @@
+<div class="lightbox" id="doc-7" role="dialog" aria-modal="true" aria-label="After the Lakehouse: Building Data Infra for the AI Era">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    After the Lakehouse: Building Data Infra for the AI Era
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        後 Lakehouse 時代：建構 AI 世代的資料基礎設施
+                    </small>
+                </h3>
+                <p class="lb-sc">Panel: Snowflake, Databricks, ClickHouse</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這是 AI Council SF 2026 的一場論壇討論，主題為「後 Lakehouse 時代，資料基礎設施應如何迎合 AI 世代進行演進」。
+                </p>
+                <p><strong>核心問題：AI 世代還需要「中央資料平台」嗎？</strong></p>
+                <p>
+                    與談人（來自 Snowflake、Databricks 和 ClickHouse）都被問及一個極端的假設：<br />
+                    如果未來 Agent 可以為你到處查找資料，並在實時拼接與交叉比對真相，我們是否還需要將資料集中到資料倉儲 / Lakehouse 中？
+                </p>
+                <p>
+                    他們的共識是：<br />
+                    中央資料平台並不會消失——如果說有什麼改變的話，AI 反而讓它變得更重要，儘管其形態會有所改變。
+                </p>
+                <p>原因包括：</p>
+                <ul>
+                    <li>
+                        <p>
+                            企業所需的治理、安全、合規、災難復原以及「信任」，是單純提供資料存取的 MCP 伺服器難以滿足的。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在大型企業規模下，從性能和一致性的角度來看，一個完全去中心化、在各地進行遠端查詢的架構很難穩定運行。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在實踐中，他們觀察到隨著 AI Agent 的推廣，客戶對平台的使用量不降反升。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>Agent 與 MCP：對資料平台的真實影響</strong></p>
+                <p>
+                    Nikita (Databricks) 和 Yury (ClickHouse) 描述了現今常見的 AI 架構：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            大多數新創公司都擁有一個資料倉儲（通常是 ClickHouse），並在之上疊加一個 MCP 伺服器，使用者透過 Slack/Telegram 等聊天介面進行提問。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在新創公司和小型組織中，這種模式傳播得非常快；但在大型企業中，由於受到安全、治理與合規性的制約，其擴展速度較慢。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    Yury 強調，現代資料堆疊（Modern Data Stack）在 AI 時代有兩大主要方向：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            從封閉的單體（Monolith）走向「可組合的積木架構」，理想情況下由開源積木組成，可根據需要進行堆疊（例如：將傳統的觀測工具換成 AI 觀測工具，或將 BI 工具替換為對話式 Agent）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            徹底民主化資料存取：過去需要「資料祭司」（分析師/資料科學家）手寫 SQL 或建立儀表板；現在透過 MCP + Agent，任何人都可以不寫 SQL 來查詢資料。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    但這帶來了一個關鍵的技術要求：Agent 的每一次互動都可能在後端觸發數十甚至數百個 SQL 查詢，且是依序執行的。如果每次後端查詢都需要數秒鐘，整個體驗就會陷入停滯。因此，資料平台必須提供：
+                </p>
+                <ul>
+                    <li>
+                        <p>極低的查詢延遲</p>
+                    </li>
+                    <li>
+                        <p>極高的並行處理能力（Concurrency）</p>
+                    </li>
+                </ul>
+                <p><strong>語意層與「上下文（Context）」問題</strong></p>
+                <p>
+                    來自 Snowflake 的 Carl 提出了一個在 AI + 資料堆疊領域尚未得到良好解決的問題：跨系統的上下文/語意管理。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            一旦你將系統拆解成一堆「樂高積木」，要在不同平台間保持語意和上下文的一致性就會變得極其困難。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            傳統上，語意模型被鎖定在 BI 工具內部（如 Power BI 的語意模型）；但在 AI 時代，語意層現在必須下沉到資料層本身。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            業界正在透過 Apache 基金會推動如 Open Semantic Interchange 等開放標準，但目前還沒有成熟的答案。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他們還討論了一個觀點：<br />
+                    「我們熟知的 BI 已死」（傳統形式的 BI 正在消失）。<br />
+                    原因在於：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            一方面，它受到對話式介面的擠壓（直接向 Agent 詢問洞見）；
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            另一方面，它受到 AI 輔助的「Vibe Coding」（從自然語言直接生成應用程式/儀表板，而非手動配置 BI 報表）的擠壓。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    未來可能會是這樣：你透過對話和 Vibe Coding 找到洞見，然後用一句話說「把這個轉化為儀表板/App」——BI 變成了結果的容器，而不是使用者直接操作的工具。
+                </p>
+                <p><strong>資料平台最終會變成「只存資料、賺不到錢」嗎？</strong></p>
+                <p>
+                    主持人用旅遊業做了一個類比：<br />
+                    GDS（全球分銷系統）過去控制著航班/酒店資訊，處於堆疊的最底層；後來，OTA（Booking、Kayak 等）成為使用者的入口，大部分價值都被這些「前端入口」奪走了。<br />
+                    問題是：資料平台領域是否也會發生同樣的事情？資料平台會不會淪為單純的「廉價運算與儲存」，而所有價值都被 AI Agent / 應用層奪走？
+                </p>
+                <p>與談人的看法：</p>
+                <ul>
+                    <li>
+                        <p>
+                            Carl：理論上確實存在這種悲觀情況（Bear Case），但在企業世界中，資料平台賣的是「信任」。你把最敏感、最關鍵的商業資料交給誰，正是這些平台不會淪為愚蠢儲存空間的原因。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Yury：你可以想像一個「沒有資料庫」的世界，Agent 直接從即時資料流中抓取資料，但在實踐中，建構一個成熟、生產級的資料庫仍然需要多年時間（他說大約需要 10 年），而 AI 只能加速其中一部分。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            AI 實際上讓資料平台變得更重要：AI 實驗室本身就是資料的最大產生者與消費者，使用者資料以及訓練/推論日誌都需要一個可靠的資料平台來承載。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>S3 與新型儲存原語</strong></p>
+                <p>
+                    接著，討論轉向：在分析時代，S3 成為了標準的儲存原語——那麼 AI 資料平台時代需要新型原語嗎？
+                </p>
+                <p>Nikita 的回答：</p>
+                <ul>
+                    <li>
+                        <p>
+                            Neon 的創新之一是在物件儲存之上建構 OLTP（運作型）資料庫，但這並不容易，因為 S3 適用於「冷、舊資料」，而非高頻更新的「新資料」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            許多現代資料庫（例如 Aurora、HorizonDB、Neon）都收斂到類似的模式：
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ S3 作為權威儲存的一部分，負責舊資料；
+                </p>
+                <p>
+                    ▫ 在其上建構一個低延遲層來處理新資料。
+                </p>
+                <ul>
+                    <li>
+                        真正缺失的是：雲端供應商（AWS / Azure / GCP）提供專屬的「低延遲物件儲存層」，這將使每個人都更容易在其上建構這種混合架構。
+                    </li>
+                </ul>
+                <p>
+                    Yury 從計算與儲存分離的角度補充了觀點：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            計算與儲存分離是 ClickHouse 雲端產品取得成功的關鍵之一。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將資料從昂貴的本機 SSD 移至便宜的物件儲存，然後讓無狀態的運算資源自動彈性伸縮，實際上可以讓商業雲端產品比自行管理開源版本更便宜。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            這需要一整套多層快取與預取（Prefetch）設計，但如果設計得當，就能兩者兼得：便宜又快速。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>AI 程式開發工具實際上讓開發加速了多少？</strong></p>
+                <p>
+                    Yury 分享了一個真實的觀察：<br />
+                    即使有 AI 開發工具每天產生更多程式碼，整體的「發布速度（Shipping Speed）」並沒有增長 10 倍。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            真正的瓶頸轉移到了程式碼審查（Code Review）、測試、部署、運維維護等環節。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            他詢問了許多同行，沒有人認為產品發布速度真的變快了 10 倍；大多數人表示加速幅度大約在 20–30% 左右。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    Nikita 補充了一個建議：<br />
+                    既然 AI 寫程式碼降低了「撰寫程式碼」的成本，新創公司實際上可以挑戰以前被認為太重型的雄心勃勃的系統級專案（例如全新資料庫、儲存層或基礎設施專案）——前提是你要從第一天起就圍繞 AI 設計你的整個工程管線（AI-born, AI-first），並在前置作業中就將每個瓶頸處理好。
+                </p>
+                <p><strong>將計算帶到資料旁，還是將資料送到計算旁？</strong></p>
+                <p>
+                    隨後，探討了 AI Agent 的架構：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            一派認為「將 Agent 運行時 / 推論 / 向量搜尋 / 檢索放在資料平台內部」（將計算帶到資料旁）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            另一派認為「將資料移至獨立的 Agent 運行時 / 推論系統」（將資料送到計算旁）。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    Yury 和 Carl 都強調了一個關鍵概念：資料重力（Data Gravity）。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            少量後設資料、Schema、技能和 Markdown 當然可以自由傳輸。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            但在像 Tesla 那樣的規模下——每秒寫入十億個事件，每 11 天寫入 1000 兆列資料——或者 Netflix 的每日數 PB 流量，以及 Anthropic/OpenAI 在類似規模下運行：在這種體量下，資料實際上變成了「黑洞」，極難透過網路進行搬移。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            一當資料量達到數十、數百 PB 甚至 EB 級別，許多 SaaS 模式就失效了——你必須將系統直接部署在客戶的帳戶/VPC 內，讓運算靠近資料。
+                        </p>
+                    </li>
+                </ul>
+                <p>Carl 說得更直白：</p>
+                <ul>
+                    <li>
+                        <p>
+                            搬移資料受限於「光速」；
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            儲存是長生命週期的，而計算是短暫的且可隨啟隨閉。因此不論是從成本還是可行性的角度來看，將計算移至資料旁，都比反向操作可行得多。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>成本與隨用隨付（Consumption-based）定價</strong></p>
+                <p>
+                    主持人提到，在疫情期間，每個人都瘋狂運行排程而不關心成本，直到經濟轉差，成本控制才開始介入。如今，隨著 AI Agent 持續呼叫資料平台的 API，雖然為雲端平台帶來了營收，但也燒光了客戶的預算。
+                </p>
+                <p>他們的回答基本一致：</p>
+                <ul>
+                    <li>
+                        <p>
+                            定價模型將採用隨用隨付，並搭配強大的成本控制機制。
+                        </p>
+                    </li>
+                    <li>
+                        <p>平台將：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 讓外部與內部的 Agent 都能輕鬆接入（因為使用量增加對廠商有利）；
+                </p>
+                <p>
+                    ▫ 同時給予企業 CIO 完整控制權：分析支出與回報的關聯性、限制不必要的高頻查詢、設定配額（Quota）、警示，以及停用自動伸縮等。
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            Yury 補充：透過查詢快取（Query Caching）等適當機制，後端的重複查詢實際上可以變得非常便宜。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            長期來看，他相信對於大多數工作負載，隨用隨付定價會比預先配置固定容量更便宜，因為後者總是必須為峰值負載保留緩衝——這無異於 24/7 為閒置資源買單。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>資料平台「向堆疊上方移動」：從基礎設施到應用平台</strong></p>
+                <p>
+                    最後一個主要部分關注：資料平台不再僅僅做基礎設施，而是正在擴展到「應用層」。
+                </p>
+                <p>例子包括：</p>
+                <ul>
+                    <li>
+                        <p>
+                            Snowflake：Native Apps、Cortex Code（資料原生程式開發 Agent），以及直接內建於引擎中的 AI 函數（AI_COMPLETE、AI_AGGREGATE 等）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>Databricks：Databricks Apps。</p>
+                    </li>
+                    <li>
+                        <p>
+                            ClickHouse：ClickStack（其觀測平台）等。
+                        </p>
+                    </li>
+                </ul>
+                <p>這有幾個動機：</p>
+                <ol>
+                    <li>客戶壓力驅動：</li>
+                </ol>
+                <p>
+                    ▫ 大型企業引入新的 SaaS 工具必須花費 9–18 個月進行安全/合規審查；
+                </p>
+                <p>
+                    ▫ 如果應用程式能「直接在 Snowflake / Databricks / ClickHouse 內部運行」，就能複用既有的安全與治理框架，從幅縮短部署時間。
+                </p>
+                <ol start="2">
+                    <li>內部需求驅動（吃自家狗糧 Dogfooding）：</li>
+                </ol>
+                <p>
+                    ▫ 每個公司自己就是自己最大的客戶之一，需要更好的 AI 程式開發 Agent 和更便利的 Native App 模式，因此自然會將這些能力產品化。
+                </p>
+                <ol start="3">
+                    <li>市場機會驅動：</li>
+                </ol>
+                <p>
+                    ▫ Nikita 相信我們正迎來一波「SaaS 整合潮」：昂貴、價值有限的 SaaS 工具將被企業使用 LLM + 自建 App 重新撰寫；
+                </p>
+                <p>
+                    ▫ 在此過程中，「最靠近資料的應用託管平台」將獲得巨大優勢，資料平台有機會在這一領域與雲端巨頭（Hyperscalers）的通用應用平台展開競爭。
+                </p>
+                <p>Yury 較為保守，他認為：</p>
+                <ul>
+                    <li>
+                        <p>
+                            資料平台去建構「可重複、非差異化的繁重工作」（如通用觀測平台）是有道理的；
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            但承載大量專有商業邏輯的應用（如旅遊或交友），仍應由客戶自己或獨立廠商建構。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    Carl 則認為，從「成百上千個企業內部小型 App」開始——提供在資料平台上輕鬆開發、部署和託管這些小業務系統的能力，進而擴展到第三方 ISV 和市集（Marketplace）——是一條非常自然的路徑。
+                </p>
+                <p>
+                    總結來說，這場論壇傳達了幾個核心訊息：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            AI Agent 並沒有讓集中式資料平台變得多餘——如果說有什麼改變的話，它們反而放大了資料平台在性能、治理和語意層上的重要性。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            資料平台將繼續圍繞「計算與儲存分離、資料重力、多層快取與 AI 友善原語」進行深度優化，以支持高並行、低延遲的 Agent 工作負載。
+                        </p>
+                    </li>
+                    <li>
+                        <p>真正重大的結構性變化是：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 傳統 BI 正在被對話式介面與 AI 應用/Vibe Coding 重塑；
+                </p>
+                <p>
+                    ▫ 資料堆疊正在從封閉單體走向可組合積木，但跨系統的語意/上下文仍是未解之謎；
+                </p>
+                <p>
+                    ▫ 資料平台正逐漸從「僅銷售計算與儲存基礎設施」擴展為「應用程式與 Agent 的主要戰場」。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「資料重力」決定計算與儲存的分合</strong>：與談人一致強調資料重力（Data Gravity）的物理法則。當資料規模達到 PB 甚至 EB 級時，透過網路移動資料會受限於光速與頻寬成本。因此，AI 時代的架構必然是「將計算（Agent 執行環境、推論、向量檢索）帶到資料旁」，而非將資料搬到獨立的 AI 系統中。這也是大廠將 App 託管直接整合進資料平台（如 Snowflake Native Apps）的主因。</li>
+                    <li><strong>語意層（Semantic Layer）下沉至資料庫底層</strong>：在可組合積木架構中，若每個組件（BI、Agent、API）各自維護語意，會導致嚴重的一致性衝突。語意模型必須從傳統的 BI 工具中解放，直接下沉並鎖定在資料庫底層，透過開源標準（如 Apache 推動的項目）讓所有接入的 Agent 共享相同的商業指標定義。</li>
+                    <li><strong>Agent 高並行呼叫考驗資料平台的延遲極限</strong>：人類閱讀報表只需要一次查詢，但 Agent 拆解任務與執行決策時，每一次互動都會在後端依序觸發數十甚至數百個 SQL 查詢。這對資料平台提出了前所未有的「極低延遲」與「超高並行（Concurrency）」要求，也促使儲存層走向「低延遲 SSD 快取 + S3 物件儲存」的混合型雲端原生架構。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>在您的企業導入 AI Agent 進行資料庫查詢時，如何防止「預算黑洞」？</strong> 面對 Agent 帶來的高頻並行查詢，您會如何利用「隨用隨付（Consumption-based）」的定價模型設計配額（Quota）與查詢快取（Query Caching）限制？</li>
+                    <li><strong>隨著「我們熟知的 BI 已死」以及 Vibe Coding 的興起，您認為未來的商業分析師（Data Analyst）的核心競爭力會如何轉變？</strong> 他們該如何從手動拖拉報表，轉向建構高品質的「語意層（Semantic Layer）」與「資料治理護欄」？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "AppLayer [資料平台應用層 (App & Agent Battleground)]"
+                                User["使用者 / Agent (Slack / BI UI)"]
+                                NativeApp["Native Apps / Hosted Agents<br>(Snowflake Native Apps / Databricks Apps)"]
+                                User -->|1. 查詢與操作| NativeApp
+                            end
+
+                            subgraph "ComputeLayer [無狀態計算層 (Stateless Compute)]"
+                                Engine["SQL / Query Engine<br>(ClickHouse / Snowflake / Databricks)"]
+                                Semantic["語意層 (Semantic Layer)<br>(Apache Open Semantic Interchange)"]
+                                
+                                NativeApp -->|2. 安全上下文查詢| Semantic
+                                Semantic --> Engine
+                            end
+
+                            subgraph "StorageLayer [計算與儲存分離 (Disaggregated Storage)]"
+                                Cache["低延遲快取層 (SSD / Prefetch)<br>(處理熱資料 / 高並行)"]
+                                S3["Cloud Object Storage (S3 / GCS)<br>(權威冷資料儲存)"]
+                                
+                                Engine --> Cache
+                                Cache --> S3
+                            end
+                            
+                            subgraph "Gravity [資料重力安全邊界 (VPC / Customer Account)]"
+                                ComputeLayer
+                                StorageLayer
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A modern data infrastructure architecture diagram showing the AI-era Composable Data Stack. It features the App Layer on top (hosting Native Apps and Agents directly inside the platform VPC), a Stateless Compute Layer in the middle (integrating a Semantic Layer down into the Query Engine), and a Disaggregated Storage Layer on the bottom (combining a low-latency SSD cache with S3 object storage to address data gravity).</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This is a panel discussion at AI Council SF 2026, on the
+                            theme of "after the lakehouse, how should data
+                            infrastructure evolve for the AI era."
+                        </p>
+                        <p>
+                            The core question: does the AI era still need a "central
+                            data platform"?
+                        </p>
+                        <p>
+                            The panelists (from Snowflake, Databricks, and
+                            ClickHouse) were all asked about a new, extreme
+                            framing:<br />
+                            If agents can look up data everywhere for you in the
+                            future, stitching together and cross-checking the truth
+                            in real time, do you still need to centralize data into
+                            a data warehouse / lakehouse at all?
+                        </p>
+                        <p>
+                            Their consensus is:<br />
+                            The central data platform isn't going away — if
+                            anything, AI makes it more important, though its form
+                            will change.
+                        </p>
+                        <p>The reasons include:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The governance, security, compliance, disaster
+                                    recovery, and "trust" that enterprises need are
+                                    hard to satisfy with just an MCP server that
+                                    merely serves up data.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A fully decentralized architecture that queries
+                                    data remotely everywhere is hard to run
+                                    reliably, in terms of both performance and
+                                    consistency, at large-enterprise scale.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In practice, what they're seeing is that as AI
+                                    agents get rolled out, customer usage of the
+                                    platform goes up, not down.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Agents and MCP: the actual impact on data platforms</p>
+                        <p>
+                            Nikita (Databricks) and Yury (ClickHouse) describe the
+                            AI architecture that's common today:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Most startups have a data warehouse (often
+                                    ClickHouse), with an MCP server layered on top,
+                                    and questions get asked through a chat interface
+                                    like Slack/Telegram.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In startups and smaller organizations, this
+                                    pattern spreads fast; in large enterprises, it's
+                                    constrained by security, governance, and
+                                    compliance, so it scales more slowly.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Yury emphasizes that the "modern data stack" has two
+                            major directions in the AI era:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Moving from a closed monolith toward a
+                                    "composable, building-block architecture,"
+                                    ideally made of open-source blocks that can be
+                                    stacked as needed (for example, swapping a
+                                    traditional observability tool for AI
+                                    observability, or replacing a BI tool with a
+                                    conversational agent).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Fully democratizing data access: in the past you
+                                    needed "data priests" (analysts / data
+                                    scientists) to hand-write SQL or build
+                                    dashboards; now, through MCP + agents, anyone
+                                    can query data without writing SQL.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            But this brings a key technical requirement: every
+                            single agent interaction can trigger dozens or even
+                            hundreds of SQL queries on the backend, executed
+                            sequentially. If each backend query takes several
+                            seconds, the whole experience grinds to a halt. So the
+                            data platform must provide:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Very low query latency</p>
+                            </li>
+                            <li>
+                                <p>Extremely high concurrency</p>
+                            </li>
+                        </ul>
+                        <p>The semantic layer and the "context" problem</p>
+                        <p>
+                            Carl from Snowflake raises a problem that isn't yet
+                            well-solved in the AI + data-stack world: managing
+                            context/semantics across systems.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Once you break the system apart into a bunch of
+                                    "Lego blocks," keeping semantics and context
+                                    consistent across different platforms becomes
+                                    extremely difficult.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Traditionally, the semantic model has been
+                                    locked inside a BI tool (like Power BI's
+                                    semantic model); in the AI era, the semantic
+                                    layer now has to sink down into the data layer
+                                    itself.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The industry is pushing open standards like Open
+                                    Semantic Interchange through the Apache
+                                    Foundation, but there's no mature answer yet.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            They also discuss a view:<br />
+                            "BI as we know it is dead" (BI in its traditional form
+                            is disappearing).<br />
+                            The reasons are:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    On one side, it's being squeezed by
+                                    conversational interfaces (asking an agent
+                                    directly for insight);
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On the other side, it's being squeezed by
+                                    AI-assisted "vibe coding" (generating an
+                                    app/dashboard from natural language, instead of
+                                    manually configuring a BI report).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The future may look like this: you use conversation and
+                            vibe coding to find the insight, then say "turn this
+                            into a dashboard/app" in one sentence — BI becomes a
+                            container for the result, rather than the thing the user
+                            directly operates.
+                        </p>
+                        <p>
+                            Will data platforms end up "just storing data, not
+                            making money"?
+                        </p>
+                        <p>
+                            The moderator draws an analogy to the travel
+                            industry:<br />
+                            GDS systems used to control flight/hotel information and
+                            sat at the bottom of the stack; later, OTAs (Booking,
+                            Kayak, and the like) became the user's entry point, and
+                            most of the value got captured by the "front door."<br />
+                            The question is: could the same thing happen in the
+                            data-platform world? Could data platforms end up as
+                            nothing but "cheap compute and storage," with all the
+                            value captured by AI agents / the application layer?
+                        </p>
+                        <p>The panelists' views:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Carl: in theory that "bear case" exists, but in
+                                    the enterprise world, what a data platform sells
+                                    is trust. Who you hand your most sensitive, most
+                                    critical business data to is exactly why these
+                                    platforms won't end up as mere dumb storage.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Yury: you can imagine "no database," with agents
+                                    grabbing data directly from real-time streams,
+                                    but in practice, building a mature,
+                                    production-grade database still takes years (he
+                                    says about 10), and AI can only speed up part of
+                                    that.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    AI actually makes data platforms more important:
+                                    AI labs themselves are among the biggest
+                                    generators and consumers of data, and user data
+                                    plus training/inference logs all need a reliable
+                                    data platform to sit on.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>S3 and a new storage primitive</p>
+                        <p>
+                            Next, the discussion turns to: in the analytics era, S3
+                            became the standard storage primitive — so does the AI
+                            data-platform era need a new primitive?
+                        </p>
+                        <p>Nikita's answer:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    One of Neon's innovations is building an OLTP
+                                    (operational) database on top of object storage,
+                                    but this isn't easy, because S3 is suited to
+                                    "cold, old data," not "new data" updated at high
+                                    frequency.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Many modern databases (e.g., Aurora, HorizonDB,
+                                    Neon) are converging on a similar pattern:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ S3 is part of the authoritative storage, responsible
+                            for old data;
+                        </p>
+                        <p>
+                            ▫ A low-latency layer is built on top of it to handle
+                            new data.
+                        </p>
+                        <ul>
+                            <li>
+                                What's genuinely missing: a cloud provider (AWS /
+                                Azure / GCP) offering a dedicated "low-latency
+                                object storage tier," which would make it far easier
+                                for everyone to build this kind of hybrid
+                                architecture on top of it.
+                            </li>
+                        </ul>
+                        <p>
+                            Yury adds a perspective from compute–storage separation:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Separating compute from storage is one of the
+                                    keys to the success of ClickHouse's cloud
+                                    product.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Moving data off expensive local SSDs onto cheap
+                                    object storage, then letting stateless compute
+                                    auto-scale, can make the commercial cloud
+                                    product actually cheaper than self-managing the
+                                    open source.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This requires a whole stack of multi-layer
+                                    caching and prefetch design, but if you design
+                                    it well, you can have it both ways: cheap and
+                                    fast.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            How much have AI coding tools actually sped up
+                            development?
+                        </p>
+                        <p>
+                            Yury shares a real-world observation:<br />
+                            Even with AI coding tools generating more code per day,
+                            overall "shipping speed" hasn't grown 10x.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The real bottleneck shifts to code review,
+                                    testing, deployment, operations, and the like.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    He's asked plenty of peers, and nobody thinks
+                                    products are actually shipping 10x faster; most
+                                    say the speedup is more like 20–30%.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Nikita adds a suggestion:<br />
+                            Now that AI coding has lowered the cost of "writing
+                            code," startups can actually take on more ambitious
+                            systems-level projects that used to be seen as too heavy
+                            (like an entirely new database, storage layer, or piece
+                            of infrastructure) — provided you design your whole
+                            engineering pipeline around AI from day one (AI-born,
+                            AI-first), with every bottleneck engineered for up
+                            front.
+                        </p>
+                        <p>
+                            Bring compute close to the data, or send data to the
+                            compute?
+                        </p>
+                        <p>
+                            Later, there's a discussion about AI agent architecture:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    One camp says "put the agent runtime / inference
+                                    / vector search / retrieval inside the data
+                                    platform" (bring compute next to the data).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The other camp says "move the data to an
+                                    independent agent runtime / inference system"
+                                    (bring data to the compute).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Yury and Carl both stress one key concept: data gravity.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Small amounts of metadata, schema, skills, and
+                                    markdown can of course be shipped around freely.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But at a scale like Tesla's — a billion events
+                                    written per second, 1 quadrillion rows every 11
+                                    days — or Netflix's several petabytes of daily
+                                    traffic, and Anthropic/OpenAI operating at a
+                                    similar scale: at that volume, data effectively
+                                    becomes a "black hole," extremely hard to move
+                                    around over the network.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once data volume reaches the tens or hundreds of
+                                    petabytes, or even exabyte scale, a lot of SaaS
+                                    models simply stop working — you have to deploy
+                                    the system directly inside the customer's
+                                    account/VPC, so compute sits close to the data.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Carl puts it more bluntly:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Moving data is bounded by "the speed of light";
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Storage is long-lived, while compute is
+                                    ephemeral and can be switched on and off at
+                                    will, so from both a cost and a practicality
+                                    standpoint, moving compute next to the data is
+                                    far more feasible than doing it the other way
+                                    around.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Cost and consumption-based pricing</p>
+                        <p>
+                            The moderator mentions that during the pandemic,
+                            everyone ran schedules like crazy without caring about
+                            cost, and it was only once the economy turned that cost
+                            controls kicked in. Now, with AI agents constantly
+                            hitting the data platform's API, it generates revenue
+                            for cloud platforms, but it also burns through
+                            customers' budgets.
+                        </p>
+                        <p>Their answers are largely aligned:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The pricing model will be consumption-based,
+                                    paired with strong cost-control mechanisms.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Platforms will:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Make it easy for both external and internal agents to
+                            plug in (since consumption is good for the vendor);
+                        </p>
+                        <p>
+                            ▫ While also giving the enterprise CIO full control:
+                            analyzing the correlation between spend and return, the
+                            ability to throttle unnecessary high-frequency queries,
+                            and setting quotas, alerts, disabling autoscaling, and
+                            so on.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Yury adds: with the right mechanisms like query
+                                    caching, repeated queries can actually be very
+                                    cheap on the backend.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Over the long run, he believes that for most
+                                    workloads, consumption-based pricing will be
+                                    cheaper than pre-provisioning fixed capacity,
+                                    because the latter always has to reserve buffer
+                                    for peak load — which amounts to paying 24/7 for
+                                    idle resources.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Data platforms "moving up the stack": from infra to app
+                            platform
+                        </p>
+                        <p>
+                            The final major section focuses on this: data platforms
+                            aren't just doing infra anymore, they're expanding into
+                            the "application layer."
+                        </p>
+                        <p>Examples include:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Snowflake: Native Apps, Cortex Code (a
+                                    data-native coding agent), and AI functions
+                                    built directly into the engine (AI_COMPLETE,
+                                    AI_AGGREGATE, etc.).
+                                </p>
+                            </li>
+                            <li>
+                                <p>Databricks: Databricks Apps.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    ClickHouse: ClickStack (its own observability
+                                    platform), among others.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>There are a few motivations:</p>
+                        <ol>
+                            <li>Driven by customer pressure:</li>
+                        </ol>
+                        <p>
+                            ▫ Large enterprises rolling out a new SaaS tool have to
+                            spend 9–18 months on security/compliance review;
+                        </p>
+                        <p>
+                            ▫ If the app can "run directly inside Snowflake /
+                            Databricks / ClickHouse," it can reuse the existing
+                            security and governance framework, dramatically
+                            shortening rollout time.
+                        </p>
+                        <ol start="2">
+                            <li>Driven by internal needs (dogfooding):</li>
+                        </ol>
+                        <p>
+                            ▫ Each company is itself one of its own biggest
+                            customers, needing a better AI coding agent and a more
+                            convenient native-app model, so it naturally turns those
+                            capabilities into a product.
+                        </p>
+                        <ol start="3">
+                            <li>Driven by market opportunity:</li>
+                        </ol>
+                        <p>
+                            ▫ Nikita believes we're heading into a wave of "SaaS
+                            consolidation": expensive, limited-value SaaS tools will
+                            get rewritten by enterprises using LLM + self-built
+                            apps;
+                        </p>
+                        <p>
+                            ▫ In this process, the "app-hosting platform closest to
+                            the data" gains a big advantage, and data platforms have
+                            a real chance to compete with hyperscalers'
+                            general-purpose app platforms on this turf.
+                        </p>
+                        <p>Yury is more conservative, arguing that:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    It makes sense for data platforms to build up
+                                    "repeatable, non-differentiated heavy lifting"
+                                    (like a general-purpose observability platform);
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But apps carrying a lot of proprietary business
+                                    logic, like travel or dating, should still be
+                                    built by the customers themselves or by
+                                    independent vendors.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Carl, meanwhile, thinks starting with the "hundreds or
+                            thousands of small internal enterprise apps" — providing
+                            the ability to easily develop, deploy, and host these
+                            small business systems on the data platform — and then
+                            extending out to third-party ISVs and a marketplace, is
+                            a very natural path.
+                        </p>
+                        <p>In summary, this panel conveys a few core messages:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    AI agents haven't made centralized data
+                                    platforms unnecessary — if anything, they've
+                                    amplified their importance in performance,
+                                    governance, and the semantic layer.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Data platforms will keep optimizing deeply
+                                    around "compute–storage separation, data
+                                    gravity, multi-layer caching, and AI-friendly
+                                    primitives" to support high-concurrency,
+                                    low-latency agent workloads.
+                                </p>
+                            </li>
+                            <li>
+                                <p>The truly big structural changes are:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Traditional BI is being reshaped by conversational
+                            interfaces and AI apps/vibe coding;
+                        </p>
+                        <p>
+                            ▫ The data stack is moving from a closed monolith to
+                            composable building blocks, but cross-system
+                            semantics/context remains an unsolved problem;
+                        </p>
+                        <p>
+                            ▫ Data platforms are gradually expanding from "just
+                            selling compute-and-storage infra" toward becoming "the
+                            main battleground for apps and agents."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/S_RIbZU5seE?si=pAP76z4xF61yggzy" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

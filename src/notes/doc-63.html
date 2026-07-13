@@ -1,0 +1,919 @@
+<div class="lightbox" id="doc-63" role="dialog" aria-modal="true" aria-label="Prompt to Production: Building from Traditional SaaS to True AI-Native SaaS">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #9333ea">I · 小型／專用模型與 Agent</span>
+                <h3>
+                    Prompt to Production: Building from Traditional SaaS to True AI-Native SaaS
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        從 Prompt 到 Production：Webflow 邁向 AI 原生 SaaS 的轉型之路
+                    </small>
+                </h3>
+                <p class="lb-sc">Utkarsh Sengar, Webflow</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場由 Webflow 工程副總裁 Utkarsh Sengar 帶來的演講，分享了一家傳統 SaaS 公司（Webflow）如何在 2.5 到 3 年的時間裡，從「外掛 AI 功能」一路演進到擁有真正的「AI 原生產品與架構」。
+                </p>
+                <p>
+                    他將這段轉型歷程分為三個階段，並穿插了許多走過的彎路與思維轉變。
+                </p>
+                <p>
+                    <strong>第一階段：GPT 熱潮與「AI Demo 陷阱」</strong>
+                </p>
+                <p>
+                    起初（當 GPT-3.5/ChatGPT 剛爆紅時），Webflow 做了大家都在做的事——做了一個非常酷的 Demo：單一提示詞自動生成漂亮的登陸頁面 (Landing Page)，看起來非常驚人。
+                </p>
+                <p>
+                    但當他們向核心客戶展示時，立刻被潑了冷水：
+                </p>
+                <p>
+                    「這生成得確實很快，但這不是我想要的。」
+                </p>
+                <p>
+                    對於 Webflow 的典型客戶（大品牌的行銷團隊）來說，難點不在於「有沒有頁面」，而在於：
+                </p>
+                <ul>
+                    <li>
+                        <p>是否完全符合品牌識別指南 (brand guidelines)、設計系統 (design system) 與品牌語氣 (tone of voice)</p>
+                    </li>
+                    <li>
+                        <p>是否能帶來高轉換率，且細節不脫軌</p>
+                    </li>
+                    <li>
+                        <p>是否符合企業級的治理規範（誰能發佈、審核流程、權限控制）</p>
+                    </li>
+                </ul>
+                <p>
+                    換言之，單純的「一鍵生成網頁」對他們來說只是「Slop（粗製濫造的垃圾內容）」——一個好看但在實際生產環境 (Production) 中無法使用的花置 Demo。
+                </p>
+                <p><strong>此階段的關鍵反思：</strong></p>
+                <ul>
+                    <li>
+                        <p>他們高估了 LLM：「它看起來很厲害，但離真實品質與控制相去甚遠」</p>
+                    </li>
+                    <li>
+                        <p>他們太急於舉辦「AI 大爆炸發佈會」，卻找不到能夠撐得起場面的產品</p>
+                    </li>
+                    <li>
+                        <p>他們發現了所謂的「AI 陷阱」：Demo 的 Happy Path（最理想的路徑）看起來很棒，但要跨越到穩定產品的鴻溝非常巨大</p>
+                    </li>
+                </ul>
+                <p>
+                    最後，他們暫停了這條線，重新思考。
+                </p>
+                <p>
+                    <strong>第二階段：從「無邊界的生成」退守到「高品質、受約束的起跑點」</strong>
+                </p>
+                <p>
+                    在第二階段，他們改為將問題拆解成更小的部分，並加入許多結構與約束，而不是讓 LLM「自由發揮創作」。
+                </p>
+                <p>首先，他們做了一些「小玩具」：</p>
+                <ul>
+                    <li>
+                        <p>內建的 AI 說明助手（針對 Webflow 新用戶的問答與引導）</p>
+                    </li>
+                    <li>
+                        <p>藉此練習理解 LLM 的優點與界限</p>
+                    </li>
+                </ul>
+                <p>
+                    而真正帶來業務影響力的產品是 <strong>AI Site Builder</strong>：
+                </p>
+                <ul>
+                    <li>
+                        <p>使用者輸入提示詞，Webflow 會生成多頁面的網站草稿</p>
+                    </li>
+                    <li>
+                        <p>這些頁面並非完全自由生成，而是：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 首先，從 Webflow 長期累積的「優秀網站範本」與模板語料庫中生成「黃金數據 (Golden Data)」：
+                </p>
+                <p>
+                    ⁃ 將顏色、字型、排版、卡片樣式等拆解為約 14 個維度 (axes)
+                </p>
+                <p>
+                    ⁃ 預先定義了約 2 億種合理的組合
+                </p>
+                <p>
+                    ▫ 當用戶提示詞進來時，系統會讀取該專案的設計系統（Tokens、變數、品牌資產）
+                </p>
+                <p>
+                    ▫ 然後，使用這些「經過驗證的組件與參數」拼裝出網頁的第一個版本
+                </p>
+                <p><strong>結果：</strong></p>
+                <ul>
+                    <li>
+                        <p>對於新用戶的「冷啟動 (cold start)」極有幫助，轉換率大幅飆升</p>
+                    </li>
+                    <li>
+                        <p>用戶得到的不是靜態網頁，而是一個仍可進行「No-Code 編輯」且能微調以符合品牌標準的基礎</p>
+                    </li>
+                </ul>
+                <p>
+                    但他強調：Webflow 的真正價值不在於起跑點的草稿，而在於「最後 5%–10% 的打磨」。<br />
+                    AI Site Builder 解決了起步問題，但最後一哩路那種畫素完美 (pixel-perfect)、符合品牌形象的體驗，主要還是人類的工作。
+                </p>
+                <p>
+                    <strong>「自主性滑桿 (Autonomy Slider)」的心智模型</strong>
+                </p>
+                <p>
+                    在此階段，他引入了 YC Startup School 提過的概念：自主性滑桿：
+                </p>
+                <ul>
+                    <li>
+                        <p>不要打造「全自動的鋼鐵人機器人」，而是要打造「鋼鐵人裝甲」</p>
+                    </li>
+                    <li>
+                        <p>某些任務應該完全自動化（例如系統化地移動資料、套用模板），而其他任務則絕對需要人類的深度參與（品牌細節、複雜邏輯）</p>
+                    </li>
+                    <li>
+                        <p>產品設計應該讓用戶能在「全自動」與「全手動」之間滑動調整</p>
+                    </li>
+                </ul>
+                <p>對 Webflow 而言：</p>
+                <ul>
+                    <li>
+                        <p>右側：高度手動控制（在畫布上調整每個元素、條件顯示等，追求畫素級完美）</p>
+                    </li>
+                    <li>
+                        <p>中間：類似 AI Site Builder——給予提示詞 -> 完成 80% -> 人類收尾</p>
+                    </li>
+                    <li>
+                        <p>左側：將更多流程交給 AI 執行（這是他們未來想推進的方向）</p>
+                    </li>
+                </ul>
+                <p>
+                    這種心智模型推動他們系統性地思考「哪些部分適合 AI，哪些部分必須保留給人類」。
+                </p>
+                <p>
+                    <strong>第三階段：將產品重塑為「AI 能理解的型態」——從資料庫走向 Code Native 與 Agent</strong>
+                </p>
+                <p>
+                    第三階段是架構重構最深的部分，旨在讓 Webflow 真正走向 AI 原生。
+                </p>
+                <p>他們面對了幾個關鍵現實：</p>
+                <ul>
+                    <li>
+                        <p>LLM 最擅長以「文字與程式碼」的形式進行表達</p>
+                    </li>
+                    <li>
+                        <p>Webflow 傳統的實現高度依賴專有的 DSL（例如 Vivaldi 設計語言），而 LLM 對此非常陌生</p>
+                    </li>
+                    <li>
+                        <p>為了讓 Agent 能協助編輯網站，系統本身必須能被表示為「程式碼加上檔案系統」，而不是只存在於資料庫的 JSON 中</p>
+                    </li>
+                </ul>
+                <p>因此，他們做了三件大事：</p>
+                <ol>
+                    <li>
+                        <strong>賦予畫布完整的程式化介面 (Designer Extensions + MCP)</strong>
+                    </li>
+                </ol>
+                <ul>
+                    <li>
+                        <p>正式對外開放先前僅供內部使用的畫布 API，作為「設計師擴充功能」</p>
+                    </li>
+                    <li>
+                        <p>允許使用 JavaScript 來操作 Webflow 畫布</p>
+                    </li>
+                    <li>
+                        <p>接著透過 MCP (Model Context Protocol) 等機制，將這些畫布操作能力暴露給本地或雲端的 Agent</p>
+                    </li>
+                    <li>
+                        <p>實際效果是：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 在本地打開 Claude Code 等工具並安裝 Webflow MCP
+                </p>
+                <p>
+                    ▫ Agent 就能直接在 Webflow 畫布上為你建立與修改元素
+                </p>
+                <p>
+                    ▫ 生成結果符合你的設計系統與品牌規範
+                </p>
+                <ol start="2">
+                    <li>
+                        <strong>將網站結構投影為真實的 React 程式庫</strong>
+                    </li>
+                </ol>
+                <p>過去：</p>
+                <ul>
+                    <li>
+                        <p>網站分散在多張資料庫資料表、JSON 以及 Webflow 的專有語言 (Vivaldi) 中</p>
+                    </li>
+                    <li>
+                        <p>這對機器學習模型極不友善：模型未針對此格式進行訓練</p>
+                    </li>
+                </ul>
+                <p>現在：</p>
+                <ul>
+                    <li>
+                        <p>網站被投影為 TSX/React 檔案，並搭配 Markdown 設計規範 (design.md)</p>
+                    </li>
+                    <li>
+                        <p>對 Agent 而言，這變成了一個標準的程式碼沙盒：</p>
+                    </li>
+                </ul>
+                <p>▫ 目錄中包含 .tsx 檔案</p>
+                <p>▫ 有一個包含品牌指南的 .md 檔案</p>
+                <ul>
+                    <li>
+                        Agent 在此檔案系統中編輯程式碼，更改會即時寫回 Webflow，畫布也會同步更新
+                    </li>
+                </ul>
+                <p>他指出這大幅提升了：</p>
+                <ul>
+                    <li>
+                        <p>生成品質</p>
+                    </li>
+                    <li>
+                        <p>架構簡潔度</p>
+                    </li>
+                    <li>
+                        <p>不需要塞入一堆 RAG 上下文——品牌指南就是現成的文件</p>
+                    </li>
+                </ul>
+                <ol start="3">
+                    <li>
+                        <strong>形成兩種 AI 使用模式：Agents via API + Agents via Code</strong>
+                    </li>
+                </ol>
+                <p>他將最終型態歸納為兩條主線：</p>
+                <ul>
+                    <li>Agents via API：</li>
+                </ul>
+                <p>▫ 使用 CLI 或 RESTful API 來操作 CMS 和部分畫布功能</p>
+                <p>▫ 適用於資料流、批次作業和後端流程</p>
+                <ul>
+                    <li>Agents via Code：</li>
+                </ul>
+                <p>▫ 將整個網站投影為檔案系統（透過像 Blackcell 這樣的合作廠商）</p>
+                <p>▫ Agent 像編輯一般 Repo 一樣編輯 TSX 檔案</p>
+                <p>▫ 修改會即時映射到 Webflow 畫布</p>
+                <p>▫ 他們目前正探索如何將此「Agent 程式碼層」帶到開發者的本地機器上（如掛載遠端檔案系統、Git 工作流、Cloudflare Artifacts 等）</p>
+                <p>在客戶採用方面，他提到：</p>
+                <ul>
+                    <li>
+                        <p>他們已成為在雲端具備高企業採用率的設計工具</p>
+                    </li>
+                    <li>
+                        <p>許多企業客戶使用「雲端 IDE + Webflow Designer + Agent」來完成前 80% 的工作，人類再收尾最後 20%</p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>核心哲學與文化：將 Agent 視為「另一種使用者」，並不斷重構</strong>
+                </p>
+                <p>最後，他繞回幾個抽象但至關重要的教訓：</p>
+                <ol>
+                    <li>
+                        <strong>將 Agent 視為一等公民 (first-class persona)</strong>
+                        <p>▫ 儘管它代表人類行動，但它有自己的「大腦」與非確定性行為 (non-deterministic behavior)</p>
+                        <p>▫ 設計系統時要問：如果這個「使用者」做出奇怪的決定，品牌的治理與權限控制還能撐得住嗎？</p>
+                        <p>▫ 因此，Webflow 的設計必須同時保護「人類創作者」與「Agent」角色，兼顧安全性與控制</p>
+                    </li>
+                    <li>
+                        <strong>不斷質問「我們為什麼還需要存在？」</strong>
+                        <p>▫ 如果 Webflow 只是拖拉 UI 工具，而 AI 已經能自己寫程式碼，公司的價值就會被侵蝕</p>
+                        <p>▫ 迫使自己思考：在「AI + 品牌控制 + 非確定性系統」的新世界中，我們的護城河是什麼？</p>
+                        <p>▫ 必須願意捨棄已建置的成果並重新來過，僅保留核心原則（避免被鎖定在複雜的抽象概念與框架中）</p>
+                    </li>
+                    <li>
+                        <strong>不要迷信複雜的框架——多嘗試、勇於捨棄</strong>
+                        <p>▫ 過去兩三年市場上出現了許多「幫你封裝 LLM 的超級抽象層」，但它們很快就被新的模型能力淘汰</p>
+                        <p>▫ 團隊捨棄了至少十幾條嘗試，僅保留少數真正有效的方法</p>
+                        <p>▫ 技術架構需要保持「可彎曲性 (bendable)」，以隨模型與工具的進步快速調整</p>
+                    </li>
+                    <li>
+                        <strong>組織上強調「交付肌肉 (shipping muscle)」，而非一次到位</strong>
+                        <p>▫ 每 6-8 個月重新評估方向，願意推倒重來</p>
+                        <p>▫ Claude Code 出現後，他們僅花兩三個月就將類似概念的 AI 程式碼組件推向 GA 正式版</p>
+                        <p>▫ 核心能力不是預測未來，而是「持續交付的能力」以跟上技術曲線</p>
+                    </li>
+                    <li>
+                        <strong>技術會被商品化——真正的戰爭在應用層分出勝負</strong>
+                        <p>▫ 正如過去的資料庫與 Salesforce：起初大家競爭誰的資料庫技術更強，後來真正的贏家是隱藏技術、解決客戶業務問題的應用層</p>
+                        <p>▫ 在 AI 時代，RAG、Agent、沙盒架構等都會走向標準化與商品化</p>
+                        <p>▫ 關鍵在於誰能更好地理解底層技術，並將其轉化為真正有意義的「客戶價值」</p>
+                    </li>
+                </ol>
+                <p>
+                    總結來說，本次演講的重點在於：<br />
+                    一家頂尖的 B2B SaaS 公司如何從「玩票性質的 AI Demo」走向「重構產品架構、開放畫布 API、並利用程式碼庫讓 Agent 真正加入工作流程」——並在此過程中，學會尊重現有客戶對品質與治理的高標準，接受 LLM 的不完美，並利用組織的交付肌肉跟上快速變化的 AI 生態系。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>擺脫一鍵生成的「AI Demo 陷阱」與退守黃金約束</strong>：Webflow 早期的一鍵生成網頁在 Demo 時很炫，但在企業級生產環境中被視為「Slop（粗製濫造的垃圾）」。真正的落地策略是「退守約束」，將 LLM 的無邊界生成限制在預先定義的 14 個維度、2 億種經過驗證的「黃金數據」組合中。在限制中尋求自由，才是 AI-Native 產品的成熟標誌。</li>
+                    <li><strong>從 DB 走向 React Codebase 的架構重構</strong>：為了讓 Agent 真正協作，Webflow 做出了極具遠見的架構改變：將原本存在於資料庫 JSON 與專有 DSL 的網站結構，投影為標準的 React (TSX) 程式碼沙盒與 Markdown 文件。這利用了 LLM 預訓練中對代碼的高理解力，避免了低效的專有格式 RAG，實現了「Code as the Universal Interface for Agents」。</li>
+                    <li><strong>「自主性滑桿（Autonomy Slider）」與 Agent 作為一等公民</strong>：不要盲目追求全自動的 AI 機器人，而是要設計出能在「全自動、半自動（Co-pilot）、全手動」之間無縫滑動的 UI/UX。同時，必須在權限與治理設計中，將 Agent 視為獨立的「一等公民 Persona」，防範其隨機性帶來的品牌與安全風險。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣 SaaS 產品如何重構「AI 能理解的 API」</strong>：台灣許多本土 SaaS 軟體（如 ERP、HR、POS 系統）採用了高度私有的資料結構或舊型 SOAP/XML API，這對於 LLM Agent 而言是「不可理解的」。Webflow 透過 Designer Extensions 與 MCP 的轉型經驗，對台灣 SaaS 業者的軟體架構翻修有何啟示？</li>
+                    <li><strong>「交付肌肉（Shipping Muscle）」與架構「可彎曲性」的組織考量</strong>：在 LLM 能力以月為單位更新的當下，盲目封裝如 LangChain/LlamaIndex 等重度框架可能導致架構迅速過期。我們的團隊是否具備「每 6 個月推倒 AI 代碼重來」的組織彈性與開發節奏？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "傳統 Webflow 架構 (LLM 不友善)"
+                            A1["資料庫 JSON / 專有 DSL (Vivaldi)"] -->|難以被 LLM 理解| B1["畫布 / Canvas"]
+                        end
+                        
+                        subgraph "AI 原生 Webflow 架構 (Agent-Native)"
+                            A2["網頁結構投影為 React (TSX) 沙盒"] -->|雙向即時同步| B2["畫布 / Canvas"]
+                            C2["品牌指南 / design.md (黃金數據)"] -->|作為 Agent 的系統上下文| D2["AI Agent (如 Claude Code)"]
+                            D2 -->|透過 MCP / Canvas API| E2["修改 React 程式碼 & 操作畫布"]
+                        end
+                        
+                        B1 -.->|架構重構| A2
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A software architecture transition diagram. On the left side, it shows traditional database-heavy architecture with proprietary JSON that is LLM-unfriendly. On the right side, it shows modern AI-native architecture where the website is projected into a React TSX code sandbox and brand guidelines are written in Markdown, with an AI Agent reading this context and executing edits through Model Context Protocol (MCP). Elegant vector graphic style, neon highlights.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk by Webflow VP of Engineering Utkarsh Sengar is
+                            about how a traditional SaaS company (Webflow) went,
+                            over 2.5–3 years, from "bolting on AI features" all the
+                            way to a genuinely "AI‑native product and architecture."
+                        </p>
+                        <p>
+                            He breaks the journey into three phases, interspersed
+                            with plenty of missteps and mindset shifts.
+                        </p>
+                        <p>Phase 1: The GPT hype and the "AI Demo Trap"</p>
+                        <p>
+                            At the very start (when GPT‑3.5/ChatGPT first went
+                            viral), Webflow did what everyone else was doing — built
+                            a very cool demo: a single prompt auto-generating a
+                            beautiful landing page, which looked amazing.
+                        </p>
+                        <p>
+                            But when they showed it to core customers, they got shot
+                            down immediately:
+                        </p>
+                        <p>
+                            It generated fast, sure, but "this isn't what I wanted."
+                        </p>
+                        <p>
+                            For Webflow's typical customer (marketing teams at large
+                            brands), the hard part wasn't "whether there's a page,"
+                            but:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Whether it fully complies with brand guidelines,
+                                    the design system, and tone of voice
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Whether it delivers a high conversion rate, with
+                                    no details going off the rails
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Whether it satisfies enterprise-grade governance
+                                    (who can publish, review workflows, permissions)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In other words, simply "generating a page with one
+                            click" was, to them, "slop" — a flashy demo that
+                            couldn't actually be used in production.
+                        </p>
+                        <p>Key reflections from this phase:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    They overestimated the LLM: "it looks
+                                    impressive, but it's far from real quality and
+                                    control"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They were too eager for a "Big Bang AI launch,"
+                                    but couldn't find a product that could hold up
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They discovered the so-called "AI trap": a
+                                    demo's happy path looks great, but the gap to
+                                    becoming a stable product is enormous
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            In the end, they paused this line of work and went back
+                            to the drawing board.
+                        </p>
+                        <p>
+                            Phase 2: Retreating from "unbounded generation" to a
+                            "high-quality, constrained starting point"
+                        </p>
+                        <p>
+                            In the second phase, they switched to breaking the
+                            problem into smaller pieces and adding a lot of
+                            structure and constraints, rather than letting the LLM
+                            "freely create."
+                        </p>
+                        <p>The first things they built were some "small toys":</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A built-in AI Help Assistant (Q&amp;A /
+                                    onboarding guidance for new Webflow users)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Using this kind of small tool to practice
+                                    understanding the LLM's strengths and limits
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The big product that actually had real business impact
+                            was AI Site Builder:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The user enters a prompt, and Webflow generates
+                                    a multi-page website draft
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    These pages aren't generated completely freely,
+                                    but rather:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ First, "golden data" is generated from Webflow's own
+                            long-accumulated corpus of "good website samples" and
+                            templates:
+                        </p>
+                        <p>
+                            ⁃ Breaking color, typography, layout, card styles, etc.
+                            into about 14 axes
+                        </p>
+                        <p>
+                            ⁃ Predefining roughly 200 million reasonable
+                            combinations
+                        </p>
+                        <p>
+                            ▫ Once the user's prompt comes in, the system reads that
+                            project's design system (tokens, variables, brand
+                            assets)
+                        </p>
+                        <p>
+                            ▫ Then assembles the first version of the page from
+                            these "vetted components plus parameters"
+                        </p>
+                        <p>Results:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Extremely helpful for new-user "cold start,"
+                                    with conversion rates surging
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Users don't just get a static page, but a
+                                    foundation that's still "no-code editable" and
+                                    can be fine-tuned to brand standards
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            But he emphasizes: Webflow's real value isn't just an
+                            initial draft, but "the last 5–10% of polish."<br />
+                            AI Site Builder solves the starting point, but that
+                            final stretch of pixel‑perfect, on-brand experience is
+                            still primarily a human's job.
+                        </p>
+                        <p>The "Autonomy Slider" mindset</p>
+                        <p>
+                            At this stage, he introduces a concept mentioned at YC
+                            Startup School: the Autonomy Slider:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Not building a "fully autonomous Iron Man
+                                    robot," but rather "Iron Man armor"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Some tasks should be fully automated (e.g.,
+                                    systematically moving data, applying templates),
+                                    while others absolutely require deep human
+                                    involvement (brand details, complex logic)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The product should be designed so users can
+                                    slide between "fully automatic" and "fully
+                                    manual"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>For Webflow:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Right side: highly manual control (adjusting
+                                    every element on the canvas, conditional
+                                    display, and so on, in pursuit of
+                                    pixel-perfection)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Middle: something like AI Site Builder — "give a
+                                    prompt → get to 80% completion → a human
+                                    finishes it off"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Left side: more of the process handed off to AI
+                                    to complete (the direction they want to push
+                                    toward in the future)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This mindset pushed them to think more systematically
+                            about "which parts of the process suit AI, and which
+                            parts must remain with humans."
+                        </p>
+                        <p>
+                            Phase 3: Reshaping the product into something "AI can
+                            understand" — from database to Code Native &amp; Agents
+                        </p>
+                        <p>
+                            The third phase is the most "architectural rework" part,
+                            aiming to make Webflow genuinely AI‑native.
+                        </p>
+                        <p>They confronted several key realities:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    LLMs are best at representations in the form of
+                                    "text and code"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Traditional Webflow implementation relies
+                                    heavily on proprietary DSLs (such as the Vivaldi
+                                    design language), which are unfamiliar to LLMs
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    To let an agent help edit a website, the system
+                                    itself needs to be representable as "code plus a
+                                    file system," rather than existing only as
+                                    database JSON
+                                </p>
+                            </li>
+                        </ul>
+                        <p>So they did three big things:</p>
+                        <ol>
+                            <li>
+                                Giving the Canvas a full programmatic interface
+                                (Designer Extensions + MCP)
+                            </li>
+                        </ol>
+                        <ul>
+                            <li>
+                                <p>
+                                    Officially opening up the canvas API, previously
+                                    used only internally, to the outside world as
+                                    Designer Extensions
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Allowing Webflow's canvas to be manipulated with
+                                    JavaScript
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Then, through mechanisms like MCP, exposing
+                                    these canvas manipulation capabilities to local
+                                    or cloud-based agents
+                                </p>
+                            </li>
+                            <li>
+                                <p>The practical effect is:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ You open a tool like Claude Code locally and install
+                            Webflow's MCP
+                        </p>
+                        <p>
+                            ▫ The agent can directly create and modify elements for
+                            you on Webflow's canvas
+                        </p>
+                        <p>
+                            ▫ The results comply with your design system and brand
+                            guidelines
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Projecting the site structure into an actual React
+                                codebase
+                            </li>
+                        </ol>
+                        <p>In the past:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Websites were scattered across multiple database
+                                    tables, JSON, and Webflow's proprietary language
+                                    (Vivaldi)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This representation was unfriendly to machine
+                                    learning models: they weren't trained on this
+                                    format
+                                </p>
+                            </li>
+                        </ul>
+                        <p>Now:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The site is projected into TSX/React files,
+                                    paired with a Markdown design spec (design.md)
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For an agent, this becomes a standard codebase
+                                    sandbox:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ The directory contains .tsx files</p>
+                        <p>▫ There's a .md file with brand guidelines</p>
+                        <ul>
+                            <li>
+                                The agent edits code within this file system, and
+                                changes get written back to Webflow in real time,
+                                with the canvas updating in sync
+                            </li>
+                        </ul>
+                        <p>He notes this greatly improved:</p>
+                        <ul>
+                            <li>
+                                <p>Generation quality</p>
+                            </li>
+                            <li>
+                                <p>Architectural simplicity</p>
+                            </li>
+                            <li>
+                                <p>
+                                    No need to stuff in a bunch of RAG context — the
+                                    brand guidelines are simply the documentation
+                                </p>
+                            </li>
+                        </ul>
+                        <ol start="3">
+                            <li>
+                                Forming two modes of using AI: Agents via API +
+                                Agents via Code
+                            </li>
+                        </ol>
+                        <p>He sums up the final shape into two main tracks:</p>
+                        <ul>
+                            <li>Agents via API:</li>
+                        </ul>
+                        <p>
+                            ▫ Using a CLI or RESTful API to operate the CMS and some
+                            canvas functions
+                        </p>
+                        <p>
+                            ▫ Suited to data flows, batch jobs, and back-end
+                            processes
+                        </p>
+                        <ul>
+                            <li>Agents via Code:</li>
+                        </ul>
+                        <p>
+                            ▫ Projecting the entire site into a file system (via
+                            vendors like Blackcell)
+                        </p>
+                        <p>
+                            ▫ The agent edits TSX files as if it were an ordinary
+                            repo
+                        </p>
+                        <p>▫ Changes map to the Webflow canvas in real time</p>
+                        <p>
+                            ▫ They're currently exploring how to bring this "agent
+                            code layer" onto developers' local machines (approaches
+                            like mounting a remote FS, Git workflows, Cloudflare
+                            Artifacts, etc.)
+                        </p>
+                        <p>On the customer adoption front, he mentions:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    They've become a design tool with high
+                                    enterprise adoption in the cloud
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Many enterprise customers use "cloud IDE +
+                                    Webflow Designer + Agent" to complete the first
+                                    80% of the work, with humans finishing off the
+                                    last 20%
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Core philosophy and culture: treat the agent as "just
+                            another kind of user," and keep rebuilding
+                        </p>
+                        <p>
+                            Finally, he circles back to several abstract but crucial
+                            lessons:
+                        </p>
+                        <ol>
+                            <li>Treat the agent as a first-class persona</li>
+                        </ol>
+                        <p>
+                            ▫ Even though it's acting on a human's behalf, it has
+                            its own "brain" and non-deterministic behavior
+                        </p>
+                        <p>
+                            ▫ When designing the system, ask: if this "user" makes a
+                            strange decision, will brand governance and permission
+                            control still hold up?
+                        </p>
+                        <p>
+                            ▫ So Webflow's design has to safeguard both the "human
+                            creator" and the "agent" roles at once, for both safety
+                            and control
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Continually question "why should we still exist?"
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ If Webflow just keeps being a drag-and-drop UI tool
+                            while AI can actually write the code itself, the
+                            company's value would erode
+                        </p>
+                        <p>
+                            ▫ Forcing themselves to rethink: in this new world of
+                            "AI + brand control + non-deterministic systems," what
+                            is our moat?
+                        </p>
+                        <p>
+                            ▫ Being willing to throw away what's already built and
+                            redo it, keeping only the core principles (avoiding
+                            getting locked into complex abstractions and frameworks)
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Don't fetishize complex frameworks — try a lot, and
+                                throw away a lot
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Over the past two or three years, the market has
+                            produced many "super-abstraction layers that wrap the
+                            LLM for you," but they're often quickly rendered
+                            obsolete by new model capabilities
+                        </p>
+                        <p>
+                            ▫ The team itself made many attempts, discarding at
+                            least a dozen lines of work, keeping only the small
+                            number of approaches that truly worked
+                        </p>
+                        <p>
+                            ▫ The technical architecture needs to stay "bendable,"
+                            adjusting quickly as models and tools advance
+                        </p>
+                        <ol start="4">
+                            <li>
+                                Organizationally emphasize "shipping muscle," rather
+                                than getting it right in one shot
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Roughly every 6–8 months they revisit direction,
+                            willing to tear it down and start over
+                        </p>
+                        <p>
+                            ▫ After Cloud Code came out, it only took two or three
+                            months to go from the "aha moment" to shipping a GA
+                            product with their own built-in AI code components based
+                            on a similar concept
+                        </p>
+                        <p>
+                            ▫ The core capability isn't predicting the future, but
+                            "the ability to keep shipping" to keep pace with the
+                            technology curve
+                        </p>
+                        <ol start="5">
+                            <li>
+                                Technology gets commoditized — the real battle is
+                                won at the application layer
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Just like the past two waves — databases, and then
+                            Salesforce:
+                        </p>
+                        <p>
+                            ⁃ At first everyone competed on whose database
+                            technology was stronger
+                        </p>
+                        <p>
+                            ⁃ Later, the real winners were the application layer
+                            that hid the technology in the background and solved
+                            customers' business problems
+                        </p>
+                        <p>
+                            ▫ In the AI era, RAG, agents, sandbox architectures, and
+                            so on will likely become standardized and commoditized
+                        </p>
+                        <p>
+                            ▫ The key becomes: who understands these underlying
+                            technologies better, and who can translate them into
+                            truly meaningful "customer value"
+                        </p>
+                        <p>
+                            Overall, this video is about:<br />
+                            How a top-tier B2B SaaS company evolved from "playing
+                            with AI demos" to "reworking its product architecture,
+                            opening up a canvas API, and using a codebase to let
+                            agents genuinely join the workflow" — and in the
+                            process, learned to respect existing customers' high
+                            standards for quality and governance, accept the LLM's
+                            imperfections, and use organizational shipping
+                            capability to keep up with the fast-moving AI ecosystem.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/OWL-PZvQjPI?si=5_UZmaFOyP2s3SM_" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

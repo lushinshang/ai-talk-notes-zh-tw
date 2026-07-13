@@ -1,0 +1,834 @@
+<div class="lightbox" id="doc-25" role="dialog" aria-modal="true" aria-label="Building the Database for Trillion-Scale AI Search">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    Building the Database for Trillion-Scale AI Search
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        為萬億級 AI 搜尋構建資料庫
+                    </small>
+                </h3>
+                <p class="lb-sc">Nikhil, turbopuffer</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片描述了 turbopuffer 如何從「一個非常簡單、小規模的向量搜尋服務」，一步步演進為能夠支撐萬億級（Trillion-scale）AI 搜尋的資料庫，同時保持低成本與系統簡潔性。
+                </p>
+                <p><strong>演講主線</strong></p>
+                <p>
+                    Nikhil 首先定義了目標：turbopuffer 需要能夠在萬億級規模下搜尋「每一種文件」（包括 Issues、留言、Slack 對話、照片、程式碼——任何 LLM 能理解的內容），且其設計是為了給 Agent（代理）使用，而不僅僅是人類搜尋。
+                </p>
+                <p>
+                    他強調了一個核心原則：<br />
+                    先構建一個「正確且簡單」的系統，然後根據實際的生產指標，逐步「贏得（Earn）」每一分複雜性，而不是從一開始就設計一個過度複雜的架構。
+                </p>
+                <p>
+                    <strong>從 Postgres 的成本之痛到物件儲存原生設計</strong>
+                </p>
+                <p>
+                    故事始於 Readwise 想要構建語意搜尋：它需要 1 億個 Embeddings（嵌入向量）。如果將它們保存在 Postgres 的記憶體中，每月的帳單將從 5,000 美元暴增至 30,000 美元，導致該功能根本無法上線。
+                </p>
+                <p>
+                    但如果將向量放在 S3 中，粗略計算顯示：<br />
+                    1 百萬個向量 ≈ $1/月，<br />
+                    因此 1 億個向量每月大約只需 100 美元——加上查詢成本，總額仍在可接受的範圍內。
+                </p>
+                <p>
+                    於是，創辦人 Simon 在 2023 年夏天將自己關在小屋裡，寫出了 turbopuffer 的第一個版本：<br />
+                    向量儲存在物件儲存（S3）中，前面由一個 Rust 編譯的 Binary（二進位檔）負責執行搜尋；起初甚至沒有 Cache（快取），後來才加入了 NVMe 快取，將單次查詢的延遲從大約 1 秒降低到實用的範圍。這個極簡的架構已經足以支援 Cursor 等早期客戶，便宜到能真正運行在生產環境中，並且一上線就擴展到了 6 億個向量的規模。
+                </p>
+                <p>
+                    <strong>2024 年：將核心擴展至百億級，實現每秒 100 萬次寫入</strong>
+                </p>
+                <p>
+                    2024 年的主題是「擴展核心（Scale the Core）」——此時還沒有太多花俏的檢索技術，只是單純地將密集的向量搜尋（Dense-vector Search）推向更大的規模，同時保持 99.99% 的可用性（Four Nines of Availability）。
+                </p>
+                <p>
+                    在此階段，他們遇到了兩個主要的技術挑戰：
+                </p>
+                <ol>
+                    <li>
+                        <strong>向量索引的增量更新（Incremental Updates）</strong><br />
+                        原本的做法是：讓變更累積一段時間後，直接丟棄舊索引，並用所有舊數據加上新寫入的向量重新構建索引。這在 6 億規模下勉強可行，但在百億級（10B）規模下徹底崩潰。<br />
+                        因此，他們實作了一種新的增量索引演算法（類似 SPFresh）：
+                    </li>
+                </ol>
+                <p>
+                    ▫ 新增或刪除的向量會逐步「折疊（Fold）」到現有的向量空間中，動態調整 Centroids（質心），而不是每次都重新構建整個索引。
+                </p>
+                <p>
+                    ▫ 這將索引構建的時間複雜度從「總記錄數的平方（Quadratic）」降低到「新記錄數的線性（Linear）」，從而使其能夠支撐數百億級的規模。
+                </p>
+                <ol start="2">
+                    <li>
+                        <strong>建構在物件儲存上的 LSM Tree</strong><br />
+                        由於 S3 不支援隨機寫入，只支援整塊的 Put/Get（高延遲但高吞吐量），他們在 S3 上構建了專屬的「物件儲存原生」LSM Tree：利用極大的 Block（區塊）將大量更新合併為極少次的寫入，專為 S3 的特性量身打造，而非使用傳統面向磁碟的 LSM 設計（如 RocksDB）。
+                    </li>
+                </ol>
+                <p>
+                    另一個 2024 年的痛點是「向量搜尋加上過濾（Vector Search plus Filtering）」：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            如果先用向量索引找出最近鄰居，再應用過濾器，可能會導致完全沒有符合過濾條件的結果（Recall = 0）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            如果先用過濾器拉出大量候選對象，再逐一計算相似度，速度會非常慢。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    So they introduced "native filtering": maintaining an attribute index for every vector cluster, so the system knows whether any document in that cluster matches the filter. At query time, the attribute index first narrows things down to the clusters that might be useful, and nearest-neighbor search then runs only within those clusters — balancing speed and recall.
+                    因此，他們引入了「原生過濾（Native Filtering）」：為每個向量群集（Cluster）維護一個屬性索引，使系統知道該群集中是否有任何文件符合過濾器。在查詢時，屬性索引會先篩選出可能有用的群集，然後僅在這些群集中執行最近鄰搜尋——在速度與召回率（Recall）之間取得平衡。
+                </p>
+                <p>
+                    <strong>2025 年：從「僅限向量」到傳統全文檢索，以及百億級的分片</strong>
+                </p>
+                <p>
+                    到了 2025 年，客戶開始需要更傳統的關鍵字搜尋（全文檢索，Full-text Search）以及多種檢索技術的組合，而不僅僅是密集向量。原因在於：<br />
+                    對於某些查詢，你已經知道確切的關鍵字，此時你並不想要「語意接近但實際上無關」的結果（例如搜尋 "Taylor Swift" 或精確的函數名稱）。
+                </p>
+                <p>
+                    一如既往，他們從最簡單的版本開始，卻發現人類很少輸入極長的關鍵字查詢，但 Agent 卻經常這麼做——將整段長描述丟給全文檢索。這導致極簡版實作在面對長查詢時，延遲掉到約 175ms。
+                </p>
+                <p>
+                    根據實際的查詢模式，他們沒有選擇業界歷史悠久的 WAND 演算法，而是選擇了更適合長查詢的 Max-score 動態剪枝演算法：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            優先處理權重高、稀有的詞彙（如 "singer-songwriter"）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            一旦確認包含這些詞彙的文件評分已經足夠高，就可以直接跳過僅包含 "of"、"the" 或 "year" 等高頻詞的文件。<br />
+                            這將長查詢的延遲降低到約 20ms——換言之，是根據真實 Agent 的行為而非課本教科書來選擇演算法。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    同年，他們也遇到了一個極大的客戶，提出「單一索引包含 1,000 億（100B）個向量」的場景——這遠超當時整個系統的總容量。<br />
+                    他們的解決方案依然非常有「簡約思考」的精神：
+                </p>
+                <ul>
+                    <li>
+                        <p>將 1,000 億拆分為 100 個分片（Shards），每個分片 10 億（1B）。</p>
+                    </li>
+                    <li>
+                        <p>
+                            查詢時同時打擊這 100 個分片，再合併結果。<br />
+                            這顯然需要對每個 10 億分片進行極致優化（包括對向量進行量化 (Quantization) 以減少記憶體使用，以便在 200ms 內掃描足夠的向量），但整體思路是以 S3 作為唯一的真實來源（Source of Truth），並透過「讓多台機器並行查詢同一個物件儲存數據」來擴展，而非受限於本地磁碟容量的配置。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>2026 年：Agent 爆發、文件數突破 4 萬億，並開始支援「搜尋模型」與「分支持久化」</strong>
+                </p>
+                <p>到了現在（2026 年），他們看到了兩個趨勢：</p>
+                <ol>
+                    <li>
+                        <strong>由於 Agent 的普及，搜尋量與複雜度雙雙暴增</strong>
+                    </li>
+                </ol>
+                <p>▫ 過去人類每個 Prompt 大約只觸發 1-2 次搜尋。</p>
+                <p>
+                    ▫ 如今的開發代理（如 Claude Code）在單個 Prompt 內往往會執行數十到數百次搜尋，包括：
+                </p>
+                <p>⁃ 向量搜尋</p>
+                <p>⁃ 全文檢索</p>
+                <p>⁃ 多向量/多階段重排（Re-ranking）</p>
+                <p>
+                    ⁃ 查詢交易/分析型資料庫
+                </p>
+                <p>
+                    ⁃ 由編排代理（Orchestration Agent）不斷循環產生的更多搜尋
+                </p>
+                <p>▫ turbopuffer 的生產規模目前已達到：</p>
+                <p>⁃ 超過 4 萬億（Trillion）個文件</p>
+                <p>⁃ 每秒寫入次數（writes/sec）超過 250 萬次，每秒查詢次數（queries/sec）超過 2.5 萬次</p>
+                <p>
+                    ⁃ 客戶涵蓋開發工具、生產力工具、法律、醫療、金融等領域。
+                </p>
+                <ol start="2">
+                    <li>
+                        <strong>「搜尋模型（Search Models）」的興起，將複雜的 Pipeline 轉化為學習策略</strong><br />
+                        過去檢索 Pipeline 的架構往往是一堆手寫的 if-else 邏輯：
+                    </li>
+                </ol>
+                <p>
+                    ▫ 如果查詢長這樣，就走向量 + 文本 + 某種重排。
+                </p>
+                <p>
+                    ▫ 如果是另一種模式，就只走向量。
+                </p>
+                <p>
+                    ▫ 接著讓 LLM 決定是否要進行下一輪搜尋。現在，他們與一家名為 SID 的公司合作，使用如 Sid-1 這類「知道如何使用搜尋工具」的模型，將「何時使用關鍵字搜尋、何時使用向量搜尋、需要多少輪搜尋」等邏輯交給模型去學習，而非手寫規則。<br />
+                    實驗顯示：
+                </p>
+                <p>
+                    ▫ 當給予 Sid-1 足夠的「思考預算（Thinking Budget）」時，檢索品質可以超越通用的 GPT 模型。
+                </p>
+                <p>
+                    ▫ 在一般模式下，品質接近 GPT 5.1，但成本更低，因為它知道何時可以提前結束搜尋。對於 turbopuffer 而言，這是一個「完全不需要更改後端」就能享受的紅利，因為他們只需提供一組簡單、統一的搜尋原語（Primitives），並讓這類搜尋模型去進行編排。
+                </p>
+                <p>
+                    <strong>分支持久化（Branching）：降低「多 Agent、多分支」的儲存與索引成本</strong>
+                </p>
+                <p>
+                    2026 年的另一個重點是分支持久化（Branching）。<br />
+                    典型開發代理的使用模式為：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            每個人都有一個 Repo（代碼庫）的 Clone，並在 turbopuffer 中為其建立一個索引。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            但一旦進入「一個人搭配多個 Agent」且「每個 Agent 都有自己的 Branch（分支）」時，為每個分支重新構建整個向量索引會變得極為浪費：
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 在不同分支之間，大多數檔案都是完全相同的，只有最後幾個百分點的內容有差異。
+                </p>
+                <p>於是，他們構建了一個類似 Git 的分支機制：</p>
+                <ul>
+                    <li>
+                        <p>
+                            你可以從一個已經索引的 Namespace（命名空間）「分支出去（Branch off）」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            此操作僅更新 Metadata，不需要重新建立索引，因此速度極快且幾乎不增加儲存空間。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            之後，每個分支只需為新變更的部分支付額外的儲存與計算成本。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這對開發代理極為實用，也非常適合 RL（強化學習）相關的「循環搜尋中訓練（Search-in-the-loop training）」場景：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            你可以從一個「已知良好的狀態」分支出去數次，讓不同的實驗從該處開始探索，而不必反覆重新構建整個索引。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            上線一個月後，分支命名空間已累積了 1PB 的數據，顯示出極為強勁的需求。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    <strong>展望未來：降低成本 vs. 最大化品質</strong>
+                </p>
+                <p>
+                    展望 2027 年之後，他們預期會出現兩種明顯分化的工作負載：
+                </p>
+                <ol>
+                    <li><strong>成本優化（Cost-dim）</strong></li>
+                </ol>
+                <p>
+                    ▫ 例如日常的 Issue 搜尋或簡單的程式碼 Prompts，這類需求每天可能發生數十萬次。
+                </p>
+                <p>
+                    ▫ 必須極力壓低單次查詢成本，否則 Agent 帶來的流量會讓成本失控。
+                </p>
+                <p>▫ turbopuffer 在這方面的做法包括：</p>
+                <p>⁃ 自動化的物件儲存加上快取設計</p>
+                <p>⁃ 透過 Branching 減少重複索引</p>
+                <p>
+                    ⁃ 能自動提前停止的搜尋模型（如 Sid-1）
+                </p>
+                <p>
+                    ⁃ 以及即將推出的 Int8 向量（將儲存與記憶體減半）。
+                </p>
+                <ol start="2">
+                    <li><strong>效能/品質最大化（Perf-max）</strong></li>
+                </ol>
+                <p>
+                    ▫ 例如在法律、醫療或金融場景中，「單個任務相當於數萬美元的人工價值」。
+                </p>
+                <p>
+                    ▫ 客戶願意花費數百甚至數千美元在 Token 和搜尋上，只要這能顯著提升專案的準確性與完整性。
+                </p>
+                <p>▫ 在這方面，他們持續跟進並支援：</p>
+                <p>⁃ 稀疏向量（Sparse Vectors）</p>
+                <p>⁃ 更強的搜尋代理</p>
+                <p>
+                    ⁃ Late Interaction 和多向量搜尋等技術（以「執行更多搜尋」換取「更好的結果」）。
+                </p>
+                <p>
+                    整體的策略是：<br />
+                    保持「核心儲存與搜尋系統」盡可能簡單且成本極低，<br />
+                    並且只有在客戶實際證明有價值的情況下，經過仔細評估，才為前沿技術「賺取」新增的複雜性。
+                </p>
+                <p><strong>最終結論</strong></p>
+                <p>
+                    Nikhil 的結語：<br />
+                    不要讓你的搜尋基礎設施限制了你對產品的想像力。<br />
+                    AI Agent 在 2026 年真正「開始變得實用」的原因，不僅在於模型本身，更在於其背後的搜尋與上下文系統。turbopuffer 的方法是：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            構建在簡單、正確且物件儲存原生的基礎上。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            讓新興的 Agent 模式、搜尋模型與新檢索技術，
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            逐步將真正必要的複雜性疊加到這個核心上，
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            從而同時支援「極大流量、極低成本」的日常搜尋，以及「昂貴但關鍵」的高風險任務。
+                        </p>
+                    </li>
+                </ul>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「儲存與計算分離」的向量資料庫典範</strong>：turbopuffer 選擇 object-storage-native（以 S3 作為唯一真實來源）的架構，解決了傳統向量資料庫（如 pgvector、Pinecone 早期）因記憶體綁定（In-memory）導致的硬體成本黑洞。這證明了對於長尾數據，利用「S3 + NVMe 快取 + LSM 合併寫入」的架構，能以 1/30 的成本提供可接受的延遲，這對台灣中大型企業在導入大規模企業知識庫時提供了極佳的成本參考。</li>
+                    <li><strong>Git-Like Branching 解決多 Agent 協同瓶頸</strong>：在軟體工程 Agent（如 Cursor、Claude Code）普及的 2026 年，每個 Agent 都有自己的程式碼分支。turbopuffer 提出的「分支命名空間（Branching Namespace）」技術，僅透過 Metadata 變更實現秒級分支，避免了 99% 重複代碼的重新索引與儲存浪費。這是專為 Agent 協同設計的底層創新。</li>
+                    <li><strong>「搜尋模型（Search Models）」取代 Hard-coded Pipeline</strong>：以往混合檢索（Hybrid Search）需要工程師手寫複雜的 WAND 或 Rerank 路由規則。SID-1 等「搜尋模型」的興起，將「何時用向量、何時用關鍵字、何時停止」變成模型可學習的決策，Agent 只需要調用簡單的原語即可，這將大幅降低 RAG 系統的維護複雜度。</li>
+                    <li><strong>極致成本控制與 Int8 量化的必要性</strong>：當 Agent 每天發起數十萬次搜尋時，API 呼叫次數呈幾何級數成長。引入 Int8 向量量化與 Search Model 提前結束機制，是高頻 Agent 場景下避免企業雲端帳單破產的必備工程手段。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>AWS S3 在台灣地端或本地雲的延遲與合規挑戰</strong>：turbopuffer 的極低成本建立在 AWS S3 的海量吞吐上。然而，台灣許多政府機關、醫療或金融機構因法規限制，無法將資料存放在境外公有雲。若要將此 object-storage-native LSM 結構遷移至本地私有雲（如 MinIO）或地端 Ceph，在網絡延遲較高、NVMe 硬體受限的環境下，如何維持 20ms 的搜尋延遲？</li>
+                    <li><strong>向量量化（Quantization）對特定語意召回率（Recall）的影響</strong>：引入 Int8 量化能將儲存減半，但在高度專業的領域（如台灣半導體製程術語、法律條文），量化帶來的語意精度損失，是否會導致關鍵少數數據的檢索失敗？在「成本優化（Cost-dim）」與「品質最大化（Perf-max）」的拉鋸中，企業該如何制定量化的動態切換策略？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            UserAgent["AI Agent / 搜尋模型 (如 Sid-1)"] -->|搜尋/寫入請求| RustBinary["Rust Search Instance"]
+                            
+                            subgraph "Compute[計算與快取層 (高速)]"
+                                RustBinary -->|讀/寫| LocalNVMe["NVMe 快取 (20ms 延遲)"]
+                                RustBinary -->|計算分片| ParallelQuery["多機並行分片 (100x 1B Shards)"]
+                            end
+                            
+                            subgraph "Storage[儲存層 (低成本、高吞吐)]"
+                                LocalNVMe -->|LSM 合併批次寫入| S3Storage[("AWS S3 / 物件儲存 (真實來源)")]
+                                S3Storage -->|"分支持久化 (Branching)"| BranchMetadata["Git-like Metadata Branch"]
+                            end
+                            
+                            subgraph SearchLogic["搜尋優化演進"]
+                                RustBinary -->|增量更新| SPFresh["SPFresh Centroid Fold"]
+                                RustBinary -->|屬性過濾| NativeFilter["集群屬性索引"]
+                                RustBinary -->|全文剪枝| MaxScore["Max-Score Dynamic Pruning"]
+                            end
+                            
+                            BranchMetadata -->|只存差異資料| S3Storage
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An architectural diagram representing the turbopuffer database architecture. It shows an AI Agent (like Sid-1) interacting with a Rust Search Instance. The compute layer features local NVMe caching and parallel query processing (sharding), while the storage layer uses AWS S3 with an object-storage-native LSM tree and Git-like Branching metadata. Search optimization algorithms (SPFresh, Native Filtering, Max-Score Pruning) are illustrated. Modern cloud architecture style, orange and grey color theme.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video describes how turbopuffer evolved, step by
+                            step, from "a very simple, small-scale vector search
+                            service" into a database that can power trillion-scale
+                            AI search, all while keeping costs low and the system
+                            simple.
+                        </p>
+                        <p>Main thread of the talk</p>
+                        <p>
+                            Nikhil starts by defining the goal: turbopuffer needs to
+                            be able to search "every kind of document" at
+                            trillion-scale (issues, comments, Slack, photos, code —
+                            anything an LLM can understand), and it's built for
+                            agents to use, not just human search.
+                        </p>
+                        <p>
+                            He emphasizes one core principle:<br />
+                            Build a system that's "correct and simple" first, then
+                            "earn" every bit of complexity gradually based on real
+                            production metrics, rather than designing an overly
+                            complex architecture from the start.
+                        </p>
+                        <p>
+                            From Postgres cost pain to an object-storage-native
+                            design
+                        </p>
+                        <p>
+                            The story starts with Readwise wanting to build semantic
+                            search: it needed 100 million embeddings. Keeping them
+                            in Postgres's memory would have taken the bill from
+                            $5,000 a month to $30,000 a month, so the feature never
+                            shipped at all.
+                        </p>
+                        <p>
+                            But putting the vectors in S3 instead, a rough
+                            calculation shows:<br />
+                            1 million vectors ≈ $1/month,<br />
+                            so 100 million vectors would land around the $100 mark —
+                            add in query costs, and the total is still within an
+                            acceptable range.
+                        </p>
+                        <p>
+                            So Simon (the founder) locked himself in a cabin in the
+                            summer of 2023 and built the first version of
+                            turbopuffer:<br />
+                            vectors live in object storage (S3), with a Rust binary
+                            in front doing the search; at first there wasn't even a
+                            cache, and only later was an NVMe cache added to bring a
+                            single query down from roughly one second to a usable
+                            latency. This bare-bones architecture was already enough
+                            to support early customers like Cursor, cheap enough to
+                            genuinely run in production, and it scaled to 600
+                            million vectors right out of the gate.
+                        </p>
+                        <p>
+                            2024: scaling the "core" to the 10B level, 1M writes/sec
+                        </p>
+                        <p>
+                            The theme of 2024 was "scale the core" — not much fancy
+                            retrieval yet, just pushing plain dense-vector search to
+                            a much larger scale while maintaining four nines of
+                            availability.
+                        </p>
+                        <p>
+                            At this point they ran into two major technical
+                            challenges:
+                        </p>
+                        <ol>
+                            <li>
+                                Incremental updates to the vector index<br />
+                                The original approach was: after letting changes
+                                accumulate for a while, just throw away the old
+                                index and rebuild it from all the old data plus
+                                every newly written vector. That barely worked at
+                                600M scale, but completely fell apart at 10B.<br />
+                                So they implemented a new incremental-indexing
+                                algorithm (similar to SPFresh):
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Instead of rebuilding the entire index every time,
+                            newly added or deleted vectors are progressively "folded
+                            into" the existing vector space, adjusting the
+                            centroids.
+                        </p>
+                        <p>
+                            ▫ This brought the time complexity of index building
+                            down from "quadratic in total record count" to "linear
+                            in the count of new records," which is what made it hold
+                            up at the tens-of-billions scale.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                The LSM tree built on object storage<br />
+                                Because S3 has no random writes and only supports
+                                whole-block put/get — high latency but good
+                                throughput — they built their own
+                                "object-storage-native" LSM tree on S3: using very
+                                large blocks to merge lots of updates into far fewer
+                                writes, tailored to S3's characteristics, rather
+                                than using a traditional disk-oriented LSM design
+                                (like RocksDB).
+                            </li>
+                        </ol>
+                        <p>
+                            Another 2024 pain point was "vector search plus
+                            filtering":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    If you find nearest neighbors with the vector
+                                    index first and then apply the filter, you can
+                                    end up with zero results matching the filter at
+                                    all (recall = 0).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If you use the filter first to pull out a huge
+                                    batch of candidates and then compute similarity
+                                    one by one, it's very slow.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            So they introduced "native filtering": maintaining an
+                            attribute index for every vector cluster, so the system
+                            knows whether any document in that cluster matches the
+                            filter. At query time, the attribute index first narrows
+                            things down to the clusters that might be useful, and
+                            nearest-neighbor search then runs only within those
+                            clusters — balancing speed and recall.
+                        </p>
+                        <p>
+                            2025: from "vectors only" to traditional full-text
+                            search, and tens-of-billions-scale sharding
+                        </p>
+                        <p>
+                            By 2025, customers started needing more traditional
+                            keyword search (full-text search) and combinations of
+                            multiple retrieval techniques, not just dense vectors.
+                            The reasons included:<br />
+                            for some queries you already know the exact keyword, and
+                            you don't want something that's "semantically close but
+                            actually unrelated" (e.g. Taylor Swift, or an exact
+                            function name).
+                        </p>
+                        <p>
+                            As always, they started with the simplest version, and
+                            found that while humans rarely type extremely long
+                            keyword queries, agents do all the time — throwing an
+                            entire long description at full-text search. This made
+                            the naive implementation's latency drop to around 175ms
+                            on long queries.
+                        </p>
+                        <p>
+                            Based on actual query patterns, instead of picking the
+                            industry's long-standing WAND algorithm, they chose a
+                            max-score dynamic-pruning algorithm better suited to
+                            long queries:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    High-weight, rare terms (like
+                                    "singer-songwriter") are prioritized,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    and once documents containing these terms are
+                                    already confirmed to score high enough,
+                                    documents containing only high-frequency words
+                                    like "of," "the," or "year" can be skipped.<br />
+                                    This brought long-query latency down to about
+                                    20ms — in other words, choosing the algorithm
+                                    based on real agent behavior rather than by the
+                                    textbook.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            That same year, they also ran into an extremely large
+                            customer wanting a "100B vectors in a single index"
+                            scenario — far bigger than the entire system's total
+                            volume at the time.<br />
+                            Their solution was still very much in the spirit of
+                            "simple thinking":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Split the 100B into 100 shards of 1B each,</p>
+                            </li>
+                            <li>
+                                <p>
+                                    and hit all 100 shards simultaneously at query
+                                    time, then merge the results.<br />
+                                    This obviously required heavily optimizing each
+                                    1B shard (including quantizing vectors to cut
+                                    memory usage, so enough vectors could be scanned
+                                    within 200ms), but the overall approach was to
+                                    use S3 as the single source of truth and scale
+                                    by "having many machines query the same
+                                    object-storage data in parallel," rather than
+                                    being limited by local-disk capacity allocation.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            2026: an explosion of agents, document counts breaking 4
+                            trillion, and starting to support "search models" and
+                            "branching"
+                        </p>
+                        <p>Coming to now (2026), they're seeing two trends:</p>
+                        <ol>
+                            <li>
+                                Search volume and complexity are both exploding
+                                because of agents
+                            </li>
+                        </ol>
+                        <p>▫ Humans used to trigger 1-2 searches per prompt,</p>
+                        <p>
+                            ▫ whereas today's coding agents (e.g. Claude Code) often
+                            do dozens to hundreds of searches within a single
+                            prompt, including:
+                        </p>
+                        <p>⁃ vector search</p>
+                        <p>⁃ full-text search</p>
+                        <p>⁃ multi-vector / multi-stage re-ranking</p>
+                        <p>
+                            ⁃ going off to query transactional/analytics databases
+                        </p>
+                        <p>
+                            ⁃ an orchestration agent looping continuously to add
+                            more searches
+                        </p>
+                        <p>▫ turbopuffer's production scale is now:</p>
+                        <p>⁃ over 4 trillion documents</p>
+                        <p>⁃ 2.5M+ writes/sec, 25k+ queries/sec</p>
+                        <p>
+                            ⁃ customers spanning coding tools, productivity tools,
+                            legal, healthcare, finance, and more.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                "Search models" have emerged, turning complex
+                                pipelines into a learned strategy<br />
+                                The old shape of a retrieval pipeline used to be a
+                                pile of hand-written if-else logic:
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ if the query looks like this, route through vector +
+                            text + some kind of reranker
+                        </p>
+                        <p>
+                            ▫ if it's a different pattern, route through vector only
+                        </p>
+                        <p>
+                            ▫ and then let the LLM decide whether to run another
+                            round of search. Now they're working with a company
+                            called SID, using models like Sid-1 that "know how to
+                            use search tools," handing off logic such as "when to
+                            use keyword search, when to use vector search, how many
+                            rounds of search are needed" for the model to learn,
+                            instead of hand-writing rules.<br />
+                            Experiments show:
+                        </p>
+                        <p>
+                            ▫ When Sid-1 is given enough "thinking budget,"
+                            retrieval quality can exceed that of a general-purpose
+                            GPT model.
+                        </p>
+                        <p>
+                            ▫ In normal mode, quality is close to GPT 5.1, but
+                            cheaper, because it knows when it can stop searching
+                            early. For turbopuffer, this is a bonus they get to
+                            enjoy "without changing the backend at all," since they
+                            only provide a simple, unified set of search primitives
+                            and let this kind of search model do the orchestrating.
+                        </p>
+                        <p>
+                            Branching: cutting the storage and indexing cost of
+                            "many agents, many branches"
+                        </p>
+                        <p>
+                            Another focus for 2026 is branching.<br />
+                            The typical coding-agent usage pattern:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Each person has one clone of a repo, and builds
+                                    one index for it in turbopuffer.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But once you get to "one person paired with many
+                                    agents," with "every agent having its own
+                                    branch," rebuilding an entire vector index for
+                                    every single branch becomes extremely wasteful:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Most files are identical across branches, with only
+                            the last few percent differing.
+                        </p>
+                        <p>So they built a git-like branching mechanism:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    You can "branch off" from a namespace that's
+                                    already indexed,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    this action only updates metadata and requires
+                                    no re-indexing, so it's fast and adds almost no
+                                    storage,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    and afterward, each branch only pays extra cost
+                                    for the parts that are newly changed.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This is extremely useful for coding agents, and it's
+                            also great for RL-related search-in-the-loop training
+                            scenarios:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    You can branch off several times from "a
+                                    known-good state" and let different experiments
+                                    explore from there, without having to rebuild
+                                    the entire index over and over.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    One month after launch, branch namespaces had
+                                    already accumulated 1PB of data, showing just
+                                    how strong the demand is.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Looking ahead: driving cost down vs. maximizing quality
+                        </p>
+                        <p>
+                            Looking past 2027, they expect two clearly diverging
+                            kinds of workload to emerge:
+                        </p>
+                        <ol>
+                            <li>Cost optimization (cost-dim)</li>
+                        </ol>
+                        <p>
+                            ▫ For example, everyday issue search or simple coding
+                            prompts, which might happen hundreds of thousands of
+                            times a day.
+                        </p>
+                        <p>
+                            ▫ Per-query cost must be pushed down aggressively, or
+                            agent traffic will blow costs through the roof.
+                        </p>
+                        <p>▫ What turbopuffer is already doing here includes:</p>
+                        <p>⁃ automated design of object storage plus caching</p>
+                        <p>⁃ branching to cut down on duplicate indexing</p>
+                        <p>
+                            ⁃ search models (like Sid-1) that stop early
+                            automatically
+                        </p>
+                        <p>
+                            ⁃ and, coming next, int8 vectors, cutting storage cost
+                            and memory in half.
+                        </p>
+                        <ol start="2">
+                            <li>Performance / quality maximization (perf-max)</li>
+                        </ol>
+                        <p>
+                            ▫ For example, in legal, medical, or financial
+                            situations where "a single task is worth tens of
+                            thousands of dollars in labor,"
+                        </p>
+                        <p>
+                            ▫ customers are willing to spend hundreds or even
+                            thousands of dollars on tokens and search, as long as it
+                            meaningfully improves accuracy and completeness.
+                        </p>
+                        <p>▫ On this front, they continue to track and support:</p>
+                        <p>⁃ sparse vectors (in between dense and keyword)</p>
+                        <p>⁃ stronger search agents</p>
+                        <p>
+                            ⁃ techniques like late interaction and multi-vector
+                            search, which trade "doing more searches" for "getting
+                            better results."
+                        </p>
+                        <p>
+                            The overall strategy is:<br />
+                            keep the "core storage plus search system" as simple as
+                            possible, and extremely low-cost,<br />
+                            and only "earn" the added complexity — after careful
+                            evaluation — for frontier techniques that customers have
+                            actually proven to be valuable.
+                        </p>
+                        <p>Final conclusion</p>
+                        <p>
+                            Nikhil's closing statement:<br />
+                            Don't let your search infrastructure limit your
+                            imagination for the product.<br />
+                            The reason agentic AI in 2026 has truly "started to
+                            become usable" isn't just about the model itself — it's
+                            about the search and context system behind it.
+                            turbopuffer's approach is to:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    build on a foundation that is simple, correct,
+                                    and object-storage-native,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    let every newly emerging agent pattern, search
+                                    model, and new retrieval technique
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    gradually layer onto this core exactly the
+                                    complexity that's truly necessary,
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    so as to support both "extremely high-volume,
+                                    extremely cheap" everyday search and "expensive
+                                    but critical" high-stakes tasks at the same
+                                    time.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/gGgZiThcGyw?si=ZeaWDUf9tfRvyzIO" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

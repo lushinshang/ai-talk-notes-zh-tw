@@ -1,0 +1,323 @@
+<div class="lightbox" id="doc-29" role="dialog" aria-modal="true" aria-label="Context Engineering at the Frontier">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #059669">E · Context Engineering & Memory</span>
+                <h3>
+                    Context Engineering at the Frontier
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        前沿上下文工程實踐
+                    </small>
+                </h3>
+                <p class="lb-sc">Linus Lee, Thrive Capital</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片描述了 Thrive Capital 如何構建兩個 AI Agent（Puck 與 Hobgoblin），並透過精心設計的數據結構、檢索與工具編排，將公司龐雜的機構知識（Institutional Knowledge）轉化為可查詢、可執行的「AI 作業系統」。
+                </p>
+                <p>
+                    演講者是 Thrive Capital 的 AI 負責人 Linus Lee，主題是「前沿的上下文工程（Context Engineering）」。他首先回溯了 1960 年代資訊檢索（Information Retrieval）的起源：當時隨著電腦與數據的爆炸式增長，核心問題在於如何在海量資訊中找到「剛剛好」的內容——既不能太少，也不能被過多噪聲淹沒。這種思見方式——排序、索引、召回率（Recall）與精準度（Precision）、迭代優化——實際上正是我們今天所說的「上下文工程」的核心。
+                </p>
+                <p>
+                    接著他介紹了 Thrive 的內部系統「Thrive One」——這是一個跨越投資、法律、投資人關係（IR）、人才、產品等部門的全公司知識庫與工作平台。在此基礎上，他們構建了一個名為 Puck 的研究代理，專門協助投資人回答以下問題：某家公司的最新動態、過去對特定市場的看法、與某些創辦人的關係等。這些問題都涉及大量的結構化與非結構化數據。
+                </p>
+                <p>
+                    他將 Puck 的演進歷程拆解為以下幾個章節：
+                </p>
+                <p>
+                    <strong>第一，建立混合搜尋（Hybrid Search）作為基礎工具</strong>。系統同時使用 BM25 全文檢索與向量搜尋，然後將結果交給神經重排器（Neural Reranker）進行重新排序。在實務中，他們發現對於投資場景，問題中通常充斥著「實體（Entities）」（如公司名稱、人名），這使得 BM25 對檢索品質的貢獻有時甚至大於向量搜尋。
+                </p>
+                <p>
+                    <strong>第二，預先結構化與豐富化「重要實體」（Pre-enrichment）</strong>。許多問題實際上只圍繞著少數核心公司和人物，且這些問題的答案往往帶有「社交/組織共識」的定義——例如，所謂的「投資日期」是指簽約日、匯款日，還是內部決策日？若任由模型僅從原始文件中自行解讀，既浪費 Token，又容易偏離組織內部的權威標準答案。因此，在建立索引（Indexing）時，他們使用研究代理預先組裝出「權威的」實體卡片（Entity Cards，具備明確的 Schema），並透過新郵件、新行事曆邀請或新文件等信號觸發實體更新。這樣一來，在推論（Inference）時，模型看到的是已經過人類視角梳理的「清晰世界」，而非未經過濾的原始噪聲。
+                </p>
+                <p>
+                    <strong>第三，將複雜工具封裝進子代理（Sub-agents）以避免污染主模型的 Context</strong>。以查詢複雜的 SQL Schema 為例：主模型真正需要的只是最終的結果資料表。如果直接在主循環中調用 SQL 工具，模型就必須隨時攜帶整個 Schema 並探測多張資料表，導致 Context 充斥著中間過程的噪聲。因此，他們讓主代理僅將高階問題交給專門的「SQL 子代理」，主代理最終只接收查詢語句與結果。好處是主 Context 保持乾淨，且每個子代理都易於單獨評測（Eval）；壞處是主代理與子代理之間像是在玩「傳話遊戲（Telephone）」——對於需要精細控制的命令式工作流，指令在傳遞過程中容易遺漏細節。
+                </p>
+                <p>
+                    <strong>第四，使用「並行子代理」進行工具選擇路由</strong>。某些問題追求的是「完整性」，而非「找到一個及格答案就停止」——例如：「我們與這家公司實際上進行過哪些互動？」。若交給單一 Agent，它要麼太早停止（誤以為找到第一個記錄就夠了），要麼拖得太長。Thrive 的做法是：主模型同時呼叫一整群子代理，每個子代理各自專精於不同的數據源或工具；子代理自行決定是否及如何使用其工具，然後將各自的結果回傳給主模型進行彙整。好處是能夠在多個工具間進行並行「全局搜尋」，提升召回率並降低延遲；且隨著前沿模型持續增強，這種多代理協作的品質也在不斷提升。
+                </p>
+                <p>
+                    <strong>第五，設計 custom 工具 "Snip" 以遍歷大量文件而不撐爆 Context</strong>。在需要讓模型閱讀極長投資備忘錄或大量文件的場景中，投資人有時需要精確、逐字逐句的引用（例如客戶的原話、財報中的細則文字），而非僅僅是子代理的摘要。Snip 工具會讓子代理解析時將「引用片段」用特殊標記包起來，系統在後處理步驟中會嚴格核對該文字是否與原始文件完全一致；若一致則保留標記，使主模型知道這是可信的原文引用，否則就將其移除。主模型的 Context 最終呈現為一長串高度濃縮的「原始亮點標記（Source Highlights）」，而非二手摘要——這在消耗些許額外 Token 與算力的代價下，保留了高信噪比與精確、可驗證的「檢視原始碼」能力。
+                </p>
+                <p>
+                    演講前半部分的核心思想是：<strong>盡可能將複雜性推向數據結構與索引階段，而非在查詢時丟給 Prompt 去強行處理。</strong>這呼應了那句老話——「優秀的程式設計師關心數據結構與關係」。在上下文工程中，這意味著依賴 Schemas、實體圖（Entity Graphs）和預先豐富的節點來承擔「為世界建模」的重擔，從而使查詢既快速又精準。
+                </p>
+                <p>
+                    在後半部分，他介紹了第二個 Agent：<strong>Hobgoblin</strong>。與偏向研究和問答的 Puck 不同，Hobgoblin 是一個「真正動手做事的知識工作者代理」，其構建架構類似於開發代理（Coding Agent）。當 Hobgoblin 啟動時，會被置入一個自訂的 Docker 容器中，該容器配備了一套 CLI 工具，用於安全地存取各種內部與外部服務：Thrive One、Puck 的檢索工具、文件、簡報、試算表、任務系統、數據倉庫，甚至是受信任的外部網站。每個離開該容器的請求都必須通過授權與網絡代理（Network Proxy）的過濾；同時，特定使用者的憑證與檔案快照會被注入容器中，確保它只能看到符合該人員權限的數據，且 Session 可以隨時暫停與恢復。
+                </p>
+                <p>
+                    所有這些 CLI 都是 JSON-in / JSON-out，Hobgoblin 只能透過 Shell 指令來調用它們——compose 流程出 Unix 工具鏈就如同真正的工程師一樣。它將所有內部工具封裝在單一的統一 CLI 工具（稱為 <code>broom</code>，作者將其形容為內部版的 MCP）之下，然後以程式化方式串聯不同的工具——例如：呼叫 <code>broom</code> 拉取 Gmail 郵件串，用 Python 腳本處理，寫入檔案，再餵給下一個工具。透過這種方式，Hobgoblin 就像是在安全沙盒中運作的小精靈，手持「掃帚（broom）」四處清掃、整理與操作數據。
+                </p>
+                <p>
+                    最後，他分享了一個真實的使用數據：在一個僅約 80 人的團隊中，單週就啟動了超過 3,000 個 Hobgoblin 任務——遠遠超過 Puck。這表明一旦 Agent 能夠真正「動手做事」，其價值與使用頻率就會急劇上升。他總結道，我們今天面臨的本質上仍是 1968 年的老問題：資訊過載、信噪比，以及如何表徵數據以便工具良好使用。唯一的區別在於，今天我們額外擁有了大模型、代理、子代理和各種新介面——而「檢索與上下文設計」依然是這一切的核心。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>複雜性前置：數據結構與索引大於 Prompt Engineering</strong>：Linus Lee 提出了一個極具洞察力的觀點：應該把複雜性推向「數據結構與索引階段（Pre-enrichment）」，而非在推論時依賴 Prompt 去強行推導。透過預先構建「權威實體卡片（Entity Cards）」與對齊組織內部定義（如「投資日期」的唯一標準），能大幅減少 Token 浪費並消除幻覺。這對台灣企業構建知識圖譜（Knowledge Graph）與 RAG 系統提供了重要的設計指引。</li>
+                    <li><strong>entity 實體優先與 BM25 的關鍵價值</strong>：在商業與投資決策中，專有名詞、公司名與人名的精確匹配至關重要。Thrive Capital 發現，在真實業務場景下，傳統 BM25 關鍵字搜尋對 Recall 的貢獻往往大於語意向量搜尋。這提示我們，不可盲目迷信 Vector-only 的 RAG，混合檢索（Hybrid Search）依然是生產環境的標準配置。</li>
+                    <li><strong>子代理（Sub-agents）降低 Context 噪音與「傳話遊戲（Telephone）」效應</strong>：將 SQL 查詢等複雜 Schema 隔離在子代理中，能保持主 Context 的高信噪比。然而，講者也指出了副作用：跨代理間的指令傳遞如同「傳話遊戲」，容易導致精細度流失。這在多代理系統設計中，是一個必須權衡的架構痛點。</li>
+                    <li><strong>「Snip」工具與原文引用校驗</strong>：在醫療、法律或金融投資中，決策者需要「逐字逐句」的權威引用，而非 AI 的二手摘要。Thrive 設計的 Snip 工具在後處理階段進行 Strict Word-for-word Check，確保 AI 輸出的原文引用 100% 真實，這在需要高度合規與精確度的場景中是極佳的解決方案。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>沙盒化知識工作代理（Hobgoblin）的安全防禦與網路隔離</strong>：Hobgoblin 在 Docker 容器內運行，並以 API/CLI 與內部數據庫交互。在台灣重視資安合規（如 ISO 27001、資安法）的企業環境中，如何設計對應的網路代理（Network Proxy）與 API Gateway，防止 Hobgoblin 在被注入惡意 Prompt 後，執行高風險操作（如將內部機密資料洩漏到外部未授權網站）？</li>
+                    <li><strong>「實體卡片」在動態業務數據下的即時更新與同步機制</strong>：Thrive Capital 透過信號（如新郵件、新會議）觸發實體卡片的刷新。當企業的數據流極其龐大且即時（如電商庫存、股市變動），這種「Pre-enrichment」機制如何避免資訊延遲？如何在寫入成本（Write Cost）與查詢時效性（Freshness）之間取得平衡？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            User["使用者 (Thrive One UI)"] -->|提問與任務| Platform["Thrive One Platform"]
+                            
+                            subgraph "PuckSystem[Puck 研究代理系統 (Context Engine)]"
+                                direction TB
+                                P1["問題解析"] -->|混合檢索| P2["BM25 (精確關鍵字) + Vector Search"]
+                                P2 -->|語意重排| P3["Neural Reranker"]
+                                P3 -->|讀取| EntityCard["預先豐富化實體卡片 (Pre-enrichment)"]
+                                P3 -->|隔離 Schema 噪聲| SQLSubAgent["SQL 子代理"]
+                                P3 -->|原文引用校驗| SnipTool["Snip 工具 (Word-for-word Check)"]
+                                EntityCard & SQLSubAgent & SnipTool -->|高信噪比上下文| POut["生成研究報告"]
+                            end
+                            
+                            subgraph "HobgoblinSystem[Hobgoblin 執行代理系統 (Sandbox CLI)]"
+                                direction TB
+                                H1["任務指令"] -->|注入憑證與檔案快照| DockerContainer["安全 Docker 容器"]
+                                subgraph Sandbox["Docker 沙盒環境"]
+                                    DockerContainer -->|呼叫| BroomCLI["Broom CLI (內部版 MCP)"]
+                                    BroomCLI -->|Unix Pipeline 串聯| Tool1["Gmail API / Slack"]
+                                    BroomCLI -->|Unix Pipeline 串聯| Tool2["Data Warehouse (SQL)"]
+                                    BroomCLI -->|Unix Pipeline 串聯| Tool3["Python Script / Local Files"]
+                                end
+                                DockerContainer -->|網路請求過濾| NetProxy["Network Proxy / Auth"]
+                                NetProxy -->|安全執行並回寫| HOut["完成工作流"]
+                            end
+                            
+                            Platform -->|研究問答| PuckSystem
+                            Platform -->|執行任務| HobgoblinSystem
+                            POut --> User
+                            HOut --> User
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An architectural diagram comparing and contrasting the Puck (Research/Retrieval Agent) and Hobgoblin (Execution/Sandbox Agent) systems at Thrive Capital. Puck utilizes Hybrid Search, Neural Reranking, Pre-enrichment Entity Cards, SQL Sub-agents, and a Snip citation checker. Hobgoblin runs inside a secure Docker container using a Broom CLI (internal MCP) and a Network Proxy for safe tool operations. Modern enterprise SaaS style, dark blue and purple colors.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video describes how Thrive Capital built two AI
+                            agents (Puck and Hobgoblin), using carefully designed
+                            data structures, retrieval, and tool orchestration to
+                            turn the firm's sprawling institutional knowledge into a
+                            queryable, actionable "AI operating system."
+                        </p>
+                        <p>
+                            The talk is given by Linus Lee, Head of AI at Thrive
+                            Capital, on the theme of "context engineering at the
+                            frontier." He starts by revisiting the origins of
+                            information retrieval in the 1960s: back then, as
+                            computers and data were exploding, the key question was
+                            how to find "just enough" content within a mass of
+                            information — not too little, and not drowned out by too
+                            much noise. That way of thinking — ranking, indexing,
+                            recall and precision, iterative refinement — is, in
+                            fact, the very core of what we today call "context
+                            engineering."
+                        </p>
+                        <p>
+                            Next he introduces Thrive's internal system, "Thrive
+                            One" — a company-wide knowledge base and work platform
+                            spanning investing, legal, IR, talent, product, and
+                            more. On top of it, they built a research agent called
+                            Puck, dedicated to helping investors answer questions
+                            like: a company's recent developments, past views on a
+                            given market, relationships with certain founders, and
+                            so on. These questions all involve large amounts of both
+                            structured and unstructured data.
+                        </p>
+                        <p>
+                            He describes Puck's evolution as breaking down into a
+                            few chapters:
+                        </p>
+                        <p>
+                            First, building hybrid search as a foundational tool.
+                            The system uses both BM25 full-text search and vector
+                            search at once, then hands the results to a neural
+                            reranker to re-rank them. In practice, they found that
+                            for investing use cases, questions are often packed with
+                            "entities" like company and people names, and BM25's
+                            contribution can actually be even bigger than vector
+                            search's.
+                        </p>
+                        <p>
+                            Second, pre-structuring and enriching "important
+                            entities" ahead of time (pre-enrichment). A lot of
+                            questions are really about a small handful of core
+                            companies and people, and the answers to those questions
+                            carry a kind of "socially / organizationally
+                            agreed-upon" definition — for instance, whether an
+                            "investment date" means the signing date, the
+                            wire-transfer date, or the internal decision date.
+                            Leaving the model to work this out from raw documents
+                            alone burns tokens and easily drifts from the
+                            organization's canonical answer. So at indexing time,
+                            they use a research agent to pre-assemble
+                            "authoritative" entity cards (with an explicit schema),
+                            triggering entity refreshes off signals like a new
+                            email, a new calendar invite, or a new document. That
+                            way, at inference time, the model sees a version of the
+                            world that's already been curated through a human lens,
+                            rather than raw, unfiltered noise.
+                        </p>
+                        <p>
+                            Third, wrapping complex tools into sub-agents to avoid
+                            polluting the main model's context. Take querying a
+                            complex SQL schema: what the main model really needs is
+                            just the final results table, but if the SQL tool is
+                            used directly inside the main loop, the model ends up
+                            carrying the entire schema around and probing multiple
+                            tables, filling context with intermediate noise. So they
+                            have the main agent hand off only a higher-level
+                            question to a dedicated "SQL sub-agent," and the main
+                            agent only gets the query and its results back at the
+                            end. The upside is that the main context stays cleaner,
+                            and each sub-agent is easy to eval on its own; the
+                            downside is that the main agent and sub-agent end up
+                            playing a game of "telephone" — for very fine-grained,
+                            imperative workflows, instructions easily lose detail as
+                            they get relayed along the way.
+                        </p>
+                        <p>
+                            Fourth, using "parallel sub-agents" for tool-choice
+                            routing. Some questions call for "completeness" rather
+                            than "find one answer that's good enough and stop" — for
+                            example, "what interactions have we actually had with
+                            this company?" Handed to a single agent, it will either
+                            stop too early (assuming the first hit is enough) or
+                            drag on for far too long. Thrive's approach is: the main
+                            model invokes a whole group of sub-agents at once, each
+                            specializing in a different data source or tool; each
+                            sub-agent decides for itself whether and how to use its
+                            tools, then reports its own results back for the main
+                            model to aggregate. The benefit is being able to "search
+                            globally" across multiple tools in parallel, improving
+                            both recall and latency; and as frontier models keep
+                            getting stronger, the quality of this kind of
+                            multi-agent collaboration keeps improving too.
+                        </p>
+                        <p>
+                            Fifth, to traverse a large volume of documents without
+                            blowing up context, they designed a custom tool called
+                            "Snip." The scenario is something like: the model has to
+                            read an extremely long investment memo or a large batch
+                            of documents, but investors sometimes need precise,
+                            verbatim quotations (a client's exact words, fine print
+                            in financials, etc.) rather than just a sub-agent's
+                            summary. Snip has the sub-agent wrap "quoted excerpts"
+                            in its output with a special marker, and the system, in
+                            a post-processing step, strictly checks whether that
+                            text matches the source document word for word; if it
+                            does, the marker is kept so the main model knows this is
+                            a trustworthy quotation, and if not, it's stripped out.
+                            The main model's context ends up as a long string of
+                            highly condensed "source highlights," rather than
+                            secondhand summaries — preserving a high signal-to-noise
+                            ratio while retaining a precise, verifiable "view
+                            source" capability, at the cost of some extra tokens and
+                            compute.
+                        </p>
+                        <p>
+                            The throughline of the first half of the talk is one
+                            idea: push complexity as far as possible into the
+                            data-structure and indexing stage, rather than dumping
+                            it onto the query-time prompt to muscle through. This
+                            echoes the old saying that "good programmers care about
+                            data structures and relationships" — in context
+                            engineering, that means leaning on schemas, entity
+                            graphs, and pre-enriched nodes to carry the burden of
+                            "modeling the world," so that queries can be both fast
+                            and precise.
+                        </p>
+                        <p>
+                            In the second half, he introduces the second agent:
+                            Hobgoblin. Where Puck leans toward research and
+                            answering questions, Hobgoblin is a "knowledge worker
+                            agent that actually gets things done," built on an
+                            architecture similar to a coding agent. When Hobgoblin
+                            starts up, it's dropped into a custom Docker container
+                            holding a set of CLI tools for safely accessing various
+                            internal and external services: Thrive One, Puck's
+                            retrieval tools, documents, presentations, spreadsheets,
+                            the task system, the data warehouse, and even trusted
+                            external websites. Every request leaving the container
+                            has to pass through authorization and filtering by a
+                            network proxy; meanwhile, the specific user's
+                            credentials and a snapshot of their files are injected
+                            into the container, ensuring it can only see data
+                            consistent with that person's permissions, and sessions
+                            can be paused and resumed.
+                        </p>
+                        <p>
+                            All of these CLIs are JSON-in / JSON-out, and Hobgoblin
+                            can only invoke them through shell commands — composing
+                            workflows out of the Unix toolchain just like a real
+                            engineer would. It wraps every internal tool behind a
+                            single unified CLI called "broom" (the author describes
+                            it as an internal version of MCP), then chains various
+                            tools together programmatically — for instance: call
+                            broom to pull back a Gmail thread, process it with a
+                            Python script, write it to a file, then feed it to the
+                            next tool. In this way, Hobgoblin becomes a little
+                            sprite working in a secure sandbox, "carrying a broom"
+                            around to sweep, tidy, and manipulate data.
+                        </p>
+                        <p>
+                            Finally, he shares a real usage number: within a team of
+                            only about 80 people, over three thousand Hobgoblin
+                            tasks were kicked off in a single week — far more than
+                            Puck — showing that once an agent can genuinely "get
+                            things done," its value and usage frequency rise
+                            dramatically. He concludes that we're still facing
+                            fundamentally the same problem as in 1968: information
+                            overload, signal-to-noise ratio, and how to represent
+                            data so tools can use it well. The only difference is
+                            that today we additionally have large models, agents,
+                            sub-agents, and all kinds of new interfaces — while
+                            "retrieval and context design" remains the core of it
+                            all.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/knUetkjGbpw?si=F45Rpq1noomQsD5z" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

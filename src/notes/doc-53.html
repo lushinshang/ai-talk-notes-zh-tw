@@ -1,0 +1,310 @@
+<div class="lightbox" id="doc-53" role="dialog" aria-modal="true" aria-label="Judge the Judge: Building LLM Evaluators That Actually Work with GEPA">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #7c3aed">B · Text-to-SQL / 語意查詢</span>
+                <h3>
+                    Judge the Judge: Building LLM Evaluators That Actually Work with GEPA
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        評測裁判：如何利用 GEPA 打造真正實用的 LLM-as-a-judge 評測器
+                    </small>
+                </h3>
+                <p class="lb-sc">Mahmoud Mabrouk, Agenta AI</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講展示了如何使用 GEPA 來微調 LLM-as-a-judge (以 LLM 作為裁判)，使其與人類的標記結果一致，從而建立真正值得信賴的評測器，並應用於離線與線上評測中。
+                </p>
+                <p>
+                    演講以一個經典的災難故事開場：你隨意將一個「幻覺檢測 LLM-as-a-judge」放入你的觀測平台（Observability Platform），數據看起來都非常完美，但客戶卻不斷抱怨系統很糟糕——因為這個裁判從未真正針對真實的人類標記進行校準。為了避免評測結果出現「自信的錯誤」，他希望使用類似演化優化方法（Evolutionary Optimization Method）的 GEPA，來調整 LLM 的評分提示詞，直到其高度貼合人類的標記。
+                </p>
+                <p>
+                    接著，他用一個貫穿全場的真實案例進行說明：一個航空公司客服 Agent（來自 Sierra 的 TowBench 資料集），它擁有許多工具且政策規則極為複雜。他首先將原本相當複雜的斷言標記（Assertion Labels）預處理為「每個對話軌跡一個人類摘要標記」——例如：「不合規，因為在未確認是否符合退款政策前，便直接取消了行程。」資料集約有 600 個範例，合規與不合規的比例合理，但他反覆強調：這些資料確實很混亂，且生成方式非常複雜——這是一個棘手的案例，但正適合用來測試 GEPA 的能耐。
+                </p>
+                <p>
+                    在設計評測指標（Metrics）時，他沒有使用模糊的「成功評分」，而是透過錯誤分析（Error Analysis），將問題拆解為幾種明確的錯誤類型——例如：政策遵循度（Policy Adherence）、回覆風格、是否將資訊正確傳達給客戶、工具是否被正確呼叫等。重要的是，每個指標都採用二元判斷（是/否），盡量避免使用 1-5 分的模糊量表，因為即使是兩個人類也很難在這種量表上達成完美共識，更不用說讓 LLM 去學習了。
+                </p>
+                <p>
+                    接著他展示了標記流程（Annotation Workflow）：領域專家（此處為客服專家）逐一審查對話，首先撰寫自由文字評論，然後將錯誤歸入上述類別，最關鍵的是，必須寫下每個判斷背後的「原因」。事實證明，這種「推理文本（Reasoning Text）」對於教導 LLM-as-a-judge 政策規則，以及後續讓 GEPA 反思並修改提示詞來說至關重要。
+                </p>
+                <p>
+                    有了資料和標記後，他進入 GEPA 的核心：一個類似遺傳演算法（Genetic Algorithm）的提示詞優化框架。流程如下：從種子提示詞（Seed Prompt）開始，運行一輪評測，讓 LLM 對表現不佳的案例進行反思（Reflection），並據此提出新的提示詞（突變，Mutation）——有時會將兩個提示詞合併為一個（合併，Merge）。每一輪都會針對一批測試資料評估多個候選提示詞，然後利用類似「Pareto Frontier (柏拉圖前沿)」的邏輯，篩選出一組在不同案例上表現最佳的候選提示詞，以保留多樣性，而非僅看平均分數。接著從該候選集中抽樣並生成新的提示詞，循環迭代，直到計算預算耗盡。
+                </p>
+                <p>
+                    他使用了 GEPA 作者的開源庫，其中包含一個名為 <code>optimize_anything</code> 的 API：你輸入一個「候選」（即當前的裁判與提示詞組合）並提供一個評估器函數（Evaluator Function）。評估器的作用是使用當前的候選提示詞執行 LLM-as-a-judge，並記錄輸出、錯誤類型、推理過程等，以便 GEPA 能利用這些診斷資訊產生良好的反思與新候選提示詞。
+                </p>
+                <p>
+                    在實作細節上，他首先手動設計了一個故意「天真但有偏見」的種子裁判：預設為「合規」，除非看到明確的不合規理由。這樣做的目的是防止 LLM 胡亂判斷，僅憑直覺猜測政策。這個初始裁判在驗證集上的準確度約為 61%，幾乎每一次都判斷為「合規」——但這其實是一個合理的起點：至少它不會假裝聰明而隨機判斷。
+                </p>
+                <p>
+                    接著他展示了如何撰寫反思提示詞（Reflection Prompt）。使用 GEPA 預設的反思提示詞無法產生有效的政策規則，因此他重寫了自己的版本，明確告訴負責反思的 LLM：你正在檢視航空客服場景，應使用「當前裁判的裁決 + 人類黃金標準 (Ground Truth) + 人類撰寫的推理」來推導出更好的政策條款——增加或重組規則，將模糊的陳述轉化為具體的條件等。這種「帶有強烈先驗（Prior）的反思模板」是提升效能的關鍵之一。
+                </p>
+                <p>
+                    接著，他在 Jupyter Notebook 中演示了整個管線（Pipeline）：載入處理過的 TowBench 資料，分割為訓練集與驗證集（無重疊案例），定義評估器，並呼叫 GEPA 執行數百次迭代。這個實驗運行了幾個小時，消耗了相當數量的 Token 費用。他反覆強調：先用少數幾次迭代檢查反思與新提示詞是否合理，觀察 GEPA 產生的候選提示詞及其在個別案例上的表現，然後再逐步擴大計算規模——而不是一開始就盲目投入巨大的計算預算。
+                </p>
+                <p>
+                    在結果方面，GEPA 將裁判在驗證集上的準確度從 60% 左右提升到約 74%；特別是「捕獲不合規行為」的召回率（Recall）與精確率（Precision）顯著提升——原本幾乎無法捕獲任何不合規，優化後已能進行合理區分。在訓練集上，GEPA 的柏拉圖前沿甚至達到了 100% 的覆蓋率，也就是說，對於每個訓練案例，至少有一個候選提示詞做出了正確判斷。然而，要將這些分散在多個候選提示詞中的知識壓縮成「在所有案例上都高度準確的單一提示詞」仍然很困難，這也是目前該方法面臨的瓶頸之一。
+                </p>
+                <p>
+                    他也分享了許多失敗的實驗與實務經驗。例如：使用小模型（GPT-4o mini 或其他奈米級/舊款模型）作為裁判或精煉器幾乎完全失敗——它們無法學習複雜的政策；效果最好的是使用較強的模型進行反思，並使用中等（但不能太弱）的模型作為裁判。他也曾嘗試將完整的 Agent 政策文件直接塞入種子提示詞中，但這反而使優化變得更困難，可能是因為它太早陷入了複雜的局部最佳解（Local Optimum），使得 GEPA 難以探索新的規則組合；而不提供明確政策，純粹從標記的推理中學習，反而留下了更多優化空間。
+                </p>
+                <p>
+                    最後，他談到了成本與最佳實務：運行這些實驗很昂貴（單次實驗可能花費 200 到 300 美元），因此要仔細選擇你的模型、批次大小與迭代次數；雖然在優化階段使用強大模型進行一次性提示詞優化成本較高，但能換取後續在線上評測中長期使用較便宜模型的效益，這是一項可以被攤銷的投資。他推薦的工作流程：首先承認「資料與標記設計」是最難也最重要的步驟，然後在 GEPA 上運行小規模實驗以觀察反思與候選提示詞的品質，再從中逐步擴大規模；同時，利用工具（他使用自己的開源平台 Agenta）來監控軌跡（Traces）與評測流程，使偵錯與調校更加容易。
+                </p>
+                <p>
+                    總結來說，這場演講的核心訊息是：如果你想用 LLM-as-a-judge 來驅動評測與自動化優化，你不能只寫一個看起來不錯的評分提示詞就上線——你需要針對具體的業務問題設計明確的錯誤類型與二元指標，收集附帶推理過程的人類標記，然後使用像 GEPA 這樣的演化框架，系統性地針對該資料進行「校準」，並在整個過程中勤奮地偵錯與調整模型與模板。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>擺脫「未校準裁判」的幻覺檢測陷阱</strong>：許多台灣企業在導入 GenAI 系統時，直接拿開箱即用的 LLM-as-a-judge 來監控線上幻覺（Hallucination）。本演講敲響了警鐘：如果沒有經過人類專家標記數據的「校準」，這些裁判往往會給出「自信卻錯誤」的高分。</li>
+                    <li><strong>評測指標的「二元化（Binary）」設計原則</strong>：在定義指標時，企業常習慣使用 1 到 5 分的 Likert Scale（李克特量表）。然而，人與人之間對 3 分和 4 分的定義極難統一，這會導致 LLM 學習混亂。改用明確的「是/否」二元判斷，並要求標記人員寫下「Why」（推理文字），是提高評測精準度與自動化提示詞優化（如 GEPA）的關鍵。</li>
+                    <li><strong>以遺傳演算法優化提示詞的工程代價</strong>：使用 GEPA 進行 evolutionary tuning 雖然能顯著提升 Accuracy（如從 61% 提升至 74%），但每次實驗花費數百美元，對 Token 消耗極大。最佳實務是「離線用大模型演化優化 Prompt，線上部署中等模型以執行評測」，以此攤銷前期研發成本。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>領域專家標記收集</strong>：在台灣高度監管的行業（如金融或醫療客服 Agent），若要推行 LLM-as-a-judge 進行線上合規評測，我們該如何有效且低成本地收集「帶有推理原因」的領域專家標記（SME Annotations）？</li>
+                    <li><strong>過擬合與泛化平衡</strong>：面對演化演算法容易在訓練集達到 100% 覆蓋率（過擬合 Overfitting），但難以壓縮為單一通用 Prompt 的瓶頸，我們在實務上應該如何平衡 Prompt 的泛化能力與長度限制？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            A["種子提示詞 (Seed Prompt)"] -->|執行評測| B["驗證集評分 (Validation Eval)"]
+                            B -->|收集失敗案例 + 人類 Reasoning| C["反思階段 (LLM Reflection)"]
+                            C -->|分析錯誤並推導政策規則| D["突變與合併 (Mutation / Merge)"]
+                            D -->|產生多個候選提示詞| E["評估候選提示詞集"]
+                            E -->|"柏拉圖前沿篩選 (Pareto Frontier)"| F["保留高多樣性優質候選集"]
+                            F -->|抽樣下一代| D
+                            F -->|最終輸出| G["校準後的 LLM-as-a-judge (74%+ 準確度)"]
+
+                            subgraph Inputs["輸入資源"]
+                                H["人類標記資料 (600+ 案例)"] -.->|提供 Ground Truth| B
+                                I["領域專家 Reasoning 原因"] -.->|指引反思方向| C
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A genetic algorithm workflow diagram showing prompt optimization using GEPA for an LLM-as-a-judge. The stages include Seed Prompt, Eval, Reflection (using human annotation + expert reasoning), Mutation/Merge, Pareto Frontier selection, and final Calibrated Judge output. Professional palette of dark violet, soft purple, and vibrant magenta. Isometric flow chart layout.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk demonstrates how to use GEPA to tune an
+                            LLM-as-a-judge until it aligns with human annotations
+                            and becomes genuinely trustworthy, for use in both
+                            offline and online evaluation.
+                        </p>
+                        <p>
+                            The talk opens with a classic disaster story: you
+                            casually drop a "hallucination-detection LLM-as-a-judge"
+                            into your observability platform, the numbers all look
+                            great, but customers keep saying the system is terrible
+                            — because this judge was never actually calibrated
+                            against real human annotations. To avoid an evaluation
+                            that's "confidently wrong," what he wants to do is use
+                            an evolutionary optimization method like GEPA to tune
+                            the LLM's scoring prompt until it aligns closely with
+                            human annotations.
+                        </p>
+                        <p>
+                            He then walks through one real case throughout the talk:
+                            an airline customer-service agent (from Sierra's
+                            TowBench dataset), which has many tools and very complex
+                            policy rules. He first preprocesses the originally
+                            rather complex assertion labels into "one human summary
+                            label per conversation trace" — for example,
+                            "non-compliant, because it canceled directly without
+                            first confirming whether the refund policy was met." The
+                            dataset is roughly 600 examples, with a reasonably OK
+                            ratio of compliant to non-compliant, but he repeatedly
+                            stresses: the data is genuinely messy and was generated
+                            in a complex way — a hard case, but exactly the kind
+                            that's suited to testing GEPA.
+                        </p>
+                        <p>
+                            When designing evaluation metrics, instead of using one
+                            vague "success score," he breaks the problem down
+                            through error analysis into several explicit error types
+                            — e.g., policy adherence, response style, whether
+                            information was correctly conveyed to the customer,
+                            whether tools were called correctly, and so on.
+                            Importantly, every metric uses a binary judgment
+                            (yes/no), avoiding a fuzzy 1–5 scale as much as
+                            possible, because even two humans can rarely agree
+                            perfectly on that kind of scale, let alone get an LLM to
+                            learn it.
+                        </p>
+                        <p>
+                            He then demonstrates the annotation workflow: a subject
+                            matter expert (here, a customer-service domain expert)
+                            reviews conversations one by one, first writing
+                            free-text comments, then classifying errors into the
+                            categories above, and crucially always writing down the
+                            "why" behind each judgment. This "reasoning text" turns
+                            out to be critical both for teaching the LLM-as-a-judge
+                            the policy, and for letting GEPA reflect on and revise
+                            the prompt later.
+                        </p>
+                        <p>
+                            With the data and annotations in place, he moves into
+                            the core of GEPA: a prompt-optimization framework
+                            similar to a genetic algorithm. The flow: start with a
+                            seed prompt, run one round of eval, ask an LLM to
+                            produce a reflection on the poorly performing cases, and
+                            from that propose a new prompt (a "mutation") —
+                            sometimes merging two prompts into one (a "merge"). Each
+                            round scores many candidate prompts against a batch of
+                            test data, then uses logic similar to a "Pareto
+                            frontier" to select a set of candidates that are each
+                            "best at different cases," preserving diversity rather
+                            than just looking at the average score. New prompts are
+                            then sampled and generated from this candidate set,
+                            iterating round after round until the compute budget
+                            runs out.
+                        </p>
+                        <p>
+                            He uses the GEPA author's open-source library, which has
+                            an API called "optimize_anything": you feed in a
+                            "candidate" (i.e., the current judge-prompt combination)
+                            and supply an evaluator function. What the evaluator
+                            does is run the LLM-as-a-judge with the current
+                            candidate prompt and log the output, error type,
+                            reasoning, and so on, so GEPA can produce good
+                            reflections and new candidates from this "diagnostic
+                            information."
+                        </p>
+                        <p>
+                            On implementation details, he first hand-designed a seed
+                            judge that's deliberately "naive but clearly biased":
+                            default to "compliant" unless it sees a clear reason to
+                            call it "non-compliant." The point of this is to keep
+                            the LLM from judging wildly, guessing at policy purely
+                            on instinct. This initial judge scores around 61%
+                            accuracy on the validation set, saying "compliant"
+                            almost every time — but that's actually a sensible
+                            starting point: at least it doesn't pretend to be smart
+                            while actually judging at random.
+                        </p>
+                        <p>
+                            He then shows how he wrote the reflection prompt. Using
+                            GEPA's default reflection prompt didn't yield effective
+                            policy rules, so he rewrote his own, explicitly telling
+                            the reflecting LLM: you're looking at an airline
+                            customer-service scenario, and you should use "the
+                            current judge's verdict + human ground truth + the
+                            human-written reasoning" to infer better policy clauses
+                            — adding or restructuring rules, turning vague
+                            statements into concrete conditions, and so on. This
+                            "reflection template with a strong prior" was one of the
+                            keys to the performance gain.
+                        </p>
+                        <p>
+                            Next he demonstrates the whole pipeline in a Jupyter
+                            notebook: load the processed TowBench data, split into
+                            train/validation (with no overlapping cases), define the
+                            evaluator, and call GEPA to run a few hundred
+                            iterations. This experiment ran for several hours and
+                            burned through a fair amount of token spend. He
+                            repeatedly stresses: first check with a small number of
+                            iterations whether the reflections and new prompts make
+                            sense, observe the candidates GEPA produces and how they
+                            perform on individual cases, and only then gradually
+                            scale up the compute — rather than blindly throwing a
+                            huge compute budget at it from the start.
+                        </p>
+                        <p>
+                            In terms of results, GEPA pulled the judge's accuracy
+                            from a little over 60% up to around 74% on validation;
+                            recall and precision for "catching non-compliance" in
+                            particular improved markedly — originally it could
+                            barely catch any non-compliance, and afterward it could
+                            distinguish reasonably well. On the training set, GEPA's
+                            Pareto frontier even reached 100% coverage, in the sense
+                            that for every single training case, at least one
+                            candidate prompt judged it correctly. However,
+                            compressing this knowledge — spread across many
+                            candidates — into "a single prompt that's highly
+                            accurate across every case" is still hard, and remains
+                            one of the current method's bottlenecks.
+                        </p>
+                        <p>
+                            He also shares plenty of failed experiments and
+                            practical lessons. For instance: using small models
+                            (GPT-4o mini, other nano-tier or older models) as the
+                            judge or refiner failed almost completely — they
+                            couldn't learn the complex policy; what worked best was
+                            using a stronger model for reflection and a somewhat
+                            weaker — but not too weak — model for the judge. He also
+                            tried stuffing the full agent policy documentation
+                            directly into the seed prompt, which actually made
+                            optimization harder, likely because it got stuck early
+                            in a complex local optimum, making it harder for GEPA to
+                            explore new rule combinations; leaving the explicit
+                            policy out and learning purely from annotated reasoning
+                            instead left much more room to optimize.
+                        </p>
+                        <p>
+                            Finally, he talks about cost and best practices: these
+                            experiments are expensive to run (a single experiment
+                            can cost $200–300), so choose your model, batch size,
+                            and iteration count carefully; a one-time prompt
+                            optimization using a strong model, in exchange for using
+                            a cheaper model long-term in online eval afterward, is
+                            an investment that can be amortized. His recommended
+                            workflow: first accept that "data and annotation design"
+                            is the hardest and most important step, then run
+                            small-scale experiments on GEPA to observe the quality
+                            of reflections and candidates, and scale up gradually
+                            from there; meanwhile, use tooling (he uses his own
+                            open-source platform, Agenta) to instrument both traces
+                            and the evaluation process, to make debugging and tuning
+                            easier.
+                        </p>
+                        <p>
+                            Overall, the core message of this talk is: if you want
+                            LLM-as-a-judge to drive eval and automated optimization,
+                            you can't just write a nice-looking scoring prompt and
+                            submit it — you need to design clear error types and
+                            binary metrics for your specific business problem,
+                            collect human annotations with reasoning attached, then
+                            use an evolutionary framework like GEPA to
+                            systematically "calibrate" your judge against that data,
+                            while diligently debugging and tuning the model and
+                            templates throughout the process.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=X4dEHRzBLmc" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

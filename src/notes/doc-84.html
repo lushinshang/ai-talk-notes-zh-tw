@@ -1,0 +1,658 @@
+<div class="lightbox" id="doc-84" role="dialog" aria-modal="true" aria-label="The Prompt is the Platform">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #16a34a">H · BI 與產品資料飛輪</span>
+                <h3>
+                    The Prompt is the Platform
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        提示詞即平台：AI Agent 時代的規約驅動開發與確定性模擬
+                    </small>
+                </h3>
+                <p class="lb-sc">Dominik Tornow, Resonate HQ</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講討論了一種全新且專為「與 Agent (代理) 共同設計與產出系統」所規劃的軟體工程工作流程。其核心觀念是：產品變成了「規格（Specification，或稱規約）」，而非具體的程式碼實現（Implementation），且 Prompt (提示詞) 本身就像平台一樣發揮作用。
+                </p>
+                <ol>
+                    <li><strong>為什麼說「規格即產品，提示即平台」？</strong></li>
+                </ol>
+                <p>
+                    講者首先描述了一個趨勢：過去我們重用的是「通用的程式碼實現」（例如函式庫、框架、平台）；而在未來，這將越來越轉向：
+                    - 我們重用「抽象的規格（Abstract Specifications）」。
+                    - 開發 Agent 隨後針對不同的基礎設施，動態生成「客製化的程式碼實現」。
+                </p>
+                <p>
+                    對於 Resonate 而言，這意味著：
+                    - 他們真正的產品不再是某個特定的伺服器實現或 SDK。
+                    - 真正的產品是抽象、可重用的「Resonate 協定/規格」。
+                    - 從單一規格出發，可以針對多種目標平台生成客製化的伺服器實現（例如通用版本，以及與雲端或基礎設施廠商合作的版本）。
+                </p>
+                <p>
+                    因此：如何描述需求與規格的 Prompt 成為進入平台的入口；而規格本身則成了可重用的核心資產。
+                </p>
+                <ol start="2">
+                    <li><strong>為什麼直接從抽象規格躍升到程式碼實作會失敗？</strong></li>
+                </ol>
+                <p>
+                    他們最初嘗試讓 Agent 直接根據抽象規格生成「以 Rust + Postgres 實現的 Resonate 伺服器」，結果是：
+                    - 系統只能處理順利的路徑（Happy Path）；基本的單元測試能通過。
+                    - 但在遇到高併發（Concurrency）、程序崩潰及網路故障時，系統就宣告損壞。
+                    - 這本質上只是一個 Prototype (原型)，而非可用於實際生產環境（Production-Ready）的系統。
+                </p>
+                <p>
+                    原因在於：抽象規格與具體程式碼實現之間的「鴻溝」太大了。為了架起這座橋樑，他們在中間插入了一個過渡產物：<strong>具體規格（Concrete Specification）</strong>。
+                </p>
+                <p>
+                    流程演變為：
+                    1. 抽象規格。
+                    2. 由人類引導、Agent 輔助編寫針對特定目標平台（例如 Postgres）的具體規格：包括 Schema (資料庫綱要)、索引、SQL 查詢、交易邊界（Transaction Boundaries）等。
+                    3. 接著，Agent 根據這份具體規格編寫實作程式碼。
+                </p>
+                <p>
+                    雖然這能產生企業級的系統，但也暴露出一個局限性：Agent 只是在「協助實作」，並未真正「參與設計」。如果規格本身旨在成為一個可重用、可銷售的產品，這顯然是不夠的。
+                </p>
+                <ol start="3">
+                    <li><strong>將 Agent 推向「上游」：引入模擬環境</strong></li>
+                </ol>
+                <p>
+                    在第二輪（以 NATS 為目標平台）中，他們重新界定了問題：與其問「Agent 能否直接構建生產環境系統」，不如問：
+                    - <strong>Agent 需要什麼工具，才能在開始實作之前，先設計出正確的演算法？</strong>
+                </p>
+                <p>
+                    這裡有兩個關鍵的改變：
+                    1. 給予 Agent 一個可重複、可檢查且確定性（Deterministic）的 Python 模擬環境（Simulation Environment）。
+                    2. 首先讓 Agent 產出「模擬環境實作（Simulation Implementation）」，而非生產環境實作。
+                </p>
+                <p>
+                    這個「模擬環境實作」不是最終產品，而是「可執行的設計（Executable Design）」：它被用來尋找在部分排序（Partial Ordering）與局部故障（如高併發、過期讀取、錯誤）下正確的分散式演算法。一旦在模擬環境中確認演算法正確無誤，Agent 就會基於該結果導出「具體規格」，最後才進入生產環境實作。
+                </p>
+                <p>
+                    因此，新的 Pipeline (管線) 為：
+                    <strong>抽象規格 → 模擬環境實作 → 具體規格 → 生產環境實作</strong>
+                </p>
+                <p>
+                    在這個過程中，Agent 不再只是一個「寫程式碼的工人」，它實際上參與了、甚至主導了設計。
+                </p>
+                <ol start="4">
+                    <li><strong>為什麼「極簡協定 + 簡單原語」是先決條件？</strong></li>
+                </ol>
+                <p>
+                    為了讓 Agent 能在這個管線中工作，協定本身必須極其微小且簡單。
+                </p>
+                <p>
+                    Resonate 花了三年的時間不斷問自己：「這個抽象可以被拿掉嗎？這個屬性可以被丟棄嗎？這個關係可以解耦嗎？」通過反覆簡化，他們最終提煉出一個非常微小的協定，僅圍繞著兩個核心對象：
+                    - <strong>Durable Promise (持久化 Promise)</strong>
+                    - <strong>Durable Task (持久化任務)</strong>
+                </p>
+                <p>
+                    即便如此，一個「簡單的併發分散式協定」依然擁有非常複雜的狀態與行為空間，要在任何具體平台上實作它，對人類和 Agent 來說都絕非易事。
+                </p>
+                <p>
+                    他以 NATS 為例：Resonate 只能使用 NATS 提供的少數 Primitives (原語)——佇列（Queues）、具備版本控制的鍵值儲存（Versioned KV Store）以及延遲/排程訊息。設計難題就變成了：「我們如何僅用這些原語來表達 Resonate 協定？」
+                </p>
+                <ol start="5">
+                    <li><strong>模擬 NATS 的一致性模型：新鮮讀取與過期讀取</strong></li>
+                </ol>
+                <p>
+                    他們將焦點放在 NATS 的版本化鍵值儲存上，以展示真正的困難所在：一致性模型（Consistency Model）。
+                    - 大多數時候，讀取某個鍵會得到最新值（新鮮讀取，Fresh Read）。
+                    - 但有時你會得到舊版本（過期讀取，Stale Read），這在該平台的一致性模型下是「合法行為」，並非 Bug。
+                </p>
+                <p>
+                    系統不能只在「平台表現體貼」時才保持正確——它必須在所有合法行為下都保持正確。這意味著模擬環境必須忠實呈現：
+                    - 可能是新鮮讀取。
+                    - 可能是過期讀取。
+                    - 攜帶版本資訊，以便後續判斷當時看到的是哪個「世界」。
+                </p>
+                <p>
+                    核心在於：在讀取的當下，你其實無法得知它是否為過期資料——你只有在後續試圖寫入卻因版本不匹配而失敗時，才會發現剛才讀到的是舊世界。在這種模型之上構建一個「永遠正確的應用程式」，對人類和 Agent 來說都極具挑戰。
+                </p>
+                <ol start="6">
+                    <li><strong>讓 Agent 成功的關鍵：確定性模擬 + 「禁忌之果」除錯資訊</strong></li>
+                </ol>
+                <p>他們為 Agent 打造的工具有兩個層面：</p>
+                <p><strong>6.1 確定性模擬環境本身</strong></p>
+                <p>他們在 Python 中實作了 NATS 的模擬版本：</p>
+                <ul>
+                    <li>鍵值儲存保留了每個鍵的完整版本歷史。</li>
+                    <li><code>get</code> 有時返回最新版本，有時（受確定性隨機控制）返回舊版本。</li>
+                    <li><code>update</code> 實作了樂觀併發控制（Optimistic Concurrency Control）：僅在讀取的版本仍是最新時才更新成功，否則報錯。</li>
+                </ul>
+                <p>這為 Agent 提供了一個在正確性相關行為上與真實平台完全一致，同時又具備可重現、確定性且可觀測的環境。因此，當 Agent 寫出有 Bug 的演算法時，你可以重播完全相同的失敗 Trace (軌跡)，讓 Agent 針對該特定場景進行修復。</p>
+                <p><strong>6.2 模擬環境中的「禁忌之果資訊」</strong></p>
+                <p>
+                    在真實平台上，讀取一個鍵值對只會告訴你「該值及其版本」——它不會告訴你這是否為過期資料，也不會同時給你最新值。實際的生產環境程式碼不能依賴這些資訊，因此這些資訊在生產環境中是不可見的。
+                </p>
+                <p>
+                    但在模擬環境中，他們允許自己記錄這些資訊：
+                    - 每次 <code>get</code> 都會發送一個 Trace Event (軌跡事件)。
+                    - 記錄該次讀取是新鮮還是過期、取得的值，以及當時的最新值。
+                </p>
+                <p>
+                    對於演算法而言，這是「禁忌之果（Forbidden Fruit）」：它不能被直接用來做決策。但對於 Agent 來說，這是極其有用的除錯資訊，可用於理解並解釋「為什麼某個不變量（Invariant）被破壞了」。
+                </p>
+                <p>
+                    結果是：
+                    - 演算法本身只能看到合法的觀測結果與錯誤。
+                    - 然而，Agent 能看到更豐富的軌跡，從中學習到：不變量之所以被破壞，是因為在過期世界中做出了決策。
+                    這讓「因果關係（Causality）」對 Agent 變得清晰可見，使其能有針對性地改進演算法。
+                </p>
+                <ol start="7">
+                    <li><strong>最終工作流程與結論</strong></li>
+                </ol>
+                <p>藉由這些工具與流程，Agent 能夠：</p>
+                <ol>
+                    <li>首先在確定性模擬環境中產出一個概念驗證（PoC）實作，並通過測試進行驗證。</li>
+                    <li>從該模擬環境實作中，導出一份「已知演算法正確」的具體規格。</li>
+                    <li>接著根據具體規格生成真實的生產環境實作。</li>
+                </ol>
+                <p>
+                    整條鏈條變為：
+                    <strong>抽象規格 → (Agent 主導) 模擬環境實作 → 具體規格 → 生產環境實作</strong>
+                </p>
+                <p>
+                    如此一來，Agent 不再只是在鏈條最末端撰寫程式碼，它實際上參與了設計，甚至成為設計的主導者。講者用一句話總結：提示詞即平台，規格即產品，而確定性模擬是讓 Agent 真正「邁向上遊」的關鍵。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「可執行設計」的轉變與 Agent 上游化</strong>：傳統開發中，人類寫規格，Agent 寫實作，這限制了 Agent 的發揮，且容易因缺乏分散式系統設計知識而寫出有 Bug 的程式碼。透過引入「確定性模擬環境」，Agent 可以在該環境中自主探索並驗證演算法，產出「可執行的設計（Executable Design）」，將 Agent 的價值推往軟體設計的上游。</li>
+                    <li><strong>確定性模擬與因果 Trace 的關鍵性</strong>：在分散式系統中，高併發和弱一致性（如過期讀取）的除錯極其困難。若只給 Agent 簡單的失敗錯誤碼，它會陷入無盡的盲目試錯。透過在模擬沙盒中提供「禁忌之果」資訊（將新鮮與過期讀取的因果關係顯性化），Agent 能夠看清因果鏈，進而精準修正分散式協定。</li>
+                    <li><strong>極簡協議作為 AI 協作的前提</strong>：要讓 Agent 成功參與設計，系統必須經過極致的簡化。Resonate 花了三年將複雜的協定收斂到僅剩「Durable Promise」與「Durable Task」兩個原語。這表明，好的 AI 導向系統設計，其前提往往是人類對架構進行高密度的簡化。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>在台灣企業的遺留系統（Legacy Systems）中，如何為 Agent 構建這樣的「確定性模擬沙盒」？</strong>：建立高保真的確定性模擬器需要極高成本，是否只有分散式協定或高價值核心模組值得做這類投資？如何評估其投資報酬率（ROI）？</li>
+                    <li><strong>「提示詞即平台，規格即產品」會如何重塑軟體外包與顧問業的商業模式？</strong>：如果未來的軟體資產是「抽象規格」與「模擬演算法」，而非最終程式碼，則計費與驗收標準應如何調整？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            A["Abstract Spec (抽象規約)"] -->|AI Agent 探索設計| B["Simulation Implementation (模擬實作/可執行設計)"]
+                            subgraph "Simulation_Engine[確定性模擬環境 (Deterministic Simulation)]"
+                                B -->|測試與驗證| C["Python 模擬平台 (NATS Consistency Model)"]
+                                C -->|動態注入| D["Forbidden Fruit Debug Info (禁忌之果偵錯資訊)"]
+                                D -->|豐富 Trace causality 學習| B
+                            end
+                            B -->|收斂與提取設計| E["Concrete Spec (具體規約)"]
+                            E -->|生成生產程式碼| F["Concrete Implementation (真實環境實作)"]
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A software engineering process pipeline diagram demonstrating the spec-driven development workflow with AI agents. Show the progression: Abstract Spec -> Simulation Implementation -> Concrete Spec -> Concrete Implementation. Highlight the 'Deterministic Simulation' phase as a sub-process, where the agent interacts with a simulated environment (e.g. NATS consistency model with fresh/stale reads) and receives 'Forbidden Fruit' debug info (rich tracing causality). Use light green/emerald colors consistent with the BI & Product Data Flywheel category on a dark gray layout.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video discusses a new software engineering workflow
+                            for "designing and producing systems with agents," where
+                            the core idea is that the product becomes the
+                            specification rather than the implementation, and the
+                            prompt itself functions like a platform.
+                        </p>
+                        <ol>
+                            <li>
+                                Why "the specification is the product, the prompt is
+                                the platform"
+                            </li>
+                        </ol>
+                        <p>
+                            The speaker opens by describing a trend: [0:37]<br />
+                            In the past, what we reused was "generic implementation"
+                            (libraries, frameworks, platforms); in the future,
+                            increasingly, this will shift to:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>We reuse "abstract specifications"</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Coding agents then dynamically generate "custom
+                                    implementations" targeting different
+                                    infrastructure [1:03]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>For Resonate, this means:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Their real product is no longer a particular
+                                    server implementation or SDK
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The real product is the abstract, reusable
+                                    "Resonate protocol/specification" [2:05]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    From that single specification, multiple
+                                    "target-platform-specialized" server
+                                    implementations can be generated (for example, a
+                                    general-purpose version, and versions built in
+                                    partnership with cloud or infrastructure
+                                    vendors) [2:22]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            So: the prompt (how you describe requirements and
+                            specification) becomes the entry point to the platform;
+                            the specification itself becomes the reusable core
+                            asset.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Why going straight from an abstract spec to an
+                                implementation fails
+                            </li>
+                        </ol>
+                        <p>
+                            They initially tried to have the agent generate "a
+                            Resonate server implemented in Rust + Postgres" directly
+                            from the abstract specification [5:11], and the result
+                            was:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    It could only handle the happy path; basic tests
+                                    passed
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But it broke under concurrency, process
+                                    failures, and network failures [5:31]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    It was essentially more like a prototype than a
+                                    production-ready system
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The reason: the "gap" between the abstract spec and the
+                            concrete implementation is too large.<br />
+                            To bridge that gap, they inserted an intermediate
+                            artifact: a concrete specification [5:52].
+                        </p>
+                        <p>The process becomes:</p>
+                        <ul>
+                            <li>
+                                <p>Abstract spec</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Human-led, agent-assisted authoring of a
+                                    concrete spec for a specific target (e.g.
+                                    Postgres): including schema, indexes, SQL
+                                    queries, transaction boundaries, etc. [6:16]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The agent then writes the implementation
+                                    following this concrete spec [6:28]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            While this can produce a production-grade system, it
+                            exposes a limitation:<br />
+                            the agent is only "helping implement," not truly
+                            "participating in design" [6:40].<br />
+                            If the specification itself is meant to be a reusable,
+                            sellable product, that isn't enough.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Moving the agent "upstream": adding a simulation
+                                environment
+                            </li>
+                        </ol>
+                        <p>
+                            In the second round (targeting NATS as the platform),
+                            they reframed the question: [7:04]<br />
+                            instead of asking "can the agent build a production
+                            system directly," they asked:
+                        </p>
+                        <ul>
+                            <li>
+                                What tools does the agent need in order to first
+                                design the correct algorithm, before implementing
+                                it?
+                            </li>
+                        </ul>
+                        <p>There were two key changes:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Give the agent a repeatable, inspectable,
+                                    deterministic simulation environment (written in
+                                    Python) [7:23][12:38]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    First have it produce a "simulation
+                                    implementation," not a production implementation
+                                    [7:31]
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            This "simulation implementation" isn't the product —
+                            it's "executable design" [7:42]:<br />
+                            it's used to find the correct distributed algorithm
+                            under partial ordering and partial failure (concurrency,
+                            stale reads, errors) [7:46].<br />
+                            Once the algorithm is confirmed correct in simulation,
+                            the agent then derives a "concrete specification" from
+                            that result [7:55], and only then comes the production
+                            implementation [8:01].
+                        </p>
+                        <p>
+                            So the new pipeline becomes:<br />
+                            Abstract spec → simulation implementation → concrete
+                            spec → concrete implementation [8:06]
+                        </p>
+                        <p>
+                            In this process, the agent is no longer just "a worker
+                            who writes code" — it actually participates in, and even
+                            leads, the design. [8:17]
+                        </p>
+                        <ol start="4">
+                            <li>
+                                Why a "minimal protocol + simple primitives" is a
+                                precondition
+                            </li>
+                        </ol>
+                        <p>
+                            For the agent to work within this pipeline, the protocol
+                            itself has to be extremely small and simple.
+                        </p>
+                        <p>
+                            Resonate spent three years continually asking
+                            themselves:<br />
+                            "Can this abstraction be removed? Can this property be
+                            dropped? Can this relationship be decoupled?" [8:35]<br />
+                            Through repeated simplification, they eventually arrived
+                            at a very small protocol built around just two core
+                            objects:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>durable promise</p>
+                            </li>
+                            <li>
+                                <p>durable task [8:56]</p>
+                            </li>
+                        </ul>
+                        <p>
+                            Even so, even a "simple concurrent distributed protocol"
+                            still has a very complex state and behavior space
+                            [9:04], and implementing it on any concrete platform is
+                            far from easy — for humans and agents alike.
+                        </p>
+                        <p>
+                            He then used NATS as an example:<br />
+                            Resonate can only use the handful of primitives NATS
+                            provides: queues, a versioned key-value store, and
+                            delayed/scheduled messages [9:24].<br />
+                            The design problem becomes: "how do we express the
+                            Resonate protocol using only these primitives?" [9:44]
+                        </p>
+                        <ol start="5">
+                            <li>
+                                Simulating NATS's consistency model: fresh reads and
+                                stale reads
+                            </li>
+                        </ol>
+                        <p>
+                            They focused on NATS's versioned key-value store to
+                            demonstrate where the real difficulty lies: the
+                            consistency model.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Most of the time, reading a key gets you the
+                                    latest value (a fresh read) [10:11]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But sometimes you get an older version (a stale
+                                    read), which is "legal" under that platform's
+                                    consistency model, not a bug [10:23][10:40]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The system can't only be correct when "the platform's
+                            behavior happens to be considerate" —<br />
+                            it has to be correct under all legal behavior
+                            [10:52].<br />
+                            This means the simulation environment has to faithfully
+                            represent:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Possibly a fresh read</p>
+                            </li>
+                            <li>
+                                <p>Possibly a stale read</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Carrying version information, so you can later
+                                    determine which "world" you were looking at
+                                    [11:06]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The key point: at the moment you read, you don't
+                            actually know whether it's stale —<br />
+                            you only discover, when you later try to write and fail
+                            due to a version mismatch, that what you read earlier
+                            was actually the old world [11:21].<br />
+                            Building an "always-correct application" on top of this
+                            model is hard for both humans and agents [11:48].
+                        </p>
+                        <ol start="6">
+                            <li>
+                                The key to making the agent succeed: deterministic
+                                simulation + "forbidden fruit" debug information
+                            </li>
+                        </ol>
+                        <p>The tooling they built for the agent has two layers:</p>
+                        <p>6.1 The deterministic simulation environment itself</p>
+                        <p>
+                            They implemented a simulated version of NATS in Python:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The key-value store keeps the full version
+                                    history for every key [12:48]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    ‎⁠get⁠ sometimes returns the latest version, and
+                                    sometimes (controlled by deterministic
+                                    randomness) returns an older version [12:57]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    ‎⁠update⁠ implements optimistic concurrency
+                                    control: it only succeeds if the version read is
+                                    still the latest, otherwise it errors [13:10]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>This gives the agent an environment that is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Identical to the real platform in terms of
+                                    correctness-relevant behavior
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Yet reproducible, deterministic, and observable
+                                    [13:23]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            So when the agent writes a buggy algorithm, you can
+                            replay the exact same failing trace and have the agent
+                            fix it for that specific scenario [13:37].
+                        </p>
+                        <p>
+                            6.2 The "forbidden fruit information" in the simulation
+                        </p>
+                        <p>
+                            On a real platform, reading a key-value pair only tells
+                            you "this value and its version" — it won't tell you
+                            whether it's stale, and won't give you the latest value
+                            [14:10].<br />
+                            Actual production code can't depend on this information,
+                            so it isn't visible in production.
+                        </p>
+                        <p>
+                            But in the simulation, they allow themselves to record
+                            this information:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Every ‎⁠get⁠ emits a trace event,</p>
+                            </li>
+                            <li>
+                                <p>
+                                    recording whether that read was fresh or stale,
+                                    what value was obtained, and what the "latest
+                                    value" was at the same time [14:35]
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            For the algorithm, this is "forbidden fruit": it cannot
+                            be used directly to make decisions.<br />
+                            But for the agent, it's extremely useful debug
+                            information that can be used to understand and explain
+                            "why an invariant broke" [14:49][15:38].
+                        </p>
+                        <p>The result is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The algorithm itself only sees legal
+                                    observations and errors
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The agent, however, sees a much richer trace,
+                                    from which it learns:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ Not just that "an invariant broke,"</p>
+                        <p>
+                            ▫ but that "the invariant broke because a decision was
+                            made in the stale world" [16:04]
+                        </p>
+                        <p>
+                            This makes "causality" visible to the agent, enabling it
+                            to improve the algorithm in a targeted way [16:08].
+                        </p>
+                        <ol start="7">
+                            <li>The final workflow and conclusion</li>
+                        </ol>
+                        <p>With this tooling and process, the agent is able to:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    First produce a proof-of-concept implementation
+                                    in the deterministic simulation environment, and
+                                    validate it through testing [16:22]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    From that simulation implementation, derive a
+                                    concrete specification that is "known to have a
+                                    correct algorithm" [16:33]
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Then generate the real production implementation
+                                    based on the concrete spec [16:45]
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            The whole chain becomes:<br />
+                            Abstract spec → (agent-led) simulation implementation →
+                            concrete spec → concrete implementation [16:53]
+                        </p>
+                        <p>
+                            In this way, the agent is no longer just writing code at
+                            the very end of the chain — it actually participates in
+                            design, and even becomes the design driver [17:01].<br />
+                            The speaker sums it up in one line: the prompt is the
+                            platform, the specification is the product, and
+                            deterministic simulation is what lets agents truly "move
+                            upstream."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=DqtmZE6Hl0g" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

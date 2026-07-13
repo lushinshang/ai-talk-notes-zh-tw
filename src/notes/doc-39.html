@@ -1,0 +1,421 @@
+<div class="lightbox" id="doc-39" role="dialog" aria-modal="true" aria-label="Forgiveness, Not Permission: Running Agents On Production Data">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    Forgiveness, Not Permission: Running Agents On Production Data
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        先斬後奏而非事先許可：以類 Git 湖倉架構在生產環境安全運行 AI 代理
+                    </small>
+                </h3>
+                <p class="lb-sc">Jacopo, Bauplan</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這部影片探討如何在不搞垮整個系統的前提下，讓 AI 代理（Agent）直接在生產環境數據（Production Data）上工作。
+                </p>
+                <p>
+                    講者 Jacopo（Bauplan 創辦人）首先指出，當前將 Agent 投入生產環境的主流做法本質上是對 Agent 進行「手術」：嚴格限制其權限，並閹割其能力，使其「笨到無法犯錯」。這樣做固然安全，但也犧牲了 Agent 原本能創造的價值——他認為這種做法一開始的方向就錯了。
+                </p>
+                <p>
+                    他的核心論點是：系統不需要去「信任」Agent。相反地，系統應該被設計成即便 Agent 不可靠且犯錯，它依然能保持正確性與可回復性——這就像資料庫設計從不假設使用者不會犯錯，而是透過交易（Transactions）、隔離性（Isolation）和一致性保證，將錯誤控制在安全的邊界內。
+                </p>
+                <p>
+                    為了實現這一點，他提出了一種「類 Git 湖倉（Git-like Lakehouse）」抽象，專門為人類和 Agent 修改與實驗生產數據而設計：
+                </p>
+                <ol>
+                    <li>底層是開放表格式（如 Apache Iceberg）：實際數據存在於許多 parquet 檔案中，而後設資料（Metadata）描述了哪些檔案集構成了給定的「版本」。</li>
+                    <li>在其之上，引入了 Git 風格的概念：存在不可變的「提交（Commits）」，描述了整個湖在特定時間點所有資料表的版本狀態；存在「分支（Branches）」，它們只是指向給定 Commit 的可移動指標；你可以從 main 分支拉出新分支進行實驗、修改，最後再合併（Merge）回 main。</li>
+                    <li>任何時間點的狀態都可以透過時空旅行（Time Travel，即歷史版本查詢）進行查詢，使每一次修改都完全可追溯與可審計。</li>
+                </ol>
+                <p>
+                    他接著將這些積木堆疊出一個關鍵能力：利用臨時分支與合併，在數據層實現類似多版本並行控制（MVCC，Multi-Version Concurrency Control）的交易語意。
+                </p>
+                <p>
+                    當 Agent 執行資料管線（Data Pipeline）時，從它的視角來看只是「執行一項任務」——但在底層，系統實際上在進行以下操作：
+                </p>
+                <ul>
+                    <li>它會自動為 Agent 開闢一個臨時分支，所有輸出表（例如 table1', table2', table3'）都會被寫入該分支。</li>
+                    <li>如果整個資料管線成功執行，它會在幕後原子性（Atomically）地合併回 main 分支。對於所有下游讀取者而言，他們看到的要麼是舊的三張表，要麼是新的三張表——絕不會看到「半更新」的中間狀態。</li>
+                    <li>如果管線在執行途中失敗，main 分支完全不受影響——臨時分支只會留在原地作為除錯素材，供稍後檢查或刪除。</li>
+                </ul>
+                <p>
+                    在這種設計下，最可怕的情境不再是「任務失敗」（那其實無傷大雅），而是「部分成功卻被當作成功處理」——即所謂的「半寫入管線」。他舉例：如果特徵表更新了，但模型表沒有更新，而下游有人將這兩張表進行 Join，結果就是產生了沒人想要的系統狀態。在原則上，一個不該發生的狀態，應該是「無法被表示的（Unrepresentable）」。
+                </p>
+                <p>
+                    他將這種設計稱為<strong>「設計即正確的湖倉（Correct-by-design Lakehouse）」</strong>：不該運行的管線根本不該被規劃；不一致的執行不該被允許完成；失敗的運行不該被發布。換句話說，非法狀態在抽象層級就被排除了，而不是事後靠監控來修補。
+                </p>
+                <p>
+                    在實作端，他強調分支和合併操作實際上只是後設資料的操作，而非實際的數據檔案移動，因此速度極快。Bauplan 使用 Postgres 作為後設資料目錄（Metadata Catalog），創建分支和合併的 P95 延遲分別約為 80ms 和 60ms——快到足以支援 Agent 每幾秒鐘就創建一個新分支的工作負載。
+                </p>
+                <p>
+                    為了確保這個 API 在邏輯上沒有自相矛盾，他引入了數學邏輯的背景：從 Frege 的集合論 API（表面上看似乎簡單，卻隱藏了羅素悖論 Russell's Paradox）來說明「一個看起來簡單優雅的 API，在組合空間中仍可能隱藏致命 bug」。他們使用名為 Alloy 的形式化規格說明（Formal Specification）語言，將 Bauplan 的狀態模型和操作（分支、合併、運行管線等）編碼為一組公理，然後讓工具在組合空間中搜尋反例。
+                </p>
+                <p>
+                    而他們真的找到了一個反例：<br>
+                    Jacopo 在分支上運行管線；table1' 已被寫入，但整體執行失敗並終止。另一個 Agent 從這個部分更新的分支拉出新分支、進行計算，然後合併回 main。結果 main 最終包含了「來自失敗執行的部分結果」加上「成功執行的結果」——這是一個沒人希望實體化的世界狀態。這表明「第一版的 API 依然不夠安全」，必須在規格說明層級加入額外約束，以防止「從源自失敗執行的分支合併回 main」的情況發生。這裡的重點是：他們不依賴直覺來獲得安全感——而是使用形式化方法來尋找邊角案例並予以修復，使某些危險狀態在邏輯上變得不可能。
+                </p>
+                <p>
+                    接著他回到實際問題：「Agent 真的能應付這一切嗎？」Bauplan 的 API 被刻意設計得非常精簡——其文件僅約 60,000 tokens，而一般面向人類的湖倉/CLI 規格很容易就達到 300 萬 tokens。如此精簡的 API 即使是便宜的本地開源模型也能完整吸收並學習。換句話說，他們沒有指望 LLM 去記住一個龐大複雜的系統，而是將系統壓縮成少數類型良好、語意清晰的積木，這易於 Agent 學習，也易於類型檢查和形式化驗證。
+                </p>
+                <p>
+                    有了這套「類 Git 數據抽象」，軟體世界中的「試錯迴圈」（他將其比作 R&psi;LF / while 迴圈）就能被帶入數據世界：Agent 可以持續在真實生產數據的分支上進行實驗、運行測試並修復管線——反覆失敗與修正——而完全不碰觸 main 主線。
+                </p>
+                <p>他給出兩個真實世界的使用場景來說明這個「data-RAG / data-Rolf」迴圈的威力：</p>
+                <ol>
+                    <li>
+                        <strong>生產管線遷移</strong>：他們使用 Agent 將客戶專有的 SQL 管線自動從雲端數據倉庫遷移到物件儲存，並在 40 分鐘內以 15 美元的成本在新框架上用 Python 重寫完成。整個過程幾乎不需要人類干預，因為 Agent 可以在分支上持續實驗，一旦行不通就直接丟棄分支重新開始。他強調，這在當前的前沿模型上已經可以實現，而 6 個月後同樣的能力很可能會出現在便宜的開源模型中——將成本從 15 美元降至每條管線 1 美元。
+                    </li>
+                    <li>
+                        <strong>與工作管理工具整合的「任務驅動代理」</strong>：每個工作票券（Ticket）都映射到一個 Agent 或 Agent 群組。看到 Ticket 後，Agent 開闢分支、修改數據、運行管線，最後將分支交還給人類審查。人類只需查看 Diff 和品質檢查結果——看起來不錯就合併，否則就刪除分支（或自己在該分支上修復）。這個模式可以從「一個人類 + 一個 Claude Code」擴展到「一個人類 + 十個 Ticket（每個 Ticket 下面有幾個 Claude）」，甚至到未來「人類連 Ticket 都不用寫，由高階 Agent 幫他拆分並指派」。每一層都在處理生產數據，但由於類 Git 交易和類型/規格保證，整個系統依然安全且可控。
+                    </li>
+                </ol>
+                <p>
+                    他最後將整幅願景濃縮為一句話：未來的資料基礎設施應該是「設計即正確的湖倉」，在其中：壞的 DAG 不會被規劃器接受；壞的計劃不會被運行到完成；失敗的執行絕不會被發布給下游系統。只要設計使非法狀態真正「無法被表示」，我們就再也不需要為了構建安全系統而閹割 Agent 的能力。相反地，我們可以保障生產數據的安全，同時讓大量便宜、易錯的 Agent 直接在生產數據上運行——真正實現他所謂的「三兆美元 AI 機遇」。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>從「權限閹割」到「數據容錯機制」的典範轉移</strong>：長久以來，防範 AI Agent 寫入髒數據的標準做法是限制其寫入權限，這大幅降低了 AI 的生產力。Jacopo 倡導比照資料庫的 MVCC（多版本並行控制）交易原則，允許 Agent 動態開闢 temporary branch（臨時分支），使主幹 main 在物理層面上免疫於 AI 推理的不確定性。</li>
+                    <li><strong>類 Git 湖倉的極致元數據（Metadata）操作</strong>：利用 Iceberg 表格式，Bauplan 將創建分支與合併的 P95 延遲壓縮至 80ms 以內。這意味著「分支」不再是耗時的數據複製，而是指針的轉移。這種輕量化設計讓 Agent 每隔幾秒開闢新分支進行 ad-hoc 測試與遷移在工程上變得完全可行。</li>
+                    <li><strong>以形式化規格（Alloy）在設計上杜絕邊界錯誤</strong>：團隊不依賴「直覺」或「Vibe」來保證安全，而是使用形式化方法（Formal Methods）Alloy 驗證 API 的語意，成功抓出了「從失敗執行派生的分支合併回 main 會污染主線」的致命隱患。這展現了在 AI 時代，嚴謹的數學證明仍是構建無缺陷基礎設施的基石。</li>
+                    <li><strong>小 API（Low-token API）有利於本地小模型（SLMs）的掌握</strong>：將 Lakehouse 複雜的 CLI 規範大幅壓縮至 60,000 tokens。這在工程上極具啟發性——比起期待 LLM 有極大 context 記憶，將 API 語意高度抽象與壓縮，能讓低成本的本地模型也能精準調用，降低推理成本。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>動態資料管線的自動化合併審查（Code Review）</strong>：當 Agent 在分支上修改完 Python ETL 管線並通過測試後，人類主管該如何利用 diff 機制進行快速審查？我們該如何設計自動化品質護欄（Quality Gates）以防止隱藏的語意錯誤被 merge 回 main？</li>
+                    <li><strong>台灣企業的 legacy database 改造</strong>：在台灣金融或半導體製造等極度重視數據資安的環境中，若要引入此類「Git-like Lakehouse」架構來允許 Agent 直接操作歷史良率或財務數據，現存的 Oracle / SQL Server 等舊系統該如何與 Bauplan 這類 modern data interface 進行低阻力的橋接？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph Main Data Stream
+                            A["main Branch (Single Source of Truth)"]
+                        end
+                        
+                        subgraph "Agent Sandbox Execution (MVCC Isolation)"
+                            A -->|"1. Auto-create Branch (80ms)"| B["Temporary Branch (Agent Sandbox)"]
+                            B -->|2. Run Pipeline / Write Data| C["Modified Tables (table1', table2')"]
+                        end
+                        
+                        subgraph Evaluation & Control Loop
+                            C --> D{"Pipeline Success?"}
+                            D -- Yes --> E["3. Atomic Merge (60ms)"]
+                            E -->|Publish to downstream| A
+                            D -- No --> F["Halt & Preserve Branch for debug"]
+                        end
+                        
+                        subgraph Formal Verification
+                            G["Alloy Specification Axioms"] -.->|Formally Prohibit| F
+                            G -.->|Verify Safety of| E
+                        end
+                        
+                        style B fill:#f9f,stroke:#333,stroke-width:2px
+                        style D fill:#bbf,stroke:#333,stroke-width:1px
+                        style E fill:#bfb,stroke:#333,stroke-width:2px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A detailed architectural diagram demonstrating Bauplan's Git-like branching strategy for AI agents. The main branch splits into a temporary sandbox branch where the agent executes a data pipeline. Success triggers an atomic merge back to main, while failure halts and preserves the branch. The process is formally verified by Alloy specifications. Technocentric dark blueprint style.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is about how to let AI agents work directly
+                            on production data without blowing up the whole system.
+                        </p>
+                        <p>
+                            Speaker Jacopo (founder of Bauplan) starts by pointing
+                            out that the mainstream approach to "putting agents into
+                            production" today is essentially performing surgery on
+                            the agent: sharply restricting its permissions and
+                            stripping down its capabilities so it's too dumb to make
+                            mistakes. That's safe, but it also sacrifices the value
+                            the agent could otherwise create — he argues this gets
+                            the whole direction wrong from the start.
+                        </p>
+                        <p>
+                            His core argument is that the system shouldn't have to
+                            "trust" the agent. Instead, it should be designed so
+                            that it remains correct and recoverable even when the
+                            agent is unreliable and makes mistakes — just as
+                            database design never assumes users won't make errors,
+                            but instead uses transactions, isolation, and
+                            consistency guarantees to keep errors contained within
+                            safe boundaries.
+                        </p>
+                        <p>
+                            To achieve this, he proposes a "Git-like lakehouse"
+                            abstraction, designed specifically for humans and agents
+                            to modify and experiment with production data:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    At the base is an open table format like
+                                    Iceberg: the actual data lives in many parquet
+                                    files, and metadata describes which set of files
+                                    constitutes a given "version."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    On top of that, it introduces Git-style
+                                    concepts:<br />
+                                    there are immutable "commits," which describe
+                                    the version state of every table in the entire
+                                    lake at a given point in time; there are
+                                    "branches," which are simply movable pointers to
+                                    a given commit; you can branch off from main to
+                                    experiment, make changes, and eventually merge
+                                    back into main.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The state at any point in time can be queried
+                                    via time travel, so every change is fully
+                                    traceable and auditable.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            He then stacks these building blocks into one key
+                            capability: using temporary branches plus merges to
+                            implement "MVCC-like transaction" semantics at the data
+                            layer.
+                        </p>
+                        <p>
+                            When an agent runs a data pipeline, from its point of
+                            view it's just "running a task" — but under the hood,
+                            the system is actually doing this:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    It automatically opens a temporary branch for
+                                    the agent, and all of its output tables (e.g.,
+                                    table1', table2', table3') are written to that
+                                    branch.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If the whole pipeline succeeds, it gets merged
+                                    back into main atomically, in the background. To
+                                    every downstream reader, they either see the old
+                                    three tables or the new three tables — never a
+                                    "half-updated" intermediate state.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If the pipeline fails partway through, main is
+                                    completely unaffected — the temporary branch
+                                    just sits there as debugging material, which can
+                                    be inspected or deleted later.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            With this design, the scariest scenario is no longer
+                            "the task failed" (that's actually not a big deal), but
+                            "it partially succeeded and got treated as a success" —
+                            the so-called half‑written pipeline. He gives an
+                            example: if the features table gets updated but the
+                            model table doesn't, and someone downstream joins the
+                            two tables, the result is a system state that nobody
+                            actually "wanted." A state that should never occur in
+                            the first place should, in principle, be
+                            "unrepresentable."
+                        </p>
+                        <p>
+                            He calls this design a "correct‑by‑design lakehouse":<br />
+                            a pipeline that shouldn't run shouldn't even be planned;
+                            an inconsistent execution shouldn't be allowed to finish
+                            running; a failed run shouldn't be published. In other
+                            words, illegal states are excluded at the abstraction
+                            level, rather than patched up afterward with monitoring.
+                        </p>
+                        <p>
+                            On the implementation side, he stresses that branch and
+                            merge operations are really just metadata operations,
+                            not actual data-file movement, so they can be extremely
+                            fast. Bauplan uses Postgres as its metadata catalog,
+                            with P95 latency for branch creation and merge at around
+                            80ms and 60ms respectively — fast enough to support a
+                            workload where agents are practically opening new
+                            branches every few seconds.
+                        </p>
+                        <p>
+                            To make sure this API is logically free of
+                            contradictions, he brings in some background from
+                            mathematical logic: starting with Frege's set-theory API
+                            (deceptively simple on the surface, but
+                            self-contradictory under Russell's paradox) to
+                            illustrate that "an API that looks simple and elegant
+                            can still hide a fatal bug somewhere in its
+                            combinatorial space." They used a formal specification
+                            language called Alloy to encode Bauplan's state model
+                            and operations (branch, merge, run pipeline, etc.) as a
+                            set of axioms, then let the tool search that
+                            combinatorial space for counterexamples.
+                        </p>
+                        <p>
+                            And they really did find a counterexample:<br />
+                            Jacopo runs a pipeline on a branch; table1' gets
+                            written, but the overall run fails and halts. Another
+                            agent branches off from this partially-updated branch,
+                            does some computation, and merges back into main. Main
+                            then ends up containing a "partial result from a failed
+                            run" plus "the result of a successful run" — a world
+                            state nobody actually intended to materialize. This
+                            showed that "the first version of the API still wasn't
+                            safe enough," and additional constraints had to be added
+                            at the specification level to prevent situations like
+                            "merging into main from a branch descended from a failed
+                            run."<br />
+                            The point here is: they didn't rely on intuition to feel
+                            safe — they used formal methods to find edge cases and
+                            fix them, making certain dangerous states logically
+                            impossible.
+                        </p>
+                        <p>
+                            He then returns to the practical question of "can agents
+                            actually pull this off?" Bauplan's API was deliberately
+                            designed to be very small and concise — its
+                            documentation is only about 60,000 tokens, compared to
+                            typical human-oriented lakehouse/CLI specs that can
+                            easily run to 3 million tokens. An API this small can be
+                            fully ingested and learned even by cheap, local
+                            open-source models.<br />
+                            In other words, instead of expecting an LLM to memorize
+                            an enormously complex system, they compressed the system
+                            down into a small number of well-typed, semantically
+                            clear building blocks that are easy for an agent to
+                            learn — and easy to type-check and formally verify.
+                        </p>
+                        <p>
+                            With this "Git-like data abstraction" in place, the
+                            "trial-and-error loop" from the software world (he
+                            compares it to a R↑LF / while‑loop) can be brought over
+                            into the data world: agents can keep experimenting,
+                            running tests, and fixing pipelines on branches of real
+                            production data — failing and correcting repeatedly —
+                            without ever touching the main line.
+                        </p>
+                        <p>
+                            He gives two real-world usage scenarios to illustrate
+                            the power of this "data‑RAG / data‑Rolf" loop:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    A full production pipeline migration:<br />
+                                    They used an agent to automatically migrate a
+                                    customer's proprietary SQL pipeline from a cloud
+                                    warehouse to Object Storage, rewritten in Python
+                                    on a new framework, in 40 minutes for $15. The
+                                    whole process required almost no human
+                                    intervention, because the agent could keep
+                                    experimenting on branches, and simply throw away
+                                    a branch and start over whenever it didn't
+                                    work.<br />
+                                    He emphasizes that this is already achievable
+                                    today with current frontier models, and in 6
+                                    months the same level of capability will likely
+                                    show up in cheap open-source models —
+                                    potentially dropping the cost from $15 to $1 per
+                                    pipeline.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    "Task-driven agents" integrated with
+                                    work-management tools (e.g., Linear):<br />
+                                    Each ticket maps to an agent or a group of
+                                    agents. On seeing a ticket, the agent opens a
+                                    branch, modifies the data, runs the pipeline,
+                                    and finally hands the branch back to a human for
+                                    review. The human only needs to look at the diff
+                                    and the quality-check results — merge it if it
+                                    looks good, or kill the branch (or fix it
+                                    themselves on the same branch) if it doesn't.<br />
+                                    This model can scale from "one Jacopo + one
+                                    Claude Code" to "one Jacopo + ten tickets, each
+                                    with several Claudes underneath," and eventually
+                                    to a future where "Jacopo doesn't even write the
+                                    tickets himself — a higher-level agent breaks
+                                    the work into tickets for him and assigns them
+                                    to more agents below it." Every layer is working
+                                    on production data, but because of the Git‑like
+                                    transactions and type/spec guarantees, the whole
+                                    system remains safe and controllable.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            He finally condenses the whole vision into one line:<br />
+                            The data infrastructure of the future should be a
+                            "correct‑by‑design lakehouse," where:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>A bad DAG won't be accepted by the planner.</p>
+                            </li>
+                            <li>
+                                <p>A bad plan won't be run to completion.</p>
+                            </li>
+                            <li>
+                                <p>
+                                    A failed run can never be published for
+                                    downstream systems to see.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            As long as the design makes illegal states genuinely
+                            unrepresentable, we no longer need to cripple agents'
+                            capabilities to build "safe but dumb" systems. Instead,
+                            we can keep production data safe while letting large
+                            numbers of cheap, error-prone agents run directly on
+                            production data — truly realizing what he calls the
+                            "three-trillion-dollar AI opportunity."
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/Fpu0JqVZfj0?si=nuTg6tJL2tUi2ERS" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

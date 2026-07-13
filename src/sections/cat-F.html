@@ -1,0 +1,487 @@
+            <section class="catsec" id="cat-F" style="--c: #059669">
+                <div class="catsec-h">
+                    <span class="catletter">F</span>
+                    <div>
+                        <h2>
+                            Data Infrastructure
+                            <span class="cnt">14 talks</span>
+                        </h2>
+                        <p class="catdesc">
+                            Databases, OLTP/OLAP, CDC, lakehouses, vector
+                            search, data lineage: the foundation that analytics
+                            and data agents run on.
+                        </p>
+                    </div>
+                </div>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="[F] 類別演講關聯圖">
+                    <div class="mermaid">
+                        graph TD
+                        classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
+                        classDef highlight fill:#f0fdf4,stroke:#16a34a,stroke-width:2px;
+
+                        F1["數據源與變更擷取 (CDC) (#31, #69)"] -->|流式寫入| F2["數據湖倉與一體化資料庫 (#04, #07, #40, #73, #78)"]
+                        F2 -->|管理多模態與大規模| F3["兆級 AI 搜尋與多模態資料庫 (#25, #87)"]
+                        F2 -->|代理運行時數據需求| F4["百萬級/邊緣微型資料庫 (#14, #99)"]
+                        F3 & F4 -->|引發| F5["代理自主數據操作與安全機制 (#39, #81)"]
+                        F5 -->|數據追蹤與治理| F6["數據譜系 OpenLineage (#38)"]
+
+                        class F2,F5 highlight;
+                    </div>
+                </div>
+                <figure class="codex-figure">
+                    <img src="assets/images/cat-F.png" alt="資料基礎設施分類架構資訊圖" loading="lazy" />
+                </figure>
+                <div class="grid">
+                    <article class="card" id="t4" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#04</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-4"
+                                >AI Needs a New Kind of OLTP: Lakebase &amp; Serverless Postgres in the Agent Era<br><small style="font-size: 0.85em; color: var(--text-muted)">AI 需要新型態的 OLTP：代理時代的 Lakebase 與無伺服器 Postgres</small></a
+                            >
+                        </h4>
+                        <p class="sc">Databricks (Lakebase/Neon)</p>
+                        <p class="sm">
+                            Databricks 與 Neon 聯合介紹為 AI 代理設計的新一代資料庫 Lakebase。傳統的 OLTP 資料庫在面對百萬級 AI 代理隨機、高頻且伴隨大量非結構化向量寫入的負載時會崩潰。他們提出了一套結合無伺服器 Postgres 與即時數據湖寫入的架構，提供毫秒級的查詢響應，同時自動將數據歸檔至廉價的對象存儲。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-4"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/b1ND5zxrmWU?si=bZ_jzquBcc7k5-bA"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t7" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#07</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-7"
+                                >After the Lakehouse: Building Data Infra for the AI Era<br><small style="font-size: 0.85em; color: var(--text-muted)">湖倉一體之後：建構 AI 時代的資料基礎設施</small></a
+                            >
+                        </h4>
+                        <p class="sc">
+                            Panel: Snowflake, Databricks, ClickHouse
+                        </p>
+                        <p class="sm">
+                            來自 Snowflake、Databricks 和 ClickHouse 的頂尖專家座談。探討在傳統的「湖倉一體（Lakehouse）」架構之後，資料基礎設施應如何演進以支撐 AI 時代的需求。重點討論了即時數據流處理、多模態資料的統一管理、引擎底層的向量加速，以及如何建立讓 AI 代理可以直接安全訪問的資料 API。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-7"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/S_RIbZU5seE?si=pAP76z4xF61yggzy"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t14" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#14</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-14"
+                                >Agents will need trillions of databases. Let&#x27;s give it to them!<br><small style="font-size: 0.85em; color: var(--text-muted)">AI 代理將需要數兆個資料庫：讓我們滿足他們！</small></a
+                            >
+                        </h4>
+                        <p class="sc">Turso</p>
+                        <p class="sm">
+                            Turso 創辦人提出一個大膽的願景：在 AI 時代，每一個代理、甚至每一個使用者的每一個任務都應該擁有一個獨立的微型資料庫（micro-database）。他介紹了基於 libSQL/SQLite 的邊緣資料庫技術，如何在單台伺服器上託管百萬個輕量資料庫，並提供微秒級的啟動速度，解決多租戶隔離與資料安全的終極問題。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-14"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/0FNoeIvx1K4?si=Txf0jZ8hulcI3wpE"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t25" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#25</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-25"
+                                >Building the Database for Trillion-Scale AI Search<br><small style="font-size: 0.85em; color: var(--text-muted)">建構用於兆級 AI 搜尋的資料庫</small></a
+                            >
+                        </h4>
+                        <p class="sc">Nikhil, turbopuffer</p>
+                        <p class="sm">
+                            turbopuffer 團隊分享其如何重新設計底層存儲引擎，以支援兆級（trillion-scale）向量的實時檢索。他們放棄了傳統將索引全部載入記憶體的做法，改為針對雲端對象存儲（如 S3）進行深度優化，利用列式存儲與階層式檢索，在極低的硬體成本下實現了百毫秒級的搜尋響應。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-25"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/gGgZiThcGyw?si=ZeaWDUf9tfRvyzIO"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t31" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#31</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-31"
+                                >Data Lake CDC: Are we there yet?<br><small style="font-size: 0.85em; color: var(--text-muted)">資料湖變更資料擷取：我們準備好了嗎？</small></a
+                            >
+                        </h4>
+                        <p class="sc">ClickHouse</p>
+                        <p class="sm">
+                            ClickHouse 專家探討如何將生產資料庫的變更（CDC，Change Data Capture）實時且無縫地同步至分析型資料湖中。分析了現有 CDC 工具在面對大規模高頻更新時的吞吐量瓶頸，並展示了 ClickHouse 如何結合最新流處理引擎，以極低的資源消耗實現秒級 the 湖倉同步。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-31"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/XsEBpU1lrhs?si=hKQgwdnwAc4f00KC"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t38" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#38</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-38"
+                                >Five years of OpenLineage: How we built an industry standard and why agents need it<br><small style="font-size: 0.85em; color: var(--text-muted)">OpenLineage 的五年之路：我們如何建構產業標準以及為什麼 AI 代理需要它</small></a
+                            >
+                        </h4>
+                        <p class="sc">Datadog (OpenLineage)</p>
+                        <p class="sm">
+                            Datadog 專家回顧 OpenLineage 數據血統開源標準的發展歷程。他指出，在 AI 代理自主生成並操作數據的時代，數據血統（data lineage）是防止「垃圾進，垃圾出（garbage in, garbage out）」的關鍵。透過 OpenLineage，代理可以實時了解每個欄位的來源、加工邏輯與 SLA，從而做出更可靠的分析決策。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-38"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/a9S0SoXFXcQ?si=HF9hjeGCW3BJwLm6"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t39" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#39</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-39"
+                                >Forgiveness, Not Permission: Running Agents On Production Data<br><small style="font-size: 0.85em; color: var(--text-muted)">先斬後奏：在生產環境資料上運行 AI 代理</small></a
+                            >
+                        </h4>
+                        <p class="sc">Jacopo, Bauplan</p>
+                        <p class="sm">
+                            Bauplan 團隊探討如何安全地讓 AI 代理在真實的生產資料庫上執行探索性分析。他們提出了一套「寫入時複製（Copy-on-Write）」的虛擬化資料層，代理看似在修改真實資料庫，但實際上所有操作都在隔離的沙盒分支中進行，直到驗證無誤後才合併，實現「允許代理出錯而不會破壞生產環境」的目標。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-39"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/Fpu0JqVZfj0?si=nuTg6tJL2tUi2ERS"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t40" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#40</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-40"
+                                >From Postgres to ClickHouse and Back: Building a Unified OLTP + OLAP Database for AI Workloads<br><small style="font-size: 0.85em; color: var(--text-muted)">從 Postgres 到 ClickHouse 再回來：為 AI 工作負載建構統一的 OLTP + OLAP 資料庫</small></a
+                            >
+                        </h4>
+                        <p class="sc">Kaushik, ClickHouse (PeerDB)</p>
+                        <p class="sm">
+                            ClickHouse (PeerDB) 團隊介紹如何解決 AI 應用同時需要事務處理（OLTP，如使用者資料、對話狀態）與分析查詢（OLAP，如向量檢索、日誌分析）的問題。他們展示了如何透過極速的雙向複製通道，將 Postgres 和 ClickHouse 融合成一個邏輯上統一的資料平台，免去複雜的 ETL 開發。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-40"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/A2M6gWYBuYU?si=WbSPZOjDx1vB9nPs"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t69" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#69</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-69"
+                                >Scaling CDC to Trillions of Rows: What Broke, What We Rebuilt, and What AI Demands Next<br><small style="font-size: 0.85em; color: var(--text-muted)">將變更資料擷取規模化至數兆行：什麼壞了、我們重構了什麼，以及 AI 下一步的需求</small></a
+                            >
+                        </h4>
+                        <p class="sc">Artie</p>
+                        <p class="sm">
+                            Artie 團隊分享其在處理數兆行數據即時 CDC 同步時的硬體與軟體瓶頸。探討了 Kafka 分割區瓶頸、網路反壓（backpressure）管理，以及面對 AI 代理對於即時資料（real-time data）的強烈需求，如何重新設計傳輸協議以達到毫秒級的同步延遲。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-69"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/EcYB5qraEZc?si=sz-rlR1n2U42tOhF"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t73" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#73</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-73"
+                                >Super-Secret Next Big Thing for DuckDB<br><small style="font-size: 0.85em; color: var(--text-muted)">DuckDB 的超機密下一個大動作</small></a
+                            >
+                        </h4>
+                        <p class="sc">Hannes, DuckDB</p>
+                        <p class="sm">
+                            DuckDB 共同創辦人 Hannes 展示 DuckDB 未來的核心演進方向。著重探討如何將這款極受歡迎的嵌入式分析引擎，進一步優化以作為 AI 代理本地端資料處理、Parquet 檔案快速檢索，以及與 Python/R 資料科學技術棧深度融合的「AI 運行時（AI runtime）資料引擎」。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-73"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/O_tzHeDpjrE?si=B2mPeU0adt0oe7sl"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t78" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#78</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-78"
+                                >The Deconstructed Database at Datadog<br><small style="font-size: 0.85em; color: var(--text-muted)">Datadog 的解構式資料庫架構</small></a
+                            >
+                        </h4>
+                        <p class="sc">Julien and Pierre, Datadog</p>
+                        <p class="sm">
+                            Datadog 專家介紹其內部如何將傳統資料庫的存儲、計算、索引與日誌解構為獨立的微服務。這種「解構式資料庫（Deconstructed Database）」架構使其能夠獨立擴充各個組件，以支撐 Datadog 每日數百 PB 的海量遙測數據寫入與即時 AI 異常檢測。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-78"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/Bh9O20Q1dkE?si=SWoKeEqJ6uv4_BW7"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t81" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#81</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-81"
+                                >The Modern Data Stack Lost the War: Stop Building more DataFrame APIs<br><small style="font-size: 0.85em; color: var(--text-muted)">現代資料技術棧輸掉了這場戰爭：停止構建更多 DataFrame APIs</small></a
+                            >
+                        </h4>
+                        <p class="sc">OpenAI</p>
+                        <p class="sm">
+                            OpenAI 的工程師直言不諱地批評「現代資料技術棧（MDS）」過於複雜且與 AI 時代脫節。他呼籲業界不要再花精力去發明新的 DataFrame APIs，而應專注於簡化數據管道、提供極致快速且安全的 SQL 執行介面，因為對於 AI 代理而言，標準 SQL 與清晰的 Schema 才是最容易理解的「通用語言」。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-81"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/xp1wC3nx94Q?si=52ziNVtZ5Oiguk0B"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t87" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#87</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-87"
+                                >Trillion is the New Billion: Managing Really Large Multimodal Datasets for AI<br><small style="font-size: 0.85em; color: var(--text-muted)">兆是新的十億：為 AI 管理超大型多模態資料集</small></a
+                            >
+                        </h4>
+                        <p class="sc">LanceDB</p>
+                        <p class="sm">
+                            LanceDB 團隊介紹其為多模態 AI（包含影像、視訊、音訊與 3D 數據）設計的開源存儲格式 Lance。分析了傳統 Parquet 格式在隨機檢索向量時的效能瓶頸，並展示了 Lance 如何透過內建索引與零拷貝（zero-copy）讀取，在兆級多模態資料集上實現高速的隨機訪問與模型訓練餵料。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-87"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/z01r8DYsY0I?si=_qT0ZmfWWnHsiJO6"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t99" style="--c: #059669">
+                        <div class="card-top">
+                            <span class="idnum">#99</span>
+                            <span class="chip" style="--c: #059669"
+                                >F · Data Infrastructure</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-99"
+                                >Your Database Wasn&#x27;t Built for This<br><small style="font-size: 0.85em; color: var(--text-muted)">你的資料庫根本不是為此設計的</small></a
+                            >
+                        </h4>
+                        <p class="sc">Andy, CockroachDB</p>
+                        <p class="sm">
+                            CockroachDB 創辦人 Andy 探討在 AI 代理時代資料庫所面臨的分布式事務挑戰。當成千上萬 of 代理在全球範圍內自主執行買賣、預約等高價值事務時，如何透過分散式 SQL 架構在保證強一致性（Serializable ACID）的前提下，實現全球低延遲與高可用性。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-99"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/c0TUB9uez8k?si=k5WU5BNRYAkt-U3j"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                </div>
+            </section>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

@@ -1,0 +1,295 @@
+<div class="lightbox" id="doc-61" role="dialog" aria-modal="true" aria-label="Powering Agents with Context Graphs &amp; Ontologies">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #2563eb">A · AI Agent 架構與設計</span>
+                <h3>
+                    Powering Agents with Context Graphs &amp; Ontologies
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        利用上下文圖譜與本體論為 AI Agent 賦能
+                    </small>
+                </h3>
+                <p class="lb-sc">Datalinks</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    此影片介紹了 Datalinks 如何使用「表格圖譜 (tabular graphs)」與本體論 (ontologies) 來賦予 AI Agent 記憶能力、可追溯性以及可查詢的上下文層（Context Layer）—— 即「上下文圖譜 (context graph)」。
+                </p>
+                <p>
+                    講者首先指出，儘管大家都在談論圖形資料 (graph data) 與本體論，但現實世界中的企業級資料 (enterprise data) 大多仍存在於表格、試算表、資料倉儲 (data warehouse) 與數據湖倉 (lakehouse) 中。一旦節點數量達到數十億，或者需要將多個圖譜縫合在一起時，傳統的圖形資料庫 (graph database) 往往會在效能和複雜性上面臨瓶頸。因此，他們的方法是保留表格的擴展性與熟悉度，但在「儲存格與儲存格 (cell-to-cell)」之間建立連結，將所有內容連接成一個巨大的「表格圖譜 (tabular graph)」，然後在上方疊加本體論與圖形語意。
+                </p>
+                <p>
+                    整個流程大致如下：將 PDF 等非結構化文件輸入解析器，首先提取出原始表格，然後名為「Auto Model (自動建模)」的模組會模擬資料工程師——根據使用者的提示詞，自動識別相對應的實體與欄位（例如「產品、成分、規格、測試結果、行銷文案」），產生 Schema 並最終生成乾淨的寬表 (wide table)。接著進行實體對齊與欄位間的連結，形成儲存格對儲存格的圖譜。這不僅限於結構化資料——在他們的範例中，他們還將大約 40 萬列（約 2GB）的 Reddit 化妝品討論資料表格化，並連接到同一個圖譜中，以模擬客服場景。
+                </p>
+                <p>
+                    由於核心仍然是表格化，他們可以保留傳統的分析操作（篩選欄位、Group By、聚合），同時也能在表與表之間進行「跨表跳躍 (hop)」——例如，從某些「被投訴的成分」跳轉到含有這些成分的配方，再到成品，最後跳轉到抱怨這些成分的 Reddit 對話。Agent 在此圖譜上使用的查詢語言類似於通用程式語言，而非 Cypher/Neo4j 等專用的圖形查詢語言——因此，即使是小型模型 (small models) 也能以更低的成本理解、生成並執行這些查詢。
+                </p>
+                <p>
+                    在現場展示中，他以一家化妝品公司為例：首先將 130 份化妝品配方的 PDF 表格化，然後將它們與 40 萬列 Reddit 討論連結。使用者可以用自然語言要求 Agent「找出人們抱怨的成分」；系統首先透過分類法 (taxonomy) 解析問題，然後自動生成查詢，其結果不僅給出「哪些成分被投訴」，還能處理後續要求，例如「找出 5 個抱怨這些成分的使用者，並為每個人寫一封加售 (upsell) 訊息，推薦我們自己包含這些成分的產品」——而 UI 會顯示每一個查詢步驟、跳轉到哪些表，以及使用了哪些列和欄。講者強調，這種「精確追溯 Agent 使用哪些特定資料來產生答案」的能力，就是上下文圖譜的雛形。
+                </p>
+                <p>
+                    在演講中段，他探討了兩個關鍵問題：第一，「如何對資料建模」；第二，「如何避免 Agent 的上下文被 Token 淹沒」。他認為更大的挑戰實際上是前者：你如何劃分資料物件、定義每張表的欄位，以及決定哪些欄位相互連結——這決定了 Agent 能否可靠地找到正確的資料，而不是反覆陷入「抱歉，我找不到資料」的死循環中。他的建模原則是：每張表都應該「足以獨立用來建立決策儀表板」，且欄位名稱對一般人和 LLM 來說在語意上都必須清晰；表格應該是「寬表且帶有某種程度的冗餘」，但每張表都必須有獨立的價值，並透過少數幾個連結欄位連接成圖譜，保留人類能直觀理解的結構。如此一來，Agent 只需要查看 Schema 和連結描述，就能規劃自己的查詢與跳躍步驟。
+                </p>
+                <p>
+                    接著他轉向最近熱門的「上下文圖譜 (context graph)」概念：除了擁有「上下文層」（上述可查詢的知識圖譜）之外，你還需要一個專門用來儲存「Agent 決策軌跡」的圖譜。這包括 Agent 提了什麼問題、查詢了哪些資料、執行了哪些查詢、產生了哪些中間推理，以及最終採取了哪些行動。這對於高度受監管的行業（金融、會計）或需要責任追溯的場景非常重要，因為企業希望在審計或發生問題時，能為 Agent 提供清晰的「決策證據鏈 (chain of decision evidence)」，將部分責任從個人轉移到「可檢視的系統流程」上。
+                </p>
+                <p>
+                    在此部分，他展示了如何將整個 Agent 執行軌跡（問題、查詢、結果、推理文本等）儲存為文字檔，並將其送回同一個 Auto Model 流程中，這一次使用的提示詞類似於：「我想建立一個追溯 Agent 決策的上下文圖譜。」系統會自動建議一組物件（queries、reasoning_steps、ingredients、complaints 等）；在你審查後，它會從軌跡中提取這些實體關係，並將其轉化為一個新的圖譜。這個上下文圖譜就變成了一個「決策圖譜 (decision graph)」，日後可以被查詢——例如：「載入此 Agent 執行中所使用的所有資料與推理，然後以更容易理解的形式呈現給人類審查員進行檢查。」他指出，對於大多數使用者來說，未經設計的原始軌跡是一場資訊爆炸，而精心設計的 UX 與抽象層對於理解 Agent 的實際行為至關重要。
+                </p>
+                <p>
+                    在問答環節中，有人詢問他所使用的本體論與傳統語意網 (Semantic Web) / OWL 方法有何不同。he表示個人並不喜歡重量級的語意層 (semantic layer)，且除了學術團隊外，極少看到 OWL 在實際生產環境中真正部署。他對本體論的定義更為務實：它僅僅是一組「互連的物件」，每個物件本身都有用，同時也可以進行搜尋以找到相關的鄰近實體。對於大多數商業用戶來說，底層的正式邏輯公理與分類結構並非關鍵——重要的是能夠「從特定的汽車實例一路搜尋到其最後一次保養記錄，然後跳轉到被更換的零件」，而不是知道背後有多少公理在維持一致性。
+                </p>
+                <p>
+                    在這次研討中，也有人問道：既然提取與對齊過程本身是隨機的 (stochastic)，且在不同時間產生的連結會有些許差異，那麼人類到底需要多精確地驗證本體論關係？或者他們只需要關心輸出品質？他回答說，在實踐中，不同的人自然會採取不同的資料路徑來解決同一個問題，因此他們的目標與其說是追求單一、唯一正確的圖譜，不如說是「讓系統在大規模下自動提出連結，然後賦予人類或 Agent 工具來進行取樣、調整與剪枝 (pruning)」。是否讓圖譜隨著新資料的進入而演進，以及是否自動剪除舊連結，必須根據特定的應用場景來設計——並沒有通用的最佳答案。
+                </p>
+                <p>
+                    最後幾個問題圍繞在資料血緣 (data lineage) 以及 OpenLineage 等標準上；他坦承 Datalinks 的血緣關係目前採用內部格式，但表示他們會研究這些開放標準。還有人問他們是否在產生血緣時進行實體解析 (entity resolution) 與索引——他回答說他們為每個儲存格都建立了索引，這些索引正是前面展示的跨表跳躍與軌跡查詢的基礎。
+                </p>
+                <p>
+                    總結來說，本次演講的重點在於使用「表格優先、上方疊加圖譜語意」的架構來同時解決三件事：使 Agent 能夠在現實世界的表格資料上可靠地進行推理與檢索；讓人類與 Agent 能夠在易於理解的本體論與 Schema 上進行協作；以及使用上下文圖譜完整記錄 Agent 的決策軌跡，以支援審計、責任追溯與進一步的優化。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「表格優先，圖譜語意疊加」的實用工程折衷</strong>：許多企業在推廣知識圖譜時，常面臨傳統圖形資料庫（Graph Database）在百億級節點時的性能屏障。加上現實中 95% 以上的核心企業資料仍存在於結構化的表格、試算表與湖倉中。Datalinks 提出以 Cell-to-Cell 連結的 Tabular Graph 概念，省去了繁重的 OWL 公理，保留了 SQL 般高效的彙整（aggregation）能力，是非常接地氣的架構。</li>
+                    <li><strong>語意層設計：Schema 的「高獨立性與自帶語意」</strong>：講者提出的建模原則十分關鍵：每張表本身必須「足以獨立畫出決策儀表板」，且欄位命名要有清晰的語意。採用寬表且允許適度冗餘的設計，能讓 Agent 僅憑閱讀 Schema 與連結描述就完成跨表 Hop (跳躍) 的計畫，有效控制了 Token 的消耗，也降低了小型專用模型的推理難度。</li>
+                    <li><strong>決策軌跡（Context/Decision Graph）的審計價值</strong>：在金融、醫療等高度合規產業，AI Agent 的決策黑盒子是落地最大阻礙。將 Agent 執行過程中的問題、SQL/代碼查詢、推理步驟與輸出，轉換回「決策圖譜」，不僅讓決策軌跡可以被人類審查（Audit），更提供了一種「責任轉移機制」——從盲目信任 Agent 轉為對可檢視流程的稽核。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong> legacy 欄位的語意化處理</strong>：台灣許多傳統產業或製造業的 ERP、MES 系統資料庫欄位常使用難懂的縮寫（如 `INV_QTY_A`），且缺乏文件。若要導入此種 Tabular Graph 架構，如何低成本地將這些遺留欄位轉換為 LLM 與普通人都能直觀理解的 Schema，會是落地時的首要挑戰。</li>
+                    <li><strong>隨機性對本體論對齊的挑戰</strong>：當系統自動生成實體與關聯連結時，由於 LLM 的隨機性，每次對齊的結果可能略有不同。在實際生產環境中，應如何設計「人類協同編輯與剪枝（Pruning）」的機制，以確保決策圖譜的穩定性，同時兼顧大規模自動化的效率？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["非結構化 PDF / 社交討論資料"] -->|解析器與 Auto Model| B["寬表 Schema (欄位自帶語意)"]
+                        B -->|Cell-to-Cell 儲存格連結| C["Tabular Graph (表格圖譜)"]
+                        C -->|Schema + 連結描述| D["AI Agent"]
+                        D -->|"跨表 Hop (跳躍) 與查詢"| E["執行結果 (答案)"]
+                        D -->|"執行軌跡 (Trace: 問題/查詢/推理)"| F["Context / Decision Graph (上下文/決策圖譜)"]
+                        F -->|抽象化與可視化 UX| G["人類審計與覆核 (Auditing)"]
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical flow diagram showing the Datalinks data pipeline: starts with unstructured files and Reddit posts processed into raw tables, modeled into wide tables with clean schemas, linked cell-to-cell to form a Tabular Graph. The AI agent performs cross-table hops for reasoning, saving execution traces into a Context Graph for human auditing. Modern corporate aesthetic, blue and purple tones, clean lines.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video introduces how Datalinks uses "tabular
+                            graphs" and ontologies to give AI agents memory,
+                            traceability, and a queryable context layer — a "context
+                            graph."
+                        </p>
+                        <p>
+                            The speaker opens by noting that although everyone talks
+                            about graph data and ontologies, real-world enterprise
+                            data mostly still lives in tables, spreadsheets, data
+                            warehouses, and lakehouses. Traditional graph databases
+                            tend to hit walls on performance and complexity once
+                            node counts reach the billions, or when multiple graphs
+                            need to be stitched together. So their approach is to
+                            keep the scalability and familiarity of tables, but
+                            build links "cell to cell," connecting everything into
+                            one giant "tabular graph," and then layer ontology and
+                            graph semantics on top.
+                        </p>
+                        <p>
+                            The overall pipeline works roughly like this:
+                            unstructured documents such as PDFs are fed into a
+                            parser and first extracted into raw tables, then a
+                            module called "auto model" simulates a data engineer —
+                            based on the user's prompt, it automatically identifies
+                            corresponding entities and fields such as "product,
+                            ingredient, specification, test result, marketing copy,"
+                            produces a schema, and ends up with a clean wide table.
+                            Entity alignment and field-to-field linking follow,
+                            forming a cell-to-cell graph. This isn't limited to
+                            structured data — in their example, they also
+                            tabularized about 400,000 rows (roughly 2GB) of Reddit
+                            cosmetics discussion data and connected it into the same
+                            graph, to simulate a customer service scenario.
+                        </p>
+                        <p>
+                            Because the core is still tabular, they can keep
+                            traditional analytics operations (filtering columns,
+                            group by, aggregation) while also being able to "hop"
+                            between tables — for instance, jumping from certain
+                            "complained-about ingredients" to the formulas
+                            containing those ingredients, then to the finished
+                            products, then to the Reddit conversations complaining
+                            about those ingredients. The agent uses a query language
+                            on this graph that resembles a general-purpose
+                            programming language, rather than a specialized graph
+                            language like Cypher/Neo4j — so even small models can
+                            understand, generate, and execute the queries, and at
+                            lower cost.
+                        </p>
+                        <p>
+                            In the live demo, he used a cosmetics company as an
+                            example: first tabularizing 130 cosmetics formula PDFs,
+                            then connecting them to 400,000 rows of Reddit
+                            discussion. The agent can be asked in natural language
+                            to "find the ingredients people are complaining about";
+                            the system first parses the question through the
+                            taxonomy, then automatically generates a query, and the
+                            result gives not just "which ingredients are complained
+                            about" but can also handle a follow-up like "find 5
+                            users who complained about these ingredients and write
+                            an upsell message for each one, recommending our own
+                            products that contain these ingredients" — while the UI
+                            shows every query step, which tables it hopped to, and
+                            which rows and columns were used. The speaker emphasizes
+                            that this ability to "trace back exactly what specific
+                            data the agent used to produce its answer" is the
+                            embryonic form of a context graph.
+                        </p>
+                        <p>
+                            Midway through, he addresses two key questions: first,
+                            "how to model the data," and second, "how to keep the
+                            agent's context from being drowned in tokens." He
+                            believes the bigger challenge is actually the former:
+                            how you partition data objects, define each table's
+                            columns, and decide which columns link to which — this
+                            determines whether the agent can reliably find the right
+                            data, rather than repeatedly falling into a loop of
+                            "sorry, I can't find the data." His modeling principle
+                            is: each table should be "sufficient on its own to build
+                            an executive dashboard," and column names should be
+                            semantically clear to both ordinary people and LLMs;
+                            tables should be "wide and somewhat redundant," but each
+                            table should have standalone value, connected into a
+                            graph through a handful of linking columns, preserving a
+                            structure humans can intuitively understand. That way,
+                            the agent only needs to see the schema plus link
+                            descriptions to plan its own queries and hops.
+                        </p>
+                        <p>
+                            He then moves on to the recently popular concept of the
+                            "context graph": beyond having a "context layer" (the
+                            queryable knowledge graph described above), you also
+                            need a graph dedicated to storing the "agent's decision
+                            trajectory." This includes what questions the agent
+                            asked, what data it queried, what queries it ran, what
+                            intermediate reasoning it produced, and what actions it
+                            ultimately took. This matters greatly for heavily
+                            regulated industries (finance, accounting) or scenarios
+                            requiring accountability tracing, because companies want
+                            a clear "chain of decision evidence" for the agent
+                            during audits or when something goes wrong, shifting
+                            some of the responsibility away from individual people
+                            and onto an "inspectable system process."
+                        </p>
+                        <p>
+                            In this section, he shows how to save an entire agent
+                            execution trace (questions, queries, results, reasoning
+                            text, etc.) as a text file and feed it back into the
+                            same auto-model pipeline, this time with a prompt along
+                            the lines of "I want to build a context graph that
+                            traces agent decisions." The system automatically
+                            proposes a set of objects (queries, reasoning_steps,
+                            ingredients, complaints, etc.); after you review them,
+                            it extracts these entity relationships from the trace
+                            and turns them into a new graph. This context graph
+                            becomes a "decision graph" that can later be queried —
+                            for example, "load all the data and reasoning used in
+                            this agent run, then present it in a more digestible
+                            form for a human reviewer to check." He notes that an
+                            undesigned raw trace is an information explosion for
+                            most users, and a well-designed UX and abstraction layer
+                            are essential to understanding what the agent is
+                            actually doing.
+                        </p>
+                        <p>
+                            In the Q&amp;A, someone asked how the ontology he uses
+                            differs from the traditional Semantic Web / OWL
+                            approach. He said he personally isn't fond of
+                            heavyweight semantic layers, and rarely sees OWL
+                            genuinely deployed in production outside academic teams.
+                            His definition of ontology is more pragmatic: it's
+                            simply a set of "interconnected objects," each useful in
+                            its own right, while also being searchable to find
+                            related neighboring entities. The formal logical axioms
+                            and taxonomy structure underneath aren't the key thing
+                            for most business users — what matters is being able to
+                            "search from a particular car instance all the way to
+                            its last maintenance record, then jump to the parts that
+                            were replaced," not knowing how many axioms are
+                            maintaining consistency behind the scenes.
+                        </p>
+                        <p>
+                            Also in this session, someone asked: since the
+                            extraction and alignment process is itself stochastic,
+                            and links produced at different times vary slightly, how
+                            precisely do humans actually need to verify ontology
+                            relationships? Or should they just care about output
+                            quality? He replied that in practice, different people
+                            naturally take different data paths to solve the same
+                            problem, so their goal is less about pursuing a single,
+                            uniquely correct graph and more about "having the system
+                            propose links automatically at scale, then giving humans
+                            or agents tools to sample, adjust, and prune." Whether
+                            to let the graph evolve as new data comes in, and
+                            whether to auto-prune old links, has to be designed per
+                            specific application scenario — there's no universal
+                            best answer.
+                        </p>
+                        <p>
+                            The last few questions centered on data lineage and
+                            standards such as OpenLineage; he admitted that
+                            Datalinks' lineage is currently in an internal format,
+                            but said they would look into these open standards.
+                            Someone also asked whether they perform entity
+                            resolution and indexing during lineage generation — he
+                            answered that they build an index for every cell, and
+                            these indexes underpin the cross-table hopping and trace
+                            queries shown earlier.
+                        </p>
+                        <p>
+                            Overall, the focus of this talk is on using a
+                            "tables-first, graph-semantics-layered-on-top"
+                            architecture to solve three things at once: enabling
+                            agents to reason and retrieve reliably over real-world
+                            tabular data; letting both humans and agents collaborate
+                            on an understandable ontology and schema; and using
+                            context graphs to fully record an agent's decision
+                            trajectory, supporting auditing, accountability tracing,
+                            and further optimization.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/4Sakcqb3s0g?si=eYvdPHPuCA2tlUxX" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

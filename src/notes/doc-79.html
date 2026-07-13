@@ -1,0 +1,323 @@
+<div class="lightbox" id="doc-79" role="dialog" aria-modal="true" aria-label="The End of the Internet As We Know It">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #dc2626">D · Production 可靠性</span>
+                <h3>
+                    The End of the Internet As We Know It
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        我們熟知的網際網路終局：AI 時代下的安全失衡與開源反思
+                    </small>
+                </h3>
+                <p class="lb-sc">Raffi Krikorian, Mozilla</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這部影片是 Mozilla 技術長 (CTO) Raffi Krikorian 在 AI Council 的訪談，圍繞著他在《紐約時報》專欄中撰寫的觀點展開：「網際網路安全的休戰協定已經結束。」
+                </p>
+                <p>
+                    他首先解釋了什麼是「休戰協定」：過去開發軟體很難，尋找漏洞也很難——雙方的難度大致相當，因此即使有很多 Bug，被大規模利用的速度也相對緩慢，形成了一種時間差的安全緩衝。但自從像 Anthropic 的 Mythos 這類模型出現後，它們同時降低了「編寫程式碼」與「尋找零日漏洞 (Zero-day)」的難度，原有的平衡便被打破了。像 ffmpeg、OpenSSL、curl 等關鍵的開源組件通常只有一兩位維護者，卻支撐著整個網際網路的基礎設施——在 AI 自動化漏洞掃描的世界中，他們得到的資源極度匱乏，這實際上使整個網路同時暴露在風險之中。
+                </p>
+                <p>
+                    他不同意「AI 會修復 AI 本身，因此不用太擔心」這種樂觀的看法，因為順序被顛倒了：大規模發現與利用漏洞總是先發生，而修補與加固只能在後面苦苦追趕——這中間的漫長空白，也就是「門戶大開的脆弱窗口期」，才是真正危險的部分。
+                </p>
+                <p>
+                    接著他談到軟體開發方式的轉變：AI 不再只是一個工具，而是將逐漸成為「共同作者 (Co-author)」。在實務中，工程師已經將模型視為隊友，對於 400 行由 AI 生成的 Diff 只會快速掃過，真正的精力放在測試與行為表現上。因此他主張，開發文化與工具鏈必須改變：合併 (Merge) 應該更依賴「行為與評測 (Evals)」而非僅僅審查原始碼的 Diff，且 git 本身也應該演進，以記錄「提示詞、模型版本、評測結果與來源出處 (Provenance)」，讓我們知道是哪個模型、在哪種訓練狀態下產生了該項變更。
+                </p>
+                <p>
+                    在工程管理與組織文化方面，他以 Mozilla 為例：Firefox 團隊非常保守，將 AI 視為阻礙風險的輔助工具，且只讓資深工程師接觸關鍵的核心程式碼；而 Mozilla AI 團隊則處於另一個極端，整個程式庫幾乎完全由模型產生。他目前刻意容忍這種「多軌實驗」與一定程度的混亂，依賴定期的技術委員會來分享經驗，並逐漸收斂出最佳實踐。他也建議業界將模型視為「軟體實習生」——為它們施加邊界，禁止它們接觸核心區塊，並要求清晰的版本與來源記錄。
+                </p>
+                <p>
+                    在討論安全與商業模式時，他批評了當今許多 SaaS 公司將 SSO 等安全功能視為「付費升級功能」的做法，主張安全應該是預設值，而非加價購。他倡導走向「安全設計導向 (Secure-by-design)」——例如更積極地採用 Rust 等語言，並深入思考如何將遺留系統遷移到更安全的架構。開源維護者在此扮演著關鍵基礎設施的角色，他將他們比作疫情期間的「關鍵工作者 (Essential workers)」，主張大型 AI/雲端企業應該向他們回饋實質的資金與工程人力，否則整個生態系的基石將會崩塌。
+                </p>
+                <p>
+                    接著他討論了開源與開源模型的經濟學與哲學：歷史上，Linux 和生態系中的各種開源專案依賴「企業在自食其力的同時也回饋社群」的模式——部分是為招聘、部分是為行銷與文化，部分則是真實的技術互惠。他認為模型時代需要類似但更進一步的模式，因為單靠開源權重是不夠的——你還需要透明的數據、評估和後訓練 (Post-training) 流程，否則無法理解這些模型的倫理或決策傾向（例如，他提到研究發現，西方與中國的模型在腎臟移植決策上會給出完全不同的答案）。
+                </p>
+                <p>
+                    他也強調「開源不需要征服 100% 的市場」——重要的是存在一個值得信賴、真正可用的開源替代方案。僅僅因為 Firefox/Signal 的存在，就會迫使其他瀏覽器和通訊協定提升其隱私與加密標準。同樣地，如果存在具競爭力的開源 AI 模型和應用，就能對大型平台施加壓力，推動整個行業朝著對用戶更有利的方向發展——即使大多數人永遠不會去查看原始碼。
+                </p>
+                <p>
+                    在大型模型介面方面，他指出從「Google 的十個藍色連結」到「ChatGPT 給你一個答案」的轉變具有重大意義。使用者以前大致明白自己是在做什麼選擇；現在卻極易將決策權完全移交給模型——而模型背後有著商業利益驅動（例如，研究發現許多回答會偏向平台贊助的結果），這對人類的自主權與資訊攝取結構構成了新型態的風險。
+                </p>
+                <p>
+                    對於「開源模型能否在經濟上獨立站穩腳步」，他持謹慎樂觀的態度：目前一些最好的開源權重模型大多是由大公司以巨額成本贊助的。過去發佈開源專案的公司往往有招聘和建立社群的動機，這種動機在未來的模型發展中應該依然存在——但這需要更具創新性的商業架構以及數據/模型的完全透明，才能真正成為閉源模型的切實替代方案。
+                </p>
+                <p>
+                    從長遠來看，他不想看到「七個 AGI」——他想看到「七十億個 AGI」：每個人都在自己的裝置上運行符合個人價值觀與資料的 Agent，而不需要將資料集中在單一大型企業。要實現這一點，需要解決開源模型的開發者體驗問題（如打造一套如同「AI 世界的 MacBook」般好用的預設設定）、打破算力壟斷（擺脫單一 GPU 晶片廠商與閉源軟體堆疊），並建立細粒度的資料授權與溯源機制。
+                </p>
+                <p>
+                    隨後他談到人才與教育。他預測到 2035 年，「建構者 (Builders)」的數量將遠多於今天：透過「憑感覺寫程式 (Vibe coding)」，沒有工程背景的人也能建構系統；他自己 10 歲的兒子就是個例子——使用 AI IDE 製作了許多小遊戲，進而被激發去學習真實的程式語言以理解底層原理。他相信我們最終會重新定義「工程師」與「建構者」的差異，經驗與品味將成為工程價值的核心：理解架構並從過去失敗中學習的人，在與模型協作時仍將擁有巨大優勢，因為他們更擅長判斷哪些輸出「看起來沒問題但實際上會崩潰」。
+                </p>
+                <p>
+                    與此同時，他擔心如果一切都變得太過「無摩擦」，將會侵蝕學習所需的「具建設性的掙扎 (Productive struggle)」。學習向來是透過犯錯、修正錯誤和累積傷疤來建立判斷力，而今天的工具傾向於為你鋪平每個坑洞。他認為下一個真正的戰場在教育：如何讓孩子充分利用 AI，同時保留足夠的挑戰與挫折，讓他們學會思考並承擔責任，而不是完全依賴系統給出的唯一答案。
+                </p>
+                <p>
+                    整體而言，這場對話一方面是個警告，指出「AI 已經打破了網路安全的平衡」，另一方面也是個行動號召：重新資助開源維護者、設計將 AI 視為團隊成員的新工程工作流、建構真正可用的開源模型與工具鏈，並從現在開始為下一代設計一種「保留摩擦但能帶來真實成長」的 AI 使用方式——以免在我們還沒搞清楚發生了什麼事之前，就將過多的控制權拱手讓給了少數平台和黑盒子模型 (Black-box models)。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>資安「休戰協定」終結，攻防天平劇烈傾斜</strong>：Mozilla 技術長 Raffi 提出了一個深刻的警示。過去寫軟體與挖漏洞同樣困難，創造了時間差的安全屏障。然而，AI 模型的崛起（如 Mythos 等）讓零日漏洞（0-day）的自動化探查速度大幅領先防禦端，而 ffmpeg, curl 等關鍵開源組件卻往往只有極少數工程師在無償維護，形成了巨大的系統性安全風險。</li>
+                    <li><strong>重新定義 Git 與代碼審查：引進 Provenance 溯源機制</strong>：在 AI 共同作者（Co-author）普及的年代，工程師傾向於「略過」AI 生成的 400+ 行 diff。這代表傳統代碼審查失靈。Raffi 主張合併應全面改用「行為與 Evals」驗收，且 git 工具鏈必須演進，將 AI 提示詞、模型版本與後訓練資料等「溯源（Provenance）」資訊與程式碼一同打包儲存。</li>
+                    <li><strong>「七十億個 AGI」相較於「七個大廠 AGI」</strong>：對於 AI 權利結構，Mozilla 的願景是不希望世界被少數七大巨頭的 AGI 控制。而是提倡個人裝置運行的「七十億個 AGI」，讓 Agent 與個人隱私數據對齊。這需要打破 GPU 廠商的硬體壟斷，並徹底簡化開源模型在邊端設備上的開發者體驗。</li>
+                    <li><strong>教育警訊：防範「無摩擦學習」造成的思考退化</strong>：AI 工具為新手鋪平了所有學習程式的坑洞，卻也剝奪了「具建設性的掙扎（Productive struggle）」。專家指出，沒有經歷過犯錯、碰壁與修復的傷疤，將無法培養出卓越的工程品味與架構判斷力。未來的核心競爭力不在於寫 code，而在於「品味」——知道什麼架構在未來能運作，而什麼輸出只是看起來好看卻會崩潰。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>台灣開源社群與企業回饋的現狀與反思</strong>：在台灣，許多金融與科技巨頭極度依賴開源基礎設施，但極少有企業回饋資金或工程時間給地端或全球開源專案維護者（如台灣本地社群）。我們該如何推動類似「關鍵工作者（Essential Workers）」的資助計畫，避免整個軟體供應鏈在 AI 自動化攻擊下崩塌？</li>
+                    <li><strong>如何設計「帶有適度挫折」的 AI 輔助教育工作流？</strong>：針對台灣即將踏入程式設計領域的下一代學生，我們該如何引導他們使用 Copilot / Cursor，但同時保留足夠的獨立思考空間，不讓學生淪為盲目接受 AI 唯一解答的「Prompt 複製貼上者」？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph AI_CoAuthor_Risk["AI 共同作者帶來的安全威脅"]
+                            VulnerabilityFinder[AI 漏洞發現器 e.g. Mythos] -->|超速發現 0-day| Attacker[駭客攻擊者]
+                            Attacker -->|10 小時內快速利用| LegacySys[未修補的開源組件 ffmpeg / curl]
+                            
+                            Developer[憑感覺開發者 Vibe Coder] -->|快速生成 400+ 行代碼| IDE[AI IDE / Copilot]
+                            IDE -->|快速 Skim 無深度審查| PR_Merge[Pull Request 合併]
+                        end
+
+                        subgraph Secure_Workflows["Mozilla 技術長倡導的安全治理架構"]
+                            PR_Merge -->|改變審查思維| BehaviorEval[行為與評測 Evals 驗收]
+                            
+                            GitEvolution["Git 2.0 (來源溯源 Provenance)"] -->|記錄| GitLog[(Git 歷史: 提示詞 + 模型版本 + 評測結果)]
+                            
+                            SME_Intern["AI 實習生管理模型 (Software Intern)"] -->|設定沙盒| PermissionBoundary[施加權限邊界 / 禁止修改核心代碼]
+                            
+                            IndustrySupport[大廠資金回饋機制] -->|資助關鍵工作者| OpenSourceMaintainers[開源組件維護者]
+                            
+                            SecureDesign[原生安全設計 Secure-by-design] -->|採用記憶體安全語言| Rust[Rust / 架構遷移]
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical mindmap/diagram visualizing the 'End of Internet Security Truce' and the proposed defense architecture by Mozilla's CTO. The left side shows the threat model: AI speed-running zero-day discovery against under-funded open source libraries, and developers merging blind AI code. The right side shows the new engineering guardrails: Git recording model version and prompts, treating AI as a 'software intern' with strict permission boundaries, behavior-based evals, and securing the supply chain by funding open-source maintainers.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is an interview with Mozilla CTO Raffi
+                            Krikorian at AI Council, centered on what he wrote in a
+                            New York Times op-ed: "the truce on internet security is
+                            over."
+                        </p>
+                        <p>
+                            He first explains what the "truce" was: in the past,
+                            writing software was hard, and finding vulnerabilities
+                            was also hard — the difficulty on both sides was roughly
+                            comparable, so even though there were plenty of bugs,
+                            they were exploited at scale relatively slowly, creating
+                            a kind of time-lag safety buffer. But once models like
+                            Anthropic's Mythos appeared, they simultaneously made
+                            "writing code easier" and "finding zero-day
+                            vulnerabilities easier," and that balance broke.
+                            Critical open-source components (ffmpeg, OpenSSL, curl,
+                            etc.) often have only one or two maintainers, yet they
+                            underpin the entire internet's infrastructure — in a
+                            world of AI-automated vulnerability scanning, they're
+                            drastically under-resourced, which effectively exposes
+                            the whole network to risk at once.
+                        </p>
+                        <p>
+                            He disagrees with the optimistic view that "AI will fix
+                            AI itself, so there's not much to worry about," because
+                            the sequencing is inverted: mass discovery and
+                            exploitation of vulnerabilities comes first, and
+                            patching and hardening only catch up later — it's that
+                            long stretch in between, the "vulnerable window while
+                            things are wide open," that's the truly dangerous part.
+                        </p>
+                        <p>
+                            He then turns to the shift in how software gets
+                            developed: AI is no longer just a tool, but will
+                            increasingly become a "co-author." In practice,
+                            engineers already treat the model as a teammate, giving
+                            a 400-line AI-generated diff only a quick skim, with the
+                            real attention going to tests and behavior. So he argues
+                            development culture and tooling need to change: merges
+                            should rely more on "behavior and evals" rather than
+                            just reviewing the raw diff, and git itself should
+                            evolve to record "prompts, model version, eval results,
+                            and provenance," so we know which model, in what
+                            training state, produced which change.
+                        </p>
+                        <p>
+                            On engineering management and organizational culture, he
+                            uses Mozilla as an example: the Firefox team is very
+                            conservative, treating AI as an assistive tool and
+                            letting only senior engineers touch critical core code;
+                            the Mozilla AI team sits at the opposite extreme, with
+                            entire codebases produced almost entirely by models.
+                            He's deliberately tolerating this "multi-track
+                            experimentation" and some amount of mess for now,
+                            relying on a regular technical council to share
+                            experience and gradually converge on best practices. He
+                            also suggests the industry treat models as "software
+                            interns" — imposing boundaries on them, forbidding them
+                            from touching critical sections, and requiring clear
+                            version and provenance records.
+                        </p>
+                        <p>
+                            Discussing security and business models, he criticizes
+                            how many SaaS companies today treat security
+                            capabilities like SSO as a "paid premium feature,"
+                            arguing security should be the default, not a premium.
+                            He advocates moving toward "secure-by-design" — for
+                            example, more aggressively adopting languages like Rust,
+                            and thinking through how to migrate legacy systems to
+                            safer architectures. Open-source maintainers are
+                            critical infrastructure here, and he compares them to
+                            "essential workers" during the pandemic, arguing that
+                            large AI/cloud companies should funnel real money and
+                            engineering time back to them, or the whole ecosystem's
+                            foundation will collapse.
+                        </p>
+                        <p>
+                            He then discusses the economics and philosophy of open
+                            source and open models:<br />
+                            historically, projects like Linux and various
+                            open-source projects in the ecosystem relied on a model
+                            where companies "serve themselves while also giving back
+                            to the community" — partly for recruiting, partly for
+                            marketing and culture, and partly genuine technical
+                            reciprocity. He believes the model era needs something
+                            similar but taken further, because open weights alone
+                            aren't enough — you also need transparent data,
+                            evaluation, and post-training processes, otherwise
+                            there's no way to understand these models' ethical or
+                            decision-making leanings (for instance, he mentions
+                            research finding that Western and Chinese models give
+                            completely different answers on kidney-transplant
+                            decisions).
+                        </p>
+                        <p>
+                            He also emphasizes that "open doesn't need to conquer
+                            100% of the market" — what matters is having a
+                            trustworthy, genuinely usable open alternative in
+                            existence. The mere existence of Firefox/Signal forces
+                            other browsers and communication protocols to raise
+                            their privacy and encryption standards. Likewise, if
+                            competitive open AI models and applications exist, they
+                            can put pressure on the big platforms, pushing the whole
+                            industry in a direction more favorable to users — even
+                            thought most people will never actually look at the
+                            source code.
+                        </p>
+                        <p>
+                            On large-model interfaces, he points out that the shift
+                            from "Google's ten blue links" to "ChatGPT giving you
+                            one answer" is hugely significant. Users used to roughly
+                            understand what they were choosing between; now it's
+                            much easier to hand decision-making entirely over to the
+                            model — and the model has commercial incentives behind
+                            it (for instance, research finds many answers skew
+                            toward platform-sponsored results), which represents a
+                            new kind of risk to human autonomy and to the structure
+                            of our information diet.
+                        </p>
+                        <p>
+                            He holds cautious optimism about "whether open models
+                            can stand on their own economically": currently, some of
+                            the best open-weight models are largely sponsored by big
+                            companies, at enormous cost. Companies releasing
+                            open-source projects in the past often had recruiting
+                            and community-building motives, and that motivation
+                            should still exist for models going forward — but it
+                            will take more innovative business structures and full
+                            transparency of data/models before this can genuinely
+                            become a viable alternative to closed models.
+                        </p>
+                        <p>
+                            Taking the longer view, he doesn't want to see "seven
+                            AGIs" — he wants to see "seven billion AGIs": everyone
+                            running an agent on their own device that's aligned with
+                            their personal values and data, without that data
+                            needing to be centralized with a single big company.
+                            Achieving this requires solving the developer-experience
+                            problem for open models (a default setup as good to use
+                            as "the MacBook of the AI world"), breaking the compute
+                            monopoly (escaping a single GPU vendor and a closed
+                            software stack), and building fine-grained mechanisms
+                            for data authorization and provenance.
+                        </p>
+                        <p>
+                            Later he talks about talent and education. He predicts
+                            that by 2035 there will be far more "builders" than
+                            there are today: through "vibe coding," people without
+                            an engineering background will also be able to build
+                            systems; his own 10-year-old son is an example — using
+                            an AI IDE to make a bunch of small games, and then, in
+                            turn, becoming motivated to learn a real programming
+                            language to understand what's underneath. He believes
+                            we'll end up redefining the difference between
+                            "engineer" and "builder," with experience and taste
+                            becoming more central to engineering value: people who
+                            understand architecture and have learned from past
+                            failures will still have a huge edge when collaborating
+                            with models, because they're better at judging what
+                            output "looks right but will actually blow up."
+                        </p>
+                        <p>
+                            At the same time, he worries that if everything becomes
+                            too "frictionless," it will erode the "productive
+                            struggle" that learning requires. Learning has always
+                            been about building judgment through making mistakes,
+                            correcting them, and accumulating scars, whereas today's
+                            tools tend to pave over every pothole for you. He feels
+                            the next real battleground is education: figuring out
+                            how to let kids make full use of AI while still
+                            preserving enough challenge and frustration for them to
+                            learn to think and take responsibility, rather than
+                            becoming completely dependent on whatever single answer
+                            the system hands them.
+                        </p>
+                        <p>
+                            Overall, this conversation is, on one hand, a warning
+                            that "AI has thrown the internet security equation out
+                            of balance," and, on the other, a call to action:
+                            re-fund open-source maintainers, design new engineering
+                            workflows that treat AI as a team member, build
+                            genuinely usable open models and toolchains, and start
+                            now designing a "some friction, but real growth" way of
+                            using AI for the next generation — so we don't end up
+                            handing too much control over to a handful of platforms
+                            and black-box models before we've even figured out
+                            what's happening.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/YCRE3yRvazg?si=k1Qq0WrQJosSHri1" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

@@ -1,0 +1,95 @@
+<section class="insights-section main-container" id="insights">
+  <div class="sec-header">
+    <span class="sec-icon">💡</span>
+    <div>
+      <h2 class="sec-title">9 大跨切洞見</h2>
+      <p class="sec-desc">從 99 篇演講提煉的橫跨分類共同洞見，以中英對照呈現</p>
+    </div>
+  </div>
+
+  <div class="insights-grid">
+
+    <div class="insight-card">
+      <span class="insight-num">洞見 01</span>
+      <div class="insight-title">Agent 評測先於架構設計</div>
+      <div class="insight-en">Evaluation Before Architecture</div>
+      <p class="insight-desc">
+        多位演講者強調：在搭建 Agent 系統前，應先定義「成功的樣貌」——建立明確的評測標準（evals），再回推系統設計。這是避免「越建越複雜，越改越糟」的根本方法。
+      </p>
+    </div>
+
+    <div class="insight-card">
+      <span class="insight-num">洞見 02</span>
+      <div class="insight-title">語意層是 AI 查詢的護城河</div>
+      <div class="insight-en">Semantic Layer as AI Moat</div>
+      <p class="insight-desc">
+        Text-to-SQL 和 BI 類演講反覆指出：沒有語意層（Semantic Layer）的 LLM 查詢，會在複雜企業資料環境中快速失效。語意層扮演「資料合約」角色，讓 AI 查詢可驗證、可重現。
+      </p>
+    </div>
+
+    <div class="insight-card">
+      <span class="insight-num">洞見 03</span>
+      <div class="insight-title">Production 可靠性 ≠ 準確率最大化</div>
+      <div class="insight-en">Reliability ≠ Max Accuracy</div>
+      <p class="insight-desc">
+        Production 類演講揭示：追求單一指標（如準確率）會讓系統在邊緣案例崩潰。真正的可靠性來自優雅降級（graceful degradation）、可觀察性（observability）與快速回滾機制的組合。
+      </p>
+    </div>
+
+    <div class="insight-card">
+      <span class="insight-num">洞見 04</span>
+      <div class="insight-title">Context 工程是 Prompt 工程的進化</div>
+      <div class="insight-en">Context Engineering Supersedes Prompt Engineering</div>
+      <p class="insight-desc">
+        多篇 E 類演講指出：Prompt 工程只是起點，真正的功力在於「如何管理 LLM 看到什麼、何時看到、以什麼格式看到」——即 Context Engineering，決定了 Agent 的長期推理品質。
+      </p>
+    </div>
+
+    <div class="insight-card">
+      <span class="insight-num">洞見 05</span>
+      <div class="insight-title">安全性是 Agent 的預設值，不是選配</div>
+      <div class="insight-en">Security by Default, Not by Addon</div>
+      <p class="insight-desc">
+        G 類演講一致強調：企業級 Agent 必須在設計之初就納入最小權限原則（least privilege）、PII 匿名化、沙箱代理。事後補強安全性，成本是從一開始就設計進去的 10 倍。
+      </p>
+    </div>
+
+    <div class="insight-card">
+      <span class="insight-num">洞見 06</span>
+      <div class="insight-title">資料飛輪是 AI 產品競爭壁壘</div>
+      <div class="insight-en">Data Flywheel as Competitive Moat</div>
+      <p class="insight-desc">
+        H 類演講揭示：AI 產品的長期競爭優勢不在模型本身，而在使用者互動產生的反饋資料——這些資料回流訓練，形成「用得越多越好用」的正向飛輪，是真正難以複製的護城河。
+      </p>
+    </div>
+
+    <div class="insight-card">
+      <span class="insight-num">洞見 07</span>
+      <div class="insight-title">小模型 + 領域知識 > 大模型 + 通用提示</div>
+      <div class="insight-en">Small + Domain &gt; Large + Generic</div>
+      <p class="insight-desc">
+        I 類演講反覆驗證：在特定領域任務上，精心微調的小型模型（SLM）加上領域知識，往往在成本、延遲、準確率三個維度上全面優於使用通用提示的大模型。
+      </p>
+    </div>
+
+    <div class="insight-card">
+      <span class="insight-num">洞見 08</span>
+      <div class="insight-title">人類仍是 Agent 工作流的關鍵閘道</div>
+      <div class="insight-en">Human-in-the-Loop Remains Essential</div>
+      <p class="insight-desc">
+        跨類別演講均指出：完全自動化的 Agent 在高風險決策中仍不可靠。最佳實踐是將人類確認點（human checkpoint）設計在工作流的關鍵節點，而非試圖完全移除人的判斷。
+      </p>
+    </div>
+
+    <div class="insight-card">
+      <span class="insight-num">洞見 09</span>
+      <div class="insight-title">可觀察性是 AI 系統的氧氣</div>
+      <div class="insight-en">Observability is the Oxygen of AI Systems</div>
+      <p class="insight-desc">
+        從 C 到 D 類演講不斷重申：沒有 tracing、logging 和 metrics 的 AI 系統，就像在黑暗中駕駛。Observability 不是調試工具，是讓系統能夠持續演化的基礎建設。
+      </p>
+    </div>
+
+  </div>
+</section>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

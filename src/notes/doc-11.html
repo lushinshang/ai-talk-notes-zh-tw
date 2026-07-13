@@ -1,0 +1,515 @@
+<div class="lightbox" id="doc-11" role="dialog" aria-modal="true" aria-label="Agents Are Eating the Semantic Layer">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #2563eb">A · AI Agent 架構與設計</span>
+                <h3>
+                    Agents Are Eating the Semantic Layer
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        當 AI Agent 遇上語意層：重塑資料分析的架構與未來限制
+                    </small>
+                </h3>
+                <p class="lb-sc">Zenlytic</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本演講指出，若要讓 AI Agent (代理) 在資料處理上發揮真正的價值，傳統的「Semantic Layer (語意層)」實際上已經成為瓶頸。相反地，Agent 應該直接撰寫 SQL，並將語意和商業上下文 (Context) 作為靈活且基於文本的「上下文」提供給 Agent。
+                </p>
+                <p><strong>為什麼傳統的語意層不再適合 AI Agent？</strong></p>
+                <p>
+                    講者首先回顧了 2023 年左右的業界共識：大型語言模型 (LLM) 非常擅長「理解人類語言」，但無法進行算術運算。因此，當時的方法是：由 LLM 負責理解問題，並搭配語意層（如 LookML、Business Objects、Cube、dbt Semantic Layer、Omni...）來保證指標 (Metrics) 的正確性。
+                </p>
+                <p>
+                    語意層的典型結構包含：一方面是「上下文儲存庫」（指標定義、資料表關係、KPI 描述和其他文本/設定），另一方面是「SQL 編譯器」，負責將這些量值 (Measures) / 維度 (Dimensions) / 篩選器組合成 DSL (特定領域語言)，並編譯成目標資料庫可執行的 SQL。
+                </p>
+                <p>
+                    這種做法在當時是合理的，因為舊模型容易選錯日期範圍、算錯淨收入（忘記扣除折扣）或使用錯誤的欄位。這也是為什麼大家開始相信：需要加入更多結構與防護欄（Guardrails）—— 換句話說，就是建構更為繁重的語意層。
+                </p>
+                <p>
+                    然而在實際生產環境 (Production) 中，語意層對 AI Agent 造成了兩個致命問題：
+                </p>
+                <ol>
+                    <li>
+                        <strong>覆蓋範圍有限 (Limited coverage)</strong>
+                        <ul>
+                            <li>你只能詢問事先定義在語意層中的指標和欄位。</li>
+                            <li>商業問題通常正是那些「事前沒人想到的問題」，因此定義上，這些問題絕對不會存在於語意層中。</li>
+                            <li>即使你讓 Agent「動態新增量值/維度」，仍會遇到瓶頸：LLM 在主流語言（Python、JS、SQL）上表現極佳，但在專有的 DSL（語意層的語言）上表現顯著下降。這導致你依然無法詢問真正全新的問題。</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <strong>表達力（靈活性）過弱，實質上成為能力天花板</strong>
+                        <ul>
+                            <li>對企業真正有價值的分析，往往超出簡單的 "select X group by Y" 查詢。</li>
+                            <li>語意層難以表達的常見例子包括：
+                                <ul>
+                                    <li>重新定義 ROAS 以使用毛利 (Gross Profit) 代替營收：這需要多個 CTE (通用資料表運算式)，並在查詢後進行合併。</li>
+                                    <li>「在特定期間購買產品 X 與未購買產品 X 的客戶，在其他產品上的支出差異」：這需要先建立客群 (Cohort)，然後進行兩次聚合、比較與 case-when 邏輯等。</li>
+                                    <li>「哪款產品在客戶的第一筆訂單到第二筆訂單之間，營收增幅最大？」：這需要 Window Function (視窗函數)、獨立的 CTE 來計算首筆與次筆訂單，再進行 Join 比較。</li>
+                                </ul>
+                            </li>
+                            <li>這些問題對業務人員來說很直覺，但往往是語意層的 SQL 編譯器無法處理的。結果，語意層最終變成了一個只能回答儀表板上現有 KPI 的框架 —— 而 BI 儀表板本來就回答得更快。</li>
+                        </ul>
+                    </li>
+                </ol>
+                <p>
+                    因此，對於 AI Agent 而言，語意層不再是安全網，反而成了天花板：Agent 的能力被限制在語意層的 Schema (綱要) 與編譯器所能表達的範圍內。
+                </p>
+                <p><strong>應該保留什麼？是「語意」，而非「語意層」</strong></p>
+                <p>
+                    講者並非認為語意不重要，而是主張傳統的語意層應該被「解構」為 Agent 可以提取的多種上下文，而不是一切查詢都必須通過的強制性 SQL 編譯器。
+                </p>
+                <p>他列出了幾個關鍵的上下文來源：</p>
+                <ul>
+                    <li><strong>查詢歷史記錄 (Query history)</strong>：資料倉儲中已存在的 SQL 查詢本身就是「我們如何實際使用這些資料」的大量範例，Agent 可以從中學習模式。</li>
+                    <li><strong>欄位值 (Column values)</strong>：使用者會說「已取消訂單」，但資料庫實際儲存的可能是 <code>order_status='CNL'</code> 等代碼；Agent 需要看到實際的欄位值，才能將人類語言與真實資料對齊。</li>
+                    <li><strong>明確指令（System Prompt / 系統提示詞）</strong>：組織內如何解讀指標的慣例和基本規則，都應該以純文字形式告知 Agent。</li>
+                    <li><strong>記憶與技能 (Memories and skills)</strong>：如何記錄已解決的複雜問題答案、圖表品牌規範等，這些都可以作為可複用的知識片段。</li>
+                    <li><strong>外部資料工具的上下文</strong>：資料目錄 (Data Catalog)、資料血緣 (Lineage)、監控資訊，以及其他 SaaS 工具的設定與文件，都帶有對 Agent 有用的上下文。</li>
+                </ul>
+                <p>
+                    對於資料倉儲本身，語意層中的「語意」部分依然重要，例如：資料表描述、欄位描述（維度/量值定義）、Join 規則與注意事項，以及 KPI 運算公式。但這些應該保存在易於 Agent 讀取的文本結構中 —— 如知識圖譜 (Knowledge Graph)、本體論 (Ontology) 或 Markdown 知識庫 —— 而不是寫死在必須將所有內容編譯為 SQL 的語意層框架中。
+                </p>
+                <p>
+                    關鍵在於：上下文本身必須是 Agent 可以讀取，且可以在使用者指導下自行修改的內容。
+                </p>
+                <p><strong>正確的架構：讓 Agent 直接撰寫 SQL，再用語意來解釋該 SQL</strong></p>
+                <p>傳統的語意層流程為：語意 (Measures/Dimensions DSL) ➔ 語意層編譯器 ➔ SQL ➔ 資料庫。這限制了 Agent 只能回答語意 DSL 能表達的問題。</p>
+                <p>講者主張將此流程逆轉：Agent 根據上下文和問題 ➔ 直接撰寫任意複雜的 SQL ➔ 再利用現有的語意資訊來「解讀」該 SQL 中使用的資料表、欄位與指標。</p>
+                <p>流程逆轉後帶來的好處：</p>
+                <ul>
+                    <li>Agent 可以發揮其極佳的 SQL 能力，撰寫任意複雜度的查詢。</li>
+                    <li>現有的語意（KPI 定義、Join 規則等）成為用於審查、解釋或輔助生成 SQL 的上下文，而非剛性限制框架。</li>
+                    <li>如果問題涉及尚未定義的概念，Agent 仍可先建構 SQL，並在過程中或事後更新/擴充上下文，而不會因為「缺乏量值定義」而卡住。</li>
+                </ul>
+                <p><strong>為什麼這在 2026 年行得通：模型已經變得「強大得荒謬」</strong></p>
+                <p>講者最後以 LLM 能力的發展軌跡來支持這一設計轉變：</p>
+                <ul>
+                    <li>2023 年：人們還在嘲笑 LLM 連基本算術都會算錯。</li>
+                    <li>2026 年：模型可以在幾秒鐘內寫出整個應用程式；專用程式碼模型已達到頂尖程式競賽選手的水平；前沿模型可以發現主流軟體的安全漏洞。各種程式碼與 SQL 基準測試已被模型攻破，不再足以衡量真實能力。</li>
+                </ul>
+                <p>基於此背景：限制這些模型只能透過受限的 DSL 間接產生 SQL，是違背其天性的。真正的瓶頸不再是「LLM 能否撰寫 SQL」，而是「你是否為其提供了正確且足夠完整的商業與資料上下文」。</p>
+                <p>因此講者的結論是：停止將語意打包進強制性的語意層與編譯器中。將語意拆解為 Agent 可以讀寫的文字型上下文（各式描述、文件、知識圖譜、Markdown 等），然後讓 Agent 自由撰寫 SQL，並利用語意來理解與治理這些查詢。</p>
+                <p>最後的口號是：與其守護語意層，不如「放手讓我的 Agent 寫程式」（Let my agents code）—— 這才是同時滿足商業靈活性與治理要求的架構，並能應對無限的業務問題。</p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>從「編譯限制」到「上下文引導」的架構轉移</strong>：在 LLM 能力不足的 2023 年，語意層（如 dbt Semantic Layer）是防止模型胡言亂語的安全網；但在模型推理與 SQL 能力爆發的今天，強限制的 DSL 成了天花板。將語意層解構為「可讀寫的 Metadata 上下文」，讓 Agent 擁有 SQL 自由度，是迎合現代 Frontier Model 能力的最佳實踐。</li>
+                    <li><strong>解決「無法預期的商業問題」</strong>：企業決策者 80% 的臨時分析需求（Ad-hoc Analysis）都是當下才衍生出來的，傳統語意層無法做到即時建模。逆轉架構後，Agent 能以 SQL 解決全新問題，再將新定義的指標反向沉澱回上下文，形成動態更新的知識飛輪。</li>
+                    <li><strong>SQL 依然是最佳的技術通用介面</strong>：專有 DSL（如 LookML）的訓練資料量遠不及 SQL。強迫 Agent 寫 DSL 是捨本逐末；相反地，讓 Agent 發揮在開源世界學到的深厚 SQL 內功，並以繁中/英文的語意文件作為輔助，能大幅提升分析的精準度與複雜業務場景的適應力。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>資料治理的全新挑戰</strong>：若放手讓 Agent 直接撰寫 SQL 並動態更新上下文，台灣企業該如何確保資料權限（Data Row-level Security）與合規性？是否需要引入動態 SQL 審查機制（SQL Guardrails）？</li>
+                    <li><strong>資料工程師的角色轉變</strong>：當定義 KPI 不再需要繁重的 DSL 建模，資料工程師（Analytics Engineer）的工作重點是否將轉向「為 Agent 撰寫高質量的 Markdown 欄位描述與知識圖譜」？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "Traditional[傳統語意層架構 (限制型)]"
+                            A1["使用者問題"] --> A2["AI Agent"]
+                            A2 --> A3["產生語意層 DSL (如 LookML)"]
+                            A3 --> A4["語意層編譯器 (限制天花板)"]
+                            A4 --> A5["生成 SQL"]
+                            A5 --> A6["資料庫執行"]
+                        end
+
+                        subgraph "Agentic[講者提倡架構 (逆轉/上下文型)]"
+                            B1["使用者問題 + 豐富上下文 (Markdown/歷史SQL)"] --> B2["AI Agent (自由發揮)"]
+                            B2 --> B3["直接撰寫任意複雜 SQL"]
+                            B3 --> B4["語意解析與審查 (解釋/合規性審計)"]
+                            B4 --> B5["資料庫執行"]
+                            B3 -.->|"反向更新/補充"| B1
+                        end
+                        
+                        style Traditional fill:#f3f4f6,stroke:#d1d5db,stroke-width:2px
+                        style Agentic fill:#eff6ff,stroke:#bfdbfe,stroke-width:2px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture diagram comparing two data analysis workflows for AI agents. On the left, the "Traditional Semantic Layer" shows a restricted linear flow where the agent must write custom DSL, passing through a rigid compiler before producing SQL. On the right, the "Agentic Direct SQL" shows an open, flexible flow where the agent reads rich markdown context, writes complex SQL directly, and uses semantic definitions for auditing and explanation, with a dotted feedback loop updating the context. Modern flat vector style, blue and grey accents, clear text labels.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video argues that for AI agents to be genuinely
+                            useful with data, the "traditional semantic layer" has
+                            actually become the bottleneck — agents should instead
+                            write SQL directly, with semantics and business context
+                            supplied as flexible, text-based "context."
+                        </p>
+                        <p>
+                            Why the traditional semantic layer no longer fits AI
+                            agents
+                        </p>
+                        <p>
+                            The speaker first revisits the consensus from around
+                            2023:<br />
+                            LLMs are great at "understanding human language" but
+                            can't do arithmetic, so the approach was:
+                        </p>
+                        <p>
+                            the LLM handles understanding the question + the
+                            semantic layer (LookML, Business Objects, Cube, the dbt
+                            Semantic Layer, Omni…) guarantees the metrics are
+                            correct.
+                        </p>
+                        <p>
+                            The typical structure of a semantic layer is:<br />
+                            on one side, a "context store" (metric definitions,
+                            table relationships, KPI descriptions, and other
+                            text/config), and on the other, a "SQL compiler" that
+                            assembles these measures / dimensions / filters into a
+                            DSL, compiling them into SQL the target database can
+                            run.
+                        </p>
+                        <p>
+                            This made sense at the time, because older models would
+                            pick the wrong date range, miscalculate net revenue
+                            (forgetting to subtract discounts), or use the wrong
+                            field. This is why everyone came to believe: add more
+                            structure and guardrails — in other words, a heavier
+                            semantic layer.
+                        </p>
+                        <p>
+                            But in practice, the semantic layer has two fatal
+                            problems for AI agents:
+                        </p>
+                        <ol>
+                            <li>Limited coverage</li>
+                        </ol>
+                        <p>
+                            ▫ You can only ask about metrics/fields that were
+                            defined into the semantic layer ahead of time.
+                        </p>
+                        <p>
+                            ▫ Business questions are often exactly the kind "nobody
+                            thought of in advance" — and by definition, those will
+                            never be in the semantic layer.
+                        </p>
+                        <p>
+                            ▫ Even if you let the agent "dynamically add a new
+                            measure / dimension," you still run into:
+                        </p>
+                        <p>
+                            ⁃ LLMs perform extremely well on mainstream languages
+                            (Python, JS, SQL),
+                        </p>
+                        <p>
+                            ⁃ but perform noticeably worse on your own proprietary
+                            DSL (the semantic layer's language).
+                        </p>
+                        <p>
+                            ▫ The result: you still can't ask truly new questions.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Expressiveness (flexibility) is too weak, and it
+                                effectively becomes a ceiling
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Most of the analysis that actually matters to a
+                            business goes beyond a simple "select X group by Y"
+                            query.
+                        </p>
+                        <p>
+                            ▫ Common examples that are hard for a semantic layer to
+                            express:
+                        </p>
+                        <p>
+                            ⁃ Redefining ROAS to use gross profit instead of
+                            revenue: this needs multiple CTEs, then a merge after
+                            the query.
+                        </p>
+                        <p>
+                            ⁃ "The difference in spend on another product, between
+                            customers who bought product X during some period versus
+                            those who didn't":<br />
+                            this requires first building a cohort, then doing two
+                            aggregations, a comparison, case-when logic, and so on.
+                        </p>
+                        <p>
+                            ⁃ "Which product had the biggest revenue jump from a
+                            customer's first order to their second order?":<br />
+                            this needs a window function, separate CTEs to compute
+                            the first and second orders, then a join to compare
+                            them.
+                        </p>
+                        <p>
+                            ▫ These questions feel intuitive to a business user, but
+                            they're often things the semantic layer's query compiler
+                            simply can't do.
+                        </p>
+                        <p>
+                            ▫ So the semantic layer ends up as a framework that can
+                            only answer the existing KPIs already on a dashboard —
+                            and a BI dashboard already answers those faster anyway.
+                        </p>
+                        <p>
+                            So for AI agents, the semantic layer stops being a
+                            safety net and becomes a ceiling:<br />
+                            agents can only operate within whatever space the
+                            semantic layer's schema and compiler can express.
+                        </p>
+                        <p>
+                            What should you keep? Semantics — just not "a semantic
+                            layer"
+                        </p>
+                        <p>
+                            The speaker isn't saying semantics don't matter —
+                            rather, that the traditional semantic layer should be
+                            "taken apart" into several kinds of context an agent can
+                            draw on, rather than a mandatory query compiler that
+                            everything has to pass through.
+                        </p>
+                        <p>He lists several key sources of context:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Query history:<br />
+                                    the SQL queries already sitting in the warehouse
+                                    are themselves a huge set of examples of "how we
+                                    actually use this data" — agents can learn
+                                    patterns from them.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Column values:<br />
+                                    a user will say "canceled orders," while the
+                                    database might actually store
+                                    ‎⁠order_status='CNL'⁠ or some odd
+                                    string;<br />
+                                    the agent needs to see the real column values in
+                                    order to line up human language with the actual
+                                    data.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Explicit instructions (instructions / system
+                                    prompt):<br />
+                                    an organization's conventions and ground rules
+                                    for how to interpret metrics should all be told
+                                    to the agent as plain text.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Memories and skills:<br />
+                                    how to remember answers already worked out for
+                                    complex questions, chart branding guidelines,
+                                    and so on — all of this can serve as reusable
+                                    knowledge snippets.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Context from external data tools:<br />
+                                    data catalogs, lineage, monitoring, and the
+                                    configuration and documentation of other SaaS
+                                    tools all carry context that's useful to an
+                                    agent.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            For the warehouse itself, the "semantic" part of a
+                            semantic layer is still important — things like:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Table descriptions (view-level descriptions)</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Column descriptions (dimension / measure
+                                    definitions)
+                                </p>
+                            </li>
+                            <li>
+                                <p>Join rules and gotchas</p>
+                            </li>
+                            <li>
+                                <p>How KPIs / measures are calculated</p>
+                            </li>
+                        </ul>
+                        <p>
+                            But these should be kept in a text structure that's easy
+                            for an agent to work with — a knowledge graph, an
+                            ontology, or a markdown repo — rather than baked into a
+                            semantic-layer framework that has to compile everything
+                            down to SQL.
+                        </p>
+                        <p>
+                            The key point: the context itself has to be something an
+                            agent can read — and can also modify on its own, under
+                            the user's direction.
+                        </p>
+                        <p>
+                            The right architecture: let the agent write SQL
+                            directly, then use semantics to explain that SQL
+                        </p>
+                        <p>The traditional semantic-layer flow is:</p>
+                        <p>
+                            Semantics (a measures/dimensions DSL) → the semantic
+                            layer's compiler → SQL → the database
+                        </p>
+                        <p>
+                            With that setup, the questions an agent can answer are
+                            constrained to whatever the semantic DSL can express.
+                        </p>
+                        <p>The speaker argues for doing the reverse:</p>
+                        <p>
+                            The agent, based on context and the question → writes
+                            arbitrary SQL directly →<br />
+                            then uses the existing semantic information to
+                            "interpret" the tables, columns, and metrics used in
+                            that SQL.
+                        </p>
+                        <p>Once the flow is reversed:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The agent can draw on its own considerable SQL
+                                    skill to write queries of arbitrary complexity.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Existing semantics (KPI definitions, join rules,
+                                    etc.) become context used to audit, explain, or
+                                    help generate SQL, rather than a rigid
+                                    framework.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    If a question touches on a concept that hasn't
+                                    been defined yet, the agent can still construct
+                                    the SQL first, and update/extend the context
+                                    during or afterward, instead of getting stuck
+                                    for "lacking a measure definition."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Why this makes sense in 2026: models have gotten
+                            "absurdly good"
+                        </p>
+                        <p>
+                            The speaker closes by using the trajectory of LLM
+                            capability to back up this design shift:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    2023: people were still mocking LLMs for getting
+                                    "basic arithmetic" wrong.
+                                </p>
+                            </li>
+                            <li>
+                                <p>2026:</p>
+                            </li>
+                        </ul>
+                        <p>▫ It can write an entire app within seconds.</p>
+                        <p>
+                            ▫ Specialized coding models perform at a level
+                            comparable to top competitive-programming contestants.
+                        </p>
+                        <p>
+                            ▫ Frontier models can find security vulnerabilities in
+                            mainstream software.
+                        </p>
+                        <p>
+                            ▫ Various code / SQL benchmarks have basically been
+                            "crushed" by models — they're no longer hard enough to
+                            measure real ability.
+                        </p>
+                        <p>Given all this:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Designing things so these models "can't write
+                                    SQL directly, and can only produce it indirectly
+                                    through a limited DSL" runs against their
+                                    nature.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The real bottleneck is no longer "can the LLM
+                                    write SQL" — it's "have you given it the right,
+                                    sufficiently complete business and data
+                                    context."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>So the speaker's conclusion is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Stop packaging semantics into a mandatory
+                                    semantic layer plus compiler.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Break semantics apart into text-based context an
+                                    agent can read and write (various descriptions,
+                                    documents, knowledge graphs, markdown…).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Then let the agent write whatever SQL it wants,
+                                    and use semantics to understand and govern those
+                                    queries.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The closing, slogan-style line is:<br />
+                            rather than guard the semantic layer, "let my agents
+                            write code" (Let my agents code) — that's the
+                            architecture that satisfies both business flexibility
+                            and governability at once, and that can stretch to fit
+                            an unbounded space of questions.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/Sm5x2ItO5os?si=FOkqOWOHibj8ERQT" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

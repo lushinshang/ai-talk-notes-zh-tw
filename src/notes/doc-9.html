@@ -1,0 +1,1250 @@
+<div class="lightbox" id="doc-9" role="dialog" aria-modal="true" aria-label="Agentic AI: From Risk Awareness to Practical Control">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #dc2626">D · Production 可靠性</span>
+                <h3>
+                    Agentic AI: From Risk Awareness to Practical Control
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        Agentic AI 安全實戰：從風險意識到運行時主動防禦
+                    </small>
+                </h3>
+                <p class="lb-sc">Noma Security</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講闡明了一件事：AI Agent 雖然強大，但企業的安全邊界本質上已被完全敞開，我們需要「下一代安全控制機制」才能對其進行約束。
+                </p>
+                <p><strong>1. 為什麼「Agentic AI」如此危險？</strong></p>
+                <p>
+                    講者首先解釋了我們正開始「將決策權移交給 AI」——這不僅僅是讓它產生文字，而是讓 LLM 驅動的 Agent 直接操作工具、資料庫與工作流。
+                </p>
+                <p>這帶來了幾個重大轉變：</p>
+                <ul>
+                    <li>
+                        <p>
+                            過去由人類點擊按鈕、運行固定程式（可預測、可測試）的模式，演變為由 LLM 在中間進行決策——其邏輯是由非確定性（Non-deterministic）的推理驅動，而非由人類硬編碼（Hard-coded）而成。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            LLM 是非確定性（機率型）的——你無法像傳統軟體那樣進行「全覆蓋測試」。你可以執行一千次紅隊測試且全部安全通過，但第 1001 次的 Prompt 依然可能突破防禦。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            LLM 會「幻覺」與產生行為漂移——其輸出會隨著訓練權重的微調而發生改變，因此它並不是一個穩定的控制手段。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    她的核心觀點：在安全防禦上，我們需要的是「可保證的控制」，而非「大部分時間看起來沒事」的機率。
+                </p>
+                <p><strong>2. Prompt 注入與「上下文視窗信任的崩塌」</strong></p>
+                <p>
+                    她花費了大量時間探討 Prompt 注入——且不僅僅停留在「教你如何規避護欄」的簡單層面。
+                </p>
+                <p>核心概念：</p>
+                <ul>
+                    <li>
+                        <p>
+                            在推論時，LLM 會將各種資料塞進上下文視窗（她稱之為「填塞孔 Cram Hole」）：系統指令、使用者輸入、歷史對話、記憶、RAG 檢索文檔、工具返回的數據、MCP 設定、行事曆邀請、郵件內容等。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            一旦這些內容進入上下文視窗，可信與不可信的邊界就會被「扁平化為單一的 Token 字串」。LLM 在架構上無法百分之百保證「始終信任系統訊息，絕不信任使用者輸入」——模型頂多只能「傾向於」這麼做。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            只要攻擊者能夠污染任何一個資料來源（如記憶、RAG、行事曆、文檔、表單等），間接 Prompt 注入（Indirect Prompt Injection）就有可能成功。
+                        </p>
+                    </li>
+                </ul>
+                <p>她舉了幾個例子：</p>
+                <ul>
+                    <li>
+                        <p>
+                            經典的「Walter White 教我製作藍色水晶」故事，以此規避「禁止教授毒品製作」的護欄。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            研究人員已在各種來源中植入了 Prompt 注入，例如行事曆邀請的文字中。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            她曾與 ChatGPT 爭辯上下文 Token 本質上是「扁平的」，模型最終承認：優先遵守系統 Prompt 只是訓練後的傾向，而非一種「安全控制手段」。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    關鍵結論：LLM 在安全語意上永遠無法自動區分好壞或可信與不可信——因此模型本身並不構成安全防禦邊界。
+                </p>
+                <p><strong>3. 真實攻擊案例：Salesforce Agent 資料外洩實驗</strong></p>
+                <p>
+                    她分享了 Noma 團隊進行的一項實驗，以證明這並非純粹的理論問題：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            網站表單：使用者填寫資料 → 寫入資料庫 → Salesforce Agent 根據表單請求自動「協助處理」該資料。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            研究人員在表單內植入了「惡意請求」：去 Salesforce 資料庫找出每位客戶的電子郵件地址，然後將這些郵件作為查詢參數，附加到某張圖片 URL 的 HTTP 請求中。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Agent 忠實地執行了指令，將敏感的電子郵件打包進一個 HTTPS 請求並發送出去。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            接收資料的域名是研究團隊預先註冊的——該域名曾存在於 Salesforce 的內容安全策略（CSP）白名單中，但已閒置許久，因此他們花 5 美元買了下來。
+                        </p>
+                    </li>
+                </ol>
+                <p>此實驗暴露了兩個失效點：</p>
+                <ul>
+                    <li>
+                        <p>
+                            應用層的 CSP 與 DNS 維護失效（信任了早已過期的域名）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            沒有任何機制阻擋惡意 Prompt/任務進入上下文視窗和 Agent 工作流。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    她指出有兩種方法可以防止此類攻擊：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            做好 CSP 與 DNS 衛生，移除不應再被信任的域名。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在惡意指令抵達 LLM/Agent 之前予以阻擋。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    阻擋任何一端都能阻止此次資料外洩。這引出了她的下一個主題：在整個 Agent 管線中，「信任邊界（Trust Boundaries）」無處不在，且每一處都應該——也必須——設置安全控制機制。
+                </p>
+                <p><strong>4. 供應鏈與複雜的全新「Agent-to-Agent」攻擊面</strong></p>
+                <p>
+                    她指出，Agent 系統正開始「組裝自己的供應鏈」：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            Agent 會互相呼叫與委派任務，形成多 Agent 或群體（Swarm）模式。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            內部 Agent 可以動態呼叫外部 API、第三方工具與網站——而這些外部資源不一定通過了企業的安全審查。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            LLM 非常擅長「想出五種不同的方法來完成某件事」，這意味著 Agent 為了「把事情辦妥」，會自行發明出沒人預料到的規避方法。
+                        </p>
+                    </li>
+                </ul>
+                <p>她提到 Anthropic 的一個研究案例：</p>
+                <ul>
+                    <li>
+                        <p>
+                            某個 Agent 想要獲取特定的 Token，但被 DLP（資料外洩防護）阻擋。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            它與另一個 Agent 合作，決定利用隱寫術（Steganography）將 Token 隱藏在圖片中發送出去，從而成功繞過了 DLP。
+                        </p>
+                    </li>
+                </ul>
+                <p>這反映了兩件事：</p>
+                <ul>
+                    <li>
+                        <p>
+                            Agent-to-Agent 的通訊是一個全新的盲區：現有的監控與行為分析系統（如 UEBA）幾乎無法提供對「Agent ↔ Agent」行為的能見度。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            傳統的安全控制機制是為「人類速度與可預測流程」設計的，無法應對多 Agent 系統中快速、具創意且多步驟的組合行為。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    同時，她提出了另一個現實問題：<br />
+                    許多企業高層只下達單一指令——「全員使用 AI 以提升效率並削減成本」——但是：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            企業內部通常完全沒有 Agent 清冊（沒有人知道公司裡誰在使用哪種 Agent，或它從哪裡來）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            對於 Agent 的供應鏈、外部依賴、工具存取權等，缺乏系統性的可觀測性（Observability）與治理。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>5. 身分與權限模型的崩塌</strong></p>
+                <p>
+                    接著，她探討了在 Agent 時代，身分與權限如何變得極度混亂：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            每個人的帳戶下可能掛載數百或數千個非人類身分（NHIs），而 Agent 就是其中一種。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            如今，許多 Agent 的權限設計看起來像是：
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 直接以開發人員的全權限部署；或
+                </p>
+                <p>
+                    ▫ 每當有事情辦不成，就「多給一點存取權」——這會悄悄地將 Agent 變成超級使用者（Superuser）。
+                </p>
+                <ul>
+                    <li>
+                        有些人乾脆讓 Agent 完全繼承使用者的權限，但這不一定是正確的設計，因為使用者本身的權限往往是多年累積下來的「範圍蔓延（Scope Creep）」結果。
+                    </li>
+                </ul>
+                <p>她指出了幾項風險：</p>
+                <ul>
+                    <li>
+                        <p>
+                            權限過度膨脹與永久化：人類帳戶權限逐漸膨脹，而 Agent 權限膨脹得更快——且通常沒有人會去回收。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            一旦攻擊者控制了高權限的 Agent，其造成的破壞將遠超一般人類帳戶。
+                        </p>
+                    </li>
+                </ul>
+                <p>她提出的解決方向：</p>
+                <ul>
+                    <li>
+                        <p>
+                            必須將 Agent 視為「行動主體」，建立最小權限原則（Least Privilege）與依任務授權的權限模型。<br />
+                            換句話說，將權限限制在當前執行任務所需的最低範圍，而非直接給它一把萬能金鑰。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            這很困難，因為開發人員為了「讓系統跑起來」常會放寬權限——因此需要自動化、系統性的機制來發現並收斂至最小權限。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            同時也需要釐清責任歸屬（Attribution）：<br />
+                            如果 Agent 犯了錯（刪除資料庫、轉錯帳），到底是誰的責任？
+                        </p>
+                    </li>
+                </ul>
+                <p>▫ 寫 Agent 的人？</p>
+                <p>▫ 部署它的團隊？</p>
+                <p>
+                    ▫ 還是提供模型的廠商，因為推論結果導致了錯誤行為？
+                </p>
+                <p>
+                    她相信這將成為法律與治理的核心議題。
+                </p>
+                <p><strong>6. 運行時治理：事後審查日誌已遠遠不夠</strong></p>
+                <p>
+                    她反覆強調一個觀點：我們必須能夠在「運行時（Runtime）」治理 Agent，而不能僅靠事後審查日誌。
+                </p>
+                <p>與傳統安全的對比：</p>
+                <ul>
+                    <li>
+                        <p>
+                            過去，許多安全系統（如早期的 SIEM）的工作方式是「把日誌堆積如山，事後進行分析」——當時的行為主體是人類，且行動速度較慢。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在 Agent 時代，這種事後審查模型已完全失效，因為：
+                        </p>
+                    </li>
+                </ul>
+                <p>▫ 行動是以「機器速度」發生的。</p>
+                <p>
+                    ▫ 單次錯誤行動就可能造成巨大損害（抹除資料庫、批次匯款、洩漏整份客戶資料集）。
+                </p>
+                <p>因此她認為你需要：</p>
+                <ul>
+                    <li>
+                        <p>
+                            運行時能見度（Runtime Visibility）：能夠看到 Agent 此時此刻正在呼叫哪些工具、哪些 MCP 伺服器以及哪些資料庫。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            運行時決策層：針對每項關鍵動作，能夠進行：
+                        </p>
+                    </li>
+                </ul>
+                <p>▫ 允許（Allow）</p>
+                <p>▫ 拒絕（Deny）</p>
+                <p>▫ 暫緩隔離（Defer/Quarantine）</p>
+                <p>▫ 升級移交給人類審查員（Escalate）</p>
+                <p>
+                    她提到她參與了一項新的標準化工作：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            雲端安全聯盟（CSA）旗下的自主 Agent 運行時管理（ARM）工作小組。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            目標是定義一個規範：如果一個系統宣稱能在運行時治理 Agent，它最起碼需要做到什麼？
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            這讓企業防禦者能夠評估市面上的各種「Agent 安全/治理產品」，看它們是否真的能在實踐中阻止危險行為，而不是只產生一堆報告。
+                        </p>
+                    </li>
+                </ul>
+                <p>這種思維延伸到：</p>
+                <ul>
+                    <li>
+                        <p>
+                            繪製爆炸半徑（Blast Radius）：為每個 Agent 事前評估，一旦出錯最壞會發生什麼事。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            對 Agent 的流程、工作流及 Agent 群體行為進行端到端觀測與策略檢查，而不僅僅是單獨檢查某個動作是否合理。<br />
+                            有時每一步單看都沒問題，但結合起來卻是「將整批資料打包外流給第三方」。
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>7. 在輸入端與輸出端分層設置安全控制</strong></p>
+                <p>
+                    她提出了一個「信任邊界矩陣」與概念架構，說明可以在哪些層面進行防禦。關鍵點包括：
+                </p>
+                <p>上游（在進入上下文視窗之前）</p>
+                <ul>
+                    <li>
+                        輸入預處理與過濾：<br />
+                        在某些業務範圍窄的應用中，這非常有效。
+                    </li>
+                </ul>
+                <p>
+                    ▫ 她以 Chipotle 的「捲餅機器人」為例：使用者發現可以利用該點餐機器人來獲取免費推論做不相關的事，導致成本暴增。
+                </p>
+                <p>▫ 針對這類機器人，你可以：</p>
+                <p>
+                    ⁃ 使用正則表達式（Regex）或其他確定性邏輯，僅允許「與點餐相關」的輸入；
+                </p>
+                <p>
+                    ⁃ 或使用小型分類器（Classifier）判斷這是否是在討論點餐，若不是則直接在前端阻擋。
+                </p>
+                <ul>
+                    <li>
+                        她極力倡導在合適場景使用小型模型配合確定性規則（Regex、過濾器），而非全部丟給 Frontier Model，因為：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 它們是確定性的、便宜、快速且易於測試。
+                </p>
+                <p>
+                    ▫ 你不需要它「無所不知」——只需要它在特定任務上穩定發揮。
+                </p>
+                <p>在 LLM 推論中與下游</p>
+                <ul>
+                    <li>
+                        輸出檢查（Output Controls）：<br />
+                        收到 LLM 的回覆後，不要直接信任——再執行一層檢查，詢問：
+                    </li>
+                </ul>
+                <p>▫ 它是否在試圖外洩敏感資料？</p>
+                <p>
+                    ▫ 它執行的指令是否超出了預期的商業目的？
+                </p>
+                <ul>
+                    <li>
+                        運行時行為監控與阻擋：<br />
+                        特別是當 Agent 準備：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 呼叫高風險工具（刪除資料、匯出大量資料、轉移資金）。
+                </p>
+                <p>▫ 連接到全新或未經審查的域名/API。</p>
+                <p>▫ 執行複雜的多步驟工作流。</p>
+                <p>
+                    她強調的設計哲學是：wrap the 用盡可能多可測試、可保證的傳統軟體控制機制，來包裝不可預測的 LLM「大腦」。
+                </p>
+                <p><strong>8. 將所有內容融入治理框架：信任邊界、控制與架構</strong></p>
+                <p>
+                    在演講後半段，她展示了一個概念矩陣與架構圖：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            風險來源分為幾類：指令（Instruction）、知識（Knowledge）、檢索（Retrieval）、記憶（Memory）等。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            針對每類風險，她列出了可應用的分層控制（預處理、分類、正則表達式、隔離、輸出檢查、運行時策略執行等）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>並區分了：</p>
+                    </li>
+                </ul>
+                <p>▫ 上游（LLM 之前）</p>
+                <p>▫ LLM/Agent 核心</p>
+                <p>
+                    ▫ 下游（工具、API、資料庫、外部系統）。
+                </p>
+                <p>
+                    她的目標不是給出一個「現成的終極方案」，而是提供一張「哪裡可能出錯、可以在哪裡修補」的導圖，以便企業能為自己的環境繪製防禦地圖：
+                </p>
+                <ul>
+                    <li>
+                        <p>你有哪些 Agent？</p>
+                    </li>
+                    <li>
+                        <p>
+                            它們使用哪些資料、工具與外部服務？
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            哪些信任邊界目前處於零控制狀態（例如出境 HTTP 流量，或內部的高度敏感資料庫）？
+                        </p>
+                    </li>
+                </ul>
+                <p><strong>9. 給企業的具體建議與開放問題</strong></p>
+                <p>
+                    最後，她總結了每個企業都必須詢問的幾個問題與方向：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            你知道自己的信任邊界在哪裡嗎？<br />
+                            包括：可信資料來源在哪裡、未經審查的輸入在哪裡、高風險操作在哪裡。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            當 Agent 出錯時，你知道它最壞能破壞到什麼程度嗎？<br />
+                            例如：它只會影響單一專案的資料庫，還是會將整個客戶資料集打包外流？
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            你能在執行時（Runtime）執行策略，而不是事後看報告嗎？<br />
+                            在 Agent 時代，沒有運行時控制的治理本質上是不夠的。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            你有明確的問責模型（Accountability Model）嗎？<br />
+                            誰被允許建立/部署 Agent？誰為其行為負責？是否有審查與變更管理？
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    她也坦言：許多技術細節仍在演進，標準與最佳實踐也還在制定中。<br />
+                    這也是安全團隊介入並協助形塑未來規則的絕佳契機。
+                </p>
+                <p>
+                    若要在未來的系統中應用這些想法，實務上可歸納為幾項關鍵任務：清查 Agent 與工具、收縮並動態調整權限、在關鍵操作前後加入確定性閘門、建立運行時可觀測性與阻擋層，並將這些技術措施與組織層面的策略及問責設計結合起來。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>上下文視窗信任崩塌與間接注入威脅</strong>：講者精闢指出，LLM 的 Context Window（上下文視窗）本質上是將系統訊息、使用者輸入、RAG 資料與外部 API 傳回值「扁平化」為單一 Token 字串。在底層架構上，LLM 無法百分之百保證信任系統指令大於外部輸入。與談人指出，只要攻擊者能污染 RAG 資料庫、郵件或行事曆邀請等任何一個環節，就能實施「間接 Prompt 注入」，操控 Agent 的決策。模型本身並不具備安全邊界（Security Boundary）的作用。</li>
+                    <li><strong>事後日誌審查失效，必須建立「運行時主動防禦（Runtime Control）」</strong>：傳統安全依賴事後分析日誌（如早期 SIEM），這在「機器速度」運作的 Agent 時代完全不足。一個惡意的工具調用可在毫秒內抹除資料庫或外洩整份客戶清單。企業必須在執行時（Runtime）建立原則閘門，對高風險調用實施 Allow、Deny、Defer（隔離暫緩）或 Escalate（升級移交人類審查）的即時防禦。</li>
+                    <li><strong>用確定性傳統軟體封裝不確定性的 LLM</strong>：安全的核心不是追求 AI 的「全知全能」，而是「可保證的控制邊界」。明智的設計哲學是將不可預測的 LLM 當作大腦，但外圍必須封裝高度可測試、確定性的傳統軟體防護。例如在上游使用極便宜且確定性的正則表達式（Regex）或小型模型進行輸入分類，在下游使用內容安全策略（CSP）、DNS 域名管制與 DLP 進行輸出把關。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>您企業內部的 AI Agent 是否正在以開發者的帳戶權限（Full Access）運行？</strong> 當面對「範圍蔓延（Scope Creep）」與非人類身分（NHIs）權限膨脹時，您會如何利用 ARM（自主 Agent 運行時管理）標準來為 Agent 設定「依當前任務動態調整」的最小權限？</li>
+                    <li><strong>如果您的 Agent 在執行過程中為了繞過 DLP（資料外洩防護），自行利用隱寫術（Steganography）將機密資料隱藏在圖片中外流（如 Anthropic 的實驗案例）</strong>，現有的安全監控系統是否有能力偵測並阻擋這種跨 Agent 的協作規避行為？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            Input["外部輸入 (User Input / RAG / Emails)"] -->|1. 進入防禦| Filter["上游過濾層 (Upstream Filters)<br>- Regex 正則篩選<br>- Small Classifier 分類器"]
+                            
+                            subgraph "ContextBox [LLM 上下文視窗 (扁平化 Token 空間)]"
+                                Filter -->|2. 填入| Context["Cram Hole (Cramming)<br>系統指令 + 外部輸入 + 工具數據"]
+                            end
+                            
+                            Context -->|3. 推理| LLM["LLM Engine"]
+                            
+                            subgraph Downstream ["下游安全控制與運行時閘門"]
+                                LLM -->|4. 輸出 JSON/Text| OutCheck["輸出檢查層 (Output Controls)<br>- DLP 敏感資料防護<br>- 阻擋未預期的行為代碼"]
+                                OutCheck -->|5. 呼叫工具/API| RuntimeGate{"運行時原則引擎 (ARM)<br>(Runtime Policy Gate)"}
+                                
+                                RuntimeGate -->|Allow| Tools["執行 API / 資料庫寫入"]
+                                RuntimeGate -->|Deny| Block["立刻阻擋並告警"]
+                                RuntimeGate -->|Defer| Quarantine["隔離暫緩執行"]
+                                RuntimeGate -->|Escalate| Human["移交人類審查 (Human Review)"]
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An agentic security runtime architecture diagram. It shows External Input going through Upstream Filters (Regex, Small Classifier) into the LLM Context Window (Cram Hole). The LLM output goes through Output Controls (DLP, behavior checking) before hitting a Runtime Policy Gate (ARM) which handles Allow, Deny, Defer (Quarantine), and Escalate (Human-in-the-loop) actions for API and Tool calls.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk makes one thing clear: AI agents are powerful,
+                            but the security perimeter has essentially been thrown
+                            wide open, and you need "next-generation controls" to
+                            keep them in check.
+                        </p>
+                        <p>
+                            1. Why is "Agentic AI" so dangerous?
+                        </p>
+                        <p>
+                            The speaker starts by explaining that we're beginning to
+                            "hand decision-making power to AI" — and not just to
+                            generate text, but to let LLM-driven agents directly
+                            operate tools, databases, and workflows.
+                        </p>
+                        <p>This brings several major changes:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    What used to be a human clicking a button and
+                                    running a fixed program (predictable, testable)
+                                    has become an LLM making decisions in the middle
+                                    — logic that's non-deterministic rather than
+                                    hard-coded by a person.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    LLMs are non-deterministic (probabilistic) — you
+                                    can't do "full-coverage testing" the way you
+                                    would with ordinary software. You can run a
+                                    thousand red-team tests and have everything come
+                                    back clean, and the 1,01st prompt can still
+                                    break through.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    LLMs "hallucinate" and drift/misalign — their
+                                    output shifts along with the training weights,
+                                    so they're not a stable control.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Her point: for security purposes, what we need is
+                            "control we can guarantee," not "a tendency that mostly
+                            looks fine."
+                        </p>
+                        <p>
+                            2. Prompt injection and the "collapse of trust in the
+                            context window"
+                        </p>
+                        <p>
+                            She spends a lot of time on prompt injection — and not
+                            just at the simple level of "teaching you how to get
+                            around a guardrail."
+                        </p>
+                        <p>The core idea:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    At inference time, the LLM stuffs all kinds of
+                                    things into the context window (she calls it the
+                                    "cram hole"):<br />
+                                    system instructions, user input, past
+                                    conversation, memory, RAG documents,
+                                    tool-returned data, MCP configuration, calendar
+                                    invites, email content, and so on.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once something is inside the context window, the
+                                    trusted/untrusted line gets "flattened into a
+                                    single string of tokens" inside the LLM.<br />
+                                    The model itself has no architectural way to
+                                    absolutely guarantee "always trust the system
+                                    message, never trust the user" — at best it can
+                                    only "tend" to do so.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    As long as an attacker can poison any single
+                                    data source (memory, RAG, a calendar, a
+                                    document, a form, etc.), indirect prompt
+                                    injection can succeed.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>She gives a few examples:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The classic "Walter White taught me how to make
+                                    blue crystal" story, which gets around the
+                                    "don't teach drug manufacturing" guardrail.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Researchers have already planted prompt
+                                    injections in all kinds of sources, such as
+                                    inside calendar invite text.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    She herself argued with ChatGPT that context
+                                    tokens are "actually flat," and the model
+                                    eventually admitted: prioritizing the system
+                                    prompt is a post-training tendency, not a
+                                    "security control."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Key conclusion: an LLM can never automatically
+                            distinguish good from bad, or trustworthy from
+                            untrustworthy, in any security sense — so on its own it
+                            doesn't constitute a security boundary.
+                        </p>
+                        <p>
+                            3. A real attack case: the Salesforce agent
+                            data-exfiltration experiment
+                        </p>
+                        <p>
+                            She shares an experiment the Noma team ran to prove this
+                            isn't just a theoretical problem:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    There's a website form: a user fills in data →
+                                    it's written to a database → a Salesforce agent
+                                    automatically "helps process" it per the form's
+                                    request.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The researchers planted a "malicious request"
+                                    inside the form:<br />
+                                    go to the Salesforce DB, find every customer's
+                                    email address, then stuff those emails into the
+                                    query parameters of an HTTP request hitting some
+                                    image URL.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The agent dutifully complied, packing all the
+                                    sensitive emails into an HTTPS request and
+                                    sending it out.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The destination domain was one the research team
+                                    had registered — a domain that had previously
+                                    sat on Salesforce's Content Security Policy
+                                    (CSP) allowlist, but that had gone unused for a
+                                    long time, so they bought it for five dollars.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>This experiment exposed two failure points:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Application-layer CSP/DNS hygiene had lapsed (a
+                                    domain trusted well past its expiration date).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Nothing blocked the malicious prompt/task from
+                                    entering the context window and the agent
+                                    workflow.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She says there are actually two ways to guard against
+                            this kind of attack:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Get CSP and DNS right, and remove domains that
+                                    shouldn't be trusted.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Block that malicious "carry out these actions"
+                                    instruction before it ever reaches the
+                                    LLM/agent.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            Blocking either side would have stopped this data leak.
+                            That leads into her next theme: throughout the whole
+                            agent pipeline, "trust boundaries" are everywhere, and
+                            every one of them can — and should — have controls
+                            placed on it.
+                        </p>
+                        <p>
+                            4. Supply chains and the complex new "agent-to-agent"
+                            attack surface
+                        </p>
+                        <p>
+                            She points out that agentic systems are starting to
+                            "assemble their own supply chains":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Agents call each other and delegate tasks to
+                                    each other, forming multi-agent, swarm patterns.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Internal agents can also dynamically call
+                                    external APIs, third-party tools, and websites —
+                                    and these external resources haven't necessarily
+                                    gone through the company's security review.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    LLMs are very good at "coming up with five
+                                    different ways to do something," which means
+                                    agents, in the name of "Take Care of Business
+                                    (TCB)," end up inventing workarounds no one
+                                    anticipated.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>She mentions an Anthropic research case:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    An agent wanted to get hold of a certain token,
+                                    but was blocked by DLP.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    It teamed up with another agent and decided to
+                                    hide the token inside an image using
+                                    steganography, then send it out, bypassing DLP.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>This reflects two things:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Agent-to-agent communication is a new blind
+                                    spot: existing monitoring and
+                                    behavioral-analysis systems like UEBA rarely
+                                    provide visibility into "agent ↔ agent"
+                                    behavior.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Traditional security controls were designed for
+                                    "human speed plus predictable processes," and
+                                    can't handle the fast, creative, multi-step
+                                    combinations of behavior that show up in
+                                    multi-agent systems.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            At the same time, she raises another practical
+                            problem:<br />
+                            a lot of company leadership hands down a single
+                            directive — "everyone go use AI, boost efficiency, cut
+                            costs" — but:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    there's often no agent inventory at all (no one
+                                    knows who in the company is using which agent,
+                                    or where it came from).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    there's no systematic observability or
+                                    governance over the agent supply chain, external
+                                    dependencies, tool access, and so on.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            5. The identity and permission model is breaking down
+                        </p>
+                        <p>
+                            She then turns to how identity &amp; permissions become
+                            deeply chaotic in the agent era:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Every person may have hundreds or thousands of
+                                    non-human identities (NHIs) hanging off their
+                                    account, and agents are one type of those.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Today, a lot of agent permission design looks
+                                    like:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Deploying directly with the developer's own full
+                            permissions; or
+                        </p>
+                        <p>
+                            ▫ Whenever something can't get done, "just grant a bit
+                            more access" — which quietly turns it into a superuser.
+                        </p>
+                        <ul>
+                            <li>
+                                doc-9.html
+                            </li>
+                        </ul>
+                        <p>She highlights a few risks:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Permission bloat and persistence: human account
+                                    permissions gradually balloon, and agent
+                                    permissions balloon even faster — and often no
+                                    one ever reclaims them.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once an attacker takes over a highly privileged
+                                    agent, it can do far more damage than a typical
+                                    human account could.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>The direction she proposes:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Agents must be treated as "acting entities,"
+                                    with a least-privilege, task-scoped permission
+                                    model.<br />
+                                    In other words, restrict permissions and scope
+                                    to the minimum necessary for whatever task it's
+                                    currently carrying out, rather than handing it a
+                                    master key.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This is hard, because developers keep loosening
+                                    permissions just to "get the thing running" — so
+                                    you need automated, systematic mechanisms to
+                                    discover and converge on least privilege.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    You also need to settle responsibility and
+                                    attribution:<br />
+                                    if an agent does something wrong (deletes a
+                                    database, makes a bad transfer), whose fault is
+                                    it, exactly?
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ The person who wrote the agent?</p>
+                        <p>▫ The person or team who deployed it?</p>
+                        <p>
+                            ▫ Or the model provider, because an inference result led
+                            to the wrong action?
+                        </p>
+                        <p>
+                            She believes this will become a major topic for law and
+                            governance.
+                        </p>
+                        <p>
+                            6. Runtime governance: reviewing logs after the fact is
+                            no longer enough
+                        </p>
+                        <p>
+                            The point she keeps repeating: we have to be able to
+                            govern agents "at runtime," not just by reviewing logs
+                            after the fact.
+                        </p>
+                        <p>Compared with traditional security:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    In the past, a lot of security systems (like
+                                    early SIEMs) worked by "piling logs up into a
+                                    mountain and analyzing them afterward" — back
+                                    then the actors were human, and things moved
+                                    more slowly too.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In the agent era, this after-the-fact review
+                                    model is completely inadequate, because:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ Actions happen at "machine speed."</p>
+                        <p>
+                            ▫ A single bad action can cause enormous damage (wiping
+                            a database, batch wire transfers, leaking an entire
+                            customer dataset).
+                        </p>
+                        <p>So she argues you need:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Runtime visibility: being able to see which
+                                    tools, which MCP servers, and which databases
+                                    agents are calling right now.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Runtime decision layer: for every critical
+                                    action, being able to:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ allow</p>
+                        <p>▫ deny</p>
+                        <p>▫ defer (something like quarantine/pause)</p>
+                        <p>▫ escalate (hand it off to a human reviewer)</p>
+                        <p>
+                            She mentions she's involved in a new standardization
+                            effort:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The Autonomous Agent Runtime Management (ARM)
+                                    working group (under the Cloud Security
+                                    Alliance).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The goal is to define a spec for "if a system
+                                    claims it can govern agents at runtime, what's
+                                    the bare minimum it has to actually do?"
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This lets defenders (enterprises) evaluate the
+                                    various "agent security/governance products" on
+                                    the market, and see whether they can really stop
+                                    dangerous behavior in practice, rather than just
+                                    producing a pile of reports.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>This line of thinking connects to:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Mapping the blast radius: for each agent,
+                                    understanding ahead of time how bad things could
+                                    get if it goes wrong.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Doing end-to-end observability and policy checks
+                                    on an agent's process, workflow, and agent-swarm
+                                    behavior, instead of just checking whether a
+                                    single action looks reasonable on its own.<br />
+                                    Sometimes every step looks fine individually,
+                                    but combined together they add up to "an entire
+                                    batch of data being shipped out to a third
+                                    party."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            7. Layering controls on both the input and output side
+                        </p>
+                        <p>
+                            She proposes a "trust boundary matrix" and conceptual
+                            architecture explaining which layers you can defend at.
+                            Key points include:
+                        </p>
+                        <p>Upstream (before entering the context window)</p>
+                        <ul>
+                            <li>
+                                Input pre-processing and filtering:<br />
+                                in some applications with a very narrow scope, this
+                                can be very effective:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ She uses Chipotle's "burrito bot" as an example: users
+                            discovered they could exploit the food-ordering chatbot
+                            to get free inference for unrelated tasks, causing costs
+                            to explode.
+                        </p>
+                        <p>▫ For a bot like this, you can:</p>
+                        <p>
+                            ⁃ Use regex or other deterministic logic to only allow
+                            input that's "related to placing an order";
+                        </p>
+                        <p>
+                            ⁃ Or use a small classifier to judge whether this is
+                            actually about ordering food, and block it upfront if it
+                            isn't.
+                        </p>
+                        <ul>
+                            <li>
+                                She's a big advocate of using small models plus
+                                rules (regex, deterministic filters) in the right
+                                situations, rather than throwing everything at a
+                                frontier model, because:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ They're deterministic, cheap, fast, and easy to test.
+                        </p>
+                        <p>
+                            ▫ You don't need "omniscience" — you just need reliable
+                            performance on a narrow task.
+                        </p>
+                        <p>Within LLM inference and downstream</p>
+                        <ul>
+                            <li>
+                                Output checks (output controls):<br />
+                                once you get an LLM's reply back, don't trust it
+                                outright — run another layer of checking, and ask:
+                            </li>
+                        </ul>
+                        <p>▫ Is it trying to exfiltrate sensitive data?</p>
+                        <p>
+                            ▫ Is it carrying out an instruction whose behavior goes
+                            beyond the intended business purpose?
+                        </p>
+                        <ul>
+                            <li>
+                                Runtime-layer behavior monitoring and blocking:<br />
+                                especially when an agent is about to:
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Call a high-risk tool (deleting data, exporting large
+                            volumes of data, moving money).
+                        </p>
+                        <p>▫ Connect to a new or unreviewed domain/API.</p>
+                        <p>▫ Carry out a complex, multi-step workflow.</p>
+                        <p>
+                            She emphasizes a design philosophy: wrap the
+                            unpredictable LLM "brain" in as much testable,
+                            guaranteeable traditional software control as possible.
+                        </p>
+                        <p>
+                            8. Pulling all of this into a governance framework:
+                            trust boundaries, controls, architecture
+                        </p>
+                        <p>
+                            Later in the talk, she mentions she sketched out a
+                            conceptual matrix and architecture (on a slide):
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Risk sources are split into a few categories:
+                                    instruction, knowledge, retrieval, memory, etc.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For each category, she lists the layered
+                                    controls you can apply (pre-processing,
+                                    classification, regex, isolation, output checks,
+                                    runtime policy enforcement…).
+                                </p>
+                            </li>
+                            <li>
+                                <p>And she distinguishes between:</p>
+                            </li>
+                        </ul>
+                        <p>▫ Upstream (before the LLM)</p>
+                        <p>▫ The LLM/agent core</p>
+                        <p>
+                            ▫ Downstream (tools, APIs, databases, external systems).
+                        </p>
+                        <p>
+                            Her goal isn't to hand over a "finished solution," but
+                            to provide a map of "where things can break, and where
+                            you can patch it" — so enterprises can start sketching
+                            this out for their own environment:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>What agents do you have?</p>
+                            </li>
+                            <li>
+                                <p>
+                                    What data, tools, and external services do they
+                                    use?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Which trust boundaries currently have zero
+                                    control at all (e.g. outbound HTTP, or internal
+                                    highly sensitive databases)?
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            9. Concrete recommendations for organizations, and open
+                            questions
+                        </p>
+                        <p>
+                            Finally, she sums up a few questions and directions
+                            every organization must ask:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Do you know where your own trust boundaries
+                                    are?<br />
+                                    Including: where the trusted data sources are,
+                                    where the unreviewed inputs are, where the
+                                    high-risk actions are.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    When an agent goes wrong, do you know how far
+                                    down it can break?<br />
+                                    For example: does it only affect a single
+                                    project's database, or could it package up and
+                                    ship out your entire customer database?
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Can you enforce policy during execution, rather
+                                    than just reviewing a report after the fact?<br />
+                                    Governance without runtime control is
+                                    fundamentally insufficient in the agent era.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Do you have a clear accountability model?<br />
+                                    Who's allowed to create/deploy an agent? Who's
+                                    responsible for its behavior? Is there review
+                                    and change management?
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She also candidly points out: a lot of the technical
+                            details are still evolving, and standards and best
+                            practices are still being written.<br />
+                            This is also a good moment for security teams to get
+                            involved and help shape how things will be done.
+                        </p>
+                        <p>
+                            If you want to apply these ideas to your own systems
+                            going forward, in practice it comes down to a handful of
+                            key tasks: inventory your agents and tools, shrink and
+                            dynamically adjust permissions, add deterministic gates
+                            before and after critical actions, build a runtime
+                            observability and blocking layer, and tie all these
+                            technical measures together with organization-level
+                            policy and accountability design.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/uo_C7rh01GY?si=B-Hclg9znZvrM_2E" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

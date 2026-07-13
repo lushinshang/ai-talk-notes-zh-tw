@@ -1,0 +1,27 @@
+{
+  "name": "ai-talk-notes-zh-tw",
+  "version": "0.1.0",
+  "description": "cyyeh/ai-talk-notes 繁體中文深度導讀版（台灣 AI/IT 社群）",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "validate": "node validate.mjs",
+    "dev": "node build.mjs && open index.html"
+  },
+  "keywords": [
+    "ai",
+    "machine-learning",
+    "notes",
+    "chinese",
+    "taiwan",
+    "zh-tw"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.0",
+    "mermaid": "^11.0.0"
+  }
+}

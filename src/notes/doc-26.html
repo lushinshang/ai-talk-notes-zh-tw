@@ -1,0 +1,1107 @@
+<div class="lightbox" id="doc-26" role="dialog" aria-modal="true" aria-label="Bypassing the Multimodal Tax: Hybrid RAG, SQL RRF &amp; UI Telemetry">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #059669">E · Context Engineering & Memory</span>
+                <h3>
+                    Bypassing the Multimodal Tax: Hybrid RAG, SQL RRF &amp; UI Telemetry
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        繞過多模態稅：混合 RAG、SQL RRF 與 UI 遙測
+                    </small>
+                </h3>
+                <p class="lb-sc">Abed Matini, Ogilvy</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片主要展示如何使用「在地端優先（Local-first）、輕量框架（Framework-light）、重度依賴 SQL（SQL-heavy）」的方法，構建一個生產就緒且企業級的 RAG FAQ 聊天機器人，同時將成本、可觀測性與安全性控制在手中。
+                </p>
+                <p><strong>1. 問題場景：為什麼「直接把文件丟進雲端聊天機器人」不夠好？</strong></p>
+                <p>講者首先指出兩個常見的痛點：</p>
+                <ol>
+                    <li>
+                        <p>
+                            當使用者直接將 PDF / Word 檔案 / 圖片拖入雲端聊天機器人時，內容首先會被模型「閱讀與解析」，在使用者提問之前就燃燒了大量的多模態 Token 成本——而且你無法看到它是如何被 Chunking（分塊）或讀取的（這被稱為「多模態稅 (Multimodal Tax)」）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在生產環境中，人們通常會堆疊大量工具（向量資料庫、關鍵字搜尋、各種框架和 Agent），導致系統變得複雜、難以管理且難以除錯。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    他想解決的是：如何構建一個 FAQ / 內部手冊風格的聊天機器人，使其運行在本地端或小型伺服器上，擁有最少的依賴，同時具備可控的成本與行為。
+                </p>
+                <p><strong>2. 整體架構：Docling → Markdown → Postgres + pgvector → 混合檢索 → 小模型回答</strong></p>
+                <p>完整的 Pipeline（流水線）大致如下：</p>
+                <ol>
+                    <li>
+                        <p>
+                            HR 或管理員上傳各種文件（PDF, PPT, Word, 螢幕截圖）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Python 後端使用 Docling 將原始文件轉換為儲存在地端的「結構化 Markdown」。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            接著對 Markdown 進行「策略性分塊（Strategic Chunking）」，並將文本與 Vector Embeddings（向量嵌入）寫入 PostgreSQL (pgvector)。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            當使用者在前端（React 對話 UI）提問時：
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    ▫ 同時執行混合檢索（Hybrid Retrieval）：向量相似度（語意）搜尋加上 BM25 關鍵字搜尋。
+                </p>
+                <p>
+                    ▫ 使用 SQL（包含 RRF 排序）從單一資料庫中拉出前幾個最相關的分塊。
+                </p>
+                <p>
+                    ▫ 將少量乾淨、標註來源的分塊交給一個非常小的本地 LLM（Qwen 2.5 0.5B）來生成答案。
+                </p>
+                <ol start="5">
+                    <li>
+                        <p>
+                            全程使用 Langfuse 追蹤遙測數據，如 Session（會話）、Latency（延遲）、使用的模型和檢索到的分塊，前端並額外提供一個懸浮 Widget 讓用戶查看基礎統計數據與 Token/ROI 資訊。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            基於安全與合規考量（如醫療問題、Prompt Injection 提示詞注入），在程式碼層級攔截惡意輸入或不應回答的內容，避免其觸及 LLM。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    整套系統可以在 GitHub Codespaces 或一般的 CPU 伺服器上運行，不需要 GPU，也不依賴大型雲端 LLM。
+                </p>
+                <p><strong>3. 文件處理與分塊策略：為什麼「先清理再分塊」比直接丟進去好？</strong></p>
+                <p>
+                    講者花了大量時間解釋「數據預處理與分塊（Preprocessing & Chunking）」的重要性，因為這幾乎完全決定了 RAG 的品質。
+                </p>
+                <p><u>3.1 為什麼不直接丟進一個 28 頁的 PDF？</u></p>
+                <p>
+                    如果直接將整本 HR 手冊丟進系統並進行粗暴分塊，最終會產生大量：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            無意義的碎片（例如只有「簽名/日期」的頁尾）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            不完整的段落、中途被截斷的標題。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            難以追溯的來源（無法得知該分塊對應到哪條政策）。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    這會使回答變得模糊，增加幻覺（Hallucination），並讓除錯變得幾乎不可能。
+                </p>
+                <p><u>3.2 幾種分塊策略及其適用場景</u></p>
+                <p>
+                    他在後台管理面板中展示了幾種可切換的分塊策略：
+                </p>
+                <ol>
+                    <li><strong>基於標題的分塊（Heading-based chunking）</strong></li>
+                </ol>
+                <p>
+                    ▫ 利用 Docling 解析 Markdown 的標題結構（如 FAQ 的問題標題與其回答內容）。
+                </p>
+                <p>▫ 每個標題及其內容成為一個分塊。</p>
+                <p>▫ 好處：</p>
+                <p>
+                    ⁃ 每個分塊自然對應一個問題或主題，語意非常清晰；
+                </p>
+                <p>
+                    ⁃ 追溯與除錯極為直觀（可以立刻得知是哪個 HR 政策章節）。
+                </p>
+                <p>
+                    ▫ 適用於高度結構化的文件（如 FAQ、員工手冊）。
+                </p>
+                <ol start="2">
+                    <li><strong>段落分塊（Paragraph chunking）</strong></li>
+                </ol>
+                <p>
+                    ▫ 每個段落成為一個分塊，不論是否有標題。
+                </p>
+                <p>
+                    ▫ 比原始 PDF 更乾淨，適用於格式基本規範但標題不可靠的文件。
+                </p>
+                <ol start="3">
+                    <li>
+                        <strong>固定長度分塊（如 512 字元 + 64% 重疊）</strong>
+                    </li>
+                </ol>
+                <p>
+                    ▫ 常見的「最佳實踐」：固定長度加上 Overlap（重疊），以確保重要資訊不會在邊界被切斷。
+                </p>
+                <p>
+                    ▫ 適用於數據雜亂且難以清理的場景，但會引入語意不完整、段落被生硬截斷的問題。
+                </p>
+                <ol start="4">
+                    <li><strong>基於句子的分塊（Sentence-based chunking）</strong></li>
+                </ol>
+                <p>
+                    ▫ 按句子數量進行分塊。適用於郵件、公告等短篇內容，特別是從螢幕截圖中 OCR 出來的文本。
+                </p>
+                <ol start="5">
+                    <li><strong>螢幕截圖 → 文本 → Markdown</strong></li>
+                </ol>
+                <p>
+                    ▫ 針對臨時公告（如關於「本週末維護窗口」的郵件螢幕截圖），本地 OCR/句子模型會將圖片轉為文本，再轉為 Markdown，快速加入知識庫。
+                </p>
+                <p>▫ 好處：</p>
+                <p>
+                    ⁃ 無需手動清理時效性短的資訊；
+                </p>
+                <p>
+                    ⁃ 一旦匯入，用戶詢問「本週末有維護嗎？」就能精確檢索出該截圖內容。
+                </p>
+                <p>
+                    結論是：先在地端將文件轉換為乾淨、結構化的 Markdown，再根據內容類型選擇合適的分塊策略，比一開始就交給雲端 LLM 便宜且可靠得多。
+                </p>
+                <p><strong>4. 檢索層：Postgres + pgvector + BM25 + RRF 混合 RAG</strong></p>
+                <p>
+                    現在焦點轉向：「不需要 RAG 框架——直接在資料庫和 SQL 中完成高質量的檢索。」
+                </p>
+                <p><u>4.1 單一資料庫中的向量與關鍵字索引</u></p>
+                <p>設計大致如下：</p>
+                <ul>
+                    <li>
+                        <p>
+                            PostgreSQL + pgvector 儲存 Embedding 向量並執行語意最近鄰搜尋（餘弦距離）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            同時在文本資料行（Column）上建立 BM25 / 全文檢索索引，用於精確的關鍵字比對（產品 SKU、藥品名稱、金額等）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>單一 SQL 查詢即可同時拉出：</p>
+                    </li>
+                </ul>
+                <p>▫ N 個語意上最接近的記錄</p>
+                <p>
+                    ▫ 以及 M 個精確關鍵字比對的記錄，<br />
+                    接著用 Reciprocal Rank Fusion (RRF) 合併，得到最終的 Top-K 候選分塊。
+                </p>
+                <p>這允許根據業務場景進行調整：</p>
+                <ul>
+                    <li>
+                        <p>
+                            FAQ 或 HR 政策：K 可以設得較小，以追求精確、易於解釋的答案。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            電商產品檢索：K 可以設得較大，以免只顯示少數產品而導致其他相似產品被邊緣化。
+                        </p>
+                    </li>
+                </ul>
+                <p><u>4.2 為什麼要採用混合檢索？</u></p>
+                <p>他提到了幾種典型場景：</p>
+                <ul>
+                    <li>
+                        <p>
+                            醫療或合規：你需要的是精確的條款或藥名，而不是僅僅「語意相似」的內容。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            產品聊天機器人：SKU 和 brand 名稱必須精確匹配，否則推薦錯誤產品會帶來實質風險。
+                        </p>
+                    </li>
+                </ul>
+                <p>所以系統同時使用兩者：</p>
+                <ul>
+                    <li>
+                        <p>
+                            向量：拉入語意相似的候選段落。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            關鍵字：過濾並排序出真正精確匹配的少數內容。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    結合可調的 Top-K 策略與 RRF 排序，可實現穩定且可預測的檢索質量。
+                </p>
+                <p><strong>5. 模型選擇：小型模型 + 嚴格預處理在安全與實用性上擊敗大型模型</strong></p>
+                <p>
+                    他特別強調：如果預處理和檢索做得好，小模型就足夠了。
+                </p>
+                <p>在實作中：</p>
+                <ul>
+                    <li>
+                        <p>
+                            他透過 Ollama 啟動了一個地端的 Qwen 2.5 0.5B instruct 模型，大小約 400MB。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            他也嘗試過 7B 模型，但速度太慢，且回答過於冗長，體驗反而變差。
+                        </p>
+                    </li>
+                    <li>
+                        <p>觀察結論：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 配合乾淨的分塊與混合檢索，0.5B 模型的回答質量已經非常適合 FAQ 類型的應用。
+                </p>
+                <p>
+                    ▫ 小模型更「誠實」——當缺乏資訊時，它會直接說不知道，這反而降低了幻覺風險。
+                </p>
+                <ul>
+                    <li>
+                        對於 Embedding，他使用輕量級的嵌入模型（如 BGE 等），同樣在地端運行。
+                    </li>
+                </ul>
+                <p>
+                    總共只需要兩個模型（一個用於聊天，一個用於嵌入），全部可在 CPU 上運行。
+                </p>
+                <p><strong>6. Agents vs. 直接 RAG：少用 Agent，多用純程式碼函數</strong></p>
+                <p>
+                    他刻意避免使用基於 LLM 的 Agent 來串聯流程，原因如下：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            每次額外的 Agent 調用都意味著多一輪 LLM 來回，延遲會暴增至 20-30 秒，用戶體驗極差。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            許多任務（獲取當前日期、計算金額、查詢簡單數據）實際上可以用純 Python 函數處理，沒必要要求模型扮演 Agent 來幫你調用。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            純程式碼函數是可測試、可預測的，且不會產生幻覺。
+                        </p>
+                    </li>
+                </ul>
+                <p>因此，在架構上：</p>
+                <ul>
+                    <li>
+                        The base pipeline is a "fixed, direct RAG pipeline":
+                        基礎 Pipeline 是「固定的直接 RAG Pipeline」：
+                    </li>
+                </ul>
+                <p>
+                    ▫ 嵌入查詢 → 混合檢索 → 排序 → 交給 LLM。
+                </p>
+                <ul>
+                    <li>
+                        如果必須擴充功能（如產品比較、進階過濾），優先將其寫為 Python 函數工具，由後端邏輯決定是否調用，而非讓 LLM 自行編排。
+                    </li>
+                </ul>
+                <p>
+                    這更符合合規與風險控制需求，也能防止 Agent 在流程中產生不可預測的跳躍。
+                </p>
+                <p><strong>7. 遙測與 UI Widget：將系統可觀測性帶到前端</strong></p>
+                <p>在可觀測性方面，主要構建了兩個層次：</p>
+                <ol>
+                    <li><strong>後端：Langfuse 整合</strong></li>
+                </ol>
+                <p>▫ 每個會話/對話都有一個 ID。</p>
+                <p>▫ 可以查看：</p>
+                <p>⁃ 問題與回答內容</p>
+                <p>
+                    ⁃ 使用的模型、返回的分塊數量
+                </p>
+                <p>
+                    ⁃ 延遲、錯誤，甚至估算的外部 LLM 成本
+                </p>
+                <p>
+                    ▫ 便於後續分析與優化慢查詢與糟糕回答。
+                </p>
+                <ol start="2">
+                    <li><strong>前端：懸浮 React Widget</strong></li>
+                </ol>
+                <p>
+                    ▫ 匿名顯示當前 Session 的基礎統計數據。
+                </p>
+                <p>▫ 配合用戶同意流程：</p>
+                <p>
+                    ⁃ 若用戶不接受條款，則不啟用 Widget，對話也不會開始。
+                </p>
+                <p>
+                    ⁃ 同意記錄可從 UI 重設，便於 Demo 或測試。
+                </p>
+                <p>
+                    這些設計是為了滿足企業在觀測性、隱私與 ROI 追蹤方面的需求，同時保持實作的簡潔。
+                </p>
+                <p><strong>8. 護欄與 Prompt-Injection 防護：在「抵達 LLM 之前」攔截</strong></p>
+                <p>在安全性方面，他的立場是：</p>
+                <p>
+                    不要依賴 LLM 自行「遵守系統提示詞」——敏感內容與 Prompt Injection 必須先在後端程式碼層級進行攔截。
+                </p>
+                <p>具體而言：</p>
+                <ul>
+                    <li>針對「醫療諮詢」等高風險主題：</li>
+                </ul>
+                <p>
+                    ▫ 程式碼有專門的檢查邏輯（如關鍵字、正規表示式、分類器）。
+                </p>
+                <p>
+                    ▫ 一旦檢測到醫療相關內容，直接返回固定的安全訊息，而不將問題傳遞給 LLM。
+                </p>
+                <ul>
+                    <li>Prompt-injection 防護：</li>
+                </ul>
+                <p>
+                    ▫ 結合使用關鍵字字典、正規表示式與 LLM 分類器，在文本進入資料庫或發送給模型之前進行掃描。
+                </p>
+                <p>
+                    ▫ 如果觸發規則，則直接封鎖或以安全訊息回覆。
+                </p>
+                <ul>
+                    <li>
+                        所有這些檢查都用 Python 實作，因此可以編寫測試來驗證「哪些應該被封鎖，哪些不應該」——這遠比「寫一個龐大的系統提示詞並期望模型乖乖聽話」穩定得多。
+                    </li>
+                </ul>
+                <p><strong>9. 技術棧與部署可行性</strong></p>
+                <p>
+                    整個專案刻意選擇了接近「最小可行性」的技術棧：
+                </p>
+                <ul>
+                    <li>
+                        <p>後端：Python + FastAPI</p>
+                    </li>
+                    <li>
+                        <p>前端：React</p>
+                    </li>
+                    <li>
+                        <p>資料庫：PostgreSQL + pgvector</p>
+                    </li>
+                    <li>
+                        <p>
+                            模型與執行：Ollama（地端 LLM + 嵌入模型）
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            容器化：Docker（便於在 GitHub Codespaces 或任何伺服器上部署）
+                        </p>
+                    </li>
+                    <li>
+                        <p>可觀測性：Langfuse (自託管)</p>
+                    </li>
+                </ul>
+                <p>
+                    沒有使用 LangChain 等龐大框架；RAG Pipeline 基本上完全由 SQL 和 Python 手寫，旨在保持行為的透明性與可除錯性，同時仍能對接到企業環境（如 Azure Database for PostgreSQL）。
+                </p>
+                <p><strong>核心要點</strong></p>
+                <p>
+                    影片最後，講者將核心訊息歸納為幾點：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            先在地端將文件轉換為「乾淨、結構化的 Markdown」，再進行合理分塊，是控制成本與品質的關鍵。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            將 RAG 的檢索與排序邏輯放在資料庫與 SQL 中，使用混合搜尋加 RRF，可在不依賴重型框架的情況下獲得穩定、可解釋的結果。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            小模型（地端 LLM + Embeddings）配合乾淨的數據，足以應對大多數 FAQ / 內部知識庫場景，且更安全、不易胡說八道。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            護欄、Prompt-Injection 防護與遙測等工程能力需要在程式碼層級（在 LLM 之前）實現，而不能只寫在 Prompt 裡。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    總體而言，這是一個非常偏向工程落實的演講，主題是：如何使用「地端優先 + 資料庫優先 + 輕量框架」的方法，繞過昂貴且不可控的多模態雲端 Pipeline，構建一個能真正運行在企業中、可維護除錯且成本可控的 RAG FAQ 系統。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「多模態稅（Multimodal Tax）」與地端預處理的經濟學</strong>：企業在處理複雜文件（包含表格、圖表、截圖）時，若直接使用雲端多模態模型（如 GPT-4o、Claude 3.5 Sonnet），其 Token 成本極為高昂，且解析邏輯不透明。講者倡導以 Python (Docling) 在地端先行轉譯為結構化 Markdown 再分塊，能大幅節省 Token，是實現 RAG 經濟效益的必備工程路徑。</li>
+                    <li><strong>無框架（Framework-less）的 SQL-heavy 檢索設計</strong>：避開 LangChain 或 LlamaIndex 等複雜封裝，直接在 PostgreSQL 中利用 SQL 執行 pgvector 餘弦相似度與 BM25 全文檢索，並以 SQL 實作 Reciprocal Rank Fusion (RRF)。這種「資料庫優先」的架構，使檢索邏輯透明、易於除錯，且極易與企業既有的 relational DB（如 Azure PG）整合。</li>
+                    <li><strong>小模型（SLM）在特定域 FAQ 中的卓越表現</strong>：使用僅 400MB 的 Qwen 2.5 0.5B 模型，在乾淨分塊與精準檢索的輔助下，能提供不亞於大模型的回答品質，且在「不知道就說不知道」的 honest 性上表現更好。這對台灣預算有限或有極嚴格地端部署需求（如醫療隱私、機密製程 SOP）的企業，提供了一條高可行性的輕量化路徑。</li>
+                    <li><strong>主動式防護（Active Guardrails）優於 System Prompt</strong>：將 Prompt Injection 與醫療諮詢等敏感主題的防護，從「寫在 System Prompt 中期盼 LLM 遵守」提升為「在 API Gateway 與後端 Python 程式碼層級以規則與分類器直接截斷」。這種 deterministic（確定性）的防禦機制，才是金融與醫療等高度合規產業能接受的安全設計。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>地端 OCR 與繁體中文 Docling 解析的在地化挑戰</strong>：Docling 在處理英文與結構化表格時表現優異，但面對台灣企業常見的繁體中文 PDF（可能夾雜特殊造字、直排文字或老舊掃描檔）時，地端開源 OCR（如 Tesseract、EasyOCR）的辨識率與表格還原度是否足夠？是否需要額外引入地端中文化 VLM（如 Qwen2-VL）進行視覺解析，其帶來的硬體成本與「多模態稅」相比是否仍具優勢？</li>
+                    <li><strong>SQL RRF 在大規模資料庫中的效能瓶頸</strong>：在 Postgres 中使用單一 SQL 進行 pgvector 與 TSVECTOR (BM25) 的混合查詢並執行 RRF 計算，當知識庫數據量增長到數百萬筆時，對 CPU 與資料庫記憶體會造成極大的壓力。在台灣企業規模擴展時，應如何設計 Read Replicas（唯讀副本）或適時將檢索邏輯遷移至專用的檢索服務，而又不失去 Framework-less 的簡潔性？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph "Ingestion[資料攝取 (地端/Python)]"
+                                RawDocs["原始文件 (PDF, PPT, Screenshots)"] -->|Docling / OCR| Markdown["結構化 Markdown"]
+                                Markdown -->|策略性分塊| StrategicChunking["Heading / Paragraph Chunking"]
+                                StrategicChunking -->|BGE Embeddings| Embeddings["向量嵌入 (Local)"]
+                            end
+                            
+                            subgraph "Database[Postgres 資料庫 (SQL-Heavy)]"
+                                Embeddings -->|寫入| VectorTable["Postgres + pgvector (向量索引)"]
+                                StrategicChunking -->|寫入| TextTable["TSVECTOR (全文檢索索引)"]
+                            end
+                            
+                            User["使用者React UI"] -->|提問| Gateway{"Python API (FastAPI)"}
+                            
+                            subgraph "SecurityGate[安全與合規防禦線 (Python)]"
+                                Gateway -->|注入 & 敏感字檢測| CodeRules{"規則/分類器攔截?"}
+                                CodeRules -->|Yes| FastResponse["直接返回固定安全警示"]
+                                CodeRules -->|No| RAGPipeline["進入檢索管道"]
+                            end
+                            
+                            subgraph Retrieval["RAG 檢索與生成"]
+                                RAGPipeline -->|SQL 混合查詢| HybridQuery["Vector Sim (pgvector) + Keyword (BM25)"]
+                                HybridQuery -->|SQL RRF| RRF["Reciprocal Rank Fusion"]
+                                RRF -->|Top-K 乾淨分塊| LLMPrompt["組合 Prompt"]
+                                LLMPrompt -->|交給| SLM["Qwen 2.5 0.5B (Ollama Local)"]
+                                SLM -->|流式回答| Gateway
+                            end
+                            
+                            subgraph Observability["遙測與觀測"]
+                                Gateway -->|對話/時延/成本| Langfuse["Langfuse Telemetry (Local)"]
+                                Langfuse -->|統計回傳| ReactWidget["前端懸浮 Widget"]
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An architectural diagram representing a framework-light, SQL-heavy local RAG FAQ chatbot system. It illustrates the pipeline from document ingestion using Docling, PostgreSQL database with pgvector and BM25 indexes, code-level Python security guardrails, SQL RRF hybrid query, local SLM execution via Ollama, and telemetry integration with Langfuse showing on a React UI widget. Clean engineering layout, blue and dark green tech theme.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video mainly demonstrates how to build a
+                            production-ready, enterprise-grade RAG FAQ chatbot using
+                            a local-first, framework-light, SQL-heavy approach,
+                            while keeping cost, observability, and security under
+                            control.
+                        </p>
+                        <ol>
+                            <li>
+                                Problem scenario: why isn't "just dropping documents
+                                into a cloud chatbot" good enough?
+                            </li>
+                        </ol>
+                        <p>
+                            The speaker starts by identifying two common pain
+                            points:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    When a user drags a PDF / Word file / image
+                                    straight into a cloud chatbot,<br />
+                                    the content first gets "read and parsed" by the
+                                    model, burning through a pile of multimodal
+                                    token cost before you've even asked a real
+                                    question — and on top of that, you can't see how
+                                    it's actually being chunked or read.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In production, people typically stack up a lot
+                                    of tools — vector databases, keyword search,
+                                    various frameworks and agents — leaving the
+                                    system complex, hard to manage, and hard to
+                                    debug.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            What he wants to solve is: how do you build an FAQ /
+                            internal-handbook-style chatbot,<br />
+                            running locally or on a small server, with minimal
+                            dependencies, yet with controllable cost and behavior.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Overall architecture: Docling → Markdown → Postgres
+                                + pgvector → hybrid retrieval → small-model answer
+                            </li>
+                        </ol>
+                        <p>The full pipeline roughly goes:</p>
+                        <ol>
+                            <li>
+                                <p>
+                                    HR or an administrator uploads various documents
+                                    (PDF, PPT, Word, screenshots).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The Python backend uses Docling to convert the
+                                    raw documents into "structured Markdown" stored
+                                    locally.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    It then applies "strategic chunking" to the
+                                    Markdown, and writes the text plus vector
+                                    embeddings into PostgreSQL (pgvector).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    When a user asks a question in the frontend (a
+                                    React chat UI):
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Hybrid retrieval runs first: vector similarity
+                            (semantic) plus BM25 keyword search, simultaneously.
+                        </p>
+                        <p>
+                            ▫ SQL (including RRF ranking) is used to pull the top
+                            few most relevant chunks from a single database.
+                        </p>
+                        <p>
+                            ▫ A small number of clean, source-attributed chunks are
+                            then handed to a very small local LLM (Qwen 2.5 0.5B) to
+                            generate the answer.
+                        </p>
+                        <ol start="5">
+                            <li>
+                                <p>
+                                    Langfuse is used throughout to track telemetry
+                                    such as session, latency, model used, and chunks
+                                    retrieved, with an extra floating widget on the
+                                    frontend letting users see basic statistics and
+                                    token/ROI-type information.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For safety and compliance (things like medical
+                                    questions, prompt injection), code-level checks
+                                    intercept anything that shouldn't be answered or
+                                    is malicious input before it ever reaches the
+                                    LLM.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            The whole system can run on GitHub Codespaces or an
+                            ordinary CPU server,<br />
+                            with no GPU required and no dependency on a large cloud
+                            LLM.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Document processing and chunking strategy: why is
+                                "clean first, then chunk" better than just dumping
+                                it in?
+                            </li>
+                        </ol>
+                        <p>
+                            The speaker spends a lot of time explaining the
+                            importance of "data preprocessing and chunking," because
+                            this is almost entirely what determines RAG quality.
+                        </p>
+                        <p>3.1 Why not just dump in a 28-page PDF?</p>
+                        <p>
+                            If you feed an entire HR handbook straight into the
+                            system and chunk it crudely, you'll end up with a lot
+                            of:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    meaningless fragments (like a footer that's
+                                    nothing but "signature / date")
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    incomplete paragraphs, headings cut off mid-way
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    hard-to-trace sources (no way to know which
+                                    chunk actually corresponds to which policy)
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This makes answers vague, increases hallucination, and
+                            makes debugging nearly impossible.
+                        </p>
+                        <p>3.2 A few chunking strategies and when to use them</p>
+                        <p>
+                            He demonstrates several switchable chunking strategies
+                            in the admin dashboard:
+                        </p>
+                        <ol>
+                            <li>Heading-based chunking</li>
+                        </ol>
+                        <p>
+                            ▫ Defer loading lazy-loads tool descriptions, avoiding
+                            stuffing every tool spec into the system prompt at once.
+                            Uses Docling to parse the Markdown's heading structure
+                            (like an FAQ question heading plus its answer content).
+                        </p>
+                        <p>▫ Each heading plus its content becomes one chunk.</p>
+                        <p>▫ The benefits:</p>
+                        <p>
+                            ⁃ each chunk naturally maps to one question or topic, so
+                            the semantics are very clear;
+                        </p>
+                        <p>
+                            ⁃ tracing and debugging are extremely intuitive (you can
+                            immediately tell which HR policy section it is).
+                        </p>
+                        <p>
+                            ▫ Well suited to highly structured documents like FAQs /
+                            employee handbooks.
+                        </p>
+                        <ol start="2">
+                            <li>Paragraph chunking</li>
+                        </ol>
+                        <p>
+                            ▫ Each paragraph becomes one chunk, regardless of
+                            whether it has a heading.
+                        </p>
+                        <p>
+                            ▫ Cleaner than the raw PDF, suited to documents with
+                            basic formatting but unreliable headings.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Fixed-length chunking (e.g. 512 characters + 64%
+                                overlap)
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ A common "best practice": fixed length plus overlap,
+                            to make sure important information isn't cut off at a
+                            boundary.
+                        </p>
+                        <p>
+                            ▫ Suited to cases where the data is messy and hard to
+                            clean up well, though it introduces problems like
+                            incomplete semantics and paragraphs being hard-cut
+                            across chunk boundaries.
+                        </p>
+                        <ol start="4">
+                            <li>Sentence-based chunking</li>
+                        </ol>
+                        <p>
+                            ▫ Chunks by sentence count. Suited to short-form content
+                            like emails and announcements, especially text OCR'd out
+                            of screenshots.
+                        </p>
+                        <ol start="5">
+                            <li>Screenshot → text → Markdown</li>
+                        </ol>
+                        <p>
+                            ▫ For ad hoc announcements (like a screenshot of an
+                            email about "this weekend's maintenance window"),<br />
+                            a local OCR / sentence model converts the image to text
+                            and then to Markdown, quickly adding it to the knowledge
+                            base.
+                        </p>
+                        <p>▫ The benefits:</p>
+                        <p>
+                            ⁃ no need to manually clean up short-lived information;
+                        </p>
+                        <p>
+                            ⁃ once it's in the system, a user asking "is there
+                            maintenance this weekend?" can accurately retrieve that
+                            screenshot's content.
+                        </p>
+                        <p>
+                            The conclusion: converting documents into clean,
+                            structured Markdown locally first, then picking a
+                            chunking strategy suited to the content type, is far
+                            cheaper and more reliable than handing everything to a
+                            cloud LLM from the start.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                Retrieval layer: hybrid RAG with Postgres + pgvector
+                                + BM25 + RRF
+                            </li>
+                        </ol>
+                        <p>
+                            The focus now shifts to: "no RAG framework needed — do
+                            high-quality retrieval directly in the database."
+                        </p>
+                        <p>4.1 Vector and keyword indexes in a single database</p>
+                        <p>The design roughly works like this:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    PostgreSQL + pgvector stores the embedding
+                                    vectors and performs semantic nearest-neighbor
+                                    search (cosine distance).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A BM25 / full-text search index is also built on
+                                    the text column, used for precise keyword
+                                    matching (product SKUs, drug names, monetary
+                                    amounts, and so on).
+                                </p>
+                            </li>
+                            <li>
+                                <p>A single SQL query can pull together:</p>
+                            </li>
+                        </ul>
+                        <p>▫ the N semantically nearest records</p>
+                        <p>
+                            ▫ and the M most precisely keyword-matched records,<br />
+                            then blend them with Reciprocal Rank Fusion (RRF) to get
+                            the final top-K candidate chunks.
+                        </p>
+                        <p>This lets you tune things by business scenario:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    FAQs or HR policy: K can be smaller, aiming for
+                                    precise, easily explainable answers.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    E-commerce product retrieval: K can be larger,
+                                    so you don't just surface two products while
+                                    other similar products get "starved" out over
+                                    time.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>4.2 Why go hybrid?</p>
+                        <p>He mentions a few typical scenarios:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Medical or regulatory: what you want is the
+                                    exact clause or drug name, not something merely
+                                    "semantically similar."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Product-focused chatbots: SKUs and brand names
+                                    must match exactly, or recommending the wrong
+                                    product becomes a real risk.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>So the system uses both at once:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Vectors: to pull in semantically similar
+                                    candidate passages.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Keywords: to filter and rank out the handful
+                                    that are genuinely precise matches.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Combined with a tunable top-K strategy and RRF ranking,
+                            this achieves stable, predictable retrieval quality.
+                        </p>
+                        <ol start="5">
+                            <li>
+                                Model choice: a small model plus strict
+                                preprocessing beats a large model on safety and
+                                usability
+                            </li>
+                        </ol>
+                        <p>
+                            He particularly stresses: if preprocessing and retrieval
+                            are done well, a small model is enough.
+                        </p>
+                        <p>In implementation:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    He spins up a local Qwen 2.5 0.5B instruct model
+                                    via Ollama, about 400MB in size.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    He also tried a 7B model, but it was too slow,
+                                    with verbose responses that made for a worse
+                                    experience.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Observed conclusion:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ With clean chunking plus hybrid retrieval, the 0.5B
+                            model's answer quality is already well suited to
+                            FAQ-type applications.
+                        </p>
+                        <p>
+                            ▫ A small model is more "honest" — when it lacks the
+                            information, it simply says it doesn't know, which
+                            actually lowers the risk of hallucination.
+                        </p>
+                        <ul>
+                            <li>
+                                For embeddings, he uses a lightweight embedding
+                                model (BGE, etc.), also run locally.
+                            </li>
+                        </ul>
+                        <p>
+                            In total, only two models are needed: one for chat, one
+                            for embedding — everything can run on CPU.
+                        </p>
+                        <ol start="6">
+                            <li>
+                                Agents vs. direct RAG: use fewer agents, more plain
+                                code functions
+                            </li>
+                        </ol>
+                        <p>
+                            He deliberately avoids chaining things together with
+                            LLM-based agents, for these reasons:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Every extra agent call means one more LLM
+                                    round-trip, and latency balloons to 20-30
+                                    seconds — a poor user experience.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Many tasks (getting the current date, computing
+                                    an amount, looking up simple data) can actually
+                                    be handled with a plain Python function,<br />
+                                    with no need to ask the model to act as an
+                                    "agent" and call it for you.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Plain code functions are testable, predictable,
+                                    and won't hallucinate.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>So, architecturally:</p>
+                        <ul>
+                            <li>
+                                The base pipeline is a "fixed, direct RAG pipeline":
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ embed the query → hybrid retrieval → ranking → hand
+                            off to the LLM.
+                        </p>
+                        <ul>
+                            <li>
+                                If functionality absolutely must be extended (e.g.
+                                product comparison, advanced filtering),<br />
+                                the preference is to write it as a Python function
+                                tool, with backend logic deciding whether to call
+                                it, rather than letting the LLM orchestrate that on
+                                its own.
+                            </li>
+                        </ul>
+                        <p>
+                            This fits compliance/risk-control needs better, and also
+                            keeps the agent from jumping around the flow
+                            unpredictably.
+                        </p>
+                        <ol start="7">
+                            <li>
+                                Telemetry and the UI widget: bringing system
+                                observability to the frontend
+                            </li>
+                        </ol>
+                        <p>On observability, two layers were mainly built:</p>
+                        <ol>
+                            <li>Backend: Langfuse integration</li>
+                        </ol>
+                        <p>▫ Every session/conversation has an ID.</p>
+                        <p>▫ You can see:</p>
+                        <p>⁃ the question and answer content</p>
+                        <p>
+                            ⁃ which models were used, how many chunks were returned
+                        </p>
+                        <p>
+                            ⁃ latency, errors, even an estimate of external LLM cost
+                        </p>
+                        <p>
+                            ▫ making it easy to later analyze and optimize slow
+                            queries and bad answers.
+                        </p>
+                        <ol start="2">
+                            <li>Frontend: a floating React widget</li>
+                        </ol>
+                        <p>
+                            ▫ Anonymously displays basic statistics for the current
+                            session.
+                        </p>
+                        <p>▫ Paired with a user-consent flow:</p>
+                        <p>
+                            ⁃ if the user doesn't accept the terms, the widget isn't
+                            enabled and the conversation doesn't start.
+                        </p>
+                        <p>
+                            ⁃ consent records can be reset from the UI, which is
+                            handy for demos or testing.
+                        </p>
+                        <p>
+                            These design choices exist to satisfy enterprise needs
+                            around observability, privacy, and ROI tracking, while
+                            keeping the implementation simple (Langfuse running
+                            locally, a React widget embedded in the frontend).
+                        </p>
+                        <ol start="8">
+                            <li>
+                                Guardrails and prompt-injection protection: blocking
+                                things "before they ever reach the LLM"
+                            </li>
+                        </ol>
+                        <p>On the security side, his position is:</p>
+                        <p>
+                            Don't rely on the LLM to "follow the system prompt" on
+                            its own —<br />
+                            sensitive content and prompt injection need to be
+                            intercepted first, at the backend code level.
+                        </p>
+                        <p>Specifically:</p>
+                        <ul>
+                            <li>For high-risk topics like "medical advice":</li>
+                        </ul>
+                        <p>
+                            ▫ The code has dedicated checking logic (e.g. keywords,
+                            regex, a classifier).
+                        </p>
+                        <p>
+                            ▫ Once anything medical-related is detected, it returns
+                            a fixed safe message directly, instead of passing the
+                            question on to the LLM.
+                        </p>
+                        <ul>
+                            <li>Prompt-injection protection:</li>
+                        </ul>
+                        <p>
+                            ▫ Uses a combination of a keyword dictionary, regular
+                            expressions, and an LLM classifier,<br />
+                            scanning the text before it enters the database or is
+                            sent to the model.
+                        </p>
+                        <p>
+                            ▫ If a rule is triggered, it's blocked outright, or
+                            answered with a safe message.
+                        </p>
+                        <ul>
+                            <li>
+                                All these checks are implemented in Python, so tests
+                                can be written to verify "what should be blocked and
+                                what shouldn't" —<br />
+                                far more stable than "writing a giant system prompt
+                                and hoping the model behaves."
+                            </li>
+                        </ul>
+                        <p>Key takeaways from the video</p>
+                        <p>The whole video's key message is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Converting documents into "clean, structured
+                                    Markdown" locally first, then chunking them
+                                    sensibly, is the key to controlling both cost
+                                    and quality.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Putting RAG's retrieval and ranking logic in the
+                                    database and in SQL, using hybrid search plus
+                                    RRF, gets you stable, explainable results
+                                    without relying on a heavyweight framework.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A small model (local LLM plus embeddings) paired
+                                    with clean data can actually handle most FAQ /
+                                    internal-knowledge-base scenarios, and it's even
+                                    safer and less prone to making things up.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Engineering capabilities like guardrails,
+                                    prompt-injection protection, and telemetry need
+                                    to be implemented at the code level, before the
+                                    LLM — not just written into the prompt.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://www.youtube.com/watch?v=Akm1sqvWG4A" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

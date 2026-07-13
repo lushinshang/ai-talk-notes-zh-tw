@@ -1,0 +1,486 @@
+<div class="lightbox" id="doc-33" role="dialog" aria-modal="true" aria-label="Designing Memory Systems for AI Agents">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #059669">E · Context Engineering & Memory</span>
+                <h3>
+                    Designing Memory Systems for AI Agents
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        為 AI Agent 設計記憶系統：以 MongoDB 打造持久化與進化的記憶架構
+                    </small>
+                </h3>
+                <p class="lb-sc">MongoDB</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這部影片探討了如何為 AI Agent（代理）設計實用的「記憶系統」（Memory System），並使用 MongoDB 進行完整的實作示範。
+                </p>
+                <p>
+                    影片開頭解釋了為什麼 Agent 需要記憶：大型語言模型（LLM）的上下文窗口（Context Window）有限。當對話變長、工具呼叫（Tool Calls）堆疊、推理軌跡延伸時，上下文會迅速被填滿。一旦超出限制或 Session（工作階段）關閉，下一次與 Agent 的互動就像是「啟動一個全新的 Agent」——過去的所有互動紀錄都會消失。因此，需要一個外部記憶系統來協助 Agent 持久化保存重要資訊，並在需要時按需檢索。
+                </p>
+                <p>講者定義了本次實作將構建的幾種記憶類型：</p>
+                <p>
+                    <strong>短期記憶（Short-term / Session Memory）</strong>：即當前的對話歷史，包括使用者訊息、Agent 的回應、工具呼叫與執行結果。這些資料儲存在 MongoDB 的 <code>chats</code> 集合中。此資料僅與當前 Session 相關，使用 <code>session_id</code> 作為鍵（Key）進行查詢，並設定 TTL 索引（Time-To-Live Index），以便在一段時間後自動刪除，避免數據無限制地累積。
+                </p>
+                <p><strong>長期記憶（Long-term Memory）</strong>進一步細分為以下兩類：</p>
+                <ol>
+                    <li>
+                        <strong>語意記憶（Semantic Memory）</strong>：類似於人類「對世界或他人的理解」。在程式碼 Agent 的範例中，這指的是「關於使用者本身的事實」：偏好的程式語言、框架偏好、工具使用習慣等。講者將這些視為個別的「使用者事實與偏好」（User Facts & Preferences），儲存在以 <code>user_id</code> 建立索引的 <code>semantic</code> 集合中，同樣可透過 TTL 或排程進行修剪與更新。
+                    </li>
+                    <li>
+                        <strong>程序記憶（Procedural Memory）</strong>：關於「如何做事」的知識，類似於人類「知道如何騎腳踏車或游泳」。對於程式碼 Agent 而言，這指的是它如何逐步實作某些複雜專案：設計決策、工具選擇、遇到的坑與解決方案。這些會作為個別的「步驟指南」儲存在 <code>procedural</code> 集合中，並搭配向量嵌入（Vector Embeddings）以進行向量搜尋（Vector Search）。當 Agent 未來執行類似任務時，便能檢索出「以前是怎麼做這件事的」。
+                    </li>
+                </ol>
+                <p>
+                    影片使用 Voyage AI 的嵌入模型（Voyage v4 系列）來產生向量，將程序記憶轉換為嵌入向量儲存在 MongoDB 中，接著使用 MongoDB 的向量搜尋索引建立索引。在查詢時，其流程為：
+                </p>
+                <ol>
+                    <li>首先將當前任務描述進行向量化（Embedding）。</li>
+                    <li>在 <code>procedural</code> 集合上執行聚合管道（Aggregation Pipeline）：第一階段為向量搜尋（Nearest Neighbor，最近鄰搜尋），接著進行投影（Projection）等後處理。</li>
+                    <li>檢索出相關度最高的前幾筆程序記憶，提供給 LLM 作為參考。</li>
+                </ol>
+                <p>講者也展示了索引的設計：</p>
+                <ul>
+                    <li><code>chats</code> 集合在 <code>session_id</code> 上建立單一欄位索引，並加上 TTL 索引（例如 1 年後自動刪除），以避免過期對話長期累積。</li>
+                    <li><code>semantic</code> 集合同樣建立以 <code>user_id</code> 查詢的索引，加上 TTL 或條件刪除，因為「人的偏好會改變，舊的記憶不應永遠保留」。</li>
+                    <li><code>procedural</code> 集合則需要向量搜尋索引，這必須指定嵌入欄位的路徑、維度（Dimensions）與相似度度量指標（Similarity Metric）。</li>
+                </ul>
+                <p>
+                    講者花了相當多的時間討論<strong>「記憶生命週期（Memory Lifecycle）」</strong>的設計：不只是「儲存」和「檢索」，還包括「存什麼、何時存、何時刪除」：
+                </p>
+                <ul>
+                    <li>並非所有對話細節都會塞進長期記憶；相反地，LLM 應從多次對話中「提取出具代表性的事實或步驟」後再進行儲存。</li>
+                    <li>她強調記憶需要被修剪與整合，原因包括：偏好會改變、舊資訊可能與新需求衝突，以及成本考量（儲存與查詢開銷）。她堅定地站在「修剪/剪枝（Pruning）」而非「永不刪除」這一側。</li>
+                </ul>
+                <p>在實作層面，工作流程大致如下：</p>
+                <ol>
+                    <li>在提供的沙盒環境中啟動環境（Jupyter Notebook + 本地 MongoDB），選擇正確的 Python 版本。</li>
+                    <li>使用 MongoDB 的 Python 驅動程式（<code>pymongo</code>）連接到已設定好的本地集群。</li>
+                    <li>設定透過代理存取的 LLM 與 Voyage 嵌入 API（金鑰有效期為 3 天）。</li>
+                    <li>建立 MongoDB 資料庫與三個集合：<code>chats</code>（短期）、<code>semantic</code>（長期語意）與 <code>procedural</code>（長期程序），並預先載入幾筆範例程序記憶，讓大家能直接測試向量搜尋。</li>
+                    <li>編寫短期記憶函式：
+                        <ul>
+                            <li><code>store_chat_message(session_id, role, content)</code>：寫入含有時間戳記的 JSON 文件。</li>
+                            <li><code>get_chat_history(session_id)</code>：使用 <code>find</code> 查詢，按時間戳記排序，並投影出 role 與 content。</li>
+                        </ul>
+                    </li>
+                    <li>編寫長期記憶的工具函式：
+                        <ul>
+                            <li>語意記憶：<code>save_user_memories(user_id, memories)</code> 使用 <code>insert_many</code> 儲存多個文件；<code>get_user_memories(user_id)</code> 使用 <code>find</code> 獲取該使用者的所有記憶，保留內容與時間戳記，格式化為字串。</li>
+                            <li>程序記憶：首先提供一個「暫存區工具（Scratchpad Tool）」，讓 Agent 可以將臨時筆記寫入本地檔案。接著是 <code>generate_procedural_memory()</code>：(A) 讀取暫存筆記；(B) 使用 LLM 和 Prompt 將粗糙的筆記轉換為結構化的步驟指南；(C) 將該描述向量化，連同標題、描述、時間戳記及向量值存入 <code>procedural</code> 集合；(D) 清除暫存區，為下一項任務做準備。</li>
+                            <li><code>get_procedural_memories(query)</code>：(A) 將查詢向量化；(B) 在 MongoDB 聚合中使用 <code>$vectorSearch</code> 階段拉出前 K 個最相似的程序記憶，投影並保留標題與描述。</li>
+                        </ul>
+                    </li>
+                </ol>
+                <p>
+                    她也解釋了「工具使用（Tool Use）」與「程式碼協調器（Code Orchestrator）」之間的關係：LLM 本身只會輸出「使用哪個工具」以及「工具參數」——它不會實際「執行工具」。實際呼叫工具（例如查詢資料庫、寫入檔案）必須在你的 Agent 框架或你自己的程式碼中發生。因此，他們額外撰寫了 <code>execute_tool(tool_name, args, session)</code> 函式，以捕捉 LLM 的工具呼叫指令，並在程式碼中執行實際操作。
+                </p>
+                <p>最後一部分是 Agent 協調的總結（因時間限制而快速帶過）：</p>
+                <ul>
+                    <li>使用 Session 物件來追蹤 <code>session_id</code>、<code>user_id</code> 以及 Token 使用量。</li>
+                    <li>編寫輔助函式來計算上下文窗口的使用率。在「記憶協定」（Memory Protocol）中告訴 LLM：如果使用率超過特定閾值（例如 70%），它應考慮觸發記憶建立或整合，否則當上下文被截斷時，資訊將會遺失。</li>
+                    <li>在系統提示詞（或記憶協定）中明確指定：
+                        <ul>
+                            <li>對話開始時應呼叫哪個工具（例如先呼叫 <code>get_user_facts_and_preferences</code>）；</li>
+                            <li>遇到技術或程式問題時，如何優先檢查 <code>procedural</code> 程序記憶；</li>
+                            <li>在對話過程中，何時該寫入暫存區，何時該將暫存區轉換為正式的程序記憶。</li>
+                        </ul>
+                    </li>
+                    <li>Agent 迴圈的骨架為：
+                        (A) 組合系統提示詞 + Session 歷史紀錄 +（若需要）長期記憶；
+                        (B) 呼叫 LLM；
+                        (C) 若 LLM 直接給出最終答案，則結束本輪；
+                        (D) 若輸出要求呼叫工具，則解析出工具名稱與參數，交給程式碼中的 <code>execute_tool</code> 執行；
+                        (E) 將工具執行結果餵回給 LLM 並持續迭代。
+                    </li>
+                </ul>
+                <p>
+                    總體而言，這部影片提供了一個非常具體的框架：使用 MongoDB 來管理 Agent 的短期對話歷史與長期語意/程序記憶，並利用索引、TTL、向量搜尋以及基於工具的記憶 API，來實作一個能在 Session 之間學習且不會失去控制的記憶系統。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>AI Agent 記憶體系的三維模型</strong>：本設計清晰區分了短期記憶（當前 Session 對話）、語意長期記憶（使用者特徵與偏好，如 Preferred Language）與程序長期記憶（How-to 指南，如特殊 bug 的解法）。這種分層設計不僅降低了單次查詢的 Token 成本，也精準地將結構化查詢與向量查詢分離。</li>
+                    <li><strong>程序記憶（Procedural Memory）是 Agent 自我演進的關鍵</strong>：相較於一般的語意檢索，程序記憶儲存的是「如何解決特定問題的經驗」。透過 Scratchpad 暫存粗糙筆記，並在任務完成後由 LLM 重整為結構化 SOP 後向量化存入，讓 Agent 在往後遇到類似程式碼環境時，能夠重現先前的最佳實踐，達成自我演進。</li>
+                    <li><strong>記憶生命週期的「主動剪枝（Pruning）」哲學</strong>：講者強烈主張「修剪/剪枝（Pruning）」記憶而非永不刪除。透過 TTL 設置過期時間、以及上下文窗口（Context Window）使用率達 70% 時主動觸發「記憶彙整協定（Memory Protocol）」，是避免 Context 爆量與雜訊干擾的優秀生產實踐。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>語意記憶的衝突與更新機制</strong>：當使用者的行為偏好發生轉變（例如：舊專案使用 JavaScript，新專案改用 Python），Agent 的長期語意記憶應如何偵測此一「衝突」並進行平滑更新，以避免多種衝突偏好同時存在於 Prompt 中干擾 LLM 的推理？</li>
+                    <li><strong>程序記憶在大型專案中的 Chunking 策略</strong>：在使用 MongoDB Vector Search 檢索程序記憶時，若該程序包含數百行代碼與複雜架構變更，我們該如何做 Chunking，才能既保持上下文完整度，又不會帶入太多無關的檢索干擾？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        A["User / Developer Prompt"] --> B["Agent Orchestrator Loop"]
+                        B -->|Check Context Usage > 70%| C{"Trigger Memory Protocol?"}
+                        
+                        subgraph MongoDB Memory System
+                            D[("chats Collection<br>Short-term Session History")]
+                            E[("semantic Collection<br>Long-term Facts & Prefs")]
+                            F[("procedural Collection<br>Long-term How-to Guide")]
+                        end
+                        
+                        C -- Yes --> G["LLM Extracts Memory to Scratchpad"]
+                        G --> H["generate_procedural_memory()"]
+                        H -->|Voyage AI Embedding| F
+                        
+                        B -->|Retrieve Session History| D
+                        B -->|Retrieve User Prefs by user_id| E
+                        B -->|Vector Search query| F
+                        
+                        style C fill:#f9f,stroke:#333,stroke-width:2px
+                        style D fill:#bbf,stroke:#333,stroke-width:1px
+                        style E fill:#fbf,stroke:#333,stroke-width:1px
+                        style F fill:#fbf,stroke:#333,stroke-width:1px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An agent architecture diagram focusing on MongoDB's 3-tier memory system. The core 'Agent Loop' interacts with 'chats' (short-term session), 'semantic' (long-term user facts), and 'procedural' (long-term embeddings). Highlighting the 'Memory Protocol' triggering fact extraction from the conversation when context usage reaches 70%, transforming raw notes into vectors. Tech neon aesthetic, blue, green, and pink colors.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is about how to design a practical "memory
+                            system" for AI agents, with a full demonstration using
+                            MongoDB.
+                        </p>
+                        <p>
+                            The video opens by explaining why agents need memory: an
+                            LLM's context window has a limit, and once a
+                            conversation runs long, tool calls pile up, and the
+                            reasoning trace gets long, it quickly fills up. Once it
+                            overflows or the session is closed, the next time is
+                            like "starting a brand-new agent" — all past
+                            interactions are gone. So an external memory system is
+                            needed to help the agent persist important information
+                            and retrieve it later on demand.
+                        </p>
+                        <p>
+                            She then defines several memory types that map to what
+                            this lab will build:<br />
+                            Short-term memory (short-term/session memory) is simply
+                            the current conversation history: user messages, agent
+                            responses, tool calls and results — all stored in a
+                            MongoDB ‎⁠chats⁠ collection. This data is only relevant
+                            to the current session, is queried using session_id as
+                            the key, and also gets a TTL index so it's automatically
+                            deleted after a period of time, avoiding unbounded
+                            accumulation of data.
+                        </p>
+                        <p>
+                            Long-term memory is further split into two categories:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Semantic memory: like a human's "understanding
+                                    of the world/of other people." In the coding
+                                    agent example, this is "facts about the user
+                                    themselves": preferred languages, framework
+                                    preferences, tool habits, and so on. She treats
+                                    these as individual "user facts &amp;
+                                    preferences," stored in a ‎⁠semantic⁠ collection
+                                    indexed by user_id, which can likewise be
+                                    pruned/updated via TTL or scheduling.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Procedural memory: knowledge of "how to do
+                                    things," like a human "knowing how to ride a
+                                    bike or swim." For a coding agent, this is how
+                                    it implemented some complex project step by
+                                    step: design decisions, tool choices, pitfalls
+                                    encountered and their solutions. These are
+                                    stored as individual "step-by-step
+                                    implementation guides" in a ‎⁠procedural⁠
+                                    collection, paired with vector embeddings for
+                                    vector search, so that when the agent takes on a
+                                    similar task in the future, it can look up "how
+                                    it did this before."
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            The video uses Voyage AI's embedding model (the Voyage
+                            v4 series) to generate vectors, converting procedural
+                            memories into embeddings stored in MongoDB, then
+                            building a vector index using MongoDB's vector search
+                            index. At query time it will:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>First embed the current task description;</p>
+                            </li>
+                            <li>
+                                <p>
+                                    Run an aggregation pipeline on the ‎⁠procedural⁠
+                                    collection: the first stage is a vector search
+                                    (nearest neighbor), followed by post-processing
+                                    such as projection;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Retrieve the top few most relevant procedural
+                                    memories to give the LLM as reference.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>She also demonstrates the index design:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    ‎⁠chats⁠ has a single-field index on session_id,
+                                    plus a TTL index (e.g., auto-delete after 1
+                                    year) to avoid long-term accumulation of stale
+                                    conversations;
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    ‎⁠semantic⁠ likewise has an index queried by
+                                    user_id, plus TTL or conditional deletion, to
+                                    handle the fact that "people's preferences
+                                    change, so old memories shouldn't be kept
+                                    forever";
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    ‎⁠procedural⁠, meanwhile, has a vector search
+                                    index, which requires specifying the embedding
+                                    field path, the number of dimensions, and the
+                                    similarity metric.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She spends considerable time on the design of the
+                            "memory lifecycle": not just "storing" and "retrieving,"
+                            but also "what to store, when to store it, and when to
+                            delete it":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Not every conversational detail gets stuffed
+                                    into long-term memory; instead, the LLM
+                                    "extracts representative facts/procedures" from
+                                    multiple conversations before they're stored.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    She stresses that memory needs to be
+                                    pruned/consolidated, for reasons including:
+                                    preferences change, old information may conflict
+                                    with new requirements, and there's the matter of
+                                    cost (storage and query expense). She states
+                                    that she's firmly on the side of
+                                    "pruning/trimming" rather than "never delete."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            At the implementation level, the lab's workflow is
+                            roughly:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Start the environment in the provided sandbox
+                                    (Jupyter Notebook + local MongoDB), choosing the
+                                    right Python version.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Use the MongoDB Python driver (‎⁠pymongo⁠) to
+                                    connect to an already-set-up local cluster.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Configure an LLM / Voyage embedding API accessed
+                                    through a proxy (the key is provided via a pass
+                                    key, valid for 3 days).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Create a MongoDB database and three collections:
+                                    ‎⁠chats⁠ (short-term), ‎⁠semantic⁠ (semantic
+                                    long-term), and ‎⁠procedural⁠ (procedural
+                                    long-term), and seed a few sample procedural
+                                    memories up front so everyone can try vector
+                                    search directly.
+                                </p>
+                            </li>
+                            <li>
+                                <p>Write short-term memory functions:</p>
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ ‎⁠store_chat_message(session_id, role, content)⁠:
+                            writes a JSON-like document (including a timestamp).
+                        </p>
+                        <p>
+                            ▫ ‎⁠get_chat_history(session_id)⁠: queries with ‎⁠find⁠,
+                            sorts by timestamp, and projects out role and content.
+                        </p>
+                        <ol start="6">
+                            <li>Write tool functions for long-term memory:</li>
+                        </ol>
+                        <p>
+                            ▫ Semantic memory: ‎⁠save_user_memories(user_id,
+                            memories)⁠ uses ‎⁠insert_many⁠ to store multiple
+                            documents; ‎⁠get_user_memories(user_id)⁠ uses ‎⁠find⁠ to
+                            fetch all of that user's memories, keeping the content
+                            and timestamps, formatted as a string.
+                        </p>
+                        <p>▫ Procedural memory:</p>
+                        <p>
+                            ⁃ First, provide a "scratchpad tool" that lets the agent
+                            write temporary notes to a local file;
+                        </p>
+                        <p>⁃ Then there's ‎⁠generate_procedural_memory()⁠:</p>
+                        <p>A. Read the scratchpad notes;</p>
+                        <p>
+                            B. Use an LLM + prompt to turn these rough notes into a
+                            structured step-by-step implementation guide;
+                        </p>
+                        <p>
+                            C. Embed this description, and store it in the
+                            ‎⁠procedural⁠ collection along with the title,
+                            description, timestamp, and embedding;
+                        </p>
+                        <p>D. Clear the scratchpad, ready for the next task.</p>
+                        <p>⁃ ‎⁠get_procedural_memories(query)⁠:</p>
+                        <p>A. Embed the query;</p>
+                        <p>
+                            B. Use a stage like ‎⁠$vectorSearch⁠ in the MongoDB
+                            aggregation to pull out the top-K most similar
+                            procedural memories, projecting to keep only title and
+                            description.
+                        </p>
+                        <p>
+                            She also explains the relationship between "tool use"
+                            and the "code orchestrator": the LLM itself only outputs
+                            "which tool to use" and "the tool's arguments" — it
+                            doesn't actually "execute the tool." Actually calling
+                            tools (e.g., querying a DB, writing a file) has to
+                            happen in your agent framework/own code. So they
+                            additionally wrote an ‎⁠execute_tool(tool_name, args,
+                            session)⁠ function to catch the LLM's tool-call
+                            instruction and then perform the actual operation in
+                            code.
+                        </p>
+                        <p>
+                            The final section is a summary of agent orchestration
+                            (rushed through due to time constraints):
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Use a session object to track session_id,
+                                    user_id, and token usage.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Write a helper to compute the context window
+                                    usage ratio, and in a "memory protocol" tell the
+                                    LLM: if usage exceeds a certain threshold (e.g.
+                                    70%), it should consider triggering memory
+                                    creation or consolidation, otherwise information
+                                    will be lost when the context gets truncated.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Explicitly specify in the system prompt (or
+                                    "memory protocol"):
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ which tool to call at the start of a conversation
+                            (e.g., ‎⁠get_user_facts_and_preferences⁠ first);
+                        </p>
+                        <p>
+                            ▫ when encountering a technical/programming problem, how
+                            to prioritize checking ‎⁠procedural⁠ memory first;
+                        </p>
+                        <p>
+                            ▫ during the conversation, when to write to the
+                            scratchpad, and when to convert the scratchpad into
+                            formal procedural memory.
+                        </p>
+                        <ul>
+                            <li>The skeleton of the agent loop is:</li>
+                        </ul>
+                        <p>
+                            a. Assemble the system prompt + session history + (if
+                            needed) long-term memory;
+                        </p>
+                        <p>b. Call the LLM;</p>
+                        <p>
+                            c. If the LLM gives a final answer directly, end the
+                            turn;
+                        </p>
+                        <p>
+                            d. If the output calls for a tool, parse out the tool
+                            name and arguments and hand them to ‎⁠execute_tool⁠ in
+                            the code to run;
+                        </p>
+                        <p>
+                            e. Feed the tool result back to the LLM and continue
+                            iterating.
+                        </p>
+                        <p>
+                            Overall, this video offers a very concrete framework:
+                            using MongoDB to manage an agent's short-term
+                            conversation history and long-term semantic/procedural
+                            memory, and using indexes, TTL, vector search, and a
+                            tool-based memory API to implement a memory system that
+                            can learn across sessions without spiraling out of
+                            control.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/8DAVx8urNn8?si=MQeXlrAio-h3XK0O" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

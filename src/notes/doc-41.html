@@ -1,0 +1,254 @@
+<div class="lightbox" id="doc-41" role="dialog" aria-modal="true" aria-label="From Prediction to Uplift: Causal Modeling for Better Decisions">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #2563eb">A · AI Agent 架構與設計</span>
+                <h3>
+                    From Prediction to Uplift: Causal Modeling for Better Decisions
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        從預測到增量：以因果建模驅動更佳的決策
+                    </small>
+                </h3>
+                <p class="lb-sc">Intuit</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>這場來自 Intuit 的演講探討了為什麼單純建立預測模型（Prediction Models）不一定能帶來好的決策，以及增量建模（Uplift Modeling，或稱因果建模 Causal Modeling）如何填補這一鴻溝。</p>
+                <p>講者以一個常見的例子開始：預測客戶流失（Customer Churn）或購買行為。傳統的預測模型回答了「誰會流失 / 誰會購買」——例如，發現「撥打客服電話的客戶，其流失率是未撥打者的 3 倍」，且 F1-score 達到 0.9，這看起來非常完美。但如果你據此採取行動，決定「隱藏客服聯絡選項以減少通話」，結果可能是那些本就心生不滿、即將流失的客戶，直接失去了最後被挽留的機會——你實際上反而加劇了流失。核心問題在於：撥打客服電話會「導致」流失，還是即將流失的客戶才撥打客服電話？這就是預測與因果關係之間的本質區別。</p>
+                <p>接著，他以電子郵件行銷活動（Email Marketing Campaign）為例進行說明：你可能觀察到收到郵件的用戶購買率為 20%，而未收到者為 8%，這似乎顯示了 12% 的增量（Uplift）。然而，如果行銷團隊只針對本就活躍且可能購買的客戶發送郵件，那麼這 12% 實際上混合了兩種效應：電子郵件的真實成效，以及來自「原本就會購買的客戶比例較高」的選擇偏差（Selection Bias）。我們真正想知道的是，有多少比例是「因為電子郵件而額外產生」的。</p>
+                <p>在理想情況下，解答這類因果問題的金科玉律是隨機對照實驗（Randomized Controlled Trial，即 A/B 測試）：將客戶隨機分配到實驗組（Treatment Group，接收郵件）或對照組（Control Group，不接收），使這兩組在所有特徵上在統計學上完全一致——如此一來，兩組之間的平均差異就是電子郵件的真實效果。然而，A/B 測試成本高昂、耗費時間，甚至在某些情境（例如醫療保健）中可能涉及倫理問題，且許多數據只能在事後觀測。增量建模（Uplift Modeling）的精髓，就是在此類不完美的場景下，利用模型來評估特定干預手段（Intervention）對特定客群的因果效應。</p>
+                <p>他隨後介紹了增量的概念基礎。對於每個個體 i，存在兩種潛在結果：未接受干預（無處理）的結果 Y_i(0)，以及接受干預（有處理）的結果 Y_i(1)。個體處理效應（Individual Treatment Effect，簡稱 ITE）即為 Y_i(1) - Y_i(0)。如果我們能同時觀察到這兩個平行世界，就能完美地決定該針對誰進行行銷：<br />
+                – 原本就會買的人（Sure Things，鐵定購買者）：無論是否收到郵件都會購買，不要在他們身上浪費行銷資源；<br />
+                – 怎麼都不會買的人（Lost Causes，無藥可救者）：無論如何都不會購買，任何行銷手段都是徒勞；<br />
+                – 只有收到郵件才會買的人（Persuadables，可說服者）：這正是我們真正要尋找的目標客群；<br />
+                – 收到郵件反而不買的人（Sleeping Dogs，沉睡的狗 / 擾民效應）：本來會買，但因為收到干預郵件而感到反感，導致干預郵件產生負面效果。</p>
+                <p>問題在於，我們永遠只能觀察到這兩個世界中的一個（有接受干預或無接受干預），另一個則是無法觀測的「反事實」（Counterfactual）。因此，增量模型不直接估計 ITE，而是估計具有相似特徵 X 的人群之「條件平均處理效應」（Conditional Average Treatment Effect，簡稱 CATE）：E[Y(1) - Y(0) | X]。簡單來說，就是「具備這類特徵的人群的平均增量」。模型會輸出每位用戶的預測增量分數，在實務上會轉化為一份從「最值得行銷」到「最不值得行銷」的排序清單——你可以根據預算多寡，由上至下依序進行行銷。</p>
+                <p>在實作方面，他介紹了使用元學習器（Meta-Learners）進行增量估計的方法：<br />
+                - <strong>S-Learner (Single Learner)</strong>：最簡單的形式。將處理變數（例如是否發送郵件）僅視為另一個普通特徵，訓練單一模型。接著對相同的特徵 X 進行兩次預測——一次將 treatment 設為 1，一次設為 0——兩者之差即為增量。其優點是易於起步，且在數據量較少時也能運作；缺點是模型可能會將處理變數僅視為「普通特徵」，在樹狀模型中甚至可能不會在重要位置對其進行分支（Split），導致干預效應的捕捉效果不佳。<br />
+                - <strong>T-Learner (Two Learners)</strong>：相較之下，T-Learner 分別為 treatment=1 和 treatment=0 訓練兩個獨立的模型，兩者只接觸各自的數據，互不干擾。在預測時，處理組模型估計 Y(1) 而對照組模型估計 Y(0)，兩者之差即為增量。其優點是兩邊可以學習到完全不同的模式，甚至使用不同的模型類型（例如一邊用神經網路，另一邊用樹狀模型）；缺點是更消耗數據，因為你實際上是把數據切成兩半來分別訓練。</p>
+                <p>最困難的部分是評估（Evaluation）。標準的機器學習指標（如準確度 Accuracy、F1-score、AUC）僅能衡量預測「誰會購買」的精準度，而增量模型需要衡量的是「誰會因為干預而改變行為」。由於不存在個體增量的真實標籤（Ground-truth Label），因此無法計算「增量準確度」。他分享了一個非常實用的評估方法：將客戶按模型的預測增量分數從高到低排序，切分成等分的桶子（例如十分位數 10 Deciles），並計算每個桶子中實驗組與對照組之間的平均結果差異（即觀測增量）。如果模型確實有效，左側（預測增量高）的桶子應該顯示出最高的實際增量，並隨著向右移動而遞減——中後段的桶子甚至可能出現負增量（即進入「擾民/睡狗」區域）。如果這條增量曲線（Uplift Curve）大致呈單調遞減，且前幾個桶子有明顯的正增量，他便會認為該模型值得上線。在實際應用中，你還需要決定「行銷的深度」：你可以選擇僅針對前幾個桶子（高增量、高投資報酬率 ROI），或者針對所有預測增量為正的用戶（涵蓋範圍更廣，但平均增量較低），這取決於干預手段的成本。例如，如果發送電子郵件幾乎是免費的，你可以對所有增量大於 0 的用戶進行行銷；但如果是價值 50 美元的挽留優惠，你只會針對最前段、且增量大到足以抵消成本的黃金客群。</p>
+                <p>最後，他總結了何時該使用增量建模：當干預手段存在成本，且你無法或不想對所有人一視同仁時，你就應該將思維從預測「誰會做某事」轉向預測「誰會因為我們做了某事而改變其行為」。如果干預幾乎無成本且可以對所有人實施，那麼傳統的預測模型就已經足夠了。在實務上，他建議團隊從 S-Learner 開始嘗試，待數據量足夠時再試用 T-Learner——關鍵是確保實驗組與對照組的每個分支都有足夠的樣本數，並透過分桶增量曲線（Uplift-by-bin Curve）進行驗證。在 Python 生態系中，像是 causalML、scikit-uplift 和 econML 都是很好的起步工具，儘管其生態系和教學文件目前仍不像 scikit-learn 那般成熟。</p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>擺脫「關聯不等於因果」的實務陷阱</strong>：傳統的流失或購買預測模型（如預測誰會流失並給予優惠）經常陷入選擇偏差。例如，隱藏客服電話以減少流失，實際上只是切斷了客戶投訴的管道，卻沒有解決真正的流失原因。Uplift Modeling 迫使企業思考「干預」的淨成效（Net Effect），這在台灣電商與金融業進行精準行銷時尤為關鍵。</li>
+                    <li><strong>尋找「黃金 Persuadables」以最大化 ROI</strong>：透過將受眾分為「鐵定購買（Sure Things）」、「無藥可救（Lost Causes）」、「可說服（Persuadables）」與「擾民/沉睡的狗（Sleeping Dogs）」，企業能精準定位只有在接收到干預時才會改變行為的群體，避免在 Sure Things 身上浪費資源，並防止打擾 Sleeping Dogs。</li>
+                    <li><strong>S-Learner 與 T-Learner 的架構抉擇</strong>：S-Learner 適合初期數據較少時快速驗證，但容易忽略干預變數；T-Learner 則將實驗組與對照組數據完全隔離訓練，能學習更複雜的特徵互動，但對數據量的要求倍增。實務上應從 S-Learner 起步，在累積足夠樣本後再過渡到 T-Learner 或更複雜的雙重機器學習（Double Machine Learning, DML）模型。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>業務協作與 A/B 測試阻力</strong>：台灣企業在實施隨機對照實驗（A/B 測試）時，常面臨「樣本量不足」或「業務部門排斥將部分客戶列為對照組（不予行銷）」的挑戰。在這種情況下，如何說服決策者推行 Uplift Modeling 並建立反事實評估機制？</li>
+                    <li><strong>隱私保護浪潮下的特徵挑戰</strong>：在隱私保護（如 iOS App Tracking Transparency 與 Cookie 逐漸消退）的背景下，用戶特徵 X 的維度與品質可能下降。這對 CATE（條件平均處理效應）的估計精準度會帶來什麼衝擊？我們該如何利用第一方數據與後設資料來彌補？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        Start["用戶特徵資料 (X)"] --> Model["Uplift Model (CATE 評估)"]
+                        Model --> Rank["按預測增量分數 (Uplift Score) 排序"]
+                        Rank --> Deciles["分桶評估 (10 Deciles)"]
+                        
+                        Deciles --> P1["Persuadables (可說服者)<br>增量 > 0 且足夠抵消成本"]
+                        Deciles --> P2["Sure Things (鐵定購買者)<br>不干預亦會購買"]
+                        Deciles --> P3["Lost Causes (無藥可救者)<br>干預亦不購買"]
+                        Deciles --> P4["Sleeping Dogs (沉睡的狗)<br>干預反而導致負效果"]
+
+                        P1 --> Action["投遞干預 (Treatment)"]
+                        P2 --> NoAction["不予干預 (Control)"]
+                        P3 --> NoAction
+                        P4 --> NoAction
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A flowchart illustrating the logic of Uplift Modeling for marketing optimization. The diagram starts with 'User Features (X)', flows into 'Uplift Model (CATE Estimation)', and then to 'Rank by Uplift Score'. The ranking splits users into four categories: 'Persuadables' (action: send treatment), 'Sure Things' (action: do nothing), 'Lost Causes' (action: do nothing), and 'Sleeping Dogs' (action: avoid treatment). Modern tech illustration style, clean boxes, clear directional arrows.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This Intuit talk is about why building prediction models
+                            alone doesn't necessarily lead to good decisions, and
+                            how uplift (causal) modeling fills that gap.
+                        </p>
+                        <p>
+                            The speaker starts with a familiar example: predicting
+                            customer churn or purchases. Traditional prediction
+                            models answer "who will churn / who will buy" — for
+                            instance, finding that "customers who call support churn
+                            at 3x the rate of those who don't," with an F1 of 0.9,
+                            which looks great. But if you act on that by deciding to
+                            "hide the support contact option to prevent calls," the
+                            result might be that customers who were already unhappy
+                            and about to churn simply lose their last chance to be
+                            retained — you've actually made churn worse. The key
+                            question is: does calling support cause churn, or do
+                            customers who are about to churn call support? That's
+                            the difference between prediction and causation.
+                        </p>
+                        <p>
+                            Next he illustrates this with an email marketing
+                            campaign: you might observe that people who received the
+                            email have a 20% purchase rate, versus 8% for those who
+                            didn't, suggesting a 12-point uplift. But if the
+                            marketing team only targeted customers who were already
+                            active and likely to buy, that 12 points is actually a
+                            mix of two things: the real email effect, plus selection
+                            bias from "there being more people who would have bought
+                            anyway." What we actually want to know is the portion
+                            that's extra because of the email.
+                        </p>
+                        <p>
+                            Ideally, the gold standard for this kind of causal
+                            question is a randomized controlled trial (A/B test):
+                            randomly assign customers to treatment (receive the
+                            email) or control (don't), so the two groups are
+                            statistically identical on every feature — then the
+                            average difference between the groups is the true effect
+                            of the email. But A/B tests are expensive, take time,
+                            and can even be unethical in some settings (e.g.,
+                            healthcare) — and a lot of data is only observed after
+                            the fact. Uplift modeling is about using a model, in
+                            these imperfect settings, to estimate the causal effect
+                            of an intervention on a given group of people.
+                        </p>
+                        <p>
+                            He then introduces the conceptual foundation of uplift.
+                            For each individual i, there are two potential outcomes:
+                            the outcome without treatment, ‎⁠Y_i(0)⁠, and the
+                            outcome with treatment, ‎⁠Y_i(1)⁠. The individual
+                            treatment effect (ITE) is ‎⁠Y_i(1) - Y_i(0)⁠. If you
+                            could observe both worlds, you could perfectly decide
+                            who's worth targeting:<br />
+                            – People who'd buy either way are "sure things" — don't
+                            waste resources on them;<br />
+                            – People who'd never buy no matter what are "lost
+                            causes" — no amount of outreach helps;<br />
+                            – People who only buy if they get the email are
+                            "persuadables" — these are the people we're actually
+                            looking for;<br />
+                            – People who would have bought but are put off by the
+                            outreach are "sleeping dogs" — the intervention has a
+                            negative effect on them.
+                        </p>
+                        <p>
+                            The problem is, we can only ever observe one of these
+                            two worlds (with treatment or without) — the other is an
+                            unobservable "counterfactual." So uplift models don't
+                            estimate ITE directly; instead they estimate the
+                            "conditional average treatment effect" (CATE): ‎⁠E[Y(1)
+                            - Y(0) | X]⁠ over a group of people with similar
+                            features X. Put simply, it's "the average uplift for
+                            people who look like this." The model outputs a
+                            predicted uplift for each person, which in practice
+                            becomes a ranked list from "most worth targeting" to
+                            "least worth targeting" — you target as far down the
+                            list as your budget allows.
+                        </p>
+                        <p>
+                            On the implementation side, he introduces using
+                            meta‑learners for uplift:<br />
+                            The S‑learner is the simplest kind: treat the treatment
+                            variable (e.g., whether the email was sent) as just
+                            another feature, train a single model, then make two
+                            predictions on the same X — once with treatment=1 and
+                            once with treatment=0 — and the difference between them
+                            is the uplift. Its advantages are that it's easy to get
+                            started with and works even with little data; its
+                            downside is that the model may treat treatment as just
+                            an "ordinary feature," and in tree models it may not
+                            even split on it at an important position, so the effect
+                            ends up poorly captured.
+                        </p>
+                        <p>
+                            The T‑learner, on the other hand, trains a separate
+                            model for treatment=1 and treatment=0, with each side
+                            only seeing its own data and not interfering with the
+                            other. At prediction time, the treatment model estimates
+                            ‎⁠Y(1)⁠ and the control model estimates ‎⁠Y(0)⁠, and the
+                            difference is the uplift. The benefit is that each side
+                            can learn different patterns and even use different
+                            model types (e.g., a neural net on one side, a tree
+                            model on the other); the downside is it's more
+                            data-hungry, since you're effectively splitting your
+                            data in half to train.
+                        </p>
+                        <p>
+                            The hard part is evaluation. Standard ML metrics
+                            (accuracy, F1, AUC) only measure how accurately you
+                            predict "who will buy," whereas uplift needs to measure
+                            "who will change their behavior because of the
+                            treatment." And since there's no ground-truth individual
+                            uplift label, you can't compute "uplift accuracy." He
+                            shares a practical approach that works well: rank
+                            customers by the model's uplift score from high to low,
+                            split them into equal-sized buckets (e.g., 10 deciles),
+                            and in each bucket compute the average outcome
+                            difference between treatment and control (the observed
+                            uplift). If the model is actually useful, the buckets on
+                            the left (high predicted uplift) should show the highest
+                            actual uplift, decreasing as you move right — the
+                            middle-to-tail buckets might even show negative uplift
+                            (the sleeping-dogs zone). If this uplift curve is
+                            roughly monotonically decreasing, and the first few
+                            buckets show clearly positive uplift, he'd consider the
+                            model worth shipping. In practice, you also need to
+                            decide "how deep to target": you can choose to target
+                            only the top few buckets (high uplift, high ROI), or
+                            target everyone with positive predicted uplift (broader
+                            coverage but lower average uplift), depending on the
+                            cost of the intervention. For example, if the email is
+                            nearly free, you can target everyone with uplift&gt;0;
+                            if it's a $50 retention offer, you'd only target the
+                            front segment where the uplift is large enough to offset
+                            the cost.
+                        </p>
+                        <p>
+                            Finally, he sums up when to use uplift: when the
+                            treatment has a cost, and you either can't or don't want
+                            to treat everyone the same way, you should shift from
+                            predicting "who will do X" to predicting "who will
+                            change their behavior because we did something." If the
+                            treatment is nearly free and can be given to everyone, a
+                            traditional prediction model is already enough. In
+                            practice, he recommends teams start with an S‑learner,
+                            and try a T‑learner once there's enough data — the key
+                            is making sure each treatment/control arm has enough
+                            samples, and validating with an uplift‑by‑bin curve. In
+                            the Python ecosystem, packages like causalML,
+                            scikit‑uplift, and econML are good starting points,
+                            though the ecosystem and tutorials still aren't as
+                            mature as scikit‑learn's.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/VrwJqbysoUU?si=9oNiF9kXJaGnqXNk" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

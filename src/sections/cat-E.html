@@ -1,0 +1,391 @@
+            <section class="catsec" id="cat-E" style="--c: #ea580c">
+                <div class="catsec-h">
+                    <span class="catletter">E</span>
+                    <div>
+                        <h2>
+                            Context / Memory / RAG
+                            <span class="cnt">11 talks</span>
+                        </h2>
+                        <p class="catdesc">
+                            Context engineering, memory systems, hybrid
+                            retrieval, agentic RAG: what determines whether an
+                            agent can get to the "right" context.
+                        </p>
+                    </div>
+                </div>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="[E] 類別演講關聯圖">
+                    <div class="mermaid">
+                        graph TD
+                        classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
+                        classDef highlight fill:#eff6ff,stroke:#1d4ed8,stroke-width:2px;
+
+                        E1["大規模非結構化數據 (Unstructured Data)"] -->|向量檢索與語義搜尋| E2["RAG 與高效檢索 (#21, #55, #64)"]
+                        E2 -->|演進至| E3["上下文工程 Context Engineering (#28, #29, #30)"]
+                        E3 -->|整合外部協議| E4["MCP 與混合 RAG (#26, #28)"]
+                        E3 -->|時間跨度與狀態保留| E5["代理長期記憶系統 (#33, #45, #89)"]
+                        E3 -->|長上下文模型優化| E6["快取輔助生成 CAG (#94)"]
+
+                        class E3 highlight;
+                    </div>
+                </div>
+                <figure class="codex-figure">
+                    <img src="assets/images/cat-E.png" alt="Context Engineering & Memory 分類架構資訊圖" loading="lazy" />
+                </figure>
+                <div class="grid">
+                    <article class="card" id="t21" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#21</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-21"
+                                >Building Agentic RAG Systems with ClickHouse<br><small style="font-size: 0.85em; color: var(--text-muted)">使用 ClickHouse 建構代理導向 RAG 系統</small></a
+                            >
+                        </h4>
+                        <p class="sc">ClickHouse</p>
+                        <p class="sm">
+                            ClickHouse 展示如何利用其高性能的向量檢索與分析型資料庫功能，建構具備主動檢索與自我修正能力的代理導向 RAG（Retrieval-Augmented Generation）系統。介紹了如何在高併發場景下快速查詢數十億個向量，並結合中介數據（metadata）過濾來提高檢索的精準度。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-21"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/s-yB8C0wd78?si=MnKSV-mnm5MHx8_Q"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t26" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#26</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-26"
+                                >Bypassing the Multimodal Tax: Hybrid RAG, SQL RRF &amp; UI Telemetry<br><small style="font-size: 0.85em; color: var(--text-muted)">繞過多模態稅：混合 RAG、SQL RRF 與 UI 遙測</small></a
+                            >
+                        </h4>
+                        <p class="sc">Abed Matini, Ogilvy</p>
+                        <p class="sm">
+                            Ogilvy 團隊分享如何以低成本處理複雜的 UI 與多模態數據。他們開發了一套結合混合 RAG、SQL 互惠排名融合（RRF）以及 UI 遙測（telemetry）的架構，使模型不需要調用昂貴的視覺多模態 API，就能精確定位使用者在網頁上的操作意圖並提供對應的背景資訊。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-26"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=Akm1sqvWG4A"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t28" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#28</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-28"
+                                >Context Engineering 2.0: Unifying MCP, Agentic RAG, and Memory<br><small style="font-size: 0.85em; color: var(--text-muted)">上下文工程 2.0：整合 MCP、代理導向 RAG 與記憶系統</small></a
+                            >
+                        </h4>
+                        <p class="sc">Redis</p>
+                        <p class="sm">
+                            Redis 團隊介紹下一代上下文工程（Context Engineering）的實務。核心在於如何透過模型上下文協定（MCP）將分散在資料庫、外部 API 中的即時資訊，與代理的長期記憶（long-term memory）和向量 RAG 檢索統一成一個動態的 Context Layer，從而顯著降低 LLM 的幻覺率。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-28"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/AhKFNkgl760?si=yqxMpenUw9cutRUB"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t29" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#29</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-29"
+                                >Context Engineering at the Frontier<br><small style="font-size: 0.85em; color: var(--text-muted)">前沿的上下文工程實踐</small></a
+                            >
+                        </h4>
+                        <p class="sc">Linus Lee, Thrive Capital</p>
+                        <p class="sm">
+                            Thrive Capital 的 Linus Lee 分享其在構建前沿 AI 應用時的上下文優化心得。他深入剖析了如何透過智慧分塊（smart chunking）、動態上下文剪裁以及語意快取，在有限的 Token 窗口中提供最具關聯性的背景資訊，並指出「上下文的結構設計比模型本身的規模更影響輸出品質」。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-29"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/knUetkjGbpw?si=F45Rpq1noomQsD5z"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t30" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#30</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-30"
+                                >Context Engineering for Video Intelligence: Beyond Model Scale to Real-World Impact<br><small style="font-size: 0.85em; color: var(--text-muted)">視訊智慧的上下文工程：超越模型規模，發揮真實影響力</small></a
+                            >
+                        </h4>
+                        <p class="sc">TwelveLabs</p>
+                        <p class="sm">
+                            TwelveLabs 探討視訊（video）資料的上下文處理挑戰。由於視訊包含豐富的時間與空間資訊，直接將整段視訊輸入模型會造成巨大的 Token 負擔。他們介紹了一套多模態上下文工程架構，將視訊自動轉化為語意軌跡與關鍵影格特徵，從而使中小型模型也能實現高精度的視訊內容理解與問答。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-30"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/ODZPMB97DD8?si=KWd9KnPc7hptKa2P"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t33" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#33</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-33"
+                                >Designing Memory Systems for AI Agents<br><small style="font-size: 0.85em; color: var(--text-muted)">為 AI 代理設計記憶系統</small></a
+                            >
+                        </h4>
+                        <p class="sc">MongoDB</p>
+                        <p class="sm">
+                            MongoDB 團隊詳細介紹如何為自主代理設計分層的記憶架構。包含類似人類的短期工作記憶（working memory，以對話歷史為主）、長期語意記憶（semantic memory，以向量庫為基礎）以及情節記憶（episodic memory，記錄過去任務的成功與失敗軌跡），並展示如何利用 MongoDB 的 Document-Vector 混合引擎來實現此架構。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-33"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/8DAVx8urNn8?si=MQeXlrAio-h3XK0O"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t45" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#45</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-45"
+                                >Hermes Architecture EXPLAINED: Memory, Context &amp; Gateways<br><small style="font-size: 0.85em; color: var(--text-muted)">Hermes 架構詳解：記憶、上下文與閘道器</small></a
+                            >
+                        </h4>
+                        <p class="sc">Hermes project</p>
+                        <p class="sm">
+                            Hermes 專案團隊深度解析其專為企業級代理設計的基礎架構。該架構包含一個高效的上下文管理閘道（Context Gateway）以及一個分散式的記憶層，能跨多個獨立代理共享和同步狀態，解決了多代理協作時常見的資訊不同步與上下文膨脹問題。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-45"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=n32qq7Kwzh0"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t55" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#55</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-55"
+                                >Let&#x27;s Teach Claude Code Semantic Code Search With turbopuffer<br><small style="font-size: 0.85em; color: var(--text-muted)">讓我們用 turbopuffer 教導 Claude Code 進行語意程式碼搜尋</small></a
+                            >
+                        </h4>
+                        <p class="sc">turbopuffer</p>
+                        <p class="sm">
+                            展示如何利用 turbopuffer 的無伺服器（serverless）向量搜尋引擎，為 Claude Code 或類似的終端機 AI 助理提供本地端的語意程式碼搜尋功能。透過將整個專案的代碼結構、函數關係向量化，讓 AI 助理能在不讀取整個原始碼檔案的情況下，精確定位需要修改的程式碼段落。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-55"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://youtu.be/6t29UHJQpvA?si=9ucQlZvLJRJIhZDf"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t64" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#64</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-64"
+                                >RAG is dead, right??<br><small style="font-size: 0.85em; color: var(--text-muted)">RAG 已經死了，對吧？</small></a
+                            >
+                        </h4>
+                        <p class="sc">Kuba Rogut, Turbopuffer</p>
+                        <p class="sm">
+                            Turbopuffer 創辦人以挑釁的標題探討隨著 LLM 上下文窗口（context window）突破百萬級別後，RAG 是否還有存在價值。他的結論是：RAG 不僅沒有死，反而變得更加重要。因為將所有資料塞入長上下文會帶來極高的延遲、昂貴的 Token 費用以及「大海撈針（needle in a haystack）」的漏答問題；精巧的 RAG 依然是兼顧成本與即時性的唯一解答。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-64"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=UM6sFg_jdlE"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t89" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#89</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-89"
+                                >Turn 10,994 Notes Into Memory<br><small style="font-size: 0.85em; color: var(--text-muted)">將 10,994 則筆記轉化為 AI 的記憶</small></a
+                            >
+                        </h4>
+                        <p class="sc">
+                            Paul Iusztin &amp; Louis-François Bouchard
+                        </p>
+                        <p class="sm">
+                            兩位 AI 研究員分享如何將個人累積的萬餘條雜亂筆記，轉化為 AI 代理可以流暢調用的結構化記憶體。他們介紹了如何自動建立知識本體、使用階層式聚類（hierarchical clustering）來組織關聯，以及如何設計記憶檢索演算法，讓個人 AI 助理能像本人一樣回憶起多年前的筆記細節。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-89"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=ZRM_TfEZcIo"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                    <article class="card" id="t94" style="--c: #ea580c">
+                        <div class="card-top">
+                            <span class="idnum">#94</span>
+                            <span class="chip" style="--c: #ea580c"
+                                >E · Context / Memory / RAG</span
+                            >
+                        </div>
+                        <h4 class="card-title">
+                            <a
+                                class="doc-open"
+                                title="Click for full notes"
+                                href="#doc-94"
+                                >When All Context Matters: Extended Cache Augmented Generation<br><small style="font-size: 0.85em; color: var(--text-muted)">當所有上下文都很重要時：擴充快取輔助生成</small></a
+                            >
+                        </h4>
+                        <p class="sc">Luis Romero-Sevilla, Orbis</p>
+                        <p class="sm">
+                            Orbis 團隊介紹其最新的擴充快取輔助生成（ECAG，Extended Cache Augmented Generation）技術。在需要處理極大規模靜態文件（如完整法律條文、歷史醫療記錄）的場景中，如何透過先進的模型層快取（KV cache reuse）與預檢索技術，以接近零的額外運算成本，讓每一次生成都充分融合完整的上下文資訊。
+                        </p>
+                        <div class="card-foot">
+                            <a class="doc-open notebtn" href="#doc-94"
+                                >📄 Full notes</a
+                            >
+                            <a
+                                class="src"
+                                href="https://www.youtube.com/watch?v=XovaGv4f39A"
+                                target="_blank"
+                                rel="noopener"
+                                >▶ Source video</a
+                            >
+                        </div>
+                    </article>
+                </div>
+            </section>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

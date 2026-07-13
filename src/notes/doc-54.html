@@ -1,0 +1,735 @@
+<div class="lightbox" id="doc-54" role="dialog" aria-modal="true" aria-label="Lessons From RL Systems That Looked Fine Until They Didn't">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #0891b2">C · Evaluation（評測工程）</span>
+                <h3>
+                    Lessons From RL Systems That Looked Fine Until They Didn't
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        那些看起來沒事卻突然崩潰的強化學習系統：來自生產環境的血淚教訓
+                    </small>
+                </h3>
+                <p class="lb-sc">Aethon</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講基於講者的實務經驗，探討為什麼強化學習（Reinforcement Learning，簡稱 RL）系統「在生產環境中看起來運作良好，卻會突然崩潰」，以及她後來如何學會設計更穩定的系統。
+                </p>
+                <p><strong>1. 核心問題：並非獎勵設定錯誤，而是優化過程「失去控制」</strong></p>
+                <p>
+                    講者任職於對沖基金與量化 AI（Quant-AI）環境，負責將模型部署至金錢與風險皆非常真實的市場中。她的結論是：許多 RL 的失敗並非因為獎勵函數（Reward Function）設計錯誤，而是因為「優化的範疇」與「行為邊界」沒有被妥善設計。
+                    <br>
+                    策略（Policy）會在訓練環境中尋找邊界的漏洞，在加總指標看起來仍然良好的情況下默默發生漂移——直到市場改變、數據分布偏移，或是觸及硬性限制（資金、風險、法規），此時系統就會徹底崩潰。
+                    <br>
+                    因此，她專注於結構性的系統級控制，而非僅是在獎勵中加入懲罰項。
+                </p>
+                <p><strong>2. 從研究到生產：殘酷且嚴格的過濾機制</strong></p>
+                <p>
+                    在該基金中，一項策略或模型在部署上線前，必須通過一整套嚴格的流程：
+                </p>
+                <ul>
+                    <li><p>從假設開始，每次實驗都有明確的 Hash / 執行錨定（Run Anchoring），以便於追蹤與偵測漂移（例如回測績效變差）。</p></li>
+                    <li><p>執行回測（Backtests）、步進前向測試（Walk-forward Tests，模擬明天與後天的世界）以及第一級風險控制閘門。</p></li>
+                    <li><p>審查大量的統計指標（如夏普值 Sharpe Ratio 與各種風險指標）——單次運行可能涉及 200 多個模型，最終只有極少數能存活並進入生產環境。</p></li>
+                </ul>
+                <p>
+                    她強調：在此場景下，不要盲目追求將「單一模型做到最好」——相反地，應將整批模型放入類似錦標賽的環境中讓它們互相競爭，並過濾掉脆弱的模型。
+                </p>
+                <p><strong>3. 生產環境不如想像中「簡單」：穩定性、可擴展性、永續性</strong></p>
+                <p>
+                    她抱怨許多人認為「將模型部署到基礎設施」就等於進入生產環境，但實際上你必須處理多個維度：
+                </p>
+                <ul>
+                    <li><p><strong>規模與資金配置（Scale and Capital Allocation）</strong>：策略在資金規模擴大時是否仍能正常運作。</p></li>
+                    <li><p><strong>永續性</strong>：策略不能完全受制於瞬息萬變的情緒或當日輿論；輿論可以影響策略，但策略不能每天都發生劇烈波動。</p></li>
+                    <li><p><strong>可靠性與持續學習</strong>：每天收盤數據進來後，必須決定是要微調（Fine-tune）還是僅調整推論（Inference），確保收益曲線不會今天有 40% 而明天變成 0%。</p></li>
+                </ul>
+                <p>
+                    這通常意味著需要在夜間進行快速重訓與調整，但又不能每次都從頭開始——你必須平衡成本、穩定性與響應速度。
+                </p>
+                <p><strong>4. 世界模型（World Models）+ RL：但只取我們需要的部分</strong></p>
+                <p>
+                    她將系統拆分為三層：「世界模型 → 個別模型 → RL 演算法」。
+                </p>
+                <ul>
+                    <li><p><strong>世界模型</strong>：定義周圍環境，用於「自動提示（Auto-prompt）」各種場景，讓系統持續模擬「如果明天長這樣會發生什麼事」。</p></li>
+                    <li><p>但她並不盲信世界模型本身——大多數開源世界模型是為遊戲或視覺設計的，因此她的作法是完全剝離視覺相關與其他不必要的成分，僅保留對金融決策有用的核心結構。如此一來，她可以利用他人的基礎設施，而不被無用的雜訊拖累。</p></li>
+                </ul>
+                <p>
+                    他們也利用世界模型來解決「為每位客戶蒸餾（Distill）客製化小模型」的問題：與其強迫每天將所有蒸餾結果反饋至主模型，他們先在世界模型中對比「小模型 vs. 主模型」的回測與前向測試表現，以此決定是否需要蒸餾以及蒸餾的頻率（例如改為每週重新蒸餾，而非每天）。
+                </p>
+                <p><strong>5. 失敗的教訓：單純的 RL 策略太容易「只活在今天」</strong></p>
+                <p>
+                    起初他們只做「傳統 RL + 單一 Agent 策略」：
+                </p>
+                <ul>
+                    <li><p>給予策略目標與獎勵，讓它去優化。</p></li>
+                    <li><p>結果：Agent 進行的策略優化只剝削了當前的環境，而市場是一個明天與後天不斷變化的世界。</p></li>
+                    <li><p>他們發現：你不能讓 Agent 只活在「今天」，也不能過度依賴遙遠的過去或不切實際的未來預測。</p></li>
+                </ul>
+                <p>
+                    後來，利用前同事建構的世界模型基礎設施，他們將原始 RL 的結果抽象化為 Prompt，輸入至世界模型中，在該世界中生長出策略，最後再將其蒸餾回客戶端與線上系統。
+                </p>
+                <p><strong>6. 量化結果：世界模型加上正確的蒸餾策略效果更好</strong></p>
+                <p>
+                    她展示了幾張圖表（口頭描述）：
+                </p>
+                <ul>
+                    <li><p>單純的離線 RL 方法 vs. 加入世界模型：加入世界模型後，超額收益（Alpha）與夏普值皆顯著提升。</p></li>
+                    <li><p>起初他們直接將世界模型與影像生成混合使用，結果雜訊太多，導致表現最差。</p></li>
+                    <li><p>之後，他們「去頭去尾」，僅保留核心結構，並將自己的數據與生成的偽影（Artifacts）混合；最後發現，唯有完全剝離多餘的視覺雜訊、僅保留所需內容，才能獲得最佳結果（紅線）。</p></li>
+                    <li><p>蒸餾頻率從「每晚重新蒸餾」改為「每週蒸餾 + 每晚推論」，並在週末或夜間進行離線微調——這證明整體上更穩定且成本更低。</p></li>
+                </ul>
+                <p><strong>7. 將相同思維應用於「品味（Taste）」系統</strong></p>
+                <p>
+                    接著她從金融跳躍到她個人對音樂與油畫的興趣，抱怨如今的 LLM 與推薦系統都有著相同的「審美」，無法捕捉到人真正的品味。她套用了先前的相同結構：
+                </p>
+                <ul>
+                    <li><p>在金融端，使用變異數比例與風險閾值等硬性限制。</p></li>
+                    <li>
+                        <p>而品味系統則可以使用較「軟性」但仍有邊界的指標，例如「滿意度變異數（Satisfaction Variance）」或「PP + PP10 平均降幅」：</p>
+                        <p>▫ 假設你平時喜好的歌曲都聚集在某個「品味水平」——當系統推薦新歌時，可以允許在該平均值上下約 18 個基點（basis points，她以 18pp 為例）的偏差，這能帶給你新鮮感，又不會把你丟進一個完全無法接受的流派。</p>
+                        <p>▫ 這與風險偏好類似：即使是極度保守的人，也不會突然被塞入超高風險的資產。</p>
+                    </li>
+                </ul>
+                <p>
+                    她強調：品味是可以被編碼的——關鍵在於你如何控制「探索（Exploration）」的幅度。
+                </p>
+                <p><strong>8. 世界模型作為「個人世界」：知識圖譜的角色</strong></p>
+                <p>
+                    回到世界模型，但這次是在人類品味的背景下：
+                </p>
+                <ul>
+                    <li><p>市場已經是一個現成的世界；相較之下，人類的生活與偏好要鬆散得多。</p></li>
+                    <li>
+                        <p>她建議使用知識圖譜（Knowledge Graph）來建置「個人世界」：</p>
+                        <p>▫ 將關於你的所有數據放入知識圖譜中，每個節點都帶有詳細的結構。</p>
+                        <p>▫ 世界模型將此知識圖譜作為一個龐大的 Prompt 輸入，從中理解不同節點之間的關係。</p>
+                        <p>▫ 之後，你可以對子圖（Subgraphs）進行操作——例如「僅檢視音樂 × 藝術 × 時尚的交集」——來建構特定的子世界。</p>
+                        <p>▫ 這能減少幻覺，並使每次推薦或決策都具備可追溯性（Traceability）。</p>
+                    </li>
+                </ul>
+                <p><strong>9. 設計 RL Agent 與推薦層：避免「黑盒子策略」與冷啟動</strong></p>
+                <p>
+                    她批評了常見的做法：將 OpenAI Gym 這類大型策略當作黑盒子，調整參數並期盼它奇蹟般地學好。她的建議是：
+                </p>
+                <ul>
+                    <li><p>將這些巨大且不透明的策略視為 Baseline (基線)，主要用來解決「冷啟動（Cold Start）」。</p></li>
+                    <li><p>真正的差異化應在於其上的架構：你的世界模型、新穎性因子（Novelty Factors）以及根據使用者歷史行為建構的「鷹架（Scaffolding）」。</p></li>
+                    <li><p>特別是新穎性：不要進行純隨機的探索，而應將使用者的歷史偏好視為不斷增長的資料集，為探索提供方向。</p></li>
+                    <li><p>這樣一來，在不頻繁重訓世界模型的情況下，仍能讓推薦感覺越來越「懂你」，同時避免陷入依賴開源黑盒子策略、長期學不到穩定東西的陷阱。</p></li>
+                </ul>
+                <p><strong>10. 評測與約束：Agent 裁決與人類設定的「護欄」</strong></p>
+                <p>
+                    最後一部分涵蓋了她非常在意的評測與審計：
+                </p>
+                <ul>
+                    <li><p>在基金環境中面臨風險管理與審計壓力，但即使在個人系統中，你「應該」也要知道你的 Agent 正在做什麼。</p></li>
+                    <li><p>她設計了一個「評測 Agent」：</p></li>
+                </ul>
+                <p>▫ RL Agent 仍有第一級獎勵。</p>
+                <p>▫ 在此之上，一個「Agent 裁決層（Agentic Verdict Layer）」作為護欄（她將其比喻為保齡球道的防護牆）。</p>
+                <p>▫ 這些裁決可以是：</p>
+                <p>⁃ 「偏差不得超過使用者平均品味的 ±18 個基點。」</p>
+                <p>⁃ 「不得展示特定類型的內容/管線。」</p>
+                <p>▫ 本質上，這些可以是人類設定且系統可追蹤的簡單 JSON 規則。</p>
+                <p>
+                    她指出，如果沒有這類護欄，RL 就會發現某些「極端偏差」能在短期內提升黏著度或滿意度，並持續往該方向衝刺——最終讓使用者 feeling「這系統根本不懂我」。
+                </p>
+                <p><strong>11. 真正實用的審計與追蹤：拆分為小檔案、權重讀取</strong></p>
+                <p>
+                    她非常重視 Trace/Log (軌跡與日誌)，但深知大多數人都懶得讀日誌，因此分享了實務做法：
+                </p>
+                <ul>
+                    <li><p>不要只有一個巨大的 2,000 到 4,000 行日誌或雲端 Markdown 檔案。</p></li>
+                    <li><p>將軌跡拆分為幾種規格表（Spec Sheets），例如：</p></li>
+                </ul>
+                <p>▫ 假設規格表（針對研究人員）。</p>
+                <p>▫ Hash / Back 規格表（從一種編碼映射到另一種，類似正規化）。</p>
+                <p>▫ 步進前向規格表（在金融中可能是「明天的美股市場世界」；在品味系統中可能是 Spotify 的新發行等）。</p>
+                <p>▫ 門檻/規則檔案（Tiers/Gates Rules File）。</p>
+                <ul>
+                    <li><p>生產系統可以對這些規格表編寫不同的權重，從而清楚知道每個決策來自哪一層的約束或假設。</p></li>
+                    <li><p>這也能讓世界模型、RL Agent 與評測 Agent 針對不同的檔案/節點進行追蹤，而不至於淹沒在雜訊中。</p></li>
+                </ul>
+                <p>
+                    她展示了自己的例子：將策略權重交給名為 Sarah 的 Agent，所有的機器學習流程（ML Flow）與部署規則都集中在一個易於搜尋的介面中（她也提到了 Sky Portal 等工具，但指出一開始僅用 JSON 搭配 Slack 即可運作良好）。
+                </p>
+                <p>
+                    總結來說，她的核心論點是：要真正將強化學習系統投入實際生產環境，關鍵並非「設計完美的獎勵函數」，而是整個系統的邊界設計、世界建模、蒸餾策略以及評測/審計結構。這種在極高風險的金融環境中被逼著成熟的方法，同樣可用於建立「品味系統」與個人化 Agent，讓它們在不失控的前提下更理解人類。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「優化失控」重於「獎勵錯誤」</strong>：在台灣企業嘗試使用 RL (如 RLHF) 來優化客服或推薦系統時，常遇到「指標看起來很好，但系統卻莫名崩潰或給出極端推薦」的狀況。這並非 Reward 設計有誤，而是 Agent 鑽了模擬環境的邊界漏洞。必須引入如保齡球道護欄的「Agent 裁決層（Agentic Verdict Layer）」來做實體物理限制。</li>
+                    <li><strong>世界模型（World Models）的雜訊剝離</strong>：在導入世界模型進行場景模擬時，許多團隊會盲目保留開源框架的視覺/影像生成模組。講者給予我們的實務教訓是「去頭去尾（Cut off the head）」，只保留金融或業務決策的核心結構，才能真正排除雜訊，帶來 Alpha 與夏普值（Sharpe Ratio）的提升。</li>
+                    <li><strong>高難度工程下的「品味（Taste）」量化</strong>：將主觀的「個人審美與品味」轉化為「偏差基點（Basis Points, 如 18pp）」的限制，結合知識圖譜（Knowledge Graph）進行子圖操作。這提供了一種將感性體驗轉化為理性約束的極佳架構，適合推薦系統與個人助理 Agent。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>數據漂移監測</strong>：對於台灣的電商或金融科技（FinTech）團隊，如何將講者提到的「步進前向測試（Walk-forward Tests）」與 CI/CD 機制結合，以提早偵測 RL 推薦模型在實際線上環境的「數據漂移（Data Drift）」？</li>
+                    <li><strong>混合排程與算力成本</strong>：許多本土專案因為沒有大廠的巨大算力，無法「每天重新蒸餾模型」。演講中提到的「每週蒸餾 + 每晚推論 + 週末/夜間離線微調」的混合排程，在台灣的混合雲或本地算力架構下，該如何落地以平衡運算成本？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph Simulation["1. 世界模擬與策略生長"]
+                                WM["世界模型 (定義環境 & 自動提示)"]
+                                KG["知識圖譜 (個人世界 / 金融數據)"] -->|巨型 Prompt| WM
+                                WM -->|模擬場景| Agent1["RL Agent (策略優化)"]
+                            end
+
+                            subgraph "GuardrailLayer[2. 生產環境安全防線 (Guardrail)]"
+                                Agent1 -->|提出行動/推薦| Verdict["Agent 裁決層 (Agentic Verdict)"]
+                                Rules["JSON 規則 / 硬性門檻<br>(如: 偏差 <= 18 bps)"] --> Verdict
+                                Verdict -->|防禦極端優化行為| LiveSys["線上實際系統 (Live System)"]
+                            end
+
+                            subgraph Distillation["3. 成本優化與穩定蒸餾"]
+                                LiveSys -->|每日回饋數據| Cache["夜間推論 / 週末微調"]
+                                Agent1 -->|每週更新| Distill["模型蒸餾 (Distillation)"]
+                                Distill -->|更新客製化小模型| LiveSys
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A multi-layered diagram representing a production-ready RL architecture with guardrails. The layers show "Simulation & World Model" (incorporating a knowledge graph), "Agentic Verdict Layer" acting as physical bumper rails (JSON constraints, basis point limits), and "Weekly Distillation & Nightly Inference" loop. Designed with deep blue, slate gray, and emerald green highlights. High tech feel, clean blocks, precise annotations.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk is about, drawing on the speaker's hands-on
+                            experience, why reinforcement learning (RL) systems
+                            "look fine and then blow up in production," and how she
+                            later learned to design more stable systems.
+                        </p>
+                        <ol>
+                            <li>
+                                The core problem: it's not that the reward is wrong,
+                                it's that optimization goes "out of control"
+                            </li>
+                        </ol>
+                        <p>
+                            The speaker works in a hedge-fund/quant-AI environment,
+                            putting models to work in markets where the money and
+                            the risk are both very real. Her conclusion: a lot of RL
+                            failures happen not because the reward was designed
+                            wrong, but because the "scope of optimization" and
+                            "behavioral boundaries" weren't designed properly:
+                        </p>
+                        <p>
+                            A policy will hunt for boundary loopholes in the
+                            training environment, quietly drifting under an
+                            aggregate metric that still looks fine — until the
+                            market changes, the distribution shifts, or it hits a
+                            hard constraint (capital, risk, regulation), at which
+                            point it blows up.
+                        </p>
+                        <p>
+                            So she focuses on structural, system-level controls,
+                            rather than just tacking penalties onto the reward.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                From research to production: a brutally strict
+                                funnel
+                            </li>
+                        </ol>
+                        <p>
+                            At the fund, before a strategy or model can go live, it
+                            has to pass through an entire rigorous process:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Start from a hypothesis, with every experiment
+                                    given clear hash/run anchoring, to make it easy
+                                    to track and detect drift (e.g., backtest
+                                    performance getting worse).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Run backtests, walk-forward tests (simulating
+                                    tomorrow's and the day-after's world), and
+                                    tier-1 risk gates.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Review a pile of statistics (Sharpe ratio,
+                                    various risk metrics) — a single run might
+                                    involve 200-plus models, and in the end only a
+                                    tiny handful survive into production.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She stresses: in this setting, don't just chase making
+                            "a single model as good as possible" — instead, put a
+                            whole cohort of models into something like a tournament
+                            environment where they compete against each other, and
+                            filter out the fragile ones.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Production isn't as "simple" as it sounds:
+                                stability, scalability, sustainability
+                            </li>
+                        </ol>
+                        <p>
+                            She complains that a lot of people think "shipping it to
+                            infra" is the same as production, but in reality there
+                            are several dimensions you need to handle:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Scale and capital allocation: whether the
+                                    strategy still works properly as you go from a
+                                    single portfolio to different capital scales.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Sustainability: the strategy can't be entirely
+                                    at the mercy of momentary emotion or the day's
+                                    sentiment; sentiment is allowed to influence the
+                                    strategy, but it can't blow up drastically every
+                                    single day.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Reliability and continuous learning: once each
+                                    day's end-of-day data comes in, you have to
+                                    decide whether to fine-tune or just adjust
+                                    inference, making sure the return curve doesn't
+                                    go from 40% today to 0% tomorrow.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            This often means fast retraining and adjustment
+                            overnight, but without redoing everything from scratch —
+                            you have to balance cost, stability, and responsiveness.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                World models + RL: but take only the part we need
+                            </li>
+                        </ol>
+                        <p>
+                            She breaks the system into three layers: "world model →
+                            individual model → RL algorithm."
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    World model: defines the world environment, used
+                                    to "auto-prompt" different scenarios, letting
+                                    the system continuously simulate "what would
+                                    happen if tomorrow looked like this."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But she doesn't put blind faith in world models
+                                    themselves — most open-source world models are
+                                    designed for games/vision, so her approach is to
+                                    strip out the vision-related and other
+                                    unnecessary parts entirely, keeping only the
+                                    core structure useful for financial
+                                    decision-making.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This way she can leverage other people's infra
+                                    without being dragged down by unnecessary noise.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            They also use the world model to solve the problem of
+                            "distilling a customized small model for each customer":
+                            instead of forcing all distillation to feed back into
+                            the main model every single day, they first compare
+                            "this small model vs. the main model" on
+                            backtest/forward-test performance inside the world
+                            model, and use that to decide whether it's needed, and
+                            at what frequency (e.g., switching to weekly
+                            re-distillation instead of daily).
+                        </p>
+                        <ol start="5">
+                            <li>
+                                Lessons from failure: a plain RL policy too easily
+                                "lives only in today"
+                            </li>
+                        </ol>
+                        <p>
+                            At first they only did "traditional RL + single-agent
+                            policy":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Give the policy a goal and a reward, and let it
+                                    optimize.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The result: the agent does "policy optimization"
+                                    that exploits the current environment, while the
+                                    market is a world that keeps changing tomorrow
+                                    and the day after.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    They found: you can't let the agent live only in
+                                    "today"; nor can it over-rely on the distant
+                                    past or unrealistic predictions of the future.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Later, using world-model infra built by a former
+                            colleague, they abstracted the original RL results into
+                            a prompt, fed it into the world model, grew a strategy
+                            out of that world, and finally distilled it back down to
+                            customers and the live system.
+                        </p>
+                        <ol start="6">
+                            <li>
+                                Quantitative results: world models plus the right
+                                distillation strategy work better
+                            </li>
+                        </ol>
+                        <p>She showed a few charts (described verbally):</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Plain offline-RL approach vs. adding a world
+                                    model/union: alpha and Sharpe both improve
+                                    significantly after adding the world model.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Initially they just played around with the world
+                                    model plus image generation directly, and the
+                                    result was too noisy, giving the worst
+                                    performance.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    After that, they "cut off the head," keeping
+                                    only the core structure, and mixed in their own
+                                    data with generated artifacts; in the end they
+                                    found that only by fully stripping out the
+                                    excess visual noise and keeping just what's
+                                    needed did they get the best result (the red
+                                    line).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Distillation went from "re-distilling every
+                                    night" to "distilling weekly plus inference
+                                    every night," paired with offline fine-tuning on
+                                    weekends/at night — which turned out overall
+                                    more stable and cheaper.
+                                </p>
+                            </li>
+                        </ul>
+                        <ol start="7">
+                            <li>
+                                Carrying this same thinking over to a "taste" system
+                            </li>
+                        </ol>
+                        <p>
+                            She then jumps from finance to her own interests in
+                            music and oil painting, complaining that today's
+                            LLMs/recommendation systems all have the same
+                            "aesthetic" and fail to capture a person's real taste.
+                            She applies the same structure from before:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    On the finance side, strict hard limits like
+                                    variance ratios and risk thresholds are used.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    A taste system, meanwhile, can use "softer" but
+                                    still bounded metrics, such as "satisfaction
+                                    variance" or "PP + PP10 mean drop":
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Suppose the songs you usually like all cluster around
+                            a certain "taste level" — when the system recommends
+                            something new, it can allow roughly 18 "basis points" of
+                            deviation above or below that average (she uses 18pp as
+                            an example), giving you a sense of novelty without
+                            dumping you into a genre you don't recognize at all.
+                        </p>
+                        <p>
+                            ▫ This is similar to risk preference: even an extremely
+                            conservative person won't suddenly be pushed into an
+                            ultra-high-risk asset.
+                        </p>
+                        <p>
+                            She stresses: taste can be encoded — the key is how you
+                            control the magnitude of "exploration."
+                        </p>
+                        <ol start="8">
+                            <li>
+                                The world model as a "personal world": the role of
+                                the knowledge graph
+                            </li>
+                        </ol>
+                        <p>
+                            Back to the world model, but this time in the context of
+                            human taste:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The market is already a ready-made world; human
+                                    life and preferences, by contrast, are much
+                                    looser.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    She suggests using a knowledge graph to
+                                    construct a "personal world":
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Put all data about you into the knowledge graph, with
+                            each node carrying detailed structure.
+                        </p>
+                        <p>
+                            ▫ The world model takes this knowledge graph in as a
+                            giant prompt, and from that can understand the
+                            relationships between different nodes.
+                        </p>
+                        <p>
+                            ▫ After that, you can operate on subgraphs — for
+                            example, "only look at the intersection of music × art ×
+                            fashion" — to build a specific sub-world.
+                        </p>
+                        <ul>
+                            <li>
+                                This reduces hallucination, and makes every
+                                recommendation/decision traceable.
+                            </li>
+                        </ul>
+                        <ol start="9">
+                            <li>
+                                Designing the RL agent plus recommendation layer:
+                                avoiding a "black-box policy" and cold start
+                            </li>
+                        </ol>
+                        <p>
+                            She criticizes the typical approach: taking a big policy
+                            like OpenAI Gym as a black box, tuning parameters, and
+                            hoping it magically learns well. Her suggestion:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Treat these large, opaque policies as a
+                                    baseline, mainly used to solve "cold start."
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The real differentiation should be at the layer
+                                    above: your world model, novelty factors, and
+                                    the "scaffolding" built from users' historical
+                                    behavior.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Novelty in particular: don't just do purely
+                                    random exploration — instead, treat the user's
+                                    historical preferences as a growing dataset,
+                                    giving exploration a direction.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    This way, without frequently retraining the
+                                    world model, you can still make recommendations
+                                    feel more and more "like you," while avoiding
+                                    the trap of relying purely on an open-source
+                                    black-box policy that never learns anything
+                                    stable in the long run.
+                                </p>
+                            </li>
+                        </ul>
+                        <ol start="10">
+                            <li>
+                                Evaluation and constraints: agentic verdicts plus
+                                human-set "guardrails"
+                            </li>
+                        </ol>
+                        <p>
+                            The final segment covers the evaluation/auditing part
+                            she cares about a great deal:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    In a fund environment there's risk-management
+                                    and audit pressure, but even in a personal
+                                    system, you "should" still know what your agent
+                                    is doing.
+                                </p>
+                            </li>
+                            <li>
+                                <p>She designed an "evaluation agent":</p>
+                            </li>
+                        </ul>
+                        <p>▫ The RL agent still has tier-1 rewards.</p>
+                        <p>
+                            ▫ On top of that, an "agentic verdict" layer acts as a
+                            guardrail (she compares it to bowling-lane bumpers).
+                        </p>
+                        <p>▫ These verdicts can be things like:</p>
+                        <p>
+                            ⁃ "Don't deviate more than ±18 basis points from the
+                            user's average taste."
+                        </p>
+                        <p>⁃ "Don't surface certain types of content/pipeline."</p>
+                        <p>
+                            ▫ At heart these can be very simple JSON rules, set by
+                            humans and also trackable by the system.
+                        </p>
+                        <p>
+                            She points out that without this kind of guardrail, RL
+                            will discover that some "extreme deviation" boosts
+                            engagement or satisfaction in the short term, and will
+                            keep charging in that direction — leaving the user
+                            ultimately feeling "this system doesn't understand me at
+                            all."
+                        </p>
+                        <ol start="11">
+                            <li>
+                                Auditing and tracing that's actually usable: split
+                                into small files, weighted reading
+                            </li>
+                        </ol>
+                        <p>
+                            She places a lot of weight on traces/logs, but knows
+                            most people are too lazy to read logs, so she shares a
+                            practical approach:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Don't have one giant 2,000–4,000-line log/cloud
+                                    md file.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Split the trace into several types of spec
+                                    sheets, for example:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ A hypothesis spec (for researchers).</p>
+                        <p>
+                            ▫ A hash/back spec (a mapping from one encoding to
+                            another, similar to normalization).
+                        </p>
+                        <p>
+                            ▫ A walk-forward spec (in finance this might be
+                            "tomorrow's US stock market world"; in a taste system it
+                            could be new releases on Spotify, etc.).
+                        </p>
+                        <p>▫ A tiers/gates rules file.</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The production system can weight these spec
+                                    sheets differently, so it's clear which layer's
+                                    constraints or assumptions each decision came
+                                    from.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The production system can weight these spec
+                                    sheets differently, so it's clear which layer's
+                                    constraints or assumptions each decision came
+                                    from.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            She shows her own example: policy weighting handed to an
+                            agent called Sarah, with all ML flow and rollout rules
+                            centralized in an easily searchable interface (she also
+                            gives a nod to tools like Sky Portal, while noting that
+                            just JSON plus Slack works fine to start with).
+                        </p>
+                        <p>
+                            To sum up, her main thesis is: to truly put a
+                            reinforcement learning system into production, the key
+                            isn't "designing the perfect reward function" — it's the
+                            boundary design of the whole system, world modeling,
+                            distillation strategy, and evaluation/audit structure.
+                            Having been forced to mature in a high-stakes financial
+                            setting, this approach can also be used to build "taste
+                            systems" and personalized agents that understand people
+                            better without spinning out of control.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/-EEYh1Twefs?si=ENDky1ElxtWJ_xym" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

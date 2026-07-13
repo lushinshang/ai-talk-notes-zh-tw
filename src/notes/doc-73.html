@@ -1,0 +1,248 @@
+<div class="lightbox" id="doc-73" role="dialog" aria-modal="true" aria-label="Super-Secret Next Big Thing for DuckDB">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #d97706">F · 資料基礎設施</span>
+                <h3>
+                    Super-Secret Next Big Thing for DuckDB
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        DuckDB 的超級機密下一步：Quack 分散式協定
+                    </small>
+                </h3>
+                <p class="lb-sc">Hannes, DuckDB</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場影片介紹了 DuckDB 的新功能 Quack，它將先前僅支援「嵌入式、單機、單一程序 (Single-process)」運作的 DuckDB，轉變為可以進行用戶端-伺服器 (Client-Server) 模式運作的資料庫。
+                </p>
+                <p>
+                    Hannes 首先回顧了 DuckDB 的定位：一個友善、通用的資料整理 (Data-shaping) 工具，嵌入在各種應用程式中，在本地運行分析，以避免每次存取雲端時都導致帳單爆表。DuckDB 與 Duck Lake（他們自己的湖倉一體 Lakehouse 格式）在過去一年中增長迅速——Duck Lake 擴充套件的下載量甚至已經趕上了 Iceberg 和 Delta 等格式。
+                </p>
+                <p>
+                    接著他指出了一個根本性的限制：雖然 DuckDB 可以連接到各種外部系統（Postgres、MySQL、物件儲存、Parquet...），但它卻「無法很好地與自己溝通」——讓多個 DuckDB 實例同時寫入同一個資料庫是非常麻煩的事，不論是多個節點即時寫入遙測數據 (Telemetry)，還是多個本地工具同時對同一個資料庫進行操作。因此，社群自行開發了許多「DuckDB &lt;-&gt; DuckDB」的微型專案，這顯示了此需求的強烈程度。
+                </p>
+                <p>
+                    Quack 正是為了解決此痛點而生。它是一個 DuckDB 的擴充套件，能實現「兩端皆為 DuckDB」的架構——一端可以將本地資料庫轉換為伺服器 (Server) 提供服務，另一端則可以使用 <code>ATTACH</code> 進行連接，將遠端的 DuckDB 視為一個 Schema 來查詢，或是使用 <code>remote.query(...)</code> 將查詢推送到遠端執行，僅將結果傳回。DuckDB 支援的所有資料類型、擴充功能和特性，都可以透過此通道使用。
+                </p>
+                <p>
+                    在底層，Quack 是一個基於 HTTP 的 RPC 協定：最底層是 TCP/IP，之上是 HTTP（以支援瀏覽器，並更容易穿透防火牆與加入 TLS 支援），接著是 DuckDB 現有的內部序列化格式（無損傳輸資料類型、資料塊 Data Chunks 等），最頂層則是一組簡單的請求/回應訊息（例如執行語句、獲取更多結果等）。
+                </p>
+                <p>
+                    在安全性方面，認證 (Authentication) 與授權 (Authorization) 皆為可插拔式設計：官方預設使用基於 Token 的機制，但你也可以對接自己的認證系統（如 LDAP），或透過擴充套件或 SQL 函數來實作權限檢查、重寫查詢邏輯。
+                </p>
+                <p>
+                    他還展示了效能實驗結果。在 AWS 上使用獨立的 Client/Server VM，比較 Postgres、Arrow Flight SQL 與 Quack 的表現：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            大量資料傳輸：Quack 在大約 5 秒內移動了 6000 萬行資料，而 Postgres 大約需要 3 分鐘，Arrow Flight 約需 20 秒。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            小型事務（單行寫入、多執行緒）：Quack 每秒可承受約 5,000 次交易 (TPS)；Arrow Flight 在小型寫入上表現較弱，Postgres 則表現一般——這意味著 Quack 同時兼顧了大量吞吐量與高 TPS 的小型寫入需求。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    有了這樣的協定，許多應用場景都變得可行：例如，使用 Quack 將一組分片 (Sharded) 或副本 (Replica) 的 DuckDB 實例包裝在一個協調節點 (Coordinator node) 後方，讓用戶端透明地使用它們；讓邊緣節點 (Edge nodes) 在本地進行聚合後再推送到中央節點；或者直接從瀏覽器中的 DuckDB WebAssembly 連接到運行在 EC2 上的 DuckDB 服務（他在現場 Demo 的場景），你可以選擇將整張表拉到本地，或將查詢推送到遠端執行以節省資料傳輸費用。
+                </p>
+                <p>
+                    最後，他將其放回 OLTP/OLAP 的光譜中：傳統的觀念是 Postgres 處理 OLTP，DuckDB 處理 OLAP，中間夾著實務上模糊的 HTAP。實際上，真正極端的 OLTP 系統是像 TigerBeetle 這樣的產品，而 Postgres 則偏向通用型。透過 Quack，再加上並行事務和檢查點等工作的併行推進，DuckDB 正從純粹的分析型資料庫朝向「更通用」的方向邁進——在不犧牲分析效能的前提下，獲得分散式部署與事務處理能力，進一步拓寬了其應用場景。
+                </p>
+                <p>
+                    整場演講的核心是：Quack 將 DuckDB 從一個單機、嵌入式工具推向了分散式部署的世界，讓多個實例可以在網路上互相「quack（對話）」，同時保有 DuckDB 原本的簡潔與高效。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>打破單機邊界：DuckDB 的分散式轉型</strong>：DuckDB 以往被定位為單機嵌入式（Single-process, Embedded）的 OLAP 工具，極度依賴本地記憶體與 CPU。Quack 協定的推出，解決了多個 DuckDB 實例無法高效共享寫入與讀取相同資料庫的硬傷，正式邁向 Client-Server 架構。</li>
+                    <li><strong>極致的資料傳輸效能與多場景適應</strong>：透過底層將 DuckDB 內部序列化格式與 HTTP/RPC 結合，Quack 在批次傳輸（6000 萬行僅需 5 秒）與高 TPS 小寫入（5,000 TPS）皆展現了壓倒性的效能優勢。這使得 DuckDB 能同時勝任資料庫分片、邊緣計算聚合以及 WebAssembly 瀏覽器端直接連線等複雜分散式拓撲。</li>
+                    <li><strong>OLAP 與 OLAP 的界線模糊化（邁向輕量化通用資料庫）</strong>：隨著 Quack 的引入，加上同時進行的併行事務（Concurrent Transactions）與 Checkpointing 機制優化，DuckDB 正逐步擺脫「純分析資料庫」的束縛，往通用型混合架構移動。這對需要快速分析但又要求一定事務處理能力的輕量專案提供了全新的選擇。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>在邊緣計算與 IoT 遙測中的應用</strong>：在台灣許多智慧製造或智慧物聯網（AIoT）的場景中，邊緣設備常需要收集大量遙測數據並在本地做初步篩選與分析。Quack 協定是否能作為邊緣節點（運行 DuckDB）與中央分析節點進行無損、超高速對話的利器？其認證機制的開銷如何評估？</li>
+                    <li><strong>與 Arrow Flight SQL 的定位抉擇</strong>：當企業內部已經建立基於 Apache Arrow 的大數據分析生態系時，Quack 協定相較於 Arrow Flight SQL 雖然在大量傳輸與小寫入表現更好，但在異質資料庫的相容性上可能較為受限。架構師該如何評估兩者的導入時機？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph "Client_Side[用戶端 (DuckDB / WebAssembly)]"
+                            ClientDB[本地 DuckDB 實例]
+                            ClientDB -->|ATTACH 遠端 Schema| QueryRouter{查詢路由選擇}
+                            QueryRouter -->|Option A: 本地處理| LocalExec[拉取資料至本地計算]
+                            QueryRouter -->|Option B: 遠端推入| RemotePush["remote.query(...)"]
+                        end
+
+                        subgraph Network_Protocol["Quack 網路通訊協定"]
+                            RemotePush -->|TCP/IP + HTTP + TLS| RPC["Quack RPC (序列化資料塊)"]
+                            RPC -->|Token 認證 / LDAP| Auth[安全性/權限驗證]
+                        end
+
+                        subgraph "Server_Side[伺服器端 (DuckDB Server / EC2)]"
+                            Auth -->|執行查詢| ServerDB[(DuckDB 遠端資料庫)]
+                            ServerDB -->|返回高效能 Chunk| RPC
+                        end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture diagram demonstrating DuckDB's Quack protocol. The top layer shows the Client Side (local DuckDB or WebAssembly) attaching to a remote schema and routing queries (either pulling data locally or pushing remote queries). The middle layer highlights the Quack Network Protocol utilizing TCP/IP, HTTP, TLS, and token-based/LDAP authentication. The bottom layer shows the Server Side executing the query on a remote DuckDB database and returning data chunks back to the client.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video introduces DuckDB's new capability Quack,
+                            which turns DuckDB — previously only "embedded,
+                            single-machine, single-process" — into a database that
+                            can operate client-server.
+                        </p>
+                        <p>
+                            Hannes starts by revisiting DuckDB's positioning: a
+                            friendly, general-purpose data-shaping tool, embedded in
+                            all kinds of applications, running analytics locally so
+                            you avoid getting your bill blown up every time you
+                            reach for the cloud. DuckDB and Duck Lake (their own
+                            lakehouse format) have grown very fast over the past
+                            year — downloads of the Duck Lake extension have even
+                            caught up to formats like Iceberg and Delta.
+                        </p>
+                        <p>
+                            He then points out a fundamental limitation: DuckDB can
+                            connect to all kinds of external systems (Postgres,
+                            MySQL, object storage, Parquet...), yet it "can't talk
+                            to itself properly" — having multiple DuckDB instances
+                            write to the same DB is a real hassle, whether that's
+                            several nodes writing telemetry in real time, or several
+                            local tools operating on the same database at once. The
+                            community has consequently grown a pile of small "DuckDB
+                            &lt;-&gt; DuckDB" projects on its own, which shows how
+                            strong the demand is.
+                        </p>
+                        <p>
+                            Quack was built to solve exactly this pain point. It's a
+                            DuckDB extension that makes "both sides DuckDB" — one
+                            side can serve a local database so it becomes a
+                            server, and the other side connects with ATTACH,
+                            treating the remote DuckDB as a schema to query, or uses
+                            remote.query(...) to push a query over for execution
+                            and only get the results back. Every type, extension,
+                            and feature DuckDB supports can be used through this
+                            channel.
+                        </p>
+                        <p>
+                            Under the hood, Quack is an over-HTTP RPC protocol:<br />
+                            at the base is TCP/IP, then HTTP on top (to support
+                            browsers and make it easier to get through firewalls and
+                            add TLS), then DuckDB's own existing internal
+                            serialization format above that, transmitting types,
+                            data chunks, and so on losslessly, and at the very top a
+                            simple set of request/response messages (execute a
+                            statement, fetch more results, etc.).
+                        </p>
+                        <p>
+                            On the security side, authentication and authorization
+                            are both pluggable: the official default is a
+                            token-based scheme, but you can hook in your own
+                            authentication system (like LDAP), implement permission
+                            checks, or rewrite query logic via an extension or SQL
+                            function.
+                        </p>
+                        <p>
+                            He showed performance experiments.<br />
+                            Using separate client/server VMs on AWS, comparing
+                            Postgres, Arrow Flight SQL, and Quack:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    For bulk data transfer, Quack moved 60 million
+                                    rows in about 5 seconds, versus roughly 3
+                                    minutes for Postgres and about 20 seconds for
+                                    Arrow Flight.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    For small transactions (single-row inserts,
+                                    multi-threaded), Quack sustained about 5,000
+                                    transactions per second; Arrow Flight was weak
+                                    at small inserts, while Postgres was middling —
+                                    meaning Quack handles both bulk throughput and
+                                    high-TPS small transactions well at the same
+                                    time.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            With a protocol like this in place, a lot more becomes
+                            possible:<br />
+                            for example, using Quack to wrap a group of sharded or
+                            replica DuckDB instances behind a coordinator node so
+                            clients can use them transparently; having edge nodes
+                            aggregate locally before pushing to a central node; or
+                            connecting straight from DuckDB WebAssembly in the
+                            browser to a DuckDB service running on EC2 (the scenario
+                            in his live demo), where you can choose to pull the
+                            whole table locally or push the query to run remotely to
+                            save on data transfer.
+                        </p>
+                        <p>
+                            Finally, he places this back on the OLTP/OLAP
+                            spectrum:<br />
+                            the conventional picture is Postgres handling OLTP,
+                            DuckDB handling OLAP, with a fuzzy HTAP in between. In
+                            reality, the truly extreme OLTP systems are things like
+                            TigerBeetle, while Postgres leans more general-purpose.
+                            Through Quack, along with concurrent work on things like
+                            concurrent transactions and checkpointing, DuckDB is
+                            moving from pure analytics toward being "more
+                            general-purpose" — gaining a set of
+                            distributed-deployment and transactional capabilities
+                            without sacrificing analytical performance, which widens
+                            the range of use cases it can handle.
+                        </p>
+                        <p>
+                            The core of the whole talk is: Quack pushes DuckDB from
+                            a single-machine, embedded tool forward into a
+                            distributed-deployment world where instances can "quack"
+                            to each other over the network, all while keeping
+                            DuckDB's original simplicity and efficiency.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/O_tzHeDpjrE?si=B2mPeU0adt0oe7sl" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

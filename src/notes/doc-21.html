@@ -1,0 +1,671 @@
+<div class="lightbox" id="doc-21" role="dialog" aria-modal="true" aria-label="Building Agentic RAG Systems with ClickHouse">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #059669">E · Context Engineering & Memory</span>
+                <h3>
+                    Building Agentic RAG Systems with ClickHouse
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        使用 ClickHouse 構建 Agentic RAG 系統
+                    </small>
+                </h3>
+                <p class="lb-sc">ClickHouse</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    本影片展示了如何使用「Agentic Data Stack（代理式數據棧）」在本地端快速搭建一套完整的代理式 RAG（Agentic RAG）系統，核心是由 ClickHouse + LibreChat + MCP + LangFuse 協同工作。
+                </p>
+                <p><strong>影片演示了哪些內容？</strong></p>
+                <p>
+                    講者從頭開始，在終端機中複製了 <code>clickhouse/agentic-data-stack</code> 專案，並解釋說此 Repo（儲存庫）基本上是把 LibreChat、LangFuse 和 ClickHouse MCP 伺服器的獨立 Docker Compose 檔案「打包在一起」，並在上方加入了一些啟動順序與環境變數設定，因此只需要單一指令即可啟動整套系統。
+                </p>
+                <p>
+                    接下來，他使用 <code>scripts/prepare_demo.sh</code> 生成 <code>.env</code> 檔案，自動填入管理員帳號、密碼和隨機金鑰等，接著執行 <code>docker compose up -d</code> 啟動整個 Stack。隨後他從 <code>localhost:3080</code> 登入 LibreChat，預設憑證為 <code>admin@admin.com</code> / <code>password</code>。
+                </p>
+                <p>
+                    <strong>LibreChat、MCP、ClickHouse 與 LangFuse 是如何連接的？</strong>
+                </p>
+                <p>在進入 LibreChat 後，他展示了如何：</p>
+                <ul>
+                    <li>
+                        <p>
+                            在 LibreChat 介面中設定 Anthropic API Key（在實際生產環境中，這可以作為環境變數存在伺服器端，不需要使用者自備 API 金鑰 (BYOK)）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            啟用本地的 ClickHouse MCP 伺服器，並使用自然語言要求 Agent「列出資料庫、查詢資料表、執行 SELECT」——在底層，這實際上是透過 MCP 的 <code>list_databases</code>、<code>list_tables</code> 與 <code>run_select_query</code> 等工具來存取 ClickHouse。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            與此同時，這些對話和工具調用都會被記錄到 LangFuse 中，而 LangFuse 的後端儲存本身也運行在 ClickHouse 上。因此，你可以在 LangFuse 中直接看到 Agent 的 Traces（追蹤）、工具調用、Prompt（提示詞）、回應以及其他詳細記錄。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他展示了一個有趣的細節：要求 LibreChat Agent 查詢 ClickHouse 自身的 Traces 紀錄，這意味著該對話本身也會被 LangFuse 記錄下來——因此，Agent 最終會回頭查看它自己的可觀測性（Observability）數據。
+                </p>
+                <p><strong>移動到 ClickHouse Cloud 與 "Agentic RAG" 資料</strong></p>
+                <p>
+                    接著，他切換到 ClickHouse Cloud (console.clickhouse.cloud)，透過 OAuth 登入，並展示了公開的 ClickHouse MCP 端點，該端點提供更多工具（共 13 個）：除了查詢資料庫外，還可以查詢組織資訊、計算成本、處理備份、ClickPipes 等。
+                </p>
+                <p>
+                    為了讓 "Agentic RAG" 有真實的資料可以運作，他在 ClickHouse Cloud 中執行了一段預先準備好的 SQL，從 S3 匯入大約 3,000 萬列的英國房地產數據。這段 SQL 是透過短網址 <code>c.house/ads/s3</code> 取得並直接在 SQL 控制台執行，因此該 Demo 是在一個真正的大規模資料表上進行的。
+                </p>
+                <p>
+                    <strong>LibreChat 中的 Agents、Skills、Artifacts 與 Sub-agents</strong>
+                </p>
+                <p>
+                    影片的其中一個主線是 LibreChat 新增的幾個概念：Agent 構建器（Agent builder）、技能（Skills）、Artifacts（產物）與子代理（Sub-agents）。
+                </p>
+                <p>在 LibreChat 的「Agent builder」中，他：</p>
+                <ul>
+                    <li>
+                        <p>
+                            選擇了一個 Anthropic 模型（Claude），並啟用了網頁搜尋、Artifacts 和 MCP 伺服器。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            解釋了 Artifacts：它允許模型輸出 HTML，由前端直接渲染成互動式圖表或 UI，這對於資料視覺化非常棒。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            解釋了工具設定中的「延遲載入（Defer loading）」與「僅限程式化（Programmatic only）」：
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ <strong>延遲載入（Defer loading）</strong>：延遲載入工具描述，避免一次性將所有工具規格塞進系統提示詞中，節省 Context。
+                </p>
+                <p>
+                    ▫ <strong>僅限程式化（Programmatic only）</strong>：限制特定工具（例如 <code>run_select_query</code>）只能在程式碼解釋器（Code Interpreter）環境中使用，以免一次拉取太多資料行而撐爆上下文視窗（Context Window）。
+                </p>
+                <p>接著，他展示了 Skills（技能）：</p>
+                <ul>
+                    <li>
+                        <p>
+                            首先，他建立了一個 Agent（技能構建器），讓它利用網頁搜尋來協助寫出描述「ClickHouse UI 設計風格」的 Markdown 文件，然後將該文本貼入技能定義中，變成一個可重複使用的「ClickHouse 設計」技能。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            隨後，他要求另一個 Agent使用該技能加上 ClickHouse Cloud MCP，從英國房地產資料表中生成一個採用 ClickHouse 品牌視覺風格（黃與黑）的互動式圖表 Artifact。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    結合起來，流程為：<br />
+                    自然語言 → Agent 決定使用哪些 MCP 工具查詢 ClickHouse → 技能（Skill）決定視覺風格 → 輸出 HTML Artifact 並在 LibreChat 中直接進行互動式渲染。
+                </p>
+                <p>
+                    在影片中，他也強調了新的子代理（Sub-agents）功能：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            在 Agent 的進階設定（Advanced settings）中，你可以啟用子代理，讓「主代理（Main Agent）」動態生成多個子代理，每個子代理都有自己的上下文與任務。
+                        </p>
+                    </li>
+                    <li>
+                        <p>這樣做的好處是：</p>
+                    </li>
+                </ul>
+                <p>
+                    ▫ 每個子代理都在相對「乾淨」的上下文中檢查或完成其任務，不易受到主對話中已存在的推理步驟所產生的「自我說服（Self-persuasion）」影響，進而減少幻覺（Hallucination）。
+                </p>
+                <p>
+                    ▫ 多個子代理可以並行工作，在實際數據查詢場景中能顯著提高速度。
+                </p>
+                <ul>
+                    <li>
+                        在 UI 方面，LibreChat 會在彈出視窗（Modal）中展示子代理的 Seed Prompt 與工具調用過程，而主對話只會收到簡明扼要的最終結果。
+                    </li>
+                </ul>
+                <p>
+                    <strong>管理與控制：LibreChat Admin Panel + RBAC</strong>
+                </p>
+                <p>
+                    在後半段，他切換到 LibreChat 的管理後台（localhost:3081），這基本上將以前巨大的 <code>librechat.yaml</code> 檔案轉化為視覺化的設定介面：
+                </p>
+                <ul>
+                    <li>
+                        <p>
+                            你可以啟用/停用不同的 LLM 供應商（OpenAI, Anthropic, Google 等），新增自訂端點，並調整模型配置。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            管理 MCP 伺服器：新增它們、編輯端點、Client ID/Secrets。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            RBAC（角色型存取控制）：建立角色和群組，然後為不同角色分配不同的權限（使用 Agent、分享對話、使用 MCP 伺服器等），並支援整合企業識別提供商（如 Microsoft Entra）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            開發中的稽核日誌（Audit Log）：未來它將記錄每個管理員的操作，包括「誰、何時、對誰、更改了哪項功能權限」，方便進行企業審計。
+                        </p>
+                    </li>
+                </ul>
+                <p>
+                    他強調這讓 LibreChat 看起來更像是一個真正的企業級前端，能夠精細控制誰可以使用哪些功能與資源。
+                </p>
+                <p><strong>LangFuse：Tracing、評測與 LLM-as-a-judge</strong></p>
+                <p>
+                    最後，他切換到 LangFuse (localhost:3000)，展示在 ClickHouse 之上的可觀測性與評估：
+                </p>
+                <ul>
+                    <li>
+                        在 Tracing（追蹤）頁面上，你可以看到每個 <code>agent_run</code> 與 <code>title_run</code>，每個 Trace 都包含：
+                    </li>
+                </ul>
+                <p>▫ 使用的 Prompt</p>
+                <p>▫ 工具調用（包括子代理與 MCP 工具調用）</p>
+                <p>▫ Artifact 標籤等。</p>
+                <ul>
+                    <li>
+                        當使用者回報「這個答案看起來不對」時，開發人員可以透過時間戳記或使用者查找到對應的 Trace，逐步檢查每個工具調用的輸入/輸出，以確定是資料問題，還是 Prompt/Agent 策略問題。
+                    </li>
+                </ul>
+                <p>
+                    接著他展示如何在 LangFuse 中設定「LLM-as-a-judge（LLM 作為裁判）」評測器：
+                </p>
+                <ol>
+                    <li>
+                        <p>
+                            在 LangFuse 中設定 Anthropic API Key 以作為評估模型。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            建立評測器（例如名為 <code>tool use</code>），並寫入說明，例如：「當使用者詢問 ClickHouse 資料時，應驗證其是否透過 MCP 工具調用確認了當前資料狀態」，透過 <code>{input}</code> / <code>{output}</code> 變數將原始輸入與模型輸出提供給評測器 Agent。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            對 Trace 進行抽樣（例如 40% 的 Traces），讓評測器執行一次，LangFuse 就會顯示每個 Trace 的分數（True/False）及其推理過程。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            在分析中，你可以看到整體的通過率，或與第二個分數配對以構建混淆矩陣（Confusion Matrix）等更進階的分析。
+                        </p>
+                    </li>
+                </ol>
+                <p>
+                    這樣一來，每當你更改系統 Prompt、新增/刪除工具或調整 Agent 行為時，你都可以用數據而不是「憑感覺」來判斷系統是否真的變得更好。
+                </p>
+                <p><strong>影片核心要點</strong></p>
+                <p>整個影片的核心訊息是：</p>
+                <ul>
+                    <li>
+                        <p>
+                            透過單一 Docker Compose 指令就能啟動完整的 Agentic RAG 技術棧：ClickHouse（存放數據與作為 LangFuse 後端）、LibreChat（多代理 UI + MCP + Skills + Artifacts + Sub-agents）以及 LangFuse（可觀測性 + 評測）。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            MCP 讓 Agent 能使用自然語言驅動 ClickHouse 操作（列出資料庫、查詢資料表、SELECT 等），而不是直接手寫 SQL。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            Skills 和 Artifacts 提供了可重複使用的能力與視覺呈現，因此 Agent 不僅僅是在做文字問答——它還能自動為你生成互動式儀表板。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            子代理（Sub-agents）配合 LangFuse 的 Tracing/Evals，讓你在品質、成本與可靠性之間進行工程權衡，而非面對「黑盒子」般的聊天體驗。
+                        </p>
+                    </li>
+                    <li>
+                        <p>
+                            LibreChat 管理後台、RBAC 與稽核日誌讓所有這些功能可以真正落地於企業環境，而不再只是開發者的玩具。
+                        </p>
+                    </li>
+                </ul>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>Agentic RAG 與傳統 RAG 的典範轉移</strong>：傳統 RAG 偏向「檢索後生成」的線性流程，而 Agentic RAG（如 ClickHouse 搭配 MCP）將 Agent 作為決策核心，由其動態選擇工具（如 <code>run_select_query</code>）來調用資料庫。這極大釋放了對結構化數據（SQL）的查詢能力，使非技術人員也能進行複雜的數據探索。</li>
+                    <li><strong>視覺化 Artifacts 與 Skills 提高企業實用性</strong>：在企業級應用中，單純的文字回答往往不足以支持決策。影片中展示的 LibreChat Artifacts 將 HTML/SVG 渲染融入對話，並結合 Skills 標準化視覺風格，代表著 AI 不再只是「問答機器人」，而是朝向「動態報表生成器」演進。</li>
+                    <li><strong>子代理（Sub-agents）降低幻覺的設計模式</strong>：使用子代理並行處理任務，除了提升運行效率外，最關鍵的在於「隔離上下文（Context Isolation）」。每個子代理僅接收專門的任務提示，避免被主對話中已產生的複雜推理所「污染」（Self-persuasion），這對於保證數據查詢的準確性至關重要。</li>
+                    <li><strong>LLM-as-a-judge 的工程化評測落地</strong>：透過 LangFuse 與 ClickHouse 的結合，將 Observability 提升為 Evals。使用 LLM 作為裁判，對生產環境中的 Agent 進行抽樣評測，將以往主觀的對話品質轉化為可量化的指標，是 Agent 系統上線 Production 的必經之路。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>結構化資料的安全邊界與 SQL 注入防範</strong>：當 Agent 被授予透過 MCP 執行 <code>run_select_query</code> 的能力時，如何避免惡意 Prompt 造成 SQL 注入或敏感資料洩漏？在台灣重視個資法的企業環境中，這類 Dynamic SQL 權限應如何透過 RBAC 與資料庫唯讀帳號進行嚴格限縮？</li>
+                    <li><strong>子代理架構的 Token 消耗與 Token 膨脹問題</strong>：引入 Sub-agents 雖然能降低幻覺並提升準確度，但多個子代理的調用也意味著 Token 消耗會呈指數級成長。企業在評估此架構時，如何在「回答精準度（Quality）」與「運行成本（API Cost）」之間取得平衡？有沒有更輕量的小型模型（SLM）可以替代子代理中的特定評估或轉換任務？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            User["使用者 (LibreChat UI)"] -->|自然語言提問| MainAgent["主代理 (Main Agent)"]
+                            
+                            subgraph LibreChat["LibreChat 平台"]
+                                MainAgent -->|啟用/配置| SubAgent["子代理 (Sub-agents)"]
+                                MainAgent -->|調用技能| Skill["視覺風格技能 (Skills)"]
+                                MainAgent -->|輸出產物| Artifact["互動式 HTML/Chart (Artifacts)"]
+                            end
+                            
+                            subgraph MCPServer["MCP 服務區"]
+                                MainAgent -->|呼叫工具| ClickHouseMCP["ClickHouse MCP 伺服器"]
+                            end
+                            
+                            subgraph ClickHouseCloud["ClickHouse 數據庫"]
+                                ClickHouseMCP -->|SQL 查詢| ClickHouseDB[(ClickHouse DB / Cloud)]
+                            end
+                            
+                            subgraph Observability["可觀測性平台"]
+                                MainAgent -->|發送 Trace| LangFuse["LangFuse (Tracing / Evals)"]
+                                LangFuse -->|數據持久化| ClickHouseDB
+                                LangFuse -->|評測裁判| LLMJudge["LLM-as-a-judge"]
+                            end
+                            
+                            Artifact -->|渲染呈現| User
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>A technical architecture diagram showing an Agentic RAG System. At the top, a User interacts with LibreChat UI. The main agent coordinates with Sub-agents and Skills, sends tool calls via ClickHouse MCP to a ClickHouse DB, and sends traces to LangFuse (which also uses ClickHouse for storage). LangFuse runs LLM-as-a-judge. The final output is rendered as an interactive HTML Artifact in the UI. Modern enterprise software design, clean lines, professional gradient, blue, green, and purple color scheme.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video demonstrates how to use an "Agentic Data
+                            Stack" to stand up a complete agentic RAG system
+                            locally, built around ClickHouse + LibreChat + MCP +
+                            LangFuse working together.
+                        </p>
+                        <p>What does the video walk through?</p>
+                        <p>
+                            The presenter starts from scratch, cloning the
+                            ‎⁠clickhouse/agentic-data-stack⁠ project in a terminal,
+                            and explains that this repo essentially "bundles
+                            together" the separate Docker Compose files for
+                            LibreChat, LangFuse, and the ClickHouse MCP server,
+                            adding some startup-order and environment-variable
+                            configuration on top so the whole system can be started
+                            with a single command.
+                        </p>
+                        <p>
+                            Next he uses ‎⁠scripts/prepare_demo.sh⁠ to generate
+                            ‎⁠.env⁠ for everyone, populating it with an admin
+                            account, password, random secrets, and so on, then runs
+                            ‎⁠docker compose up -d⁠ to bring up the whole stack.
+                            LibreChat is signed into from ‎⁠localhost:3080⁠, with
+                            default credentials ‎⁠admin@admin.com⁠ / ‎⁠password⁠.
+                        </p>
+                        <p>
+                            How do LibreChat, MCP, ClickHouse, and LangFuse all
+                            connect together?
+                        </p>
+                        <p>Once inside LibreChat, he demonstrates how to:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Set an Anthropic API key inside the LibreChat
+                                    interface (in practice this can live server-side
+                                    in an env var — BYOK isn't required).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Enable the local ClickHouse MCP server, and use
+                                    natural language to ask the agent to "list the
+                                    databases, query a table, run a SELECT" — under
+                                    the hood this actually goes through the MCP
+                                    tools list databases / list tables / run select
+                                    query to hit ClickHouse.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    At the same time, every one of these
+                                    conversations and tool calls gets instrumented
+                                    into LangFuse, and LangFuse's own storage in
+                                    turn runs on ClickHouse — so you can see the
+                                    agent's traces, tool calls, prompts, responses,
+                                    and other detailed records right inside
+                                    LangFuse.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He demonstrates one fun detail: asking the LibreChat
+                            agent to query ClickHouse's own traces means that
+                            conversation itself gets logged by LangFuse too — so the
+                            agent ends up looking at its own observability data.
+                        </p>
+                        <p>Moving to ClickHouse Cloud and the "agentic RAG" data</p>
+                        <p>
+                            He then switches over to ClickHouse Cloud
+                            (console.clickhouse.cloud), signs in via OAuth, and
+                            shows off the public ClickHouse MCP endpoint, which has
+                            even more tools here (thirteen): besides querying
+                            databases, you can also look up the org, calculate
+                            costs, handle backups, ClickPipes, and more.
+                        </p>
+                        <p>
+                            To give "agentic RAG" some real data to work with, he
+                            runs a pre-prepared piece of SQL in ClickHouse Cloud
+                            that ingests roughly 30 million rows of UK housing data
+                            from S3. This SQL is fetched via the short link
+                            ‎⁠c.house/ads/s3⁠ and run directly in the SQL console,
+                            so the demo works against a genuinely large-scale table.
+                        </p>
+                        <p>
+                            Agents, Skills, Artifacts, and Sub-agents inside
+                            LibreChat
+                        </p>
+                        <p>
+                            One of the main threads is a handful of concepts newly
+                            added to LibreChat: the agent builder, skills,
+                            artifacts, and sub-agents.
+                        </p>
+                        <p>In LibreChat's "Agent builder" he:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Picks an Anthropic model (Claude), and enables
+                                    web search, artifacts, and MCP servers.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Explains artifacts: they let the model output
+                                    HTML that the frontend renders directly as an
+                                    interactive chart or UI, which is great for data
+                                    visualization.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Explains the tool settings "defer loading" and
+                                    "programmatic only":
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Defer loading lazy-loads tool descriptions, avoiding
+                            stuffing every tool spec into the system prompt at once.
+                        </p>
+                        <p>
+                            ▫ Programmatic only restricts certain tools (like run
+                            select query) to only being usable inside the
+                            code-interpreter context, so you don't pull too many
+                            rows at once and blow out the context window.
+                        </p>
+                        <p>Next he demonstrates skills:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    First he sets up an agent (a skill builder) and
+                                    has it use web search to help write a markdown
+                                    write-up describing "ClickHouse's UI design
+                                    style," then pastes that text into a skill
+                                    definition, turning it into a reusable
+                                    "ClickHouse design" skill.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Then he asks another agent to use that skill
+                                    plus the ClickHouse Cloud MCP to produce, from
+                                    the UK housing table, an interactive chart
+                                    artifact styled in ClickHouse's own brand look
+                                    (yellow and black).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Put together, this becomes:<br />
+                            natural language → the agent decides which MCP tools to
+                            use to query ClickHouse → a skill decides the visual
+                            style → an HTML artifact is output and rendered
+                            interactively right inside LibreChat.
+                        </p>
+                        <p>
+                            In the video he also highlights the new sub-agents
+                            feature:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    In an agent's Advanced settings you can enable
+                                    sub-agents, letting a "main agent" dynamically
+                                    spin up multiple sub-agents, each with its own
+                                    context and task.
+                                </p>
+                            </li>
+                            <li>
+                                <p>The benefits of this are:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Each sub-agent checks or completes its task in a
+                            relatively "clean" context, so it's less prone to being
+                            swayed by "self-persuasion" from reasoning already
+                            present in the main conversation — reducing
+                            hallucination.
+                        </p>
+                        <p>
+                            ▫ Multiple sub-agents can work in parallel, which in
+                            practice can make data-querying scenarios noticeably
+                            faster.
+                        </p>
+                        <ul>
+                            <li>
+                                On the UI side, LibreChat shows a sub-agent's seed
+                                prompt and its tool-calling process in a modal,
+                                while the main conversation only receives a concise
+                                final result.
+                            </li>
+                        </ul>
+                        <p>
+                            Management &amp; control: the LibreChat Admin Panel +
+                            RBAC
+                        </p>
+                        <p>
+                            In the second half he switches to the LibreChat admin
+                            panel (‎⁠localhost:3081⁠), which essentially turns what
+                            used to be one enormous ‎⁠librechat.yaml⁠ file into a
+                            visual configuration interface:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    You can enable/disable different LLM providers
+                                    (OpenAI, Anthropic, Google, etc.), add custom
+                                    endpoints, and adjust model configs.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Manage MCP servers: add them, edit endpoints,
+                                    client IDs/secrets.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    RBAC: create roles and groups, then assign
+                                    different capabilities (using agents, sharing
+                                    conversations, using MCP servers, etc.) to
+                                    different roles, with support for integrating an
+                                    enterprise Identity Provider such as Microsoft
+                                    Entra.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    An audit log that's currently in development:
+                                    eventually it will record, for every admin
+                                    action, "who, when, on whom, and which
+                                    capability was changed," making enterprise
+                                    auditing easier.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            He stresses that this makes LibreChat feel much more
+                            like a genuine enterprise-grade frontend, one that can
+                            finely control who gets to use which features and
+                            resources.
+                        </p>
+                        <p>LangFuse: tracing, evals, and LLM-as-a-judge</p>
+                        <p>
+                            Finally he switches to LangFuse (‎⁠localhost:3000⁠) to
+                            show off observability and evaluation on top of
+                            ClickHouse:
+                        </p>
+                        <ul>
+                            <li>
+                                On the tracing page, you can see every ‎⁠agent_run⁠
+                                and ‎⁠title_run⁠, and each trace includes:
+                            </li>
+                        </ul>
+                        <p>▫ the prompt used</p>
+                        <p>▫ tool calls (including sub-agent and MCP tool calls)</p>
+                        <p>▫ artifact tags, and more.</p>
+                        <ul>
+                            <li>
+                                When a user reports "this answer seems off," a
+                                developer can look up the matching trace by
+                                timestamp or user, and inspect the input/output of
+                                every tool call step by step to figure out whether
+                                it's a data problem or a prompt/agent-strategy
+                                problem.
+                            </li>
+                        </ul>
+                        <p>
+                            Next he demonstrates how to set up an "LLM-as-a-judge"
+                            evaluator in LangFuse:
+                        </p>
+                        <ol>
+                            <li>
+                                <p>
+                                    Set an Anthropic API key in LangFuse to serve as
+                                    the evaluation model.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Create an evaluator (call it, say, tool use) and
+                                    write instructions such as: "When a user asks
+                                    about ClickHouse data, it should verify the
+                                    current state of the data via an MCP tool call,"
+                                    feeding the evaluator agent the original input
+                                    and the model's output through the ‎⁠{input}⁠ /
+                                    ‎⁠{output}⁠ variables.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Set sampling on the traces (say, 40% of traces),
+                                    let the evaluator run a pass, and LangFuse will
+                                    show each trace's score (true/false) along with
+                                    its reasoning.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    In analytics you can see the overall pass rate,
+                                    or pair it with a second score to build a
+                                    confusion matrix and other more advanced
+                                    analysis.
+                                </p>
+                            </li>
+                        </ol>
+                        <p>
+                            This way, whenever you change the system prompt, add or
+                            remove tools, or adjust agent behavior, you can judge
+                            whether things genuinely got better using data instead
+                            of "gut feel."
+                        </p>
+                        <p>Key takeaways from the video</p>
+                        <p>The whole video's key message is:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A single Docker Compose command can spin up a
+                                    complete agentic RAG stack: ClickHouse (data
+                                    plus the LangFuse backend), LibreChat
+                                    (multi-agent UI + MCP + skills + artifacts +
+                                    sub-agents), and LangFuse (observability +
+                                    evals).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    MCP lets an agent drive ClickHouse operations
+                                    (listing DBs, querying tables, SELECTs...) using
+                                    natural language, instead of writing SQL
+                                    directly.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Skills and artifacts provide reusable capability
+                                    and visual presentation, so the agent isn't just
+                                    doing text Q&amp;A — it can automatically
+                                    produce interactive dashboards for you.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Sub-agents, together with LangFuse's
+                                    tracing/evals, let you make engineered
+                                    trade-offs between quality, cost, and
+                                    reliability, instead of a "black-box" chat
+                                    experience.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The LibreChat admin panel, RBAC, and audit log
+                                    let all of this actually run in an enterprise
+                                    environment, rather than staying a developer
+                                    toy.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/s-yB8C0wd78?si=MnKSV-mnm5MHx8_Q" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

@@ -1,0 +1,124 @@
+<section class="overview-section main-container" id="overview">
+  <div class="sec-header">
+    <span class="sec-icon">📊</span>
+    <div>
+      <h2 class="sec-title">9 大主題分類概覽</h2>
+      <p class="sec-desc">99 篇 AI 工程演講，依主題分為 9 大類別，涵蓋從基礎架構到前沿研究的完整 AI 工程堆疊</p>
+    </div>
+  </div>
+
+  <!-- Mermaid 分類分布圖 -->
+  <div class="mermaid-wrap" title="點擊放大" aria-label="9大分類分布圖">
+    <div class="mermaid">
+graph TD
+    ROOT["🤖 AI Talk Notes\n99 篇演講筆記"]
+
+    ROOT --> A["A · BI/Analytics/Semantic Layer\n11 篇"]
+    ROOT --> B["B · Text-to-SQL/語意查詢\n15 篇"]
+    ROOT --> C["C · Evaluation 評測工程\n12 篇"]
+    ROOT --> D["D · Production 可靠性\n6 篇"]
+    ROOT --> E["E · Context Engineering & Memory\n11 篇"]
+    ROOT --> F["F · 資料基礎設施\n14 篇"]
+    ROOT --> G["G · 安全性與企業認證\n15 篇"]
+    ROOT --> H["H · BI 與產品資料飛輪\n9 篇"]
+    ROOT --> I["I · 小型/專用模型與 Agent\n6 篇"]
+
+    style ROOT fill:#eaf2fc,stroke:#2a78d6,color:#1a1a1a
+    style A fill:#eaf0fe,stroke:#2563eb,color:#1a1a1a
+    style B fill:#f2ebfd,stroke:#7c3aed,color:#1a1a1a
+    style C fill:#e7f6f9,stroke:#0891b2,color:#1a1a1a
+    style D fill:#fdecec,stroke:#dc2626,color:#1a1a1a
+    style E fill:#e6f7f1,stroke:#059669,color:#1a1a1a
+    style F fill:#fdf3e6,stroke:#d97706,color:#1a1a1a
+    style G fill:#fdebf2,stroke:#db2777,color:#1a1a1a
+    style H fill:#e9f8ee,stroke:#16a34a,color:#1a1a1a
+    style I fill:#f5ecfd,stroke:#9333ea,color:#1a1a1a
+    </div>
+  </div>
+
+  <!-- Codex 生成資訊圖 -->
+  <figure class="codex-figure">
+    <img src="assets/images/overview.png" alt="AI Talk Notes 9 大分類知識圖譜資訊圖" loading="lazy" />
+  </figure>
+
+  <!-- 分類表格 -->
+  <div style="overflow-x:auto;margin-top:28px;">
+    <table style="width:100%;min-width:640px;border-collapse:collapse;font-size:14px;">
+      <thead>
+        <tr>
+          <th style="padding:10px 16px;background:#eeeae2;text-align:left;border:1px solid #ddd7cb;color:#1a1a1a;">類別</th>
+          <th style="padding:10px 16px;background:#eeeae2;text-align:left;border:1px solid #ddd7cb;color:#1a1a1a;">中文主題</th>
+          <th style="padding:10px 16px;background:#eeeae2;text-align:left;border:1px solid #ddd7cb;color:#1a1a1a;">英文主題</th>
+          <th style="padding:10px 16px;background:#eeeae2;text-align:center;border:1px solid #ddd7cb;color:#1a1a1a;">篇數</th>
+          <th style="padding:10px 16px;background:#eeeae2;text-align:left;border:1px solid #ddd7cb;color:#1a1a1a;">代表文件</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;"><a href="#cat-A" style="font-weight:700;color:#2563eb;">A</a></td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;">AI Agent 架構與設計</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">BI / Analytics / Semantic Layer</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;text-align:center;">11</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">#2, #11, #15, #24…</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;"><a href="#cat-B" style="font-weight:700;color:#7c3aed;">B</a></td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;">Text-to-SQL / 語意查詢</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">Text-to-SQL / Semantic Query</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;text-align:center;">15</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">#1, #3, #8, #10…</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;"><a href="#cat-C" style="font-weight:700;color:#0891b2;">C</a></td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;">Evaluation（評測工程）</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">Evaluation Engineering</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;text-align:center;">12</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">#5, #13, #16, #19…</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;"><a href="#cat-D" style="font-weight:700;color:#dc2626;">D</a></td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;">Production 可靠性</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">Production Reliability</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;text-align:center;">6</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">#9, #12, #35, #51…</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;"><a href="#cat-E" style="font-weight:700;color:#059669;">E</a></td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;">Context Engineering & Memory</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">Context Engineering & Memory</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;text-align:center;">11</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">#21, #26, #28, #29…</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;"><a href="#cat-F" style="font-weight:700;color:#d97706;">F</a></td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;">資料基礎設施</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">Data Infrastructure</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;text-align:center;">14</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">#4, #7, #14, #25…</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;"><a href="#cat-G" style="font-weight:700;color:#db2777;">G</a></td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;">安全性與企業認證</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">Security & Enterprise Auth</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;text-align:center;">15</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">#6, #17, #43, #47…</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;"><a href="#cat-H" style="font-weight:700;color:#16a34a;">H</a></td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;">BI 與產品資料飛輪</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">BI & Product Data Flywheel</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;text-align:center;">9</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">#23, #27, #46, #50…</td>
+        </tr>
+        <tr>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;"><a href="#cat-I" style="font-weight:700;color:#9333ea;">I</a></td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;">小型／專用模型與 Agent</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">Small / Specialized Models & Agent</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#5c5850;text-align:center;">6</td>
+          <td style="padding:9px 16px;border:1px solid #ddd7cb;color:#8a8478;font-size:12px;">#18, #34, #48, #62…</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

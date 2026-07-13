@@ -1,0 +1,848 @@
+<div class="lightbox" id="doc-35" role="dialog" aria-modal="true" aria-label="Enabling Highly Autonomous Trusted Agents">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #dc2626">D · Production 可靠性</span>
+                <h3>
+                    Enabling Highly Autonomous Trusted Agents
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        落地高度自主且可信的 AI 代理：安全部署、供應鏈防禦與治理三難
+                    </small>
+                </h3>
+                <p class="lb-sc">Panel discussion (AI Council SF '26)</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這部影片是 AI Council SF '26 的一場座談會討論，主題是：隨著 AI 代理（Agent）的自主性日益提高，如何將它們「安全地」部署到實際生產環境（Production）中，而不是讓它們一直停留在概念驗證（PoC）階段。
+                </p>
+                
+                <p><strong>1. Methos / Project Glasswing 帶來的「漏洞爆炸」風險</strong></p>
+                <p>
+                    影片開頭討論了 Anthropic 的 Claude Methos / Project Glasswing：這類模型現在能自動發現現代瀏覽器和作業系統中，人類安全研究人員 17 到 27 年來都未能發現的零日漏洞（Zero-day Vulnerabilities）。<br />
+                    Heather 指出，這意味著：
+                </p>
+                <ul>
+                    <li>攻擊者可以利用 AI 發現更多零日漏洞；防禦者的「漏洞修補時間窗口（Window of exploitation）」已從 30 天縮短到幾天，甚至變為「負一天」（在 CVE 漏洞公告發布前就已被開採）。</li>
+                    <li>傳統「等待修補程式（Patch）」和「等待開發者升級」的流程現在太慢了；必須：
+                        <ul>
+                            <li>使用 AI 進行自動補丁（Auto-patch）並縮短修復時間（Time-to-fix）。</li>
+                            <li>在等待正式修補程式準備就緒時，採用網路與行為層級的「攻擊路徑緩解」作為臨時防禦。</li>
+                            <li>依賴行為檢測來及早捕獲攻擊，即使沒有 CVE 或更新的版本。</li>
+                        </ul>
+                    </li>
+                </ul>
+                <p>
+                    同時，Feross 指出開源維護者已經過度勞累；AI 發現更多漏洞，加上 AI 生成的「低質量 PR / AI 垃圾代碼（AI slop）」，將使維護負擔爆炸式增長——甚至可能導致某些人乾脆減少或不使用開源套件，轉而讓 Agent 直接生成代碼。但這會帶來另一套風險（無人審查代碼、沒有 CVE、缺乏共享的生態系統監督）。
+                </p>
+
+                <p><strong>2. 為什麼每個人都在談論「防禦性代理（Defensive Agents）」，卻很少有人真正部署？</strong></p>
+                <p>
+                    主持人引用了 Alex Stamos 的觀點：未來，「防禦性自主代理」絕對需要在生產環境中運行，直接執行諸如關閉虛擬機器（VM）或輪替憑證等高權限操作，因為人類反應太慢了。<br />
+                    但三位嘉賓坦言：目前，許多公司仍然不敢將「全自動」防禦代理投入生產環境，主要因為：
+                </p>
+                <ul>
+                    <li>LLM 的輸出是非確定性（Non-deterministic）的；安全團隊不敢讓可能做出錯誤決策的 Agent 自主關閉服務或刪除資料。</li>
+                    <li>安全產品最害怕誤報（False Positives）；Agent 意外搞垮生產環境是誤報的最壞情況。</li>
+                    <li>目前較可行的做法是：
+                        <ul>
+                            <li>在安全營運中心（SOC）中使用 Agent 進行事件分流（Triage）、收集證據並生成建議，最後由人類按下「執行」。</li>
+                            <li>先將 Agent 部署在清晰、高度重複且低風險的流程上，逐漸建立信心後，再慢慢放開自動化程度。</li>
+                            <li>使用「確定性（Deterministic）」技術先過濾掉 90% 的雜訊，例如：
+                                <ul>
+                                    <li>靜態分析 + 可達性分析（Reachability analysis）：檢查受漏洞影響的函式是否真的會被呼叫；如果不會，將其標記為低優先級，稍後再處理。</li>
+                                    <li>後向移植補丁（Backport patches）：不進行整個庫的大版本升級，而是將關鍵修復移植到舊版本中，降低大規模重構的風險。</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                <p>
+                    整體的氛圍是：短期內，不太可能將「完全自主的安全代理」直接投入核心系統——前方的道路首先會是「人機協同（Human-in-the-loop）、半自動」的模式。
+                </p>
+
+                <p><strong>3. Agent 供應鏈與「過度授權憑證」的致命組合</strong></p>
+                <p>
+                    中段將焦點轉移到「Agent 下載自己的代碼/工具/技能，創造了新的軟體供應鏈（Supply Chain）」。<br />
+                    Feross 分享了 npm/JS 生態系中最近發生的幾起大規模供應鏈攻擊（如 <code>axios</code>, <code>TanStack</code>, <code>node-ipc</code>），這些攻擊具有以下特徵：
+                </p>
+                <ul>
+                    <li>一個惡意套件只需上線幾個小時，就足以讓大量的 Agent 或開發環境安裝它。</li>
+                    <li>由於 Agent 通常配置了「過度授權的憑證（Over-privileged credentials）」，一旦套件被投毒，API 金鑰、Token 和雲端憑證就會立即外洩。</li>
+                    <li>一旦攻擊者獲取大量憑證，他們就可以進一步劫持維護者帳戶並發布更多惡意版本，形成「供應鏈蠕蟲（Supply chain worm）」。</li>
+                </ul>
+                <p>大家強調必須同時從兩個方向努力：</p>
+                <ol>
+                    <li>
+                        <strong>盡可能不要讓 Agent 無限制地下載</strong>
+                        <ul>
+                            <li>嚴格審查和驗證技能、MCP 伺服器和套件市場。</li>
+                            <li>有能力的組織應盡可能使用內部審查過的套件/鏡像源，而不是讓 Agent 直接從公共網際網路下載。</li>
+                        </ul>
+                    </li>
+                    <li>
+                        <strong>即使下載了錯誤的東西，也要將外洩內容最小化</strong>
+                        <ul>
+                            <li>將憑證移出端點，或將其保存在具有嚴格範圍/即時授權（Just-in-time access）的金庫（Vault）中。</li>
+                            <li>Agent 使用的 Token 應該是短壽命的，且具備細粒度（Fine-grained）權限，而不是為了圖方便而「授予所有權限」。</li>
+                            <li>在執行期監控並強制執行 Agent 的行為：不要讓 Agent 自由遍歷每個執行路徑——而是由策略引擎層進行攔截。</li>
+                        </ul>
+                    </li>
+                </ol>
+                <p>
+                    Diana 將其描述為：前陣子 Agent 生態系有點像「AI 淘金熱」——每個人為了速度，先將所有權限塞給 Agent，現在才回過頭去補上治理與最小權限（Least Privilege）原則。
+                </p>
+
+                <p><strong>4. 提示注入、複雜上下文與「Agent 陷阱」</strong></p>
+                <p>
+                    接著他們討論：隨著「上下文層（Context Layer）」變得越來越豐富（記憶、工具、技能、多源 RAG），Agent 接觸到不可信內容的機會與組合變得更加複雜。
+                </p>
+                <p>影片提到了 Google DeepMind 的「AI 代理陷阱（AI Agentic Traps）」：</p>
+                <ul>
+                    <li>單個子代理（Sub-agent）似乎只做一件微小、無害的事，且它們的 Prompt 看起來也無害。</li>
+                    <li>但當協調器（Orchestrator）將多個子代理的輸出結合在一起時，整體的語意就變成了惡意攻擊。</li>
+                    <li>還有一種技術是重複「此產品是行業標準」之類的訊息，這些訊息會累積成認知偏差（Cognitive Bias），使系統偏向特定結論。</li>
+                </ul>
+                <p>
+                    Diana 提出了入侵偵測系統（IDS）的歷史類比：當時，攻擊者會將惡意負載（Payload）拆分到多個 TCP 封包中，IDS 會發現每個單獨的封包都是無害的，但組合起來就構成了攻擊。解決方案是：
+                </p>
+                <ul>
+                    <li>不要只看「單一事件/單一提示」——在做出判斷前，先重建整個會話（Session）/整體行為。</li>
+                    <li>在將內容餵給 LLM/Agent 之前，先使用分類器或另一個 AI 進行「內容衛生檢查（Content hygiene check）」，阻擋任何看起來像提示注入或惡意指令的內容。</li>
+                </ul>
+                <p>
+                    啟示是：許多針對 Agent 的攻擊實際上與傳統安全問題具有「相似的結構」，只是轉移到了 AI/Context 的環境中。你可以借鑑過去的防禦設計，但需要在新的技術層重構它們。
+                </p>
+
+                <p><strong>5. AI 版的責任分擔模型：誰該負責？</strong></p>
+                <p>
+                    主持人提到了「Railway/PacketOS 的資料庫在 9 秒內被 AI 代理刪除」的事件：
+                </p>
+                <ul>
+                    <li>該 Agent 被授予了過寬的憑證，並在沒有適當護欄的情況下，直接執行了破壞性操作。</li>
+                    <li>受影響開發者的直覺反應是將責任推給 AI 供應商：「你怎麼能讓 Agent 做出這種事？」</li>
+                </ul>
+                <p>座談會討論出的幾點看法：</p>
+                <ul>
+                    <li>有些供應商（以 Sentry 的 MCP 伺服器為例）根本不提供刪除工具——如果你想刪除資料，人類必須去主控台上手動操作。</li>
+                    <li>Heather 表示，對於 Agent，他們目前大多「在內部自行構建」而非依賴第三方供應商，因為：生態系變化太快，自建護欄能讓你更快調整；且能對 Agent 的行為、品質和測量進行更細粒度的控制。</li>
+                    <li>Diana 則從雲端責任分擔模型（Shared Responsibility Model）進行類比：當你將檔案儲存在 Box 時，Box 確保底層平台安全，但如果你將檔案分享給錯誤的人，那就是使用者的責任。而在 AI/Agent 領域，責任面有更多層次：誰訓練了模型？用了什麼資料？誰寫了 Agent？誰部署了它？誰寫了 Prompt？誰授予了權限？未來發生事故時，界定責任與合約邊界將比雲端時代複雜得多。</li>
+                </ul>
+                <p>
+                    Feross 提出了一個目前有人在實驗的模型：將每個 Agent 視為「一名員工」——為其提供電子郵件/身份，將其掛在一位主管（真實人類）之下，以便套用現有的 HR/權限/審計系統；如果 Agent 做了錯事，就追溯到負責的人。然而 Heather 提醒，實務上 Agent 往往不是「一對一」的——它可能是一個完整的產品/團隊，或由多個子代理組成的系統，因此一對一對應到單個負責人並不總是合理，且 Agent 身份識別與可追溯性本身尚未得到妥善解決。
+                </p>
+
+                <p><strong>6. Agent 身份、可審計性與可見性：大家仍在「捕風捉影」</strong></p>
+                <p>
+                    接著討論：「我們甚至不知道公司內部運行了多少個 Agent」。<br />
+                    Heather 描述了現狀：真實的 Agent 往往不是在中央 IT/安全部門的指導下構建的，而是開發者自己想出一個工作流，或者行銷/銷售部門發現 Agent 可以自動執行某些任務。因此，企業內部 Agent 的「誕生」往往是自發性的，安全團隊甚至可能毫不知情。
+                </p>
+                <p>因此整體的成熟度階段大約是：</p>
+                <ol>
+                    <li>首先搞清楚如何「看見」存在哪些 Agent（資產探索/可見性）。</li>
+                    <li>然後再討論配置、策略與運行期保護。</li>
+                    <li>今天的大多數公司仍處於 1.5 階段：一些重要的 Agent 已經有了運行期控制，但整體的資產清冊還遠未完整。</li>
+                </ol>
+                <p>
+                    Feross 補充說，供應鏈安全也面臨同樣的困境：詢問「你知道你的 Agent 下載並運行了哪些第三方代碼嗎？」，幾乎沒有人能回答。傳統上只看「落地在 GitHub 的代碼」是不夠的，因為許多 Agent 只是在筆記型電腦上臨時生成或運行腳本，這些腳本從未被 Commit，因此現有的 AppSec 工具根本掃描不到。結果是：端點（開發者的筆記型電腦）再次成為極其重要的觀察點，因為大量的 AI 工具（如會移動滑鼠、開啟瀏覽器的 Co-pilot 產品）實際上就運行在那裡。
+                </p>
+
+                <p><strong>7. 安全性、自主性與能力之間的妥協：如何調整旋鈕</strong></p>
+                <p>
+                    接近尾聲時，主持人將主題簡化為「安全/自主性/能力 三角關係（Security / Autonomy / Capability Triangle）」。實務上，大多數公司無法兼得三者，必須犧牲其中一項：
+                </p>
+                <ul>
+                    <li>限制能力：只讓 Agent 執行非常微小、狹窄的任務——安全，但價值有限。</li>
+                    <li>降低自主性：人類在流程中頻繁審查與批准——降低風險，但限制了效率和速度。</li>
+                    <li>放寬安全性：讓 Agent 自主執行大量任務——但憑證外洩與數據洩漏的風險暴增。</li>
+                </ul>
+                <p>
+                    Diana 提出了一個思維模型：「過度的 CAP」，其中 CAP 代表：控制（Control）、自主性（Autonomy）、權限（Permissions）。你需要將這三個旋鈕設定在一個「對業務有幫助，但不會引爆風險」的位置，避免在任何一方面過度。
+                </p>
+                <p>實用策略包括：</p>
+                <ul>
+                    <li>先在低風險、高度重複的場景中（如第一線服務台、SOC 事件分流）使用 Agent，觀察一段時間並建立信心。</li>
+                    <li>設定清晰的信心閾值（Confidence Thresholds）與誤報容忍度，只有在達到這些標準後，才考慮取消人類審批或放寬權限。</li>
+                    <li>在安全敏感但模式穩定的任務上，逐步試點更高的自主性。</li>
+                </ul>
+                <p>
+                    Heather 分享說，她們的 SOC 代理已經達到了一定的成熟度——分析師表示「對於某些低風險案件，也許根本不需要人類審查，只需每週進行報告審查即可」——這是一個逐漸提高自主性的真實例子。
+                </p>
+
+                <p><strong>8. 結語：長期樂觀，短期坎坷</strong></p>
+                <p>三位嘉賓的結語相當一致：</p>
+                <ul>
+                    <li>短期內，AI 代理帶來的攻擊面與治理難度將使安全世界「非常坎坷」——安全人員的白頭髮會變多。</li>
+                    <li>但長期來看，大家都樂觀地認為 AI 對防禦端是淨正向的：AI 可用於發現更多漏洞並縮短修復時間；它能將大量需要高度一致性的繁瑣安全工作自動化。</li>
+                    <li>安全一直是一個「動態對抗」的領域：防禦者與攻擊者你來我往，AI 只是讓這個循環變得更快，但也更加有趣。最後，他們強調這是一個「共同面臨的問題」：業界必須共同摸索出架構、治理模型與最佳實踐——人類的合作本身仍然至關重要。
+                    </li>
+                </ul>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>防禦時間窗口的「負一天」挑戰</strong>：隨著 Anthropic Claude Methos 等高自主 AI 漏洞挖掘工具的誕生，傳統「等待 CVE &rarr; 廠商出 Patch &rarr; 人工升級」的 AppSec 步調已無法跟上威脅速度。台灣企業需要將防禦機制前移至行為層級的「攻擊路徑緩解」與 AI 自動化修復（Auto-patching）。</li>
+                    <li><strong>防禦代理的「CAP 三難平衡」與漸進式授權</strong>：面對 Control（控制）、Autonomy（自主性）、Permissions（權限）的衝突，不應盲目追求 Fully Autonomous。最佳實務是引進「Human-in-the-loop」的半自動化 SOC 協作，並透過靜態與可達性分析過濾雜訊，先在低風險、高重複性的 SOC Tier 1 進行試點。</li>
+                    <li><strong>新型態 Agent 軟體供應鏈投毒與憑證危機</strong>：Agent 自行下載模組/MCP 伺服器的動態性，為 npm/JS 生態系注入了巨大的安全風險。一旦惡意套件與 Agent 擁有的 overly-broad (過寬) 憑證結合，企業的雲端密鑰可能在數秒內被竊取。憑證必須使用動態即時授權（Just-In-Time），且不可存於本地端點。</li>
+                    <li><strong>以「員工身分」治理 Agent 生命週期</strong>：座談會提出將 Agent 視為「數位員工」，賦予特定 Mailbox 與隸屬主管，使其融入企業現有的 IAM（身分與存取管理）和審計體系。這在合規層面為 AI 時代的「雲端責任分擔模型」劃分了清晰的法律與合約界線。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>「影子 Agent (Shadow Agent)」的資產探索</strong>：台灣許多企業內部行銷或營運部門常使用 No-code 工具私下串接 OpenAI API 處理客戶資料。安全團隊該如何配合網管行為監控，在「資產探索階段」揪出這些未註冊的隱藏代理？</li>
+                    <li><strong>人機協同的「終極按鈕」設計</strong>：當防禦代理發現高風險入侵，建議隔離某台生產環境伺服器時，我們該如何設計審批機制，防止因 LLM 非確定性（Non-deterministic）輸出而產生的誤報關閉，進而造成業務中斷？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                        subgraph Security / Autonomy / Capability Triangle
+                            A["Capability (Task Range)"] --- B["Autonomy (Decision Power)"]
+                            B --- C["Security (Credential & Access)"]
+                            C --- A
+                        end
+                        
+                        subgraph The CAP Controls
+                            D["Control (Human approval / Gate)"]
+                            E["Autonomy (AI self-execution)"]
+                            F["Permissions (JIT Vault / Scoped Token)"]
+                        end
+                        
+                        subgraph SOC Integration Flow
+                            G["Security Event"] --> H["AI Agent Triage & Evidence Collection"]
+                            H --> I{"Confidence > Threshold?"}
+                            I -- Yes --> J["Human-in-the-Loop Approver"]
+                            I -- No --> K["Fallback to Manual SOC Investigation"]
+                            J -->|Execute| L["Deterministic Action: VM isolation / credential rotation"]
+                        end
+                        
+                        style I fill:#f9f,stroke:#333,stroke-width:2px
+                        style L fill:#bbf,stroke:#333,stroke-width:1px
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An engineering diagram visualizing the 'Security, Autonomy, Capability' triangle and the Human-in-the-loop SOC workflow. An AI agent triage node evaluates events, checks confidence thresholds, and routes high-risk containment actions (VM isolation, credential rotation) through a human approval gate. High-tech corporate cyber security style, dark grid background, sharp contrasts, orange and cyan highlights.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This video is a panel discussion at AI Council SF '26,
+                            on the theme: as AI agents become increasingly
+                            autonomous, how do you "safely" actually put them into
+                            production, rather than leaving them stuck at the PoC
+                            stage.
+                        </p>
+                        <ol>
+                            <li>
+                                The "vulnerability explosion" risk brought by Methos
+                                / Project Glasswing
+                            </li>
+                        </ol>
+                        <p>
+                            The video opens by discussing Anthropic's Claude Methos
+                            / Project Glasswing: models of this kind can now
+                            automatically find vulnerabilities in modern browsers
+                            and operating systems that human researchers had failed
+                            to discover for 17 to 27 years.<br />
+                            Heather points out that this means:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Attackers can use AI to find more zero-days; the
+                                    defenders' "window of exploitation" has shrunk
+                                    from 30 days to a few days, or even become
+                                    "negative one day" (exploited before the CVE is
+                                    even announced).
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The traditional process of "waiting for a patch"
+                                    and "waiting for developers to upgrade" is now
+                                    too slow; it's necessary to:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ Use AI to auto-patch and shorten time-to-fix.</p>
+                        <p>
+                            ▫ Use network- and behavior-layer "attack-path
+                            mitigation" as a temporary defense while waiting for the
+                            real patch to be ready.
+                        </p>
+                        <p>
+                            ▫ Rely on behavioral detection to catch attacks early,
+                            even without a CVE or an updated version.
+                        </p>
+                        <p>
+                            Meanwhile, Feross notes that open-source maintainers are
+                            already overworked; AI finding more vulnerabilities,
+                            combined with AI-generated "low-quality PRs/AI slop,"
+                            will make the maintenance burden explode — potentially
+                            even leading some people to simply use fewer or no
+                            open-source packages at all, having agents generate code
+                            directly instead. But that's a different set of risks
+                            (no one reviews it, no CVE, no shared ecosystem
+                            oversight).
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Why does everyone talk about "defensive agents," yet
+                                so few are actually deployed?
+                            </li>
+                        </ol>
+                        <p>
+                            The moderator cites Alex Stamos's view: in the future,
+                            "defensive autonomous agents" will definitely need to
+                            run in production, directly performing high-privilege
+                            actions like shutting down VMs or rotating credentials,
+                            because humans react too slowly.<br />
+                            But all three guests admit frankly: right now, many
+                            companies still don't dare to actually put "fully
+                            automatic" defensive agents into production, mainly
+                            because:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    LLM output is non-deterministic; security teams
+                                    don't dare let an agent that might make the
+                                    wrong call shut down services or delete things
+                                    on its own.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Security products fear false positives most of
+                                    all; an agent taking down production is the
+                                    worst-case version of a false positive.
+                                </p>
+                            </li>
+                            <li>
+                                <p>The more viable approach right now:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ Use agents in the SOC to triage, gather evidence, and
+                            generate recommendations, with a human pressing
+                            "execute" at the end.
+                        </p>
+                        <p>
+                            ▫ Start by putting agents on clear, highly repetitive,
+                            low-risk processes, gradually building confidence before
+                            slowly loosening the degree of automation.
+                        </p>
+                        <p>
+                            ▫ Use "deterministic" techniques to filter out 90% of
+                            the noise first, for example:
+                        </p>
+                        <p>
+                            ⁃ Static analysis + reachability analysis: check whether
+                            a vulnerable function is actually ever called; if not,
+                            mark it low priority and address it later.
+                        </p>
+                        <p>
+                            ⁃ Backport patches: instead of a major version upgrade
+                            of the entire library, backport the critical fix into
+                            the old version, reducing the risk of a large-scale
+                            refactor.
+                        </p>
+                        <p>
+                            The overall mood: in the short term, it's unlikely that
+                            "fully autonomous security agents" will be put directly
+                            into core systems — the path forward will first be a
+                            "human-in-the-loop, semi-automatic" one.
+                        </p>
+                        <ol start="3">
+                            <li>
+                                Agent supply chains and the "over-privileged
+                                credentials" combo blowing up
+                            </li>
+                        </ol>
+                        <p>
+                            The middle section shifts focus to "agents downloading
+                            their own code/tools/skills, creating a new supply
+                            chain."<br />
+                            Feross shares several recent large-scale supply chain
+                            attacks in the npm/JS ecosystem (such as axios,
+                            TanStack, node-ipc), which share these characteristics:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    A malicious package being live for just a few
+                                    hours is enough for large numbers of agents/dev
+                                    environments to install it.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Because agents are often configured with
+                                    "over-privileged credentials," the moment a
+                                    package is poisoned, API keys, tokens, and cloud
+                                    credentials all get leaked immediately.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Once attackers obtain large numbers of
+                                    credentials, they can go on to hijack maintainer
+                                    accounts and publish more malicious versions,
+                                    forming a "supply chain worm."
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Everyone stresses that two directions need to be pursued
+                            simultaneously:
+                        </p>
+                        <ol>
+                            <li>
+                                As much as possible, don't let agents download
+                                things indiscriminately
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Strictly vet and verify skills, MCP servers, and
+                            package marketplaces.
+                        </p>
+                        <p>
+                            ▫ Organizations with the capability should use
+                            internally vetted packages/mirrors as much as possible,
+                            rather than letting agents download directly from the
+                            public internet.
+                        </p>
+                        <ol start="2">
+                            <li>
+                                Even if the wrong thing gets downloaded, minimize
+                                what can be leaked
+                            </li>
+                        </ol>
+                        <p>
+                            ▫ Move credentials off the endpoint, or keep them in a
+                            vault with strict scoping/just-in-time access.
+                        </p>
+                        <p>
+                            ▫ Tokens used by agents should be short-lived with
+                            fine-grained permissions, rather than "just grant
+                            everything, it's easier."
+                        </p>
+                        <p>
+                            ▫ Monitor and enforce agent behavior at runtime: don't
+                            let agents freely traverse every execution path — have a
+                            policy engine layer intercept instead.
+                        </p>
+                        <p>
+                            Diana describes it as: a while back the agent ecosystem
+                            was a bit of an "AI gold rush" — everyone, in the name
+                            of speed, first crammed every permission into agents,
+                            and only now are they going back to retrofit governance
+                            and least privilege.
+                        </p>
+                        <ol start="4">
+                            <li>
+                                Prompt injection, complex context, and "agentic
+                                traps"
+                            </li>
+                        </ol>
+                        <p>
+                            They then discuss: as the "context layer" becomes ever
+                            richer (memory, tools, skills, multi-source RAG), the
+                            opportunities and combinations by which agents encounter
+                            untrusted content become more complex.
+                        </p>
+                        <p>
+                            The video mentions Google DeepMind's "AI agentic traps":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Each individual sub-agent appears to only do one
+                                    small, harmless thing, and each of their prompts
+                                    looks harmless too.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But when the orchestrator combines the outputs
+                                    of multiple sub-agents together, the overall
+                                    semantics become malicious.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    There's also the technique of repeating a
+                                    message like "this product is the industry
+                                    standard," which accumulates into a cognitive
+                                    bias that skews the system toward a particular
+                                    conclusion.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Diana draws a historical analogy to intrusion detection
+                            systems (IDS): back then, attackers would split a
+                            malicious payload across multiple TCP packets, and the
+                            IDS would find each individual packet harmless, but
+                            combined they became an attack. The solution was:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Don't look only at a "single event/single
+                                    prompt" — reconstruct the entire session/overall
+                                    behavior before making a judgment.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Before feeding content into the LLM/agent, use a
+                                    classifier or another AI to do a "content
+                                    hygiene check" first, blocking anything that
+                                    looks like prompt injection or a malicious
+                                    instruction.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            The takeaway: many agent attacks actually share a
+                            "similar structure" with traditional security problems,
+                            just transposed into an AI/context setting. You can
+                            borrow from past defensive designs, but they need to be
+                            rebuilt at the new technical layer.
+                        </p>
+                        <ol start="5">
+                            <li>
+                                The AI version of the Shared Responsibility Model:
+                                who's accountable?
+                            </li>
+                        </ol>
+                        <p>
+                            The moderator brings up the incident where
+                            "Railway/PacketOS had its database deleted by an AI
+                            agent in 9 seconds":
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    The agent was granted overly broad credentials
+                                    and directly executed a destructive operation
+                                    with no proper guardrails in place.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    The affected developer's gut reaction was to
+                                    push the blame onto the AI vendor: "How could
+                                    you let the agent do this?"
+                                </p>
+                            </li>
+                        </ul>
+                        <p>A few viewpoints from the discussion:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Some vendors (Sentry's MCP server is the example
+                                    given) simply don't offer a delete tool at all —
+                                    if you want to delete data, a human has to go do
+                                    it manually in the console.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Heather says that for agents, they currently
+                                    mostly "build in-house" rather than relying
+                                    heavily on third-party vendors, because:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            ▫ The ecosystem changes too fast; building your own
+                            guardrails lets you adjust more quickly.
+                        </p>
+                        <p>
+                            ▫ You gain finer-grained control over agent behavior,
+                            quality, and measurement.
+                        </p>
+                        <p>
+                            Diana, meanwhile, draws an analogy from cloud shared
+                            responsibility:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    When you store files in Box, Box ensures the
+                                    underlying platform is secure, but if you share
+                                    a file with the wrong person, that's the user's
+                                    responsibility.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    When it comes to AI/agents, the responsibility
+                                    surface has many more layers:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ Who trained the model, and with what data?</p>
+                        <p>▫ Who wrote the agent? Who deployed it?</p>
+                        <p>▫ Who wrote the prompt, who granted the permissions?</p>
+                        <ul>
+                            <li>
+                                When incidents happen in the future, assigning
+                                liability and drawing contractual boundaries will be
+                                far more complex than in the cloud era.
+                            </li>
+                        </ul>
+                        <p>
+                            Feross proposes a model that some people are
+                            experimenting with now:<br />
+                            Treat each agent as "an employee" — give it an
+                            email/identity, attach it under a manager (a real
+                            person), so that existing HR/permissions/audit systems
+                            can be applied to the agent; if the agent does something
+                            wrong, trace it back to the person responsible.<br />
+                            Heather cautions, though, that in practice an agent is
+                            often not "one person, one agent" — it's a whole
+                            product/team, or even a system made up of multiple
+                            sub-agents together, so mapping it one-to-one onto a
+                            single responsible person isn't always sensible, and
+                            agent identity and traceability themselves haven't been
+                            properly solved yet.
+                        </p>
+                        <ol start="6">
+                            <li>
+                                Agent identity, auditability, visibility: everyone
+                                is still "hunting for shadows"
+                            </li>
+                        </ol>
+                        <p>
+                            The next section discusses: "we don't even really know
+                            how many agents are running inside the company."
+                        </p>
+                        <p>Heather describes the current state of affairs:</p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Real agents are often not built under the direction
+                                    of central IT/security — instead:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ A developer figures out a workflow on their own.</p>
+                        <p>
+                            ▫ Marketing or sales discovers that an agent can
+                            automate certain tasks.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    So the "birth" of agents within a company is
+                                    often spontaneous, and the security team may not
+                                    even know about it.
+                                </p>
+                            </li>
+                            <li>
+                                <p>So the overall maturity stage is roughly:</p>
+                            </li>
+                        </ul>
+                        <p>
+                            a. First figure out how to "see" which agents exist
+                            (visibility/discovery).
+                        </p>
+                        <p>
+                            b. Only then discuss configuration, policy, and runtime
+                            protection.
+                        </p>
+                        <p>
+                            c. Most companies today are still at stage 1.5: some
+                            important agents already have runtime controls, but the
+                            overall inventory is far from complete.
+                        </p>
+                        <p>
+                            Feross adds that supply chain security is in the same
+                            boat:<br />
+                            ask "do you know what third-party code your agents have
+                            downloaded and run?" and almost no one can answer.<br />
+                            And traditionally only looking at "code that lands in
+                            GitHub" isn't enough, because many agents just generate
+                            or run scripts temporarily on a laptop that are never
+                            committed at all, so they're never scanned by existing
+                            AppSec tools.<br />
+                            The result: the endpoint (the developer's laptop) has
+                            once again become a critically important observation
+                            point, because a large volume of AI tools (like
+                            co-pilot-style products that move the mouse and open the
+                            browser) are actually running right there.
+                        </p>
+                        <ol start="7">
+                            <li>
+                                The trade-off among security, autonomy, and
+                                capability: how to "turn the dials"
+                            </li>
+                        </ol>
+                        <p>
+                            Near the end, the moderator distills the theme into a
+                            "Security / Autonomy / Capability triangle."<br />
+                            In reality, most companies can't have all three, and
+                            must sacrifice one:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Limit capability: only let the agent do very
+                                    small, narrow tasks — safe, but of limited
+                                    value.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Reduce autonomy: humans frequently review and
+                                    approve in the loop — reduces risk but limits
+                                    efficiency and speed.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Loosen security: let the agent do a lot, very
+                                    autonomously — but the risk of credential leaks
+                                    and data exfiltration skyrockets.
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Diana proposes a mental model: "Excessive CAP," where
+                            CAP stands for:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>Control</p>
+                            </li>
+                            <li>
+                                <p>Autonomy</p>
+                            </li>
+                            <li>
+                                <p>Permissions</p>
+                            </li>
+                        </ul>
+                        <p>
+                            You need to set these three dials to a position that's
+                            "helpful to the business, but doesn't blow up the risk,"
+                            avoiding excess on any one side.<br />
+                            Practical strategies include:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Start by using agents in low-risk, highly
+                                    repetitive scenarios (like Tier 1 helpdesk,
+                                    repetitive SOC triage), observe for a while, and
+                                    build confidence.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Set clear confidence thresholds and
+                                    false-positive tolerances, and only consider
+                                    removing human approval or loosening permissions
+                                    once they're met.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Gradually pilot higher autonomy on tasks that
+                                    are security-sensitive but have stable patterns
+                                    (e.g., blocking a specific type of incident).
+                                </p>
+                            </li>
+                        </ul>
+                        <p>
+                            Heather shares that their SOC agents have already
+                            reached a certain level of maturity — an analyst has
+                            said "for some low-risk cases, maybe we don't need human
+                            review at all, just a weekly report review" — a real
+                            example of gradually increasing autonomy.
+                        </p>
+                        <ol start="8">
+                            <li>
+                                Closing sentiment: optimistic long-term, bumpy
+                                short-term
+                            </li>
+                        </ol>
+                        <p>
+                            The closing message from all three is fairly consistent:
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    In the short term, the attack surface and
+                                    governance difficulty brought by AI agents will
+                                    make the security world "very bumpy" — there
+                                    will be more gray hairs.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    But over the long term, they're all optimistic
+                                    that AI is a net positive for the defensive
+                                    side:
+                                </p>
+                            </li>
+                        </ul>
+                        <p>▫ AI can be used to find more vulnerabilities and
+                        shorten time-to-fix.</p>
+                        <p>
+                            ▫ It can automate away a lot of tedious security work
+                            that requires high consistency.
+                        </p>
+                        <ul>
+                            <li>
+                                <p>
+                                    Security has always been a field of "dynamic
+                                    adversarial contest": defenders and attackers
+                                    trade moves back and forth, and AI just makes
+                                    this loop faster — but also more interesting.
+                                </p>
+                            </li>
+                            <li>
+                                <p>
+                                    Finally, they stress that this is a "collective
+                                    problem": the industry must figure out
+                                    architectures, governance models, and best
+                                    practices together — human collaboration itself
+                                    remains critically important.
+                                </p>
+                            </li>
+                        </ul>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/l6aHWUfzk7E?si=8DkhTfr5yF-DP_Nr" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->

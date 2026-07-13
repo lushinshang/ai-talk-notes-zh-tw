@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Talk Notes 繁中深度導讀版 — 完整專案規劃 v1.4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1f2937;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent2: #f78166;
+      --accent3: #3fb950;
+      --accent4: #e3b341;
+      --text: #e6edf3;
+      --text-muted: #8b949e;
+      --text-dim: #6e7681;
+      --tag-bg: #1f3a5f;
+      --tag-border: #388bfd;
+      --phase-0: #1a3a2a;
+      --phase-1: #1a2a3a;
+      --phase-2: #2a1a3a;
+      --phase-3: #3a2a1a;
+      --phase-4: #3a1a1a;
+      --phase-5: #1a3a3a;
+      --radius: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      font-size: 15px;
+    }
+
+    /* ─── Header ─── */
+    header {
+      background: linear-gradient(135deg, #0d1117 0%, #161b22 50%, #0d2030 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 24px 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(88,166,255,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-badge {
+      display: inline-block;
+      background: rgba(88,166,255,0.15);
+      border: 1px solid rgba(88,166,255,0.35);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+    }
+    h1 {
+      font-size: clamp(22px, 4vw, 34px);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+    h1 span { color: var(--accent); }
+    .header-meta {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── Layout ─── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    /* ─── TOC ─── */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      margin-bottom: 48px;
+    }
+    .toc h2 {
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 14px;
+    }
+    .toc ol {
+      padding-left: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 4px 24px;
+    }
+    .toc li a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .toc li a:hover { color: #79c0ff; text-decoration: underline; }
+
+    /* ─── Sections ─── */
+    section {
+      margin-bottom: 56px;
+      scroll-margin-top: 24px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-num {
+      background: var(--accent);
+      color: #0d1117;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    h2.section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent4);
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3::before { content: '▸'; color: var(--accent4); }
+
+    p { color: var(--text-muted); margin-bottom: 12px; }
+    p a { color: var(--accent); text-decoration: none; }
+    p a:hover { text-decoration: underline; }
+
+    /* ─── Code / Pre ─── */
+    pre {
+      background: #010409;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #c9d1d9;
+      margin: 16px 0;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: rgba(110,118,129,0.15);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #f0883e;
+    }
+    pre code {
+      background: none;
+      padding: 0;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    /* ─── Tables ─── */
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th {
+      background: var(--surface2);
+      color: var(--text);
+      font-weight: 600;
+      padding: 10px 16px;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    td {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+    td code { font-size: 12px; }
+
+    /* ─── Phase Cards ─── */
+    .phase-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .phase-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .phase-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .phase-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+    .phase-body {
+      padding: 16px 18px;
+      border-top: 1px solid var(--border);
+    }
+    .phase-body ul { padding-left: 0; list-style: none; }
+    .phase-body li {
+      padding: 5px 0;
+      padding-left: 28px;
+      position: relative;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .phase-body li::before {
+      content: '□';
+      position: absolute;
+      left: 6px;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .phase-body li strong { color: var(--text); }
+    .phase-note {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: rgba(248,213,61,0.08);
+      border-left: 3px solid var(--accent4);
+      border-radius: 0 6px 6px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .ph0 .phase-header { background: var(--phase-0); }
+    .ph0 .phase-badge { background: rgba(63,185,80,0.2); color: var(--accent3); border: 1px solid rgba(63,185,80,0.3); }
+    .ph1 .phase-header { background: var(--phase-1); }
+    .ph1 .phase-badge { background: rgba(88,166,255,0.2); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+    .ph2 .phase-header { background: var(--phase-2); }
+    .ph2 .phase-badge { background: rgba(188,140,255,0.2); color: #bc8cff; border: 1px solid rgba(188,140,255,0.3); }
+    .ph3 .phase-header { background: var(--phase-3); }
+    .ph3 .phase-badge { background: rgba(227,179,65,0.2); color: var(--accent4); border: 1px solid rgba(227,179,65,0.3); }
+    .ph4 .phase-header { background: var(--phase-4); }
+    .ph4 .phase-badge { background: rgba(247,129,102,0.2); color: var(--accent2); border: 1px solid rgba(247,129,102,0.3); }
+    .ph5 .phase-header { background: var(--phase-5); }
+    .ph5 .phase-badge { background: rgba(88,220,220,0.2); color: #56d3db; border: 1px solid rgba(88,220,220,0.3); }
+
+    /* ─── Note template diagram ─── */
+    .note-template {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 14px;
+    }
+    .nt-row {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .nt-row:last-child { border-bottom: none; }
+    .nt-label {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .nt-body { color: var(--text-muted); padding-left: 22px; }
+    .nt-body li { list-style: disc; margin-left: 16px; padding: 2px 0; }
+
+    .nt-row.row-header { background: rgba(88,166,255,0.08); }
+    .nt-row.row-guide { background: rgba(63,185,80,0.06); }
+    .nt-row.row-visual { background: rgba(227,179,65,0.06); }
+    .nt-row.row-original { background: rgba(110,118,129,0.06); }
+
+    /* ─── Claude Review section ─── */
+    .review-list {
+      counter-reset: review;
+      list-style: none;
+      padding: 0;
+    }
+    .review-list li {
+      counter-increment: review;
+      padding: 16px 18px 16px 56px;
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      background: var(--surface);
+      transition: border-color 0.2s;
+    }
+    .review-list li:hover { border-color: var(--accent); }
+    .review-list li::before {
+      content: counter(review);
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      background: rgba(88,166,255,0.2);
+      color: var(--accent);
+      border: 1px solid rgba(88,166,255,0.4);
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .review-list li strong { color: var(--text); font-size: 15px; display: block; margin-bottom: 4px; }
+    .review-list li span { color: var(--text-muted); font-size: 13px; }
+
+    /* ─── License box ─── */
+    .license-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.9;
+    }
+    .license-box .orig-notice {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent3);
+      font-size: 12.5px;
+      background: rgba(63,185,80,0.08);
+      padding: 10px 16px;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent3);
+      margin-bottom: 16px;
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      text-align: center;
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+      color: var(--text-dim);
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ─── RWD ─── */
+    @media (max-width: 640px) {
+      .toc ol { grid-template-columns: 1fr; }
+      pre { font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-badge">PLAN v1.4 · 2026-07-13 · 配色規格同步版</div>
+  <h1>AI Talk Notes<br/><span>繁中深度導讀版</span> — 完整專案規劃</h1>
+  <p class="header-meta">基於 cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</p>
+</header>
+
+<main>
+
+  <!-- TOC -->
+  <nav class="toc" aria-label="目錄">
+    <h2>目錄</h2>
+    <ol>
+      <li><a href="#s1">專案目標</a></li>
+      <li><a href="#s2">原始專案結構</a></li>
+      <li><a href="#s3">目標專案結構</a></li>
+      <li><a href="#s4">筆記內容結構</a></li>
+      <li><a href="#s5">視覺化規則</a></li>
+      <li><a href="#s6">執行流程</a></li>
+      <li><a href="#s7">授權合規</a></li>
+      <li><a href="#s8">技術規格</a></li>
+      <li><a href="#s9">Claude 二次審查聚焦點</a></li>
+      <li><a href="#s10">發佈方案：獨立 Repo → Pages → Issue</a></li>
+    </ol>
+  </nav>
+
+  <!-- S1: 目標 -->
+  <section id="s1">
+    <div class="section-header">
+      <span class="section-num">一</span>
+      <h2 class="section-title">專案目標</h2>
+    </div>
+    <p>
+      將 <a href="https://github.com/cyyeh/ai-talk-notes" target="_blank">cyyeh/ai-talk-notes</a>
+      收錄的 <strong>99 篇 AI 工程演講筆記</strong>，製作成台灣 AI/IT 社群專屬的
+      <strong>繁體中文深度導讀版本</strong>，以 HTML 網頁形式呈現，未來發佈至 GitHub Pages。
+    </p>
+    <p>
+      核心價值：<strong>保留原文</strong>＋<strong>台灣 AI/IT 專家語氣導讀</strong>＋<strong>RWD 視覺化圖示</strong>，
+      讓台灣社群讀者可直接吸收 99 場頂尖演講的精華。
+    </p>
+  </section>
+
+  <!-- S2: 原始結構 -->
+  <section id="s2">
+    <div class="section-header">
+      <span class="section-num">二</span>
+      <h2 class="section-title">原始專案結構解析</h2>
+    </div>
+    <pre>ai-talk-notes/                 ← 原專案
+├── index.html                 ← 最終輸出（build 產生，自含式）
+├── build.mjs                  ← 組裝腳本
+├── package.json
+├── src/
+│   ├── head.html
+│   ├── styles.css
+│   ├── partials/
+│   │   ├── hero.html
+│   │   ├── nav.html
+│   │   └── footer.html
+│   ├── sections/
+│   │   ├── overview.html
+│   │   ├── themes.html
+│   │   └── cat-A.html … cat-I.html   ← 9 個分類
+│   ├── notes/
+│   │   ├── doc-1.html … doc-99.html  ← 99 篇筆記 lightbox
+│   │   └── order.json
+│   └── scripts/
+│       ├── modal.js
+│       ├── reading-progress.js
+│       └── notes.js
+└── README.md</pre>
+
+    <h3>原專案 9 大主題分類（A–I）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>類別</th><th>主題</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>A</code></td><td>AI Agent 架構與設計</td></tr>
+          <tr><td><code>B</code></td><td>Text-to-SQL / 語意查詢</td></tr>
+          <tr><td><code>C</code></td><td>Evaluation（評測工程）</td></tr>
+          <tr><td><code>D</code></td><td>Production 可靠性</td></tr>
+          <tr><td><code>E</code></td><td>Context Engineering &amp; Memory</td></tr>
+          <tr><td><code>F</code></td><td>資料基礎設施</td></tr>
+          <tr><td><code>G</code></td><td>安全性與企業認證</td></tr>
+          <tr><td><code>H</code></td><td>BI 與產品資料飛輪</td></tr>
+          <tr><td><code>I</code></td><td>小型／專用模型與 Agent</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- S3: 目標結構 -->
+  <section id="s3">
+    <div class="section-header">
+      <span class="section-num">三</span>
+      <h2 class="section-title">目標專案結構</h2>
+    </div>
+    <pre>1150713_test/                          ← 工作目錄根目錄
+│
+├── README.md                          ← 唯一的 Markdown 文件（說明 + 授權聲明）
+├── LICENSE                            ← MIT License（含原始著作權聲明）
+│
+├── index.html                         ← 中文版首頁（build 產出的單頁；需網路資源）
+├── build.mjs                          ← 組裝腳本（改寫自原專案）
+├── validate.mjs                       ← 99 篇內容、連結、結構與進度自動驗證
+├── package.json
+├── progress.json                      ← 獨立進度與品質狀態（根目錄，不混入 order.json）
+│
+├── src/
+│   ├── head.html
+│   ├── styles.css                     ← RWD 樣式（含 Mermaid、圖片放大）
+│   ├── partials/
+│   │   ├── hero.html                  ← 中文頁首
+│   │   ├── nav.html                   ← 中文導覽
+│   │   └── footer.html                ← 授權聲明頁尾
+│   │
+│   ├── sections/
+│   │   ├── overview.html              ← 9 大類概覽（Mermaid 圖）
+│   │   ├── insights.html              ← 9 大跨切洞見（中英對照）
+│   │   └── cat-A.html … cat-I.html   ← 9 個分類 HTML
+│   │
+│   ├── notes/                         ← 99 篇筆記（HTML，含中文導讀）
+│   │   ├── doc-1.html … doc-99.html
+│   │   └── order.json                 ← 只負責內容排序
+│   │
+│   ├── scripts/
+│   │   ├── modal.js                   ← 圖片放大 lightbox
+│   │   ├── reading-progress.js
+│   │   ├── mermaid-init.js            ← Mermaid 初始化 + 容器縮放
+│   │   └── notes.js
+│   │
+│   └── codex-prompts/                 ← Codex CLI 生圖 prompt（純文字）
+│       ├── overview-prompt.txt
+│       ├── cat-A-prompt.txt … cat-I-prompt.txt
+│
+└── assets/
+    └── images/                        ← Codex CLI 生成後放入（預留）
+        └── .gitkeep</pre>
+  </section>
+
+  <!-- S4: 筆記結構 -->
+  <section id="s4">
+    <div class="section-header">
+      <span class="section-num">四</span>
+      <h2 class="section-title">每篇筆記（doc-N.html）內容結構</h2>
+    </div>
+    <p>每篇筆記 HTML 採以下固定五段式模板，依「先翻譯、再導讀」的順序呈現：</p>
+    <div class="note-template">
+      <div class="nt-row row-header">
+        <div class="nt-label">🎥 &nbsp;標題區</div>
+        <div class="nt-body">
+          影片連結（▶ Source Video）、分類標籤、中英文對照標題
+        </div>
+      </div>
+      <div class="nt-row row-guide">
+        <div class="nt-label">🌐 &nbsp;【繁體中文翻譯】</div>
+        <ul class="nt-body">
+          <li>先完成英文原文的完整繁體中文翻譯</li>
+          <li>採台灣 AI／IT 慣用語，技術名詞首次出現保留英文</li>
+          <li>翻譯忠於原文，不將後續導讀或補充觀點混入譯文</li>
+        </ul>
+      </div>
+      <div class="nt-row row-guide">
+        <div class="nt-label">📖 &nbsp;【台灣專家導讀】</div>
+        <ul class="nt-body">
+          <li>翻譯完成後，再以 deep-guide 敘事風格 × ai-mentor 概念引導產生導讀</li>
+          <li><code>deep-guide</code> 與 <code>ai-mentor</code> 為 Antigravity CLI skills，最終交由 Antigravity CLI 實作</li>
+          <li>核心洞見（3–5 點）</li>
+          <li>延伸思考問題</li>
+        </ul>
+      </div>
+      <div class="nt-row row-visual">
+        <div class="nt-label">📊 &nbsp;【視覺化圖示】（若適用）</div>
+        <ul class="nt-body">
+          <li>Mermaid 圖統一使用 <code>graph TD</code>；桌面版只調整容器寬度與縮放</li>
+          <li>Codex prompt 區塊（供後續生圖，可折疊）</li>
+        </ul>
+      </div>
+      <div class="nt-row row-original">
+        <div class="nt-label">📄 &nbsp;【原文筆記】</div>
+        <ul class="nt-body">
+          <li>可折疊 <code>&lt;details&gt;</code>/<code>&lt;summary&gt;</code></li>
+          <li>保留英文原文全文</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5: 視覺化規則 -->
+  <section id="s5">
+    <div class="section-header">
+      <span class="section-num">五</span>
+      <h2 class="section-title">視覺化規則（RWD 圖示策略）</h2>
+    </div>
+
+    <h3>Mermaid 圖規則</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>節點數</th><th>排版</th><th>實作方式</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>所有圖</td><td>統一直式</td><td>固定 <code>graph TD</code>，不在斷點切換圖表方向</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <pre>/* Mermaid 固定 TD；RWD 僅調整容器寬度與 SVG 縮放 */
+@media (min-width: 768px) {
+  .mermaid-wrap { max-width: 960px; margin-inline: auto; }
+}
+@media (max-width: 767px) {
+  .mermaid-wrap { width: 100%; overflow-x: auto; }
+}
+.mermaid-wrap svg { width: 100%; height: auto; }</pre>
+
+    <h3>點擊放大規則</h3>
+    <p>所有 Mermaid 圖與 Codex 生成圖片，皆套用同一個 <strong>全螢幕 lightbox modal</strong>，點擊觸發放大，支援鍵盤 Esc 關閉。</p>
+
+    <h3>Codex CLI 生圖流程（需人工確認）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>步驟</th><th>動作</th><th>執行者</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>AI 產生 <code>src/codex-prompts/*.txt</code> prompt</td><td>AI</td></tr>
+          <tr><td>2</td><td>確認 prompt 內容是否符合預期</td><td><strong>用戶</strong></td></tr>
+          <tr><td>3</td><td>以 OpenAI Codex CLI 逐步執行生圖</td><td><strong>用戶</strong></td></tr>
+          <tr><td>4</td><td>圖片輸出至 <code>assets/images/</code>，HTML 中以 <code>&lt;img&gt;</code> 引用</td><td>用戶</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- S6: 執行流程 -->
+  <section id="s6">
+    <div class="section-header">
+      <span class="section-num">六</span>
+      <h2 class="section-title">執行流程與優先順序</h2>
+    </div>
+
+    <h3>工具分工（Pipeline）</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>順序</th><th>工具</th><th>職責</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>Claude Fable 5</code></td><td>完成計畫版本確認（本文件 plan.html）</td></tr>
+          <tr><td>2</td><td><code>Antigravity CLI</code></td><td>實作雛形（Phase 0–3，含 deep-guide × ai-mentor 導讀；Phase 2 可拆多 subagent 並行）</td></tr>
+          <tr><td>3</td><td><code>Codex CLI</code></td><td>生圖（Phase 4，依 prompt 產生主題圖示）</td></tr>
+          <tr><td>4</td><td><code>Claude Sonnet 5</code></td><td>根據實作內容優化（Phase 5 前後的品質修整與 QA）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="phase-grid">
+
+      <div class="phase-card ph0">
+        <div class="phase-header">
+          <span class="phase-badge">Phase 0</span>
+          環境建立
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>git clone https://github.com/cyyeh/ai-talk-notes 至<strong>工作目錄外</strong>（如 <code>../ai-talk-notes-upstream</code>），避免被 <code>git add .</code> 一併收進本 repo</li>
+            <li>建立 <code>1150713_test/</code> 目錄結構</li>
+            <li>建立 <code>README.md</code>（含 MIT 授權聲明）</li>
+            <li>建立 <code>LICENSE</code> 檔（MIT 全文 + Copyright © 2026 cyyeh）</li>
+            <li>建立 <code>build.mjs</code>、<code>validate.mjs</code>、<code>package.json</code></li>
+            <li>建立 <code>styles.css</code>（RWD、Mermaid、lightbox 樣式）</li>
+            <li>建立 <code>mermaid-init.js</code>、<code>modal.js</code></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase-card ph1">
+        <div class="phase-header">
+          <span class="phase-badge">Phase 1</span>
+          框架頁面
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li><code>src/head.html</code></li>
+            <li><code>src/partials/hero.html</code>（中文頁首）</li>
+            <li><code>src/partials/nav.html</code>（9 大類導覽）</li>
+            <li><code>src/partials/footer.html</code>（授權聲明）</li>
+            <li><code>src/sections/overview.html</code>（Mermaid 類別分布圖）</li>
+            <li><code>src/sections/insights.html</code>（9 大跨切洞見，中英對照）</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase-card ph2">
+        <div class="phase-header">
+          <span class="phase-badge">Phase 2</span>
+          逐篇筆記（doc-1 → doc-99）
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li><strong>每完成一篇立即存檔</strong>（寫入 <code>src/notes/doc-N.html</code>）</li>
+            <li>優先序：依原專案 <code>order.json</code> 順序</li>
+            <li>每篇固定流程：讀取原文 → 完整繁中翻譯 → Antigravity CLI 執行 deep-guide × ai-mentor 導讀 → 視覺化 → 審查</li>
+            <li><strong>可多 subagent 並行</strong>：99 篇彼此獨立，依分類 A–I（或固定批次）拆給多個 subagent 並行處理；<code>progress.json</code> 逐篇記狀態，並行完成後合併，互不衝突</li>
+            <li>保留 <code>src/notes/order.json</code> 專門管理內容排序</li>
+            <li>另建根目錄 <code>progress.json</code>，記錄各篇翻譯、導讀、圖表與審查狀態</li>
+          </ul>
+          <div class="phase-note">⚡ 因應 AI 額度限制，每篇完成即存，中斷後可無縫續接。</div>
+        </div>
+      </div>
+
+      <div class="phase-card ph3">
+        <div class="phase-header">
+          <span class="phase-badge">Phase 3</span>
+          分類頁面
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li><code>src/sections/cat-A.html</code> … <code>cat-I.html</code></li>
+            <li>每個分類含 Mermaid 架構圖（分類內演講關聯圖）</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase-card ph4">
+        <div class="phase-header">
+          <span class="phase-badge">Phase 4</span>
+          Codex Prompt 產出
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>產生 <code>src/codex-prompts/</code> 下各主題圖示 prompt</li>
+            <li><strong>等待用戶確認</strong> prompt 內容後，由用戶自行執行生圖</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="phase-card ph5">
+        <div class="phase-header">
+          <span class="phase-badge">Phase 5</span>
+          最終 Build
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>執行 <code>node build.mjs</code>（組裝 <code>src/*</code> → <code>index.html</code>）</li>
+            <li>執行 <code>node validate.mjs</code>，確認 99 篇檔案、必要區塊、來源連結、圖片路徑與 Mermaid 語法完整</li>
+            <li>檢查重複／遺漏 ID、HTML 結構、內部連結與 <code>progress.json</code> 完成狀態</li>
+            <li>以桌面與手機 viewport 進行截圖 QA，並驗證鍵盤操作及 lightbox 焦點管理</li>
+            <li>驗證 <code>index.html</code> 為單頁輸出；Mermaid 與 Google Fonts 需連網載入</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- S7: 授權 -->
+  <section id="s7">
+    <div class="section-header">
+      <span class="section-num">七</span>
+      <h2 class="section-title">授權合規規範</h2>
+    </div>
+
+    <h3>README.md 必須包含</h3>
+    <div class="license-box">
+      <div class="orig-notice">© 保留原始著作權聲明：Copyright (c) 2026 cyyeh</div>
+      <pre style="background:transparent;border:none;padding:0;font-size:13px;color:#8b949e;">## License
+
+Based on [cyyeh/ai-talk-notes](https://github.com/cyyeh/ai-talk-notes).
+
+MIT License — Copyright (c) 2026 cyyeh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre>
+    </div>
+
+    <h3>所有 HTML 頁面 footer 必須包含</h3>
+    <pre>&lt;!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh --&gt;</pre>
+  </section>
+
+  <!-- S8: 技術規格 -->
+  <section id="s8">
+    <div class="section-header">
+      <span class="section-num">八</span>
+      <h2 class="section-title">技術規格</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>項目</th><th>規格</th></tr></thead>
+        <tbody>
+          <tr><td>前端框架</td><td>純 HTML + CSS + JavaScript；執行時僅 Mermaid 與 Google Fonts 為外部網路依賴</td></tr>
+          <tr><td>Mermaid</td><td>CDN 載入並<strong>鎖定具體版本</strong>（如 <code>mermaid@11</code>；本地與 GitHub Pages 的 HTML 使用同一版本），build 時不 inline，保持動態渲染</td></tr>
+          <tr><td>圖片 Lightbox</td><td>純 JS 自製，無框架依賴</td></tr>
+          <tr><td>字型</td><td>Google Fonts：Noto Sans TC（中文）+ Inter（英文）</td></tr>
+          <tr><td>色彩主題</td><td>亮色護眼模式：<code>background: #f9f7f4</code> / <code>color: #1a1a1a</code>，對齊 <code>md_to_html</code> skill 護眼標準（避免純白 <code>#ffffff</code> / 純黑 <code>#000000</code>）；不跟隨原專案深色風格</td></tr>
+          <tr><td>RWD 斷點</td><td>767px（手機 / 桌面分界）</td></tr>
+          <tr><td>最終輸出</td><td><code>index.html</code> 單頁輸出；需連網載入 Mermaid 與 Google Fonts，不宣稱完整離線支援</td></tr>
+          <tr><td>授權</td><td>MIT License · Copyright (c) 2026 cyyeh</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- S9: Claude 二次審查 -->
+  <section id="s9">
+    <div class="section-header">
+      <span class="section-num">九</span>
+      <h2 class="section-title">Claude 二次審查建議聚焦點</h2>
+    </div>
+    <p>請 Claude 審查並補充以下面向：</p>
+    <ul class="review-list">
+      <li>
+        <strong>筆記內容處理深度</strong>
+        <span>deep-guide × ai-mentor 融合的輸出格式是否需要更細緻的 prompt 模板？例如針對不同演講類型（架構型、實務型、研究型）差異化處理方式。</span>
+      </li>
+      <li>
+        <strong>Mermaid 觸發條件</strong>
+        <span>哪些類型的內容最適合圖示化（流程型、比較型、架構型）？是否需要建立判斷規則讓 AI 自動決定是否產生圖示？</span>
+      </li>
+      <li>
+        <strong>進度追蹤機制</strong>
+        <span>已決定另建 <code>progress.json</code>，與只負責排序的 <code>order.json</code> 分離；實作時需確認欄位與狀態轉移規則。</span>
+      </li>
+      <li>
+        <strong>HTML 模板標準化</strong>
+        <span>每篇 <code>doc-N.html</code> 的 HTML 結構是否需要提供更詳細的完整模板範例，確保風格一致？</span>
+      </li>
+      <li>
+        <strong>Build 腳本設計</strong>
+        <span>需配合 Mermaid CDN 動態渲染調整；輸出維持單頁，但 Mermaid 與 Google Fonts 明確列為執行時網路依賴。</span>
+      </li>
+    </ul>
+  </section>
+
+  <!-- S10: 發佈方案 -->
+  <section id="s10">
+    <div class="section-header">
+      <span class="section-num" style="background:var(--accent3);color:#0d1117;">十</span>
+      <h2 class="section-title">發佈方案：獨立 Repo → GitHub Pages → Issue 通知作者</h2>
+    </div>
+    <p>
+      MIT 授權下，不需要作者同意即可發佈衍生專案。
+      本計畫採<strong>建立獨立 Repo → 發佈 GitHub Pages → Issue 禮貌告知作者</strong>，
+      既合規又為中文社群留下可見入口。
+    </p>
+
+    <h3>第一階段：完成本地專案（當前進行中）</h3>
+    <p>在 <code>1150713_test/</code> 完成所有 99 篇筆記的導讀 HTML，通過 <code>node build.mjs</code> 建出 <code>index.html</code>。</p>
+
+    <h3>第二階段：建立自己的 GitHub Repo</h3>
+    <p><strong>建立 Repo 設定建議：</strong></p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>欄位</th><th>建議值</th></tr></thead>
+        <tbody>
+          <tr><td>Repository name</td><td><code>ai-talk-notes-zh-tw</code></td></tr>
+          <tr><td>Description</td><td>cyyeh/ai-talk-notes 繁體中文深度導讀版（台灣 AI/IT 社群）</td></tr>
+          <tr><td>Visibility</td><td>Public</td></tr>
+          <tr><td>Initialize with README</td><td>❌ 不勾選（本地已有）</td></tr>
+          <tr><td>License</td><td>MIT</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>推上 GitHub：</strong></p>
+    <pre>cd /Users/lanss/projects/2_Practice/1150713_test
+
+git init
+git add .
+git commit -m "feat: initial zh-tw deep-reading version based on cyyeh/ai-talk-notes"
+git branch -M main
+git remote add origin https://github.com/你的帳號/ai-talk-notes-zh-tw.git
+git push -u origin main</pre>
+
+    <p><strong>啟用 GitHub Pages（可選）：</strong></p>
+    <pre># repo 頁面 → Settings → Pages
+# Source: main branch → / (root) → Save
+# 完成後得到：https://你的帳號.github.io/ai-talk-notes-zh-tw/</pre>
+
+    <h3>第三階段：Issue 通知原作者</h3>
+    <p>
+      前往
+      <a href="https://github.com/cyyeh/ai-talk-notes/issues/new" target="_blank">
+        github.com/cyyeh/ai-talk-notes/issues/new
+      </a>
+      開一個 Issue，語氣定調為「分享成果 + 詢問是否願意加連結」，不施加任何壓力。
+    </p>
+
+    <p><strong>Issue 標題：</strong></p>
+    <pre>[Community] Traditional Chinese deep-reading adaptation based on this project</pre>
+
+    <p><strong>Issue 內文範本：</strong></p>
+    <pre>Hi @cyyeh 👋
+
+I've created a Traditional Chinese (Taiwan) deep-reading adaptation
+of your excellent ai-talk-notes project.
+
+**What I built:**
+- Full zh-TW translation followed by Taiwan AI/IT expert commentary for all 99 talks
+- RWD Mermaid diagrams for each category and key concepts
+- Same MIT-licensed, self-contained HTML structure inspired by your build system
+
+**Repo:** https://github.com/你的帳號/ai-talk-notes-zh-tw
+**Live page:** https://你的帳號.github.io/ai-talk-notes-zh-tw/
+
+The original copyright notice (© 2026 cyyeh) and MIT license are preserved
+in full, as required.
+
+Feel free to link to it from your README if you think it's useful
+for Chinese-speaking readers. No pressure at all! 🙂
+
+Thanks for the great work on the original project!</pre>
+
+    <h3>整體時間軸</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>時間點</th><th>動作</th><th>執行者</th></tr></thead>
+        <tbody>
+          <tr><td>現在</td><td>開發 <code>1150713_test/</code> 內容（99 篇）</td><td>AI + 用戶</td></tr>
+          <tr><td>完成後</td><td>用戶在 GitHub 建立 <code>ai-talk-notes-zh-tw</code> repo</td><td>用戶</td></tr>
+          <tr><td>建完後</td><td>git push + 啟用 GitHub Pages</td><td>用戶</td></tr>
+          <tr><td>上線後</td><td>在原專案開 Issue 告知作者</td><td>用戶</td></tr>
+          <tr><td>任何時候</td><td>協助確認 README 授權格式、git 指令、Issue 內文</td><td>AI</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:20px;padding:14px 18px;background:rgba(63,185,80,0.08);border-left:3px solid var(--accent3);border-radius:0 8px 8px 0;font-size:14px;color:var(--text-muted);">
+      💡 <strong style="color:var(--text);">MIT 授權重點</strong>：不需要作者同意即可發佈，只要保留原始著作權聲明
+      <code>Copyright (c) 2026 cyyeh</code> 與 MIT 許可全文即合規。
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->
+  plan.html · AI Talk Notes 繁中深度導讀版 · v1.4 · 2026-07-13
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,215 @@
+<div class="lightbox" id="doc-56" role="dialog" aria-modal="true" aria-label="Make Vibe Coding Safe: How to Test with Playwright">
+    <a class="lb-backdrop" href="#_" aria-label="Close"></a>
+    <div class="lb-box">
+        <div class="lb-head">
+            <div id="section-header">
+                <span class="chip" style="--c: #16a34a">H · BI 與產品資料飛輪</span>
+                <h3>
+                    Make Vibe Coding Safe: How to Test with Playwright
+                    <br>
+                    <small style="font-size: 0.75em; color: var(--text-muted); font-weight: normal; display: block; margin-top: 4px;">
+                        讓 Vibe Coding 更安全：如何利用 Playwright 進行自動化測試
+                    </small>
+                </h3>
+                <p class="lb-sc">Amazon AGI Lab</p>
+            </div>
+            <a class="lb-x" href="#_" aria-label="Close">✕</a>
+        </div>
+        <div class="lb-body md">
+            
+            <div id="section-translate" class="section-content">
+                <h3>🌐 繁體中文翻譯</h3>
+                <p>
+                    這場演講說明了如何使用 Playwright 讓透過「Vibe Coding (直覺式寫程式)」開發的功能變得可靠且易於維護。
+                </p>
+                <p>
+                    講者首先介紹自己是微軟 Playwright 的前核心開發人員，目前在 Amazon AGI Lab 負責瀏覽器自動化（Browser Automation）工作。他描繪了現今的開發模式：人們使用 Cursor 和 Claude Code 等開發 Agent 進行「Vibe Coding」，迅速開發出看似可行的功能，但如果缺乏安全護欄，實際的使用者流程很容易崩潰——尤其是在後續反覆迭代時。解決方案仍然是「撰寫測試」，然而手動撰寫傳統的端到端（E2E）測試（過去是 Selenium，現在是 Playwright）太過緩慢且痛苦。
+                </p>
+                <p>
+                    接著，他對比了兩種方法。第一種是讓 Agent 僅檢視原始碼，猜測畫面上會出現哪些按鈕/文字，並以此生成 Playwright 測試。這對小型專案很有效，但一旦專案包含龐大的 <code>node_modules</code>、第三方套件、Monorepo (單一程式庫) 結構等複雜情況，模型就很容易被程式碼淹沒，猜錯 Locator (定位器)，導致測試一執行就失敗，需要反覆修正。
+                </p>
+                <p>
+                    第二種方法則是將瀏覽器與 Playwright MCP / Playwright Test MCP 串接到 Agent 的執行循環中。如此一來，Agent 不僅能閱讀原始碼，還能實際開啟瀏覽器、啟動本地伺服器、點擊真實畫面，並檢視 React/Next.js 最終渲染出來的 DOM 與無障礙功能樹（Accessibility Tree）。每次點擊時，Playwright MCP 都會將整棵無障礙功能樹（包含哪些按鈕、標籤、文字存在）回傳給模型，讓模型利用真實的畫面資訊來決定最穩定的 Locator，並生成更可靠的測試。
+                </p>
+                <p>
+                    他以一個簡單的 Next.js「待辦事項/主控台任務」應用程式來進行演示：目標是撰寫一個測試，涵蓋需要先點擊「刪除（delete）」再點擊「確認（sure）」的兩步驟確認流程。僅看原始碼的 Agent 會猜測 UI 結構，第一次很可能會寫錯選擇器（Selector），需要多輪錯誤修正。而連接了 Playwright Test MCP 的 Agent 則會先使用 MCP 確認伺服器正在運行，接著開啟瀏覽器、操作實際頁面、點擊刪除，並觀察列表項目與計數器是否真的發生變化，然後基於這種「真實觀察到的畫面行為」撰寫測試，最後呼叫 Playwright 執行測試以確保通過。
+                </p>
+                <p>
+                    在演講的中段，他調查了目前能讓 Agent 控制瀏覽器與測試的工具：Playwright CLI、Playwright MCP、Playwright Test MCP（具備測試執行能力）、Vercel 的 Agent Browser、Google 的 Chrome DevTools MCP 等。核心重點是：如果你已經使用 Playwright 進行端到端測試，最推薦將其與 Playwright Test MCP 搭配使用，讓 Agent 能直接執行測試並管理測試列表。
+                </p>
+                <p>
+                    他也回顧了「MCP vs. CLI Skills (技能)」的辯論：在 2025 年底之前，MCP 消耗大量 Token 且效率低下，因此人們曾切換到 CLI Skills 以節省成本。但 Anthropic 後來優化了 MCP 的執行與上下文使用，他自己的小型評測顯示，現在 MCP 消耗的上下文 Token 實際上比 CLI 還少——因此「為了省成本必須選擇 Skills/CLI」的假設已不再成立；在實務上，只需選擇最適合你整體工作流程的形式即可。
+                </p>
+                <p>
+                    他最後的實用建議是：保持測試「小而精悍」，而不是一堆難以維護且臃腫的測試套件。對於 Vibe-coded（憑感覺寫的）應用程式，他建議針對每個關鍵的使用者旅程（User Journey）撰寫一個清晰的端到端規格（E2E Spec），讓測試套件保持精簡且全綠，同時又能涵蓋真正核心的流程；並在每次 Commit 時執行它，始終將測試失敗視為需要調查的 Bug，而非可以容忍的「測試不穩定性（Flakiness）」。搭配 Playwright 的螢幕截圖、軌跡（Trace）與影片等 Artifacts (產出物)，讓人類與 Agent 在事後都能高效地進行偵錯。
+                </p>
+                <p>
+                    演講的核心訊息是：開發功能的成本已變得非常低廉，但「信心」依然昂貴——因此，請善用 Playwright 加上 MCP/Agent 來建立高訊雜比的端到端測試流程，讓快速的 Vibe Coding 也能安全地上線。
+                </p>
+            </div>
+
+            <div id="section-guide" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📖 台灣專家導讀</h3>
+                
+                <h4 style="margin-top: 16px; color: var(--accent4);">💡 核心洞見</h4>
+                <ul>
+                    <li><strong>「Vibe Coding」的資安與維護債</strong>：在 Cursor、Claude Code 等 AI 程式助理普及後，開發新功能的門檻極低，出現了「Vibe Coding (直覺式開發)」風潮。然而，這類代碼往往缺乏架構設計與測試，容易在迭代中「改 A 壞 B」。E2E 測試（如 Playwright）已成為保障 Agent 快速開發品質的唯一硬護欄。</li>
+                    <li><strong>無障礙功能樹（Accessibility Tree）作為 Agent 的 UI 地圖</strong>：傳統上讓 AI 寫 E2E 測試，只能猜測原始碼中的 CSS Selector，極易出錯。講者提出將 Playwright MCP 引入 Loop，讓 Agent 讀取 React 渲染後的真實 DOM 與 Accessibility Tree，利用無障礙標籤進行定位。這不僅提升了測試生成成功率，也間接推動了程式的無障礙合規。</li>
+                    <li><strong>MCP 協議的 Token 消耗演進</strong>：打破了「MCP 較 CLI Skills 耗 Token 且貴」的舊思維。隨着協議優化，現在 MCP 在上下文利用率上已優於傳統 CLI 指令。在台灣企業導入 AI 開發工作流時，應優先考量 MCP 的標準化與安全性，而非為了省預算而硬寫 CLI 腳本。</li>
+                </ul>
+
+                <h4 style="margin-top: 20px; color: var(--accent4);">🙋 延伸思考</h4>
+                <ul>
+                    <li><strong>避免測試不穩定性（Flakiness）</strong>：對於頻繁變動前端 UI 的台灣新創或電商平台，如何設計 Playwright 測試以避免 AI 生成的測試因為「UI 微調」而產生嚴重的測試不穩定性？</li>
+                    <li><strong>沙盒環境下的測試執行</strong>：許多本土專案依然在 Monorepo 或遺留系統（Legacy System）中開發，當 Local 伺服器啟動包含大量 DB 與第三方依賴時，如何讓 Agent 在沙盒環境中安全、低成本地執行「Playwright Test MCP」而不影響正式資料庫？</li>
+                </ul>
+            </div>
+
+            <div id="section-visual" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <h3>📊 視覺化架構</h3>
+                <div class="mermaid-wrap" title="點擊放大" aria-label="架構圖">
+                    <div class="mermaid">
+                        graph TD
+                            subgraph VibeCoding["1. Vibe Coding 功能開發"]
+                                Dev["開發者 / Agent (Cursor/Claude)"] -->|Vibe Coding| Code["新增功能代碼"]
+                                Code -->|無安全護欄| BugRisk["⚠️ 線上故障 (Regression Risk)"]
+                            end
+
+                            subgraph PlaywrightMCPLoop["2. Playwright MCP 互動與測試生成"]
+                                DevAgent["測試生成 Agent"] -->|1. 啟動本地 Server| LocalServer["Local App Server"]
+                                DevAgent -->|2. 開啟瀏覽器| Browser["Playwright 瀏覽器"]
+                                Browser -->|3. 讀取渲染結果| AccessibilityTree["無障礙功能樹 (Accessibility Tree)"]
+                                AccessibilityTree -->|4. 提供真實 Locator 資訊| DevAgent
+                                DevAgent -->|5. 撰寫精確測試| TestFile["Playwright E2E 測試檔案"]
+                            end
+
+                            subgraph Verification["3. 自動驗證與 CI/CD"]
+                                TestFile -->|6. 執行測試命令| PlaywrightRunner["Playwright Test Runner"]
+                                PlaywrightRunner -->|Pass / Fail 反饋| DevAgent
+                                PlaywrightRunner -->|產出截圖 & Trace| Artifacts["偵錯產出物 (Artifacts)"]
+                                PlaywrightRunner -->|"測試通過 (全綠)"| SafeShip["🚀 安全部署至實際生產環境"]
+                            end
+                    </div>
+                </div>
+                <details style="margin-top: 12px;">
+                    <summary style="font-size: 13px; color: var(--text-dim); cursor: pointer;">Codex 生圖 Prompt</summary>
+                    <pre style="margin-top: 8px;"><code>An automation flow diagram showcasing how Playwright MCP integrates with coding agents to make vibe coding safe. Step-by-step workflow: from rapid feature coding, browser launching, DOM & Accessibility Tree extraction, auto-generating locator-precise Playwright tests, to running verification tests and outputting traces/screenshots. Uses a modern, high-contrast palette of bright purple, clean white, and neon green. Flat illustration style.</code></pre>
+                </details>
+            </div>
+
+            <div id="section-original" class="section-content" style="margin-top: 32px; border-top: 1px dashed var(--border); padding-top: 24px;">
+                <details>
+                    <summary style="font-size: 14px; color: var(--accent); cursor: pointer; font-weight: 500;">📄 Original Notes (英文原文)</summary>
+                    <div style="margin-top: 12px; color: var(--text-muted); font-size: 14px;">
+                        <p>
+                            This talk explains how to use Playwright to make
+                            features built through "vibe coding" reliable and
+                            maintainable.
+                        </p>
+                        <p>
+                            The speaker starts by introducing himself as a former
+                            core developer on Microsoft's Playwright, now doing
+                            browser automation at Amazon AGI Lab. He frames today's
+                            development pattern: people use coding agents like
+                            Cursor and Claude Code to "vibe code," quickly producing
+                            features that appear to work, but without safety
+                            guardrails, real user flows break easily — especially
+                            with repeated iteration afterward. The fix is still
+                            "write tests," except hand-writing traditional
+                            end-to-end tests (Selenium in the past, Playwright now)
+                            is too slow and painful.
+                        </p>
+                        <p>
+                            He then contrasts two approaches. One lets the agent
+                            look only at source code, guess what buttons/text will
+                            appear on screen, and generate a Playwright test from
+                            that. That's fine for small projects, but once you have
+                            a large volume of node_modules, third-party packages,
+                            monorepo structure, and other complexity, the model gets
+                            easily overwhelmed by the code, guesses the wrong
+                            locator, and the test fails as soon as it runs,
+                            requiring repeated fixes.
+                        </p>
+                        <p>
+                            The other approach wires the browser and Playwright MCP
+                            / Playwright Test MCP into the agent's loop. That way
+                            the agent doesn't just look at source code — it can
+                            actually open a browser, start a local server, click
+                            through the actual screen, and see the DOM and
+                            accessibility tree that React/Next.js finally renders.
+                            On every click, Playwright MCP feeds the whole
+                            accessibility tree (which buttons, labels, text exist)
+                            back to the model, letting it use real on-screen
+                            information to decide on the most stable locator and
+                            generate more reliable tests.
+                        </p>
+                        <p>
+                            He demos this with a small Next.js "To-do / Console
+                            task" app: the goal is to write a test covering a
+                            two-step confirmation flow where a delete button
+                            requires clicking "delete" and then "sure." An agent
+                            that only looks at source code guesses at the UI
+                            structure, likely gets the selector wrong the first
+                            time, and needs several rounds of error-correction. An
+                            agent wired to Playwright Test MCP instead first uses
+                            MCP to confirm the server is running, then opens a
+                            browser, operates the actual page, clicks delete, and
+                            observes whether the list items and counter actually
+                            change, before writing a test based on this "real,
+                            observed on-screen behavior," and finally calling
+                            Playwright test to run it and confirm it passes.
+                        </p>
+                        <p>
+                            In the middle section, he surveys the current tools that
+                            let an agent control a browser/tests: Playwright CLI,
+                            Playwright MCP, Playwright Test MCP (with test-runner
+                            capability), Vercel's Agent Browser, Google's Chrome
+                            DevTools MCP, and so on. The main point: if you're
+                            already using Playwright for end-to-end testing, the top
+                            recommendation is pairing it with Playwright Test MCP so
+                            the agent can directly run tests and manage the test
+                            list.
+                        </p>
+                        <p>
+                            He also recaps the "MCP vs. Skills (CLI)" debate: before
+                            late 2025, MCP was token-hungry and inefficient, so
+                            people switched to CLI skills for a while to save cost.
+                            But Anthropic later improved MCP's execution and context
+                            usage, and his own small benchmark shows that MCP now
+                            actually consumes fewer context tokens than CLI — so the
+                            premise that "you must pick skills/CLI to save cost" no
+                            longer holds; in practice, just pick whichever form fits
+                            your overall workflow best.
+                        </p>
+                        <p>
+                            His final practical advice: keep tests "small and
+                            sharp," not a pile of hard-to-maintain, bloated suites.
+                            For a vibe-coded app, he recommends writing one clear
+                            end-to-end spec per critical user journey, so the test
+                            suite stays small and green while still covering the
+                            flows that truly matter; run it on every commit, and
+                            always treat a failure as a bug to investigate, not
+                            something to tolerate as flakiness. Pair that with
+                            Playwright's screenshot, trace, and video artifacts, so
+                            both humans and agents can debug well after the fact.
+                            The overall message: building features has become very
+                            cheap, but "confidence" is still expensive — so make
+                            good use of Playwright plus MCP/agents to build a
+                            high-signal-to-noise end-to-end testing workflow, so
+                            that fast vibe coding can still ship safely.
+                        </p>
+                    </div>
+                </details>
+            </div>
+
+        </div>
+        <div class="lb-foot">
+            <span class="lb-note">Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</span>
+            <span class="lb-actions">
+                <a class="src" href="https://youtu.be/H_1bo-vM1vc?si=22JAE49a0io33-E0" target="_blank" rel="noopener">▶ Source video</a>
+                <a class="lb-close-btn" href="#_">Close</a>
+            </span>
+        </div>
+    </div>
+</div>
+<!-- Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh -->
