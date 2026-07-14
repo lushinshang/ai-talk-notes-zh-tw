@@ -209,7 +209,7 @@ li strong { color: var(--text); }
 .nav-link {
   padding: 14px 12px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--text-muted);
   white-space: nowrap;
   border-bottom: 2px solid transparent;
@@ -353,7 +353,7 @@ li strong { color: var(--text); }
 
 .mermaid-wrap svg .edgeLabels .edgeLabel text {
   fill: var(--text) !important; /* 字體對比度加強 */
-  font-weight: 500 !important;
+  font-weight: 400 !important;
 }
 
 .mermaid-wrap svg .cluster rect {
