@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 協作開發紀實 — AI Talk Notes 繁中深度導讀版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f9f7f4;
+    --surface: #f4f1ec;
+    --surface2: #eeeae2;
+    --border: #ddd7cb;
+    --text: #1a1a1a;
+    --text-muted: #5c5850;
+    --text-dim: #8a8478;
+    --accent: #2a78d6;
+    --radius: 12px;
+    --radius-sm: 7px;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Noto Sans TC', 'Inter', -apple-system, sans-serif;
+  }
+
+  * , *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 15.5px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  main { max-width: 860px; margin: 0 auto; padding: 0 24px 100px; }
+
+  /* ── Header ── */
+  header {
+    padding: 72px 24px 48px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(ellipse 900px 400px at 50% -10%, rgba(42,120,214,0.10), transparent 65%),
+      var(--bg);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    background: rgba(42,120,214,0.08);
+    border: 1px solid rgba(42,120,214,0.25);
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 22px;
+  }
+  h1 {
+    font-size: clamp(26px, 4.4vw, 40px);
+    font-weight: 700;
+    line-height: 1.32;
+    text-wrap: balance;
+    margin-bottom: 14px;
+  }
+  h1 em { color: var(--accent); font-style: normal; }
+  .lede {
+    color: var(--text-muted);
+    font-size: 16px;
+    max-width: 560px;
+    margin: 0 auto;
+    text-wrap: balance;
+  }
+
+  /* ── Stat dashboard ── */
+  .stats {
+    max-width: 860px;
+    margin: 40px auto 0;
+    padding: 0 24px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .stat {
+    background: var(--surface);
+    padding: 20px 16px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    display: block;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ── Timeline ── */
+  .timeline {
+    position: relative;
+    margin-top: 64px;
+    padding-left: 44px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--border), var(--border) 96%, transparent);
+  }
+
+  .phase { position: relative; margin-bottom: 52px; }
+  .phase:last-child { margin-bottom: 0; }
+  .phase-dot {
+    position: absolute;
+    left: -44px;
+    top: 2px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  .phase-head { padding-left: 4px; margin-bottom: 12px; }
+  .phase-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .phase-title { font-size: 19px; font-weight: 700; text-wrap: balance; }
+
+  .phase-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+  }
+  .phase-body p { color: var(--text-muted); margin-bottom: 12px; }
+  .phase-body p:last-child { margin-bottom: 0; }
+  .phase-body strong { color: var(--text); font-weight: 600; }
+
+  .found {
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-left: 3px solid var(--c, var(--accent));
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 14px;
+  }
+  .found-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c, var(--accent));
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .found p { color: var(--text-muted); font-size: 13.5px; margin-bottom: 0; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--surface2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: #b45309;
+    word-break: break-word;
+  }
+
+  .num-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+  }
+  .num-row span { color: var(--text-dim); }
+  .num-row b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* ── Footer ── */
+  footer {
+    text-align: center;
+    padding: 40px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 12.5px;
+    font-family: var(--mono);
+    margin-top: 60px;
+  }
+  footer p { margin-bottom: 6px; }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    header { padding: 56px 16px 36px; }
+    .timeline { padding-left: 36px; }
+    .phase-dot { left: -36px; width: 28px; height: 28px; font-size: 11px; }
+    .phase-body { padding: 16px 18px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">CO-DEV HISTORY · 2026-07-13 — 07-14</div>
+  <h1>人與 AI 協作的<br/><em>開發紀實</em></h1>
+  <p class="lede">AI Talk Notes 繁中深度導讀版——從一份計畫書，到 99 篇筆記、109 張圖表、10 張生成插圖，再到正式上線與上線後的兩次現場除錯。</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><span class="stat-num">99</span><span class="stat-label">篇筆記翻譯導讀</span></div>
+  <div class="stat"><span class="stat-num">109</span><span class="stat-label">個 Mermaid 圖表</span></div>
+  <div class="stat"><span class="stat-num">21</span><span class="stat-label">個語法錯誤抓出並修復</span></div>
+  <div class="stat"><span class="stat-num">3</span><span class="stat-label">次主題大改版</span></div>
+  <div class="stat"><span class="stat-num">10</span><span class="stat-label">張 Codex 生成插圖</span></div>
+</div>
+
+<main>
+  <div class="timeline">
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#2a78d6">01</div>
+      <div class="phase-head">
+        <div class="phase-tag">規劃 · plan.html v1.1 → v1.4</div>
+        <div class="phase-title">先把計畫寫成文件，而不是先動手</div>
+      </div>
+      <div class="phase-body">
+        <p>整個專案從一份 <code>plan.html</code> 開始：目標、原始專案結構解析、目標結構、筆記五段式模板、視覺化規則、執行流程、授權合規、技術規格。人審過一輪，補了三個問題——並行 subagent 沒寫進計畫、工具分工不清楚、一個殘留的 v1.0 措辭「RWD 方向切換」跟已定案的規則自相矛盾。</p>
+        <p>之後計畫又被修訂了三次：加入 <strong>Phase 2 可拆多個 subagent 並行處理 99 篇筆記</strong>的設計；補上四個工具的分工表（Fable 5 定計畫、Antigravity CLI 做雛形、Codex CLI 生圖、Sonnet 5 做優化）；以及專案主題轉向亮色後，回頭把技術規格那格「深色模式為主」的過時描述改掉——文件要跟得上實作，不是寫完就封存。</p>
+        <div class="num-row">
+          <span>版本：</span><b>v1.1 → v1.2 → v1.3 → v1.4</b>
+          <span>修訂重點：</span><b>4 處</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#1baf7a">02</div>
+      <div class="phase-head">
+        <div class="phase-tag">雛形 · Antigravity CLI</div>
+        <div class="phase-title">9 個 subagent 並行，99 篇筆記一次到位</div>
+      </div>
+      <div class="phase-body">
+        <p>Antigravity CLI 依 plan.html 的分工表，把 Phase 0–3 一次做完：clone 上游 repo、建目錄結構、build.mjs／validate.mjs、9 個分類的 subagent 各自處理自己的篇目（A 類 11 篇、B 類 15 篇……），每篇固定走「讀原文 → 完整繁中翻譯 → deep-guide × ai-mentor 導讀 → 視覺化 → 審查」，完成即寫入 <code>progress.json</code>，中斷可續接。</p>
+        <p>第一次嘗試用非互動模式（<code>agy -p</code>）背景執行，5 分鐘 timeout 加上並行 subagent 在該模式下沒有真的落地寫檔，跑完進度仍是 0%。換成互動模式重跑後，99 篇、9 個分類頁、progress.json 四個欄位全數 <code>done</code>。</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#dc2626">03</div>
+      <div class="phase-head">
+        <div class="phase-tag">體檢 · 資深前端視角 UI/UX Review</div>
+        <div class="phase-title">實測抓出的問題，比讀 prompt 更可靠</div>
+      </div>
+      <div class="phase-body">
+        <p>雛形做完，沒有直接判定完成，而是啟動本機伺服器、用瀏覽器實際點開頁面、跑 console log、逐一開圖檢查。這一輪抓到的問題，沒有一個是靠讀程式碼「看出來」的，全部是跑起來之後才現形：</p>
+        <div class="found" style="--c:#dc2626">
+          <div class="found-label">Critical</div>
+          <p><strong>21 / 109 個 Mermaid 圖表顯示 Syntax error。</strong>根因是 edge label 裡有未加引號的括號（<code>-->|分支持久化 (Branching)|</code>），且 <code>validate.mjs</code> 聲稱「Mermaid 語法檢查通過」——它的檢查邏輯其實只是字串比對開頭是否為 <code>graph TD</code>，從未真正解析過語法。</p>
+        </div>
+        <div class="found" style="--c:#c98500">
+          <div class="found-label">High</div>
+          <p>就算圖表渲染成功，節點文字仍會溢出方框邊界。根因是字型載入競態——Mermaid 在 Noto Sans TC 完全載入前就用 fallback 字型量測了節點框寬。</p>
+        </div>
+        <div class="found" style="--c:#4a3aa7">
+          <div class="found-label">Medium</div>
+          <p>手機版導覽列橫向捲動沒有任何視覺提示（捲軸被 CSS 藏起來）；首頁表格在窄螢幕下欄位被壓到中文逐字換行。</p>
+        </div>
+        <div class="found" style="--c:#1baf7a">
+          <div class="found-label">Low</div>
+          <p><code>index.html#doc-1</code> 這種分享連結打不開對應筆記——lightbox 只認 click 事件，不認 URL hash。</p>
+        </div>
+        <p>全部修完後重新驗證：<code>validate.mjs</code> 換成用 <code>mermaid</code> + <code>jsdom</code> 真正呼叫 <code>mermaid.parse()</code>（不是字串比對），並用故意注入錯誤的方式反向測試過，確認它真的會抓錯，不會再重演「聲稱通過但其實沒檢查」的問題。</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#eb6834">04</div>
+      <div class="phase-head">
+        <div class="phase-tag">上色 · 一個被 !important 蓋掉的 JS</div>
+        <div class="phase-title">邏輯寫對了，卻被三個月前的舊 CSS 攔截</div>
+      </div>
+      <div class="phase-body">
+        <p>「Mermaid 要 colorful，不要單調」——先用 <code>dataviz</code> skill 的驗證色盤（8 色 categorical，跑過 CVD／對比驗證），寫了一套依 subgraph 幾何位置上色的邏輯：同一個群組沿用同色系，群組外節點各自輪著取色。程式碼邏輯完全正確，色彩也確實依序循環套用，但畫面看起來還是一片單調深藍。</p>
+        <div class="found" style="--c:#eb6834">
+          <div class="found-label">Root Cause</div>
+          <p><code>styles.css</code> 裡有一段舊規則，用 <code>!important</code> 把所有節點的 fill/stroke 硬鎖成單一深色調——這是當初為了解決「深色背景對比度」寫的保護措施，卻永遠贏過 JS 設定的 inline style。拿掉 <code>!important</code>、改成安全 fallback 之後，色彩才真正顯示出來。</p>
+        </div>
+        <p>另外還踩到一次 URL 深連結造成的渲染 race condition——後來發現是 Playwright 瀏覽器快取了舊版 JS 產生的假象，不是真的 bug。</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#c98500">05</div>
+      <div class="phase-head">
+        <div class="phase-tag">改版 · 深色 → 亮色 → 護眼</div>
+        <div class="phase-title">配色調了三次，每次都有明確理由</div>
+      </div>
+      <div class="phase-body">
+        <p>「html 要明亮、護眼色彩」——第一輪把整站從深色改成亮色，背景用暖白 <code>#f9f9f7</code>、文字用近黑 <code>#0b0b0b</code>，Mermaid 色盤同步換成 light-mode 驗證版本。</p>
+        <div class="found" style="--c:#c98500">
+          <div class="found-label">回饋</div>
+          <p>「太亮，參考 md_to_html 用護眼色。」——近白配近黑的對比其實比深色主題更刺眼。改用 <code>md_to_html</code> skill 明訂的標準：<code>background: #f9f7f4</code>、<code>color: #1a1a1a</code>，卡片表面再比背景深一階，避免大面積近白。</p>
+        </div>
+        <p>三次配色決定都留了痕跡：plan.html 的技術規格那格，從「深色模式為主」→ 沒更新 → 使用者回頭要求補上「亮色護眼模式」的正確描述，文件才真正跟上最終版本。</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#7c3aed">06</div>
+      <div class="phase-head">
+        <div class="phase-tag">生圖 · Codex CLI</div>
+        <div class="phase-title">啟動生圖前，先發現 prompt 全部寫錯了</div>
+      </div>
+      <div class="phase-body">
+        <p>「Codex Prompt 請啟動 codex exec」——動手之前先讀了一遍 <code>src/codex-prompts/</code> 底下 10 個 prompt 檔案，發現全部寫著 <code>dark background</code>／<code>neon</code>／<code>cyberpunk</code>／<code>glossy dark interface</code>——是網站還在深色主題階段時產生的舊 prompt。照這個生圖，10 張圖會是深色系，貼上亮色網站會完全不搭，且每張圖生成要 1–5 分鐘，生錯了等於白跑。</p>
+        <p>先把 10 個 prompt 全部改寫成「暖白背景、柔和插畫風、乾淨扁平化」，才啟動 <code>codex exec</code> 依序（非並行，避免 session 衝突）生成。10 張圖第一次嘗試就全部成功，抽查品質後嵌入對應頁面，套用跟 Mermaid 圖表同一個 lightbox 放大機制。</p>
+        <div class="num-row">
+          <span>圖片：</span><b>10 / 10</b> 一次成功
+          <span>重試次數：</span><b>0</b>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#0891b2">07</div>
+      <div class="phase-head">
+        <div class="phase-tag">上線 · git init → GitHub → Pages → 致謝</div>
+        <div class="phase-title">git add . 之後，先看清單再 commit</div>
+      </div>
+      <div class="phase-body">
+        <p>本機開發完成後才第一次 <code>git init</code>。加入 README 致謝段落（原本只有 MIT 法律聲明，補上一段感謝原作者 cyyeh 的人性化文字），確認 <code>.gitignore</code> 正確排除 <code>node_modules</code>，登入了兩個 GitHub 帳號，先問清楚要用哪一個才動手。</p>
+        <div class="found" style="--c:#0891b2">
+          <div class="found-label">順手擋下</div>
+          <p><code>git add .</code> 之後檢查清單，發現 37 個 <code>.playwright-mcp/</code> 測試除錯暫存檔和一份生圖 log 混進了 staging——這些是開發過程的副產物，不是網站內容。移除、補進 <code>.gitignore</code>，確認最終 152 個檔案全部該進去才 commit。</p>
+        </div>
+        <p>建立 Public repo、啟用 GitHub Pages、在原專案開 Issue 用英文向 cyyeh 分享成果——語氣定調成「分享 + 婉轉詢問要不要回連結，不施壓」，也順手把先前 review 抓到的「self-contained HTML」不實描述（實際上要連網下載字型與 Mermaid）改成準確的「single-page HTML」。</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#db2777">08</div>
+      <div class="phase-head">
+        <div class="phase-tag">現場除錯 · LINE 內建瀏覽器</div>
+        <div class="phase-title">「手機沒辦法看整理好的閱讀頁」</div>
+      </div>
+      <div class="phase-body">
+        <p>上線後第一個真實回報。本機用 Playwright 模擬手機視窗重現不出問題——因為 Playwright 用標準 Chromium，不是 LINE／FB／Threads 那種有限制的 webview 引擎。問清楚使用者是從哪個入口打開連結，答案是「LINE 內建瀏覽器點進來」，問題方向立刻明確。</p>
+        <div class="found" style="--c:#db2777">
+          <div class="found-label">推論</div>
+          <p>App 內建 webview 常對 <code>history.pushState()</code> 有限制，可能丟出例外。URL 深連結功能裡的 <code>pushState()</code> 呼叫沒有防護，若在受限環境拋出例外，會中斷函式後續執行——包括觸發 Mermaid 圖表渲染的事件——導致筆記視窗打開了，但內容渲染到一半就停住。</p>
+        </div>
+        <p>把兩處 <code>pushState()</code> 呼叫包進 <code>try/catch</code>，失敗就靜默降級，不再拖垮渲染流程。老實跟使用者說明：這個修法沒有在真實 LINE webview 裡 100% 驗證過，是根據症狀與已知限制模式推出的最合理解釋，請她部署後用同樣方式重新測一次。</p>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#059669">09</div>
+      <div class="phase-head">
+        <div class="phase-tag">效能 · 量測，不猜測</div>
+        <div class="phase-title">一項效果顯著，一項誠實揭露效果有限</div>
+      </div>
+      <div class="phase-body">
+        <p>「感覺跑得很慢」——不猜，直接用瀏覽器的 network 面板量實際數字：<code>index.html</code> gzip 後 1.18MB；<strong>Noto Sans TC 觸發了 60 幾個獨立字型分片請求</strong>（Google Fonts 對 CJK 大字集依 unicode-range 切片，99 篇文章的漢字範圍太廣，三種字重各自觸發一輪分片）；10 張生成圖片共 13MB。</p>
+        <div class="found" style="--c:#059669">
+          <div class="found-label">見效</div>
+          <p>10 張 PNG 轉 WebP，畫質目視無劣化，容量從 13MB 降到不到 1MB（省 93–95%）。用 <code>&lt;picture&gt;</code> 搭配 PNG fallback，原始檔案全部保留，零風險。</p>
+        </div>
+        <div class="found" style="--c:#8a8478">
+          <div class="found-label">效果有限，如實回報</div>
+          <p>拿掉 Noto Sans TC 的 500 字重，技術上確認生效（CSS 回應裡 500 已不存在），但實測請求數幾乎沒變——因為 500 原本只用在導覽列與 Mermaid 標籤這種小範圍地方，真正佔多數的是 400 這個必要字重本身覆蓋全部 99 篇文章，砍字重動不了它。沒有誇大優化成果，把真正的瓶頸（架構級：99 篇拆成獨立檔案動態載入）留給使用者自己決定要不要做。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase">
+      <div class="phase-dot" style="background:#8a8478">10</div>
+      <div class="phase-head">
+        <div class="phase-tag">尾聲</div>
+        <div class="phase-title">Safari 第一次載入有問題，後來自己好了</div>
+      </div>
+      <div class="phase-body">
+        <p>準備啟動 WebKit 引擎重現問題時，使用者中途表示「現在好了」。停止排查——多半是部署空窗期或瀏覽器快取的暫時現象，不是程式碼問題，沒有為了「顯得有在做事」而繼續深挖。</p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <p>Based on cyyeh/ai-talk-notes · MIT License · Copyright (c) 2026 cyyeh</p>
+  <p>co-dev-history.html · AI Talk Notes 繁中深度導讀版 · 2026-07-14</p>
+  <p><a href="index.html">回到首頁</a> · <a href="plan.html">查看 plan.html</a></p>
+</footer>
+
+</body>
+</html>
