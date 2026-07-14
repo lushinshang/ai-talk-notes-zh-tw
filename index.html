@@ -60838,8 +60838,16 @@ graph TD
     document.body.style.overflow = 'hidden';
 
     // 深連結：更新網址 hash，讓筆記可分享、可被瀏覽器上一頁/下一頁導覽
+    // try/catch：部分 App 內建瀏覽器（LINE / FB / Threads 等 webview）對
+    // history.pushState() 有限制，可能丟出 SecurityError；一旦不處理，
+    // 例外會中斷本函式後續執行，導致下方觸發 Mermaid 渲染的事件永遠不會發送，
+    // 使用者會看到 lightbox 打開了但圖表區塊空白
     if (opts.updateHash !== false && window.location.hash.slice(1) !== id) {
-      history.pushState({ lightbox: id }, '', '#' + id);
+      try {
+        history.pushState({ lightbox: id }, '', '#' + id);
+      } catch (e) {
+        console.warn('[modal] pushState 失敗（可能在受限的 App 內建瀏覽器中）:', e);
+      }
     }
 
     // 焦點管理：移至關閉按鈕
@@ -60868,7 +60876,11 @@ graph TD
 
     // 深連結：關閉筆記時把 hash 清掉，避免網址停留在已關閉的筆記
     if (opts.updateHash !== false && window.location.hash) {
-      history.pushState({}, '', window.location.pathname + window.location.search);
+      try {
+        history.pushState({}, '', window.location.pathname + window.location.search);
+      } catch (e) {
+        console.warn('[modal] pushState 失敗（可能在受限的 App 內建瀏覽器中）:', e);
+      }
     }
 
     // 還原焦點到觸發的 Opener
